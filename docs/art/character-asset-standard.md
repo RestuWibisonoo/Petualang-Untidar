@@ -84,6 +84,12 @@ Format nama animasi di `AnimationPlayer`: `<action>_<direction>`
   * `idle_down`, `idle_up`, `idle_left`, `idle_right` (Durasi: 0.1–0.4s, Looping).
   * `walk_down`, `walk_up`, `walk_left`, `walk_right` (Durasi: 0.4s, 4 frame step, Looping).
   * `roll_down`, `roll_up`, `roll_left`, `roll_right` (Durasi: 0.25s, One-shot).
+  * `attack_down`, `attack_up`, `attack_left`, `attack_right` (Durasi: 0.30s, One-shot, lunge + tebasan 10 layer).
+  * `hurt_down`, `hurt_up`, `hurt_left`, `hurt_right` (Durasi: 0.15s, One-shot, recoil + red flash).
+* **Direktori Aset Produksi:**
+  * `assets/characters/player/` — 10 layer modular karakter Petualang Untidar (Jaket Almamater Kuning-Emas & Navy, syal merah-emas, ransel peta).
+  * `assets/characters/equipment/` — Spritesheet visual perlengkapan (`wooden_sword_sheet.png`, `iron_sword_sheet.png`, `cloth_armor_sheet.png`, `leather_armor_sheet.png`).
+  * `assets/characters/npc/` — Spritesheet NPC (`npc_guide.png` — Prof. Untidar).
 * **Pemetaan Arah Diagonal:**
   * Gerakan input 8-arah (`down_right`, `down_left`, `up_right`, `up_left`) secara otomatis dipetakan ke 4 animasi arah utama berdasarkan sumbu dominan dan memori arah hadap terakhir pemain.
 

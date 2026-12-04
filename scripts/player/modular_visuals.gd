@@ -29,6 +29,19 @@ const ALL_LAYERS: Array[StringName] = [
 	LAYER_EFFECTS
 ]
 
+const LAYER_Z_ORDER: Dictionary = {
+	LAYER_ACCESSORY_BACK: -1,
+	LAYER_BODY: 0,
+	LAYER_LEGWEAR: 1,
+	LAYER_CLOTHING: 2,
+	LAYER_ARMOR: 3,
+	LAYER_HEADGEAR: 4,
+	LAYER_HAIR: 5,
+	LAYER_ACCESSORY_FRONT: 6,
+	LAYER_WEAPON: 7,
+	LAYER_EFFECTS: 8
+}
+
 @export var animation_player: AnimationPlayer
 
 var _layers: Dictionary = {} # StringName -> Sprite2D
@@ -42,6 +55,8 @@ func _ready() -> void:
 		animation_player = get_node_or_null("AnimationPlayer") as AnimationPlayer
 		if not animation_player and get_parent():
 			animation_player = get_parent().get_node_or_null("AnimationPlayer") as AnimationPlayer
+	_ensure_combat_animations()
+	_update_directional_layer_order(_facing_direction)
 
 
 func _init_layers() -> void:
@@ -50,6 +65,81 @@ func _init_layers() -> void:
 		if child is Sprite2D:
 			var key: StringName = StringName(child.name)
 			_layers[key] = child
+			if LAYER_Z_ORDER.has(key):
+				(child as Sprite2D).z_index = int(LAYER_Z_ORDER[key])
+
+
+func _update_directional_layer_order(dir: StringName) -> void:
+	var back_layer := get_layer_node(LAYER_ACCESSORY_BACK)
+	if back_layer:
+		# When facing UP, backpack renders over Armor (3) and beneath Hair (5)
+		back_layer.z_index = 4 if dir == &"up" else int(LAYER_Z_ORDER[LAYER_ACCESSORY_BACK])
+
+
+func _ensure_combat_animations() -> void:
+	if not animation_player:
+		return
+	var lib: AnimationLibrary = null
+	if animation_player.has_animation_library(&""):
+		lib = animation_player.get_animation_library(&"")
+	else:
+		lib = AnimationLibrary.new()
+		animation_player.add_animation_library(&"", lib)
+
+	var dir_rows: Dictionary = {
+		&"down": 0,
+		&"up": 4,
+		&"right": 8,
+		&"left": 12
+	}
+	var dir_offsets: Dictionary = {
+		&"down": Vector2(0, 2),
+		&"up": Vector2(0, -2),
+		&"right": Vector2(2, 0),
+		&"left": Vector2(-2, 0)
+	}
+
+	for dir_key in dir_rows.keys():
+		var base_f: int = int(dir_rows[dir_key])
+		var lunge_vec: Vector2 = dir_offsets[dir_key]
+
+		# Attack animation (0.30s: windup -> active lunge -> recovery)
+		var atk_name := StringName("attack_%s" % dir_key)
+		if not lib.has_animation(atk_name):
+			var atk_anim := Animation.new()
+			atk_anim.length = 0.30
+			atk_anim.loop_mode = Animation.LOOP_NONE
+			for layer_name in ALL_LAYERS:
+				var t_idx := atk_anim.add_track(Animation.TYPE_VALUE)
+				atk_anim.track_set_path(t_idx, NodePath("ModularVisuals/%s:frame" % layer_name))
+				atk_anim.value_track_set_update_mode(t_idx, Animation.UPDATE_DISCRETE)
+				atk_anim.track_insert_key(t_idx, 0.0, base_f + 1)
+				atk_anim.track_insert_key(t_idx, 0.08, base_f + 3)
+				atk_anim.track_insert_key(t_idx, 0.22, base_f)
+			var pos_idx := atk_anim.add_track(Animation.TYPE_VALUE)
+			atk_anim.track_set_path(pos_idx, NodePath("ModularVisuals:position"))
+			atk_anim.track_insert_key(pos_idx, 0.0, Vector2.ZERO)
+			atk_anim.track_insert_key(pos_idx, 0.08, lunge_vec)
+			atk_anim.track_insert_key(pos_idx, 0.26, Vector2.ZERO)
+			lib.add_animation(atk_name, atk_anim)
+
+		# Hurt animation (0.15s: recoil frame + red flash tint)
+		var hurt_name := StringName("hurt_%s" % dir_key)
+		if not lib.has_animation(hurt_name):
+			var hurt_anim := Animation.new()
+			hurt_anim.length = 0.15
+			hurt_anim.loop_mode = Animation.LOOP_NONE
+			for layer_name in ALL_LAYERS:
+				var t_idx := hurt_anim.add_track(Animation.TYPE_VALUE)
+				hurt_anim.track_set_path(t_idx, NodePath("ModularVisuals/%s:frame" % layer_name))
+				hurt_anim.value_track_set_update_mode(t_idx, Animation.UPDATE_DISCRETE)
+				hurt_anim.track_insert_key(t_idx, 0.0, base_f + 2)
+				hurt_anim.track_insert_key(t_idx, 0.12, base_f)
+			var mod_idx := hurt_anim.add_track(Animation.TYPE_VALUE)
+			hurt_anim.track_set_path(mod_idx, NodePath("ModularVisuals:modulate"))
+			hurt_anim.track_insert_key(mod_idx, 0.0, Color(1.0, 0.45, 0.45, 1.0))
+			hurt_anim.track_insert_key(mod_idx, 0.14, Color.WHITE)
+			lib.add_animation(hurt_name, hurt_anim)
 
 
 func has_layer(layer_name: StringName) -> bool:
@@ -85,6 +175,7 @@ func get_layer_texture(layer_name: StringName) -> Texture2D:
 func set_facing_direction(dir: StringName) -> void:
 	if dir != &"" and dir != _facing_direction:
 		_facing_direction = dir
+		_update_directional_layer_order(_facing_direction)
 
 
 func get_facing_direction() -> StringName:
@@ -95,6 +186,7 @@ func play_animation(action: StringName, direction: StringName = &"") -> void:
 	_current_action = action
 	if direction != &"":
 		_facing_direction = direction
+		_update_directional_layer_order(_facing_direction)
 
 	var anim_name: String = "%s_%s" % [_current_action, _facing_direction]
 

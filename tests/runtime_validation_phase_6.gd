@@ -23,6 +23,9 @@ func _run_runtime_suite() -> void:
 	await test_runtime_reward_claim_and_dungeon_key()
 	await test_runtime_dungeon_door_unlock_and_transition()
 	await test_runtime_boss_two_phases_and_defeat()
+	await test_runtime_real_enemy_single_kill_progress()
+	await test_runtime_dungeon_door_transactional_transition()
+	await test_runtime_boss_phase_2_attack_pattern_physics()
 
 	_print_summary()
 
@@ -275,6 +278,169 @@ func test_runtime_boss_two_phases_and_defeat() -> void:
 	await _wait_physics_frames(4)
 	var world_items := get_root().get_tree().get_nodes_in_group(&"world_item")
 	_assert_test(not world_items.is_empty(), "Boss dropped loot items on death")
+
+	dungeon.queue_free()
+	await _wait_physics_frames(4)
+
+
+func test_runtime_real_enemy_single_kill_progress() -> void:
+	print("\n--- 6. Testing Real BaseEnemy Death Single Kill Progress (Fix 7.1) ---")
+
+	var qm := QuestManager.new()
+	get_root().add_child(qm)
+	var q1: QuestData = load("res://resources/quests/quest_first_steps.tres") as QuestData
+	qm.register_quest(q1)
+	qm.accept_quest(&"quest_first_steps")
+	await _wait_physics_frames(2)
+
+	var enemy_scene: PackedScene = load("res://scenes/enemy/base_enemy.tscn")
+	var slime1: BaseEnemy = enemy_scene.instantiate() as BaseEnemy
+	slime1.enemy_id = &"dummy_slime"
+	get_root().add_child(slime1)
+	await _wait_physics_frames(2)
+
+	# Kill real BaseEnemy through HealthComponent (fires both enemy_defeated_at and enemy_defeated on EventBus)
+	slime1.health_component.take_damage(999)
+	await _wait_physics_frames(3)
+
+	_assert_test(slime1.is_dead, "First real BaseEnemy died via HealthComponent")
+	_assert_test(qm.get_objective_progress(&"quest_first_steps", &"kill_slimes") == 1, "Real BaseEnemy death increments kill_slimes by EXACTLY 1 (no double count)")
+
+	# Kill second distinct BaseEnemy instance -> reaches 2/2
+	var slime2: BaseEnemy = enemy_scene.instantiate() as BaseEnemy
+	slime2.enemy_id = &"dummy_slime"
+	get_root().add_child(slime2)
+	await _wait_physics_frames(2)
+	slime2.health_component.take_damage(999)
+	await _wait_physics_frames(3)
+
+	_assert_test(qm.get_objective_progress(&"quest_first_steps", &"kill_slimes") == 2, "Second real BaseEnemy death increments kill_slimes to 2/2")
+
+	qm.queue_free()
+	await _wait_physics_frames(12)
+
+
+func test_runtime_dungeon_door_transactional_transition() -> void:
+	print("\n--- 7. Testing Runtime DungeonDoor Transactional Transition & Spam Protection (Fix 7.3) ---")
+
+	var scene_mgr: Node = get_root().get_node_or_null("SceneManager")
+	var outdoor_scene: PackedScene = load("res://scenes/world/outdoor_test.tscn")
+	var world: WorldBase = outdoor_scene.instantiate() as WorldBase
+	get_root().add_child(world)
+	set_current_scene(world)
+	await _wait_physics_frames(3)
+
+	var door: DungeonDoor = world.get_node_or_null("YSortEntities/Interactables/DungeonDoor") as DungeonDoor
+	var player: Player = world.player
+	var inv: InventoryManager = player.inventory_manager
+	_assert_test(door != null and inv != null, "DungeonDoor and Player InventoryManager found in OutdoorTest")
+
+	# Give player 2 dungeon keys to prove spam interaction never consumes more than 1
+	var key_res: ItemData = load("res://resources/items/dungeon_key.tres") as ItemData
+	inv.add_item(key_res, 2)
+	_assert_test(inv.get_item_count(&"dungeon_key") == 2, "Player holds 2 dungeon keys before test")
+
+	# 1. Simulate failed fade transition -> key count stays 2, door stays locked
+	door.transition_with_fade = true
+	door.transition_duration = 0.05
+	scene_mgr._simulated_change_error = ERR_CANT_CREATE
+	door._on_interacted(player)
+	await _wait_physics_frames(10)
+	scene_mgr._simulated_change_error = OK
+
+	_assert_test(door.is_locked, "Door remains locked after failed fade transition")
+	_assert_test(inv.get_item_count(&"dungeon_key") == 2, "Zero keys consumed when fade transition fails")
+	_assert_test(not scene_mgr.is_transitioning(), "SceneManager unlocked after failed fade transition")
+
+	# 2. Trigger valid fade transition and spam interact 3 times -> only 1 key consumed & arrives at dungeon_entrance
+	var commit_stats := {"unlock_count": 0, "keys_after_unlock": -1}
+	door.unlocked.connect(func(_actor):
+		commit_stats["unlock_count"] += 1
+		if is_instance_valid(inv):
+			commit_stats["keys_after_unlock"] = inv.get_item_count(&"dungeon_key")
+	)
+
+	door._on_interacted(player)
+	door._on_interacted(player)
+	door._on_interacted(player)
+
+	# Wait for fade-out, scene switch, and fade-in
+	for _i in range(30):
+		await _wait_physics_frames(1)
+		if get_current_scene() is DungeonRoom and not scene_mgr.is_transitioning():
+			break
+
+	var new_scene: Node = get_current_scene()
+	_assert_test(new_scene is DungeonRoom, "Current scene switched to DungeonRoom after valid transition")
+	_assert_test(commit_stats["unlock_count"] == 1, "Repeated interact spam triggered unlock ONLY ONCE")
+	_assert_test(commit_stats["keys_after_unlock"] == 1, "Repeated interact spam consumed ONLY 1 dungeon key (2 -> 1)")
+
+	if new_scene is DungeonRoom:
+		var d_room := new_scene as DungeonRoom
+		var entrance_marker := d_room.get_node_or_null("SpawnPoints/dungeon_entrance") as Marker2D
+		_assert_test(entrance_marker != null and d_room.player.global_position.distance_to(entrance_marker.global_position) < 2.0, "Player spawned accurately at 'dungeon_entrance' marker")
+		d_room.queue_free()
+		set_current_scene(null)
+	await _wait_physics_frames(4)
+
+
+func test_runtime_boss_phase_2_attack_pattern_physics() -> void:
+	print("\n--- 8. Testing Runtime Boss Phase 2 Enrage Lunge-Slam Attack Pattern (Fix 7.5) ---")
+
+	var dungeon_scene: PackedScene = load("res://scenes/dungeon/dungeon_room.tscn")
+	var dungeon: DungeonRoom = dungeon_scene.instantiate() as DungeonRoom
+	get_root().add_child(dungeon)
+	await _wait_physics_frames(4)
+
+	var boss: BossEnemy = dungeon.boss_enemy
+	var player: Player = dungeon.player
+
+	var pattern_log := {
+		"patterns": [] as Array[int],
+		"slam_fired": false,
+		"slam_radius": 0.0
+	}
+	boss.attack_pattern_started.connect(func(pat: int): pattern_log["patterns"].append(pat))
+	boss.slam_shockwave_triggered.connect(func(_origin: Vector2, rad: float):
+		pattern_log["slam_fired"] = true
+		pattern_log["slam_radius"] = rad
+	)
+
+	# 1. Phase 1 attack -> SINGLE_STRIKE, no slam shockwave
+	boss.global_position = Vector2(0, 0)
+	player.global_position = Vector2(28, 0)
+	boss.target_player = player
+	boss.attack_cooldown_timer = 0.0
+	boss.state_machine.transition_to(&"attack")
+	await _wait_physics_frames(38)
+
+	_assert_test(pattern_log["patterns"].size() >= 1 and pattern_log["patterns"][0] == BossEnemy.AttackPattern.SINGLE_STRIKE, "Phase 1 attack executed SINGLE_STRIKE pattern")
+	_assert_test(not pattern_log["slam_fired"], "Phase 1 attack did NOT trigger Phase 2 slam shockwave")
+
+	# 2. Enrage Boss to Phase 2 (HP <= 50%) and execute Phase 2 attack
+	boss.health_component.take_damage(110) # 200 -> 90 HP
+	await _wait_physics_frames(2)
+	_assert_test(boss.is_enraged and boss.current_phase == 2, "Boss enraged into Phase 2 for pattern test")
+
+	boss.global_position = Vector2(-40, 0)
+	player.global_position = Vector2(20, 0)
+	var start_pos: Vector2 = boss.global_position
+	boss.attack_cooldown_timer = 0.0
+	boss.state_machine.transition_to(&"attack")
+
+	# Run physics frames through windup + lunge + pause + slam + recovery (~0.75s = ~48 frames at 60Hz)
+	var max_displacement: float = 0.0
+	for _f in range(52):
+		await _wait_physics_frames(1)
+		var disp: float = boss.global_position.distance_to(start_pos)
+		if disp > max_displacement:
+			max_displacement = disp
+
+	_assert_test(boss.last_executed_pattern == BossEnemy.AttackPattern.ENRAGE_LUNGE_SLAM, "Phase 2 attack executed ENRAGE_LUNGE_SLAM pattern")
+	_assert_test(max_displacement > 10.0, "Phase 2 lunge physically propelled Boss toward target (displacement: %.1f px)" % max_displacement)
+	_assert_test(pattern_log["slam_fired"], "Phase 2 attack triggered 360-degree radial slam shockwave")
+	_assert_test(is_equal_approx(pattern_log["slam_radius"], boss.phase_2_slam_radius), "Phase 2 slam shockwave used expanded radius (%.1f)" % pattern_log["slam_radius"])
+	_assert_test(not boss.hitbox_component.is_active, "Boss hitbox cleanly deactivated after Phase 2 pattern completion")
 
 	dungeon.queue_free()
 	await _wait_physics_frames(4)

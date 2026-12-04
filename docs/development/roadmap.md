@@ -4,7 +4,7 @@
 - **Target Engine:** Godot Engine 4.7.2
 - **Arsitektur:** 2D Top-Down Pixel Art Action RPG
 - **Status Roadmap:** ACTIVE
-- **Terakhir Diperbarui:** 2026-11-06
+- **Terakhir Diperbarui:** 2026-12-04
 
 ---
 
@@ -12,12 +12,12 @@
 
 | Fase | Nama Fase | Status | Estimasi Urutan |
 | :---: | :--- | :---: | :---: |
-| **Phase 1** | Project Foundation | **COMPLETED** | 1 (Immediate Next) |
-| **Phase 2** | Character Foundation | **COMPLETED** | 2 |
-| **Phase 3** | World & Exploration | **COMPLETED** | 3 |
-| **Phase 4** | Combat System | **COMPLETED** | 4 |
-| **Phase 5** | Loot & Progression | **COMPLETED** | 5 |
-| **Phase 6** | Quest & Dungeon | **COMPLETED** | 6 |
+| **Phase 1** | Project Foundation | **APPROVED** | 1 |
+| **Phase 2** | Character Foundation | **APPROVED** | 2 |
+| **Phase 3** | World & Exploration | **APPROVED** | 3 |
+| **Phase 4** | Combat System | **APPROVED** | 4 |
+| **Phase 5** | Loot & Progression | **APPROVED** | 5 |
+| **Phase 6** | Quest & Dungeon | **APPROVED** | 6 |
 | **Phase 7** | UI & Persistence | **PLANNED** | 7 (Immediate Next) |
 | **Phase 8** | Deployment & Optimization | **PLANNED** | 8 |
 
@@ -162,23 +162,24 @@
 ## Phase 6: Quest & Dungeon
 
 * **Tujuan:** Mengintegrasikan sistem alur cerita petualangan, dialog NPC bercabang, pelacakan tugas (quest log), kunci dungeon, dan pertempuran boss dua fase.
-* **Status Pekerjaan:** **COMPLETED** (Tervalidasi via automated unit suite 93/93 assertions dan runtime physics suite 44/44 assertions; Total regresi proyek 708/708 assertions PASS, 0 errors)
+* **Status Pekerjaan:** **APPROVED** (Tervalidasi via automated headless unit suite 149/149 assertions dan runtime physics suite 64/64 assertions; Total regresi Phase 1–6: 884/884 assertions PASS, 0 failures; seluruh Approval Gate Phase 6 terpenuhi; uji fisik Android & Web export dijadwalkan di Phase 8)
 * **Dependencies:** Phase 3 (World), Phase 4 (Combat), Phase 5 (Loot & Progression).
-* **Daftar Pekerjaan Selesai:**
-  1. Resource Data-Driven `QuestObjectiveData` & `QuestData` (tipe objektif: `KILL_ENEMY`, `COLLECT_ITEM`, `TALK_TO_NPC`), chaining prerequisite quest, dan validasi invarian `is_valid()`.
+* **Daftar Pekerjaan Selesai (termasuk Post-Review Fixes 2026-12-04):**
+  1. Resource Data-Driven `QuestObjectiveData` & `QuestData` (tipe objektif: `KILL_ENEMY`, `COLLECT_ITEM`, `TALK_TO_NPC`), chaining prerequisite quest, validasi invarian `is_valid()` yang menolak duplikasi `objective_id`, serta penolakan registrasi quest tidak valid di `QuestManager.register_quest()`.
   2. Runtime State Decoupled `QuestRuntimeState` (status: `NOT_STARTED`, `ACTIVE`, `COMPLETED`, `REWARD_CLAIMED`), progress clamping otomatis, dan serialisasi save/load dictionary.
-  3. Sistem `QuestManager` terpusat: event-driven via EventBus, deduplikasi event dengan cache terbatas (`_processed_enemy_instances`, `_processed_defeat_events`), klaim hadiah atomik dengan verifikasi kapasitas inventaris multi-item sebelum mutasi, dan pencatatan state serializable.
-  4. Sistem Dialog & NPC: Resource `DialogueData`, entitas `NPC` dengan `Interactable` (Layer 8: 128), dialog stateful adaptif (default/active/completed), dan CanvasLayer `DialogueUI` (Layer 25) dengan navigasi multiline dan player input lock saat bercakap.
-  5. Sistem Kunci & Pintu Dungeon: Resource `dungeon_key.tres`, scene `DungeonDoor` dengan integrasi `InventoryManager` (konsumsi kunci opsional, proteksi race condition, prompt interaktif kontekstual), dan level `dungeon_room.tscn` turunan `WorldBase`.
-  6. Boss Encounter 2-Fase: `BossEnemy` turunan `BaseEnemy` (`boss_gorgon`, 200 HP, 20 ATK, 4 DEF), mekanisme enrage otomatis saat HP $\le 50\%$ (Phase 2: speed 75, damage 30, attack cooldown 0.7s, glow merah), sinyal `enraged` dan `phase_changed(2)`, single death reward tanpa duplikasi, dan loot table khusus `boss_gorgon_loot.tres`.
-  7. Antarmuka Pengguna `QuestUI`: CanvasLayer 24, tombol tab Quest Aktif & Selesai, rincian objektif dengan checklist status `[✓]`, preview hadiah EXP & item, tombol klaim hadiah atomik, toast notification interaktif, shortcut keyboard `Q` (`quest_log`), dan tombol sentuh mobile `%QuestButton`.
+  3. Sistem `QuestManager` terpusat: event-driven via satu event kanonis `EventBus.enemy_defeated_at` (tidak lagi double-count dari `enemy_defeated`), cache deduplikasi bounded (`MAX_PROCESSED_ENEMY_CACHE = 256`) berbasis `enemy_instance_id`, serta klaim hadiah atomik penuh melalui `InventoryManager.can_add_items_batch()` & `add_items_atomic()` dengan rollback penuh saat gagal, penolakan saat `InventoryManager`/`CharacterStats` null atau item invalid, dan bebas side-effect event saat rollback.
+  4. Sistem Dialog & NPC: Resource `DialogueData` dijaga immutable saat runtime; entitas `NPC` memilih dialog stateful dan mengirim `quest_to_give`/`quest_to_complete` melalui konteks runtime `DialogueUI.open_dialogue(...)` tanpa memutasi `.tres`; `DialogueUI` (Layer 25) mengunci kendali pemain saat dialog, memulihkannya saat tutup, menerima quest sekali secara idempoten, dan memvalidasi `quest_to_complete` hanya jika seluruh objektif terpenuhi.
+  5. Sistem Kunci & Pintu Dungeon: Resource `dungeon_key.tres`, validasi `PackedScene` aktual pada `SceneManager.validate_scene_path()`, penanganan `Error` dari `change_scene_to_packed()` dengan callback transaksional `on_committed`/`on_failed`, dan `DungeonDoor` yang hanya mengonsumsi kunci & membuka pintu setelah `SceneManager` mengonfirmasi transisi berhasil (kunci tetap utuh bila scene invalid/gagal, spam input dicegah).
+  6. Boss Encounter 2-Fase: `BossEnemy` (`boss_gorgon`, 200 HP, 20 ATK, 4 DEF) dengan `BossAttackState` terdedikasi — Fase 1 menggunakan `SINGLE_STRIKE` standar; Fase 2 (Enrage pada HP $\le 50\%$: speed 75, damage 30, cooldown 0.7s, aura merah) beralih ke pola serangan berbeda `ENRAGE_LUNGE_SLAM` (dash-lunge fisika aman via `move_and_slide()` diikuti shockwave slam 360° radius 28 px, 35 damage, 200 knockback), memancarkan sinyal `enraged`, `phase_changed(2)`, `attack_pattern_started`, dan `slam_shockwave_triggered`.
+  7. Antarmuka Pengguna `QuestUI`: CanvasLayer 24, tab Quest Aktif & Selesai, checklist objektif sinkron dengan `EventBus.quest_progress_updated`, preview hadiah aman berbasis Dictionary `get()`, tombol klaim hadiah atomik, toast notification, shortcut `Q` (`quest_log`), dan tombol sentuh `%QuestButton`.
 * **Verified Deliverables & Acceptance Criteria:**
-  - NPC dapat memberikan quest, mengunci input pemain saat dialog, dan memperbarui dialog berdasarkan status quest.
-  - Musuh yang dibunuh atau barang yang dipungut memperbarui objektif quest tanpa lonjakan duplikasi event.
-  - Hadiah quest diklaim secara atomik: ditolak aman saat ruang inventaris tidak cukup, dan memberikan EXP serta seluruh item secara presisi saat ruang tersedia.
-  - Pintu dungeon hanya dapat dibuka saat pemain memiliki kunci labirin, dan kunci dikonsumsi secara aman.
-  - Boss Gorgon bertransisi ke Fase 2 secara visual dan statistik saat mencapai $\le 50\%$ HP, lalu memberikan 500 EXP dan drop item saat dikalahkan.
-  - Seluruh 10 test suite (Phase 1–6) lulus 708/708 assertions tanpa kegagalan (100% PASS).
+  - Kematian `BaseEnemy` aktual menambah progres kill tepat 1 kali (termasuk memajukan beberapa quest aktif secara bersamaan tanpa duplikasi).
+  - Hadiah quest benar-benar atomik pada seluruh skenario: `InventoryManager` null, tas penuh, multi-item batch, item invalid, kegagalan `add_item` mid-batch dengan rollback penuh, retry aman, dan penolakan double-claim.
+  - Kunci dungeon tidak hilang dan pintu tetap terkunci apabila scene tidak valid (termasuk file non-`PackedScene`) atau `SceneManager` gagal berpindah scene; input berulang hanya mengonsumsi 1 kunci saat transisi valid.
+  - Resource `DialogueData` tidak dimutasi saat interaksi NPC; input pemain terkunci selama dialog dan pulih setelah dialog ditutup.
+  - Boss Gorgon menggunakan pola serangan Fase 2 `ENRAGE_LUNGE_SLAM` yang berbeda secara perilaku dan fisika dari Fase 1 `SINGLE_STRIKE`.
+  - Seluruh 10 test suite headless (Phase 1–6) lulus **884/884 assertions** tanpa kegagalan (unit Phase 6: 149/149, runtime Phase 6: 64/64).
+  - **Batasan Belum Terverifikasi:** Uji perangkat fisik Android, uji browser Web export, dan verifikasi visual manual akhir masih pending (dijadwalkan sesuai roadmap).
 
 ---
 

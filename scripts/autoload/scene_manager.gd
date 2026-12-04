@@ -1,13 +1,17 @@
 extends Node
 
 ## SceneManager.gd
-## Manages scene transitions, reload, and visual screen fades.
+## Manages scene transitions, reload, PackedScene validation, transactional callbacks, and visual fades.
 ## Runs in PROCESS_MODE_ALWAYS so transitions function even during pause.
+
+signal transition_succeeded(scene_path: String)
+signal transition_failed(scene_path: String, reason: String)
 
 var _is_transitioning: bool = false
 var _overlay_layer: CanvasLayer
 var _fade_rect: ColorRect
 var target_spawn_point_id: StringName = &""
+var _simulated_change_error: Error = OK
 
 
 func _ready() -> void:
@@ -31,17 +35,55 @@ func _setup_fade_overlay() -> void:
 	_overlay_layer.add_child(_fade_rect)
 
 
-func change_scene_with_spawn(scene_path: String, spawn_id: StringName = &"", with_fade: bool = true, duration: float = 0.3) -> void:
+## Loads and validates that scene_path resolves to an instantiable PackedScene.
+func validate_scene_path(scene_path: String) -> PackedScene:
+	if scene_path.is_empty():
+		return null
+	if not ResourceLoader.exists(scene_path):
+		return null
+	var loaded_res: Resource = ResourceLoader.load(scene_path)
+	if not (loaded_res is PackedScene):
+		return null
+	var packed := loaded_res as PackedScene
+	if not packed.can_instantiate():
+		return null
+	return packed
+
+
+func change_scene_with_spawn(
+	scene_path: String,
+	spawn_id: StringName = &"",
+	with_fade: bool = true,
+	duration: float = 0.3,
+	on_committed: Callable = Callable(),
+	on_failed: Callable = Callable()
+) -> bool:
 	if _is_transitioning:
 		push_warning("[SceneManager] Scene change already in progress.")
-		return
+		transition_failed.emit(scene_path, "transition_in_progress")
+		if on_failed.is_valid():
+			on_failed.call("transition_in_progress")
+		return false
 
-	if not ResourceLoader.exists(scene_path):
-		push_error("[SceneManager] Scene file does not exist: %s" % scene_path)
-		return
+	var packed := validate_scene_path(scene_path)
+	if packed == null:
+		push_error("[SceneManager] Invalid or non-instantiable scene: %s" % scene_path)
+		transition_failed.emit(scene_path, "invalid_scene")
+		if on_failed.is_valid():
+			on_failed.call("invalid_scene")
+		return false
 
+	var previous_spawn_id: StringName = target_spawn_point_id
 	target_spawn_point_id = spawn_id
-	_execute_scene_change_to_file(scene_path, with_fade, duration)
+	return _execute_scene_change_to_packed(
+		packed,
+		scene_path,
+		with_fade,
+		duration,
+		previous_spawn_id,
+		on_committed,
+		on_failed
+	)
 
 
 func get_and_clear_spawn_point() -> StringName:
@@ -50,68 +92,104 @@ func get_and_clear_spawn_point() -> StringName:
 	return spawn_id
 
 
-func change_scene_to_file(scene_path: String, with_fade: bool = true, duration: float = 0.3) -> void:
+func change_scene_to_file(
+	scene_path: String,
+	with_fade: bool = true,
+	duration: float = 0.3,
+	on_committed: Callable = Callable(),
+	on_failed: Callable = Callable()
+) -> bool:
+	return change_scene_with_spawn(scene_path, &"", with_fade, duration, on_committed, on_failed)
+
+
+func change_scene_to_packed(
+	packed_scene: PackedScene,
+	with_fade: bool = true,
+	duration: float = 0.3,
+	on_committed: Callable = Callable(),
+	on_failed: Callable = Callable()
+) -> bool:
+	var path_label: String = packed_scene.resource_path if packed_scene else ""
 	if _is_transitioning:
 		push_warning("[SceneManager] Scene change already in progress.")
-		return
+		transition_failed.emit(path_label, "transition_in_progress")
+		if on_failed.is_valid():
+			on_failed.call("transition_in_progress")
+		return false
 
-	if not ResourceLoader.exists(scene_path):
-		push_error("[SceneManager] Scene file does not exist: %s" % scene_path)
-		return
+	if not packed_scene or not packed_scene.can_instantiate():
+		push_error("[SceneManager] PackedScene is null or cannot be instantiated.")
+		transition_failed.emit(path_label, "invalid_packed_scene")
+		if on_failed.is_valid():
+			on_failed.call("invalid_packed_scene")
+		return false
 
+	var previous_spawn_id: StringName = target_spawn_point_id
 	target_spawn_point_id = &""
-	_execute_scene_change_to_file(scene_path, with_fade, duration)
+	return _execute_scene_change_to_packed(
+		packed_scene,
+		path_label,
+		with_fade,
+		duration,
+		previous_spawn_id,
+		on_committed,
+		on_failed
+	)
 
 
-func _execute_scene_change_to_file(scene_path: String, with_fade: bool, duration: float) -> void:
+func _execute_scene_change_to_packed(
+	packed_scene: PackedScene,
+	scene_path: String,
+	with_fade: bool,
+	duration: float,
+	previous_spawn_id: StringName,
+	on_committed: Callable,
+	on_failed: Callable
+) -> bool:
 	_is_transitioning = true
 
-	if with_fade and duration > 0.0:
+	var perform_switch := func() -> bool:
+		var err: Error = _simulated_change_error
+		if err == OK:
+			err = get_tree().change_scene_to_packed(packed_scene)
+
+		if err != OK:
+			target_spawn_point_id = previous_spawn_id
+			push_error("[SceneManager] Scene switch failed for '%s' (Error %d)." % [scene_path, err])
+			if _fade_rect:
+				_fade_rect.color.a = 0.0
+				_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_is_transitioning = false
+			var reason := "scene_change_error_%d" % err
+			transition_failed.emit(scene_path, reason)
+			if on_failed.is_valid():
+				on_failed.call(reason)
+			return false
+
+		if on_committed.is_valid():
+			on_committed.call()
+		transition_succeeded.emit(scene_path)
+		return true
+
+	if with_fade and duration > 0.0 and _fade_rect:
 		_fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 		var tween := create_tween()
 		tween.tween_property(_fade_rect, "color:a", 1.0, duration)
 		tween.tween_callback(func() -> void:
-			get_tree().change_scene_to_file(scene_path)
-			var fade_in := create_tween()
-			fade_in.tween_property(_fade_rect, "color:a", 0.0, duration)
-			fade_in.tween_callback(func() -> void:
-				_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				_is_transitioning = false
-			)
+			var switched: bool = perform_switch.call()
+			if switched:
+				var fade_in := create_tween()
+				fade_in.tween_property(_fade_rect, "color:a", 0.0, duration)
+				fade_in.tween_callback(func() -> void:
+					_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					_is_transitioning = false
+				)
 		)
+		return true
 	else:
-		get_tree().change_scene_to_file(scene_path)
+		var switched: bool = perform_switch.call()
 		_is_transitioning = false
-
-
-func change_scene_to_packed(packed_scene: PackedScene, with_fade: bool = true, duration: float = 0.3) -> void:
-	if _is_transitioning:
-		push_warning("[SceneManager] Scene change already in progress.")
-		return
-
-	if not packed_scene:
-		push_error("[SceneManager] PackedScene is null.")
-		return
-
-	target_spawn_point_id = &""
-	_is_transitioning = true
-
-	if with_fade and duration > 0.0:
-		_fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
-		var tween := create_tween()
-		tween.tween_property(_fade_rect, "color:a", 1.0, duration)
-		tween.tween_callback(func() -> void:
-			get_tree().change_scene_to_packed(packed_scene)
-			var fade_in := create_tween()
-			fade_in.tween_property(_fade_rect, "color:a", 0.0, duration)
-			fade_in.tween_callback(func() -> void:
-				_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				_is_transitioning = false
-			)
-		)
-	else:
-		get_tree().change_scene_to_packed(packed_scene)
-		_is_transitioning = false
+		return switched
 
 
 func reload_current_scene(with_fade: bool = true) -> void:

@@ -49,10 +49,18 @@ func _setup_interactable() -> void:
 
 
 func _on_interacted(actor: Node) -> void:
+	# Prevent duplicate NPC interaction / quest talk triggers while dialogue is already active
+	var diag_ui := DialogueUI.get_default()
+	if not diag_ui and is_inside_tree():
+		diag_ui = get_tree().root.find_child("DialogueUI", true, false) as DialogueUI
+	if diag_ui and diag_ui.is_dialogue_open():
+		return
+
 	var player := actor as Player
 	var qm := QuestManager.get_default()
 
 	var selected_dialogue: DialogueData = default_dialogue
+	var runtime_quest_to_give: QuestData = null
 
 	if quest_to_offer and qm:
 		if qm.is_quest_completed(quest_to_offer.quest_id):
@@ -64,9 +72,12 @@ func _on_interacted(actor: Node) -> void:
 		else:
 			if default_dialogue:
 				selected_dialogue = default_dialogue
-				if not selected_dialogue.quest_to_give:
-					selected_dialogue.quest_to_give = quest_to_offer
+			if qm.can_accept_quest(quest_to_offer.quest_id):
+				runtime_quest_to_give = quest_to_offer
+	elif quest_to_offer and not qm:
+		runtime_quest_to_give = quest_to_offer
 
+	# Never mutate shared DialogueData resources; construct ephemeral fallback only when none assigned.
 	if not selected_dialogue:
 		selected_dialogue = DialogueData.new()
 		selected_dialogue.dialogue_id = StringName("%s_default" % npc_id)
@@ -75,20 +86,19 @@ func _on_interacted(actor: Node) -> void:
 			"Halo, Petualang! Selamat datang di Universitas Tidar.",
 			"Ada tugas penting untukmu. Bisakah kamu membantu membersihkan monster di sekitar sini?"
 		]
-		if quest_to_offer and qm and not qm.is_quest_active(quest_to_offer.quest_id) and not qm.is_quest_completed(quest_to_offer.quest_id):
-			selected_dialogue.quest_to_give = quest_to_offer
 
-	# Open DialogueUI
-	var diag_ui := DialogueUI.get_default()
-	if not diag_ui and is_inside_tree():
-		diag_ui = get_tree().root.find_child("DialogueUI", true, false) as DialogueUI
+	# Preserve any static quest_to_give authored on the DialogueData itself without mutating the resource.
+	if runtime_quest_to_give == null and selected_dialogue.quest_to_give != null:
+		if not qm or qm.can_accept_quest(selected_dialogue.quest_to_give.quest_id):
+			runtime_quest_to_give = selected_dialogue.quest_to_give
 
+	# Open DialogueUI with decoupled runtime quest context
 	if diag_ui and selected_dialogue:
-		diag_ui.open_dialogue(selected_dialogue, player)
+		diag_ui.open_dialogue(selected_dialogue, player, runtime_quest_to_give, selected_dialogue.quest_to_complete)
 
 	# Emit events
 	talked.emit(player)
 
-	var event_bus := get_node_or_null("/root/EventBus")
+	var event_bus := get_node_or_null("/root/EventBus") if is_inside_tree() else null
 	if event_bus and event_bus.has_signal("npc_interacted"):
 		event_bus.npc_interacted.emit(npc_id)

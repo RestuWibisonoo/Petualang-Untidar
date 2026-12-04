@@ -3,7 +3,8 @@ extends Node2D
 
 ## DungeonDoor.gd
 ## Locked dungeon gateway requiring key item validation from InventoryManager.
-## Supports configurable key consumption, transition safety, and informative prompts.
+## Enforces transactional scene transition: key is only consumed and door only unlocks
+## once SceneManager confirms the target PackedScene switch succeeded.
 
 signal unlocked(actor: Node)
 signal unlock_failed(actor: Node, reason: String)
@@ -16,8 +17,12 @@ signal door_entered(actor: Node, target_scene: String)
 @export var consumes_key: bool = true
 @export var is_locked: bool = true
 @export var door_label: String = "Pintu Labirin"
+@export var transition_with_fade: bool = true
+@export var transition_duration: float = 0.3
 
 @onready var interactable: Interactable = get_node_or_null("Interactable") as Interactable
+
+var _is_transition_pending: bool = false
 
 
 func _ready() -> void:
@@ -53,6 +58,13 @@ func _update_prompt_text() -> void:
 			interactable.interaction_text = "Masuk %s" % door_label
 
 
+func is_target_scene_valid() -> bool:
+	if target_scene_path.is_empty() or not ResourceLoader.exists(target_scene_path):
+		return false
+	var res: Resource = ResourceLoader.load(target_scene_path)
+	return (res is PackedScene) and (res as PackedScene).can_instantiate()
+
+
 func can_unlock(inv: InventoryManager) -> bool:
 	if not is_locked:
 		return true
@@ -74,22 +86,29 @@ func unlock(inv: InventoryManager) -> bool:
 	return true
 
 
-func _on_interacted(actor: Node) -> void:
-	var scene_mgr := get_node_or_null("/root/SceneManager")
-	var event_bus := get_node_or_null("/root/EventBus")
+func _resolve_inventory(actor: Node) -> InventoryManager:
+	var inv: InventoryManager = null
+	if actor and "inventory_manager" in actor and actor.inventory_manager:
+		inv = actor.inventory_manager as InventoryManager
+	if not inv:
+		inv = InventoryManager.get_default()
+	return inv
 
-	# Prevent multiple activations during an active transition
+
+func _on_interacted(actor: Node) -> void:
+	var scene_mgr: Node = get_node_or_null("/root/SceneManager") if is_inside_tree() else null
+	var event_bus: Node = get_node_or_null("/root/EventBus") if is_inside_tree() else null
+
+	# Prevent repeated activations while a transition is pending or active
+	if _is_transition_pending:
+		return
 	if scene_mgr and scene_mgr.has_method("is_transitioning") and scene_mgr.is_transitioning():
 		return
 
-	# Handle lock & key validation
-	if is_locked:
-		var inv: InventoryManager = null
-		if actor and "inventory_manager" in actor and actor.inventory_manager:
-			inv = actor.inventory_manager as InventoryManager
-		if not inv:
-			inv = InventoryManager.get_default()
+	var inv := _resolve_inventory(actor)
 
+	# 1. Validate key availability (do NOT consume yet)
+	if is_locked:
 		if not inv or not inv.has_item(required_key_id, 1):
 			var msg := "Pintu terkunci! Membutuhkan %s." % required_key_name
 			if event_bus and event_bus.has_signal("show_floating_text"):
@@ -97,32 +116,54 @@ func _on_interacted(actor: Node) -> void:
 			unlock_failed.emit(actor, "missing_key")
 			return
 
-		# Verify target scene exists before consuming key
-		if target_scene_path == "" or not ResourceLoader.exists(target_scene_path):
-			push_warning("[DungeonDoor] Cannot unlock: target scene '%s' not found." % target_scene_path)
-			unlock_failed.emit(actor, "invalid_scene")
-			return
+	# 2. Validate SceneManager availability and real PackedScene before committing
+	if not scene_mgr or not scene_mgr.has_method("change_scene_with_spawn"):
+		push_warning("[DungeonDoor] Cannot transition: SceneManager unavailable.")
+		unlock_failed.emit(actor, "missing_scene_manager")
+		return
 
-		# Consume key if configured
-		if consumes_key:
-			var removed := inv.remove_item(required_key_id, 1)
-			if not removed:
-				unlock_failed.emit(actor, "failed_to_consume")
-				return
-
-		is_locked = false
-		_update_prompt_text()
-		unlocked.emit(actor)
-
+	if not is_target_scene_valid():
+		push_warning("[DungeonDoor] Cannot unlock/transition: invalid PackedScene '%s'." % target_scene_path)
 		if event_bus and event_bus.has_signal("show_floating_text"):
-			var unlock_msg := "Pintu berhasil dibuka dengan %s!" % required_key_name
-			event_bus.show_floating_text.emit(unlock_msg, global_position + Vector2(0, -20), Color(0.3, 0.9, 0.4))
+			event_bus.show_floating_text.emit("Tujuan pintu tidak valid!", global_position + Vector2(0, -20), Color(0.95, 0.35, 0.35))
+		unlock_failed.emit(actor, "invalid_scene")
+		return
 
-	# Transition to target dungeon scene
-	if target_scene_path != "" and ResourceLoader.exists(target_scene_path):
-		door_entered.emit(actor, target_scene_path)
-		print("[DungeonDoor] %s transition to: %s (spawn: %s)" % [name, target_scene_path, target_spawn_id])
-		if scene_mgr and scene_mgr.has_method("change_scene_with_spawn"):
-			scene_mgr.change_scene_with_spawn(target_scene_path, target_spawn_id, true)
-	else:
-		push_warning("[DungeonDoor] Cannot transition: target scene path invalid '%s'" % target_scene_path)
+	# 3. Initiate transactional transition: only consume key & unlock once SceneManager commits
+	_is_transition_pending = true
+	var door_ref: DungeonDoor = self
+
+	var on_committed := func() -> void:
+		if not is_instance_valid(door_ref):
+			return
+		door_ref._is_transition_pending = false
+		if door_ref.is_locked:
+			if door_ref.consumes_key and inv and is_instance_valid(inv):
+				inv.remove_item(door_ref.required_key_id, 1)
+			door_ref.is_locked = false
+			door_ref._update_prompt_text()
+			door_ref.unlocked.emit(actor)
+			if event_bus and is_instance_valid(event_bus) and event_bus.has_signal("show_floating_text"):
+				var unlock_msg := "Pintu berhasil dibuka dengan %s!" % door_ref.required_key_name
+				event_bus.show_floating_text.emit(unlock_msg, door_ref.global_position + Vector2(0, -20), Color(0.3, 0.9, 0.4))
+		door_ref.door_entered.emit(actor, door_ref.target_scene_path)
+		print("[DungeonDoor] %s transitioned to: %s (spawn: %s)" % [door_ref.name, door_ref.target_scene_path, door_ref.target_spawn_id])
+
+	var on_failed := func(reason: String) -> void:
+		if not is_instance_valid(door_ref):
+			return
+		door_ref._is_transition_pending = false
+		if event_bus and is_instance_valid(event_bus) and event_bus.has_signal("show_floating_text"):
+			event_bus.show_floating_text.emit("Gagal memasuki %s." % door_ref.door_label, door_ref.global_position + Vector2(0, -20), Color(0.95, 0.35, 0.35))
+		door_ref.unlock_failed.emit(actor, reason)
+
+	var accepted: bool = scene_mgr.change_scene_with_spawn(
+		target_scene_path,
+		target_spawn_id,
+		transition_with_fade,
+		transition_duration,
+		on_committed,
+		on_failed
+	)
+	if not accepted:
+		_is_transition_pending = false

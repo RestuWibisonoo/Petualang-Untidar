@@ -2,8 +2,10 @@ class_name DialogueData
 extends Resource
 
 ## DialogueData.gd
-## Configurable dialogue script resource for NPCs and narrative events.
-## Supports sequential dialogue lines and quest trigger integration.
+## Immutable dialogue script resource for NPCs and narrative events.
+## Kept read-only at runtime; dynamic quest triggers are passed via DialogueUI runtime context.
+## - quest_to_give: Optional quest offered once when dialogue closes (if prerequisites are met).
+## - quest_to_complete: Optional active quest finalized when dialogue closes, only if all objectives are met.
 
 @export var dialogue_id: StringName = &""
 @export var speaker_name: String = "NPC"
@@ -32,3 +34,4 @@ func get_line(index: int) -> String:
 	if index >= 0 and index < lines.size():
 		return lines[index]
 	return ""
+

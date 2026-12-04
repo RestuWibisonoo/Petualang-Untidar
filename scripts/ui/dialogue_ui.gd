@@ -15,6 +15,8 @@ signal closed(dialogue_id: StringName)
 @onready var close_button: Button = %CloseButton
 
 var _current_dialogue: DialogueData = null
+var _runtime_quest_to_give: QuestData = null
+var _runtime_quest_to_complete: QuestData = null
 var _current_line_idx: int = 0
 var _target_player: Player = null
 var _is_open: bool = false
@@ -58,11 +60,18 @@ func advance_dialogue() -> void:
 	_on_next_pressed()
 
 
-func open_dialogue(dialogue: DialogueData, player: Player = null) -> void:
-	if not dialogue or dialogue.get_line_count() == 0:
+func open_dialogue(
+	dialogue: DialogueData,
+	player: Player = null,
+	override_quest_to_give: QuestData = null,
+	override_quest_to_complete: QuestData = null
+) -> void:
+	if _is_open or not dialogue or dialogue.get_line_count() == 0:
 		return
 
 	_current_dialogue = dialogue
+	_runtime_quest_to_give = override_quest_to_give if override_quest_to_give != null else dialogue.quest_to_give
+	_runtime_quest_to_complete = override_quest_to_complete if override_quest_to_complete != null else dialogue.quest_to_complete
 	_current_line_idx = 0
 	_is_open = true
 	visible = true
@@ -121,23 +130,33 @@ func close_dialogue() -> void:
 		return
 
 	var diag_id := _current_dialogue.dialogue_id if _current_dialogue else &""
-	var quest_to_give := _current_dialogue.quest_to_give if _current_dialogue else null
+	var quest_to_give := _runtime_quest_to_give
+	var quest_to_complete := _runtime_quest_to_complete
 
 	_is_open = false
 	visible = false
+	_current_dialogue = null
+	_runtime_quest_to_give = null
+	_runtime_quest_to_complete = null
 
 	# Safely unlock player input
-	if _target_player:
+	if _target_player and is_instance_valid(_target_player):
 		_target_player.is_input_locked = false
 
 	var gm := get_node_or_null("/root/GameManager")
 	if gm and gm.has_method("change_state"):
 		gm.change_state(2) # GameState.PLAYING
 
-	# Quest offer trigger upon dialogue completion
-	if quest_to_give:
-		var qm := QuestManager.get_default()
-		if qm and qm.can_accept_quest(quest_to_give.quest_id):
+	var qm := QuestManager.get_default()
+	if qm:
+		# Quest completion trigger (only if active and all objectives are genuinely met)
+		if quest_to_complete and qm.is_quest_active(quest_to_complete.quest_id):
+			var q_state := qm.get_quest_state(quest_to_complete.quest_id)
+			if q_state and q_state.are_all_objectives_completed(quest_to_complete):
+				qm.complete_quest(quest_to_complete.quest_id)
+
+		# Quest offer trigger upon dialogue completion (idempotent via can_accept_quest)
+		if quest_to_give and qm.can_accept_quest(quest_to_give.quest_id):
 			qm.accept_quest(quest_to_give.quest_id)
 
 	var event_bus := get_node_or_null("/root/EventBus")
@@ -145,7 +164,6 @@ func close_dialogue() -> void:
 		event_bus.dialogue_ended.emit()
 
 	closed.emit(diag_id)
-	_current_dialogue = null
 	_target_player = null
 
 

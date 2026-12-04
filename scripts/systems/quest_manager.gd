@@ -10,12 +10,13 @@ signal quest_objective_updated(quest_id: StringName, objective_id: StringName, c
 signal quest_completed(quest_id: StringName)
 signal quest_reward_claimed(quest_id: StringName, exp_reward: int, reward_items: Array)
 
+const MAX_PROCESSED_ENEMY_CACHE: int = 256
+
 var _registered_quests: Dictionary = {} # StringName (quest_id) -> QuestData
 var _quest_states: Dictionary = {}       # StringName (quest_id) -> QuestRuntimeState
 
-# Bounded event deduplication cache: instance_id / event_key -> timestamp
+# Bounded event deduplication cache: enemy_instance_id (int) -> bool
 var _processed_enemy_instances: Dictionary = {}
-var _processed_defeat_events: Dictionary = {}
 
 var player: Player = null
 
@@ -49,13 +50,11 @@ func _connect_event_bus() -> void:
 	if not event_bus:
 		return
 
+	# Canonical enemy defeat event: enemy_defeated_at carries stable enemy_instance_id.
+	# Legacy enemy_defeated is intentionally NOT connected here to prevent double-counting.
 	if event_bus.has_signal("enemy_defeated_at"):
 		if not event_bus.enemy_defeated_at.is_connected(_on_event_bus_enemy_defeated_at):
 			event_bus.enemy_defeated_at.connect(_on_event_bus_enemy_defeated_at)
-
-	if event_bus.has_signal("enemy_defeated"):
-		if not event_bus.enemy_defeated.is_connected(_on_event_bus_enemy_defeated):
-			event_bus.enemy_defeated.connect(_on_event_bus_enemy_defeated)
 
 	if event_bus.has_signal("item_collected"):
 		if not event_bus.item_collected.is_connected(_on_event_bus_item_collected):
@@ -72,13 +71,18 @@ func _get_event_bus() -> Node:
 	return null
 
 
-## Registers a QuestData definition with the manager.
-func register_quest(quest: QuestData) -> void:
-	if not quest or quest.quest_id == &"":
-		return
+## Registers a valid QuestData definition with the manager.
+## Rejects null or invalid quests (including quests with duplicate objective IDs).
+func register_quest(quest: QuestData) -> bool:
+	if not quest or not quest.is_valid():
+		push_warning("[QuestManager] Rejected invalid quest registration.")
+		return false
 	_registered_quests[quest.quest_id] = quest
 	if not _quest_states.has(quest.quest_id):
-		_quest_states[quest.quest_id] = QuestRuntimeState.new(quest.quest_id)
+		var new_state := QuestRuntimeState.new(quest.quest_id)
+		new_state.initialize_from_quest(quest)
+		_quest_states[quest.quest_id] = new_state
+	return true
 
 
 ## Checks if a quest exists and its prerequisites are satisfied.
@@ -217,48 +221,36 @@ func claim_reward(
 	if not target_stats:
 		target_stats = CharacterStats.get_default()
 
-	# 1. Validate inventory space for all item rewards concurrently
-	if target_inv and not quest.reward_items.is_empty():
-		var existing_stack_space: Dictionary = {}
-		for slot in target_inv._slots:
-			if not slot.is_empty() and slot.item_data.is_stackable:
-				var i_id: StringName = slot.item_data.item_id
-				var space: int = maxi(0, slot.item_data.max_stack - slot.quantity)
-				existing_stack_space[i_id] = int(existing_stack_space.get(i_id, 0)) + space
+	var has_item_rewards: bool = not quest.reward_items.is_empty()
+	var has_exp_reward: bool = quest.reward_exp > 0
 
-		var needed_empty_slots: int = 0
-		for entry in quest.reward_items:
-			var item: ItemData = entry.get("item", null) as ItemData
-			var qty: int = int(entry.get("quantity", 1))
-			if not item or qty <= 0:
-				continue
-			var remaining_qty: int = qty
-			if item.is_stackable:
-				var available_in_stacks: int = int(existing_stack_space.get(item.item_id, 0))
-				var used_stack: int = mini(remaining_qty, available_in_stacks)
-				remaining_qty -= used_stack
-				existing_stack_space[item.item_id] = available_in_stacks - used_stack
-
-			if remaining_qty > 0:
-				var max_s: int = maxi(1, item.max_stack)
-				needed_empty_slots += ceili(float(remaining_qty) / float(max_s))
-
-		if target_inv.get_free_slot_count() < needed_empty_slots:
+	# 1. Pre-flight dependency & validation checks (strictly atomic)
+	if has_item_rewards:
+		if not target_inv:
+			push_warning("[QuestManager] Cannot claim reward for '%s': InventoryManager is unavailable." % quest_id)
+			return false
+		if not target_inv.can_add_items_batch(quest.reward_items):
 			var event_bus := _get_event_bus()
 			if event_bus and event_bus.has_signal("show_floating_text"):
-				event_bus.show_floating_text.emit("Inventaris Penuh! Hadiah belum dapat diambil.", Vector2(320, 100), Color(1.0, 0.3, 0.3))
+				event_bus.show_floating_text.emit("Inventaris Penuh atau hadiah tidak valid! Hadiah belum dapat diambil.", Vector2(320, 100), Color(1.0, 0.3, 0.3))
 			return false # Atomic rejection: leaves quest in COMPLETED, reward pending
 
-	# 2. Distribute items
-	if target_inv and not quest.reward_items.is_empty():
-		for entry in quest.reward_items:
-			var item: ItemData = entry.get("item", null) as ItemData
-			var qty: int = int(entry.get("quantity", 1))
-			if item and qty > 0:
-				target_inv.add_item(item, qty)
+	if has_exp_reward and not target_stats:
+		push_warning("[QuestManager] Cannot claim EXP reward for '%s': CharacterStats is unavailable." % quest_id)
+		return false
 
-	# 3. Distribute experience
-	if target_stats and quest.reward_exp > 0:
+	# 2. Transactional item distribution with full rollback on failure
+	if has_item_rewards:
+		var added_all: bool = target_inv.add_items_atomic(quest.reward_items)
+		if not added_all:
+			push_warning("[QuestManager] Atomic item reward batch failed for '%s'; transaction rolled back." % quest_id)
+			var event_bus := _get_event_bus()
+			if event_bus and event_bus.has_signal("show_floating_text"):
+				event_bus.show_floating_text.emit("Gagal menerima hadiah item! Transaksi dibatalkan.", Vector2(320, 100), Color(1.0, 0.3, 0.3))
+			return false
+
+	# 3. Distribute experience only after all item rewards succeeded
+	if has_exp_reward and target_stats:
 		target_stats.add_experience(quest.reward_exp)
 
 	# 4. Finalize state
@@ -360,27 +352,13 @@ func _on_event_bus_enemy_defeated_at(
 	_loot_table: LootTable,
 	enemy_instance_id: int
 ) -> void:
-	# Idempotency check: duplicate instance defeat is ignored
+	# Idempotency check: duplicate instance defeat is ignored using stable instance ID
 	if enemy_instance_id != 0:
 		if _processed_enemy_instances.has(enemy_instance_id):
 			return
-		_clean_cache_if_needed(_processed_enemy_instances)
-		_processed_enemy_instances[enemy_instance_id] = Time.get_ticks_msec()
+		_clean_cache_if_needed(_processed_enemy_instances, MAX_PROCESSED_ENEMY_CACHE)
+		_processed_enemy_instances[enemy_instance_id] = true
 
-	update_objective_progress(QuestObjectiveData.ObjectiveType.KILL_ENEMY, enemy_id, 1)
-
-
-func _on_event_bus_enemy_defeated(enemy_id: StringName) -> void:
-	# Fallback if enemy_defeated_at was not emitted
-	# Check if this defeat was already handled via instance_id in this frame
-	var now := Time.get_ticks_msec()
-	var key := StringName("%s_%d" % [enemy_id, now])
-	if _processed_defeat_events.has(key):
-		return
-	_clean_cache_if_needed(_processed_defeat_events)
-	_processed_defeat_events[key] = now
-
-	# Only update if no instances were handled in the last 10ms for this enemy
 	update_objective_progress(QuestObjectiveData.ObjectiveType.KILL_ENEMY, enemy_id, 1)
 
 
@@ -392,11 +370,11 @@ func _on_event_bus_npc_interacted(npc_id: StringName) -> void:
 	update_objective_progress(QuestObjectiveData.ObjectiveType.TALK_TO_NPC, npc_id, 1)
 
 
-func _clean_cache_if_needed(cache: Dictionary, max_size: int = 150) -> void:
-	if cache.size() > max_size:
-		# Prune oldest half of entries
+func _clean_cache_if_needed(cache: Dictionary, max_size: int = MAX_PROCESSED_ENEMY_CACHE) -> void:
+	if cache.size() >= max_size:
+		# Deterministically prune oldest half of entries (Godot Dictionary preserves insertion order)
 		var keys := cache.keys()
-		var to_remove := keys.size() / 2
+		var to_remove := maxi(1, keys.size() / 2)
 		for i in range(to_remove):
 			cache.erase(keys[i])
 

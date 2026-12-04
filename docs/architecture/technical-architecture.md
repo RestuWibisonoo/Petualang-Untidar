@@ -351,7 +351,7 @@ Resource
   * Data statis disimpan dalam format `.tres` (`resources/quests/`).
   * `QuestObjectiveData` mendukung 3 tipe objektif utama: `KILL_ENEMY`, `COLLECT_ITEM`, `TALK_TO_NPC`.
   * Menampung `quest_id`, `title`, `description`, `quest_giver_id`, `prerequisite_quest_ids`, `reward_exp`, dan `reward_items`.
-  * Memiliki fungsi validasi invarian `is_valid()`.
+  * Validasi invarian `QuestData.is_valid()` memeriksa kelengkapan ID/judul, validitas tiap objektif, serta menolak duplikasi `objective_id` di dalam satu quest.
 * **Decoupled Runtime Progress (`QuestRuntimeState`):**
   * Status quest: `NOT_STARTED = 0`, `ACTIVE = 1`, `COMPLETED = 2`, `REWARD_CLAIMED = 3`.
   * Progres tiap objektif dicatat dalam dictionary `objective_progress[objective_id]` yang terisolasi dari file resource `.tres` asli untuk mencegah pencemaran data statis.
@@ -359,52 +359,58 @@ Resource
   * Mendukung serialisasi `to_dict()` dan rekonstruksi `from_dict()` untuk save/load.
 
 ### 7.2 Quest Management & Event-Driven Progress (`QuestManager`)
-* **Scoped Singleton:** Tersedia secara global melalui `QuestManager.get_instance()` dan instans lokal pada scene tree.
-* **Event Idempotency & Deduplication Cache:**
-  * Mendengarkan event global `enemy_defeated_at(enemy_id, position, exp_reward, loot_table, instance_id)`, `item_collected(item_id, quantity)`, dan `npc_interacted(npc_id)`.
-  * Cache `_processed_enemy_instances` dengan batas ukuran bounded mencegah duplikasi penghitungan kill dari instance musuh yang sama.
+* **Scoped Singleton:** Tersedia secara global melalui `QuestManager.get_instance()` dan instans lokal pada scene tree. `register_quest()` menolak `QuestData` yang gagal `is_valid()`.
+* **Canonical Event Subscription & Bounded Deduplication:**
+  * Mendengarkan satu event kematian musuh kanonis `EventBus.enemy_defeated_at(enemy_id, position, exp_reward, loot_table, enemy_instance_id)` (sinyal legacy `enemy_defeated` tidak disubscribe oleh `QuestManager` agar kematian 1 `BaseEnemy` tidak pernah dihitung ganda), bersama `item_collected(item_id, quantity)` dan `npc_interacted(npc_id)`.
+  * Cache `_processed_enemy_instances` dengan batas deterministik (`MAX_PROCESSED_ENEMY_CACHE = 256`) mencegah duplikasi penghitungan kill dari instance musuh yang sama tanpa memory leak.
   * Satu event dapat memajukan beberapa quest aktif yang memiliki target objektif yang sama secara simultan.
-* **Atomic Reward Claiming:**
-  * Sebelum reward didistribusikan, `QuestManager` melakukan evaluasi kapasitas inventaris secara komprehensif terhadap seluruh item hadiah (memperhitungkan penumpukan stack yang ada dan pembukaan slot kosong baru).
-  * Jika kapasitas tas tidak mencukupi, operasi klaim ditolak secara atomik (status tetap `COMPLETED`), memancarkan notifikasi peringatan dan mencegah hilangnya item.
-  * Jika ruang mencukupi, seluruh item dan EXP diberikan seketika, dan status bertransisi menjadi `REWARD_CLAIMED` (anti double-claim).
+* **Atomic Reward Claiming (`InventoryManager.add_items_atomic`):**
+  * Jika quest memiliki `reward_items`, `InventoryManager` wajib tersedia (null -> ditolak aman tanpa memberikan EXP atau mengubah status). Jika memiliki `reward_exp > 0`, `CharacterStats` juga wajib tersedia.
+  * Validasi menyeluruh seluruh item (`item_id`, `quantity`, `max_stack`, konsistensi `is_stackable`) dan kapasitas slot simultan dilakukan melalui `InventoryManager.can_add_items_batch()`.
+  * Distribusi item dijalankan via `InventoryManager.add_items_atomic()` yang memeriksa nilai balik setiap `add_item()`, melakukan rollback penuh seluruh slot bila ada item yang gagal, dan menahan sinyal `item_collected` hingga seluruh batch sukses.
+  * EXP dan transisi status ke `REWARD_CLAIMED` hanya dieksekusi setelah seluruh item berhasil dimasukkan.
 
 ### 7.3 NPC & Dialogue Architecture (`DialogueData`, `DialogueUI`, `NPC`)
-* **Dialogue Resource (`DialogueData`):** Menyimpan `speaker_name`, array dialog beruntun `lines`, serta trigger `quest_to_give` dan `quest_to_complete`.
+* **Immutable Dialogue Resource (`DialogueData`):** Menyimpan `speaker_name`, array dialog beruntun `lines`, serta trigger opsional `quest_to_give` dan `quest_to_complete`. Resource `.tres` tidak pernah dimutasi saat runtime.
 * **NPC Entity (`scenes/entities/npc.tscn`):**
   * Memiliki `Interactable` (Layer 8: 128) dengan radius deteksi 24 px.
-  * Menangani pemilihan dialog secara stateful sesuai status quest pemain (default, active, completed).
+  * Memilih dialog stateful sesuai status quest (`default_dialogue`, `active_quest_dialogue`, `completed_quest_dialogue`) dan melewatkan `quest_to_give`/`quest_to_complete` sebagai parameter konteks runtime ke `DialogueUI.open_dialogue(...)` tanpa menulis ulang property `DialogueData`.
   * Memancarkan `EventBus.npc_interacted(npc_id)` saat berbicara dengan pemain.
 * **Dialogue UI (`DialogueUI`):**
   * CanvasLayer 25 di atas gameplay world.
   * Menampilkan nama pembicara, teks kalimat baris per baris, dan tombol navigasi 'Lanjut [E]' / 'Selesai'.
-  * Mengunci kendali pemain (`player.is_input_locked = true`) dan mengalihkan game state ke `GameState.DIALOGUE` selama percakapan berlangsung.
-  * Membuka kembali kendali pemain dan memberikan quest secara otomatis saat dialog selesai.
+  * Mengunci kendali pemain (`player.is_input_locked = true`) dan mengalihkan game state ke `GameState.DIALOGUE` selama percakapan berlangsung, lalu memulihkan input saat dialog ditutup.
+  * Saat dialog ditutup: menjalankan `quest_to_complete` hanya jika quest sedang `ACTIVE` dan seluruh objektifnya benar-benar terpenuhi, serta menjalankan `quest_to_give` secara idempoten melalui `QuestManager.can_accept_quest()`.
 
-### 7.4 Dungeon Door & Key Mechanics (`DungeonDoor`)
+### 7.4 Transactional Dungeon Door & Scene Transition (`DungeonDoor`, `SceneManager`)
 * **Dungeon Key Resource (`resources/items/dungeon_key.tres`):** Item bertipe `QUEST` dengan rarity `RARE`.
+* **Validated & Transactional `SceneManager`:**
+  * `validate_scene_path(scene_path)` memuat resource aktual dan memverifikasi bahwa target benar-benar `PackedScene` yang dapat diinstansiasi (`can_instantiate()`).
+  * `change_scene_with_spawn(...) -> bool` menerima callback `on_committed` dan `on_failed`, memeriksa kode `Error` dari `get_tree().change_scene_to_packed()`, memulihkan `target_spawn_point_id` serta `_is_transitioning` bila terjadi error, dan memancarkan `transition_succeeded` / `transition_failed`.
 * **Dungeon Door (`scenes/objects/dungeon_door.tscn`):**
-  * Terintegrasi dengan `InteractionComponent` dan `InventoryManager`.
-  * Pintu terkunci secara default. Jika pemain berinteraksi tanpa kunci, pintu memberikan floating text peringatan dan tidak berpindah scene.
-  * Jika pemain memiliki kunci, pintu terbuka, mengonsumsi 1 kunci (jika `consumes_key = true`), dan memicu transisi scene aman melalui `SceneManager.change_scene_with_spawn()` menuju `scenes/dungeon/dungeon_room.tscn`.
-  * Proteksi transisi mencegah pemanggilan ganda selama perpindahan scene sedang berlangsung.
+  * Terintegrasi dengan `InteractionComponent`, `InventoryManager`, dan `SceneManager`.
+  * Validasi kepemilikan kunci dan `PackedScene` dilakukan sebelum transisi; konsumsi kunci (`remove_item`) dan perubahan `is_locked = false` hanya dieksekusi di dalam callback `on_committed` setelah perpindahan scene dikonfirmasi berhasil.
+  * Guard `_is_transition_pending` dan `SceneManager.is_transitioning()` mencegah input berulang mengonsumsi kunci berkali-kali.
 
-### 7.5 Two-Phase Boss Encounter (`BossEnemy`)
+### 7.5 Two-Phase Boss Encounter (`BossEnemy`, `BossAttackState`)
 * **Spesifikasi Boss (`scenes/enemy/boss_enemy.tscn`):**
   * Mewarisi `BaseEnemy`, `enemy_id = &"boss_gorgon"`, 200 HP, 20 Base ATK, 4 DEF, 500 EXP.
   * Drop table khusus `boss_gorgon_loot.tres` (100% Iron Sword, 2-3x Health Potion, 3-5x Slime Jelly).
-* **Two-Phase Enrage Transition:**
+* **Two-Phase Enrage Transition & Distinct Attack Pattern:**
   * Terpicu otomatis satu kali ketika HP turun $\le 50\%$ (HP $\le 100$).
-  * Fase 2 (Enrage): Kecepatan gerak meningkat menjadi 75.0 px/s, damage serang meningkat menjadi 30, dan cooldown serang berkurang menjadi 0.7s.
-  * Efek visual aura merah (`phase_2_modulate = Color(1.3, 0.45, 0.45, 1.0)`) via Tween.
-  * Memancarkan sinyal `enraged` dan `phase_changed(2)`.
+  * **Fase 1 (`AttackPattern.SINGLE_STRIKE`):** Kecepatan 50.0 px/s, damage 20, cooldown 1.2s, serangan melee arah tunggal standar melalui `EnemyAttackState`.
+  * **Fase 2 (`AttackPattern.ENRAGE_LUNGE_SLAM` via `BossAttackState`):** Kecepatan gerak meningkat menjadi 75.0 px/s, base damage 30, cooldown 0.7s, aura merah (`phase_2_modulate`), dan pola serang 2 tahap:
+    1. *Forward Dash-Lunge Strike* (kecepatan 190 px/s melalui `VelocityComponent` + `move_and_slide()`, bebas wall-clipping, damage 30).
+    2. *360° Radial Enrage Slam* (hitbox terpusat dengan radius diperluas ke 28 px, damage 35, knockback 200, lalu seluruh properti hitbox dipulihkan bersih saat recovery atau `exit()`).
+  * Memancarkan sinyal `enraged`, `phase_changed(2)`, `attack_pattern_started(pattern)`, dan `slam_shockwave_triggered(origin, radius)`.
   * Mempertahankan 100% kompatibilitas dengan siklus kematian `BaseEnemy._on_died()`, memancarkan sinyal kekalahan tunggal tanpa reward ganda.
 
 ### 7.6 Quest UI Architecture (`QuestUI`)
 * **CanvasLayer 24:**
   * Toggle via keyboard shortcut 'Q' (`quest_log`) atau tombol touchscreen `%QuestButton`.
   * Sistem tab terpisah: Quest Aktif vs Quest Selesai.
-  * Tampilan rincian quest: judul, pemberi tugas, narasi deskripsi, checklist objektif status dinamis (`[✓]` hijau atau `[ ]` putih), dan preview hadiah.
+  * Tersinkronisasi langsung dengan sinyal `EventBus.quest_accepted`, `quest_progress_updated`, `quest_completed`, dan `quest_reward_claimed`.
+  * Tampilan rincian quest: judul, pemberi tugas, narasi deskripsi, checklist objektif status dinamis (`[✓]` hijau atau `[ ]` putih), dan preview hadiah berbasis akses aman Dictionary `get()`.
   * Tombol interaktif "Klaim Hadiah" yang otomatis aktif ketika quest berstatus `COMPLETED`.
   * Toast notification bar di bagian atas layar untuk pembaruan quest baru, quest selesai, dan klaim hadiah.
 

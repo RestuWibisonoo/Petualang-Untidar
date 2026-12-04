@@ -27,7 +27,12 @@ func is_valid() -> bool:
 		return false
 	if objectives.is_empty():
 		return false
+	var seen_objective_ids: Dictionary = {}
 	for obj in objectives:
 		if obj == null or not obj.is_valid():
 			return false
+		if seen_objective_ids.has(obj.objective_id):
+			return false
+		seen_objective_ids[obj.objective_id] = true
 	return true
+

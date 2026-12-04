@@ -21,6 +21,10 @@ Seluruh dokumentasi teknis, audit, dan perencanaan proyek tersedia di direktori 
 - **[Phase 1 Implementation Report](docs/reports/2026-11-06-phase-1-project-foundation.md)**: Laporan implementasi fondasi engine, input, autoload, dan core components.
 - **[Phase 2 Implementation Report](docs/reports/2026-11-06-phase-2-character-foundation.md)**: Laporan implementasi karakter utama, modular visuals, FSM, dan kontrol sentuh.
 - **[Phase 3 Implementation Report](docs/reports/2026-11-06-phase-3-world-exploration.md)**: Laporan implementasi TileMapLayer, Y-Sort depth sorting, interaksi objek, dan transisi antar-level.
+- **[Phase 4 Implementation Report](docs/reports/2026-11-06-phase-4-combat-system.md)**: Laporan implementasi sistem combat real-time, combo, knockback, dan AI musuh.
+- **[Phase 5 Implementation Report](docs/reports/2026-11-07-phase-5-loot-and-progression.md)**: Laporan implementasi inventory, equipment, loot table, EXP, dan stat progression.
+- **[Phase 6 Implementation Report](docs/reports/2026-11-08-phase-6-quest-and-dungeon-system.md)**: Laporan implementasi awal sistem quest, NPC dialogue, dungeon key, dan boss.
+- **[Phase 6 Post-Review Fixes Report](docs/reports/2026-12-04-phase-6-review-fixes.md)**: Laporan perbaikan temuan audit Phase 6 (single kill event, atomic rewards, transactional dungeon door, immutable dialogue, dan Boss Phase 2 Lunge-Slam).
 
 ## Lisensi & Hak Cipta
 Hak Cipta (c) 2026 Tim Pengembang Petualang Untidar.

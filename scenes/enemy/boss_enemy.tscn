@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://scripts/states/state_machine.gd" id="7_fsm"]
 [ext_resource type="Script" path="res://scripts/enemy/states/enemy_idle_state.gd" id="8_idle"]
 [ext_resource type="Script" path="res://scripts/enemy/states/enemy_chase_state.gd" id="9_chase"]
-[ext_resource type="Script" path="res://scripts/enemy/states/enemy_attack_state.gd" id="10_attack"]
+[ext_resource type="Script" path="res://scripts/enemy/states/boss_attack_state.gd" id="10_attack"]
 [ext_resource type="Script" path="res://scripts/enemy/states/enemy_hurt_state.gd" id="11_hurt"]
 [ext_resource type="Resource" path="res://resources/enemies/boss_gorgon_loot.tres" id="12_loot"]
 
@@ -98,3 +98,4 @@ script = ExtResource("10_attack")
 
 [node name="Hurt" type="Node" parent="StateMachine"]
 script = ExtResource("11_hurt")
+

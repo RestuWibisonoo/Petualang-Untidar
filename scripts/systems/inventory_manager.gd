@@ -13,6 +13,7 @@ signal slot_updated(slot_index: int)
 @export var slot_capacity: int = 20
 
 var _slots: Array[InventorySlot] = []
+var _suppress_batch_events: bool = false
 
 static var instance: InventoryManager = null
 
@@ -93,6 +94,121 @@ func validate_item_state(item_data: ItemData, quantity: int) -> bool:
 	return true
 
 
+## Validates an item entry for batch/reward operations (allows quantity > max_stack for stackable items).
+func validate_batch_item_entry(item_data: ItemData, quantity: int) -> bool:
+	if item_data == null or quantity <= 0:
+		return false
+	if item_data.item_id == &"" or String(item_data.item_id) == "":
+		return false
+	if item_data.max_stack <= 0:
+		return false
+	if not item_data.is_stackable and item_data.max_stack != 1:
+		return false
+	return true
+
+
+## Checks whether an entire batch of item entries ([ { "item": ItemData, "quantity": int } ])
+## is valid and fits concurrently in the inventory without partial overflow.
+func can_add_items_batch(entries: Array[Dictionary]) -> bool:
+	if entries.is_empty():
+		return true
+
+	var existing_stack_space: Dictionary = {}
+	for slot in _slots:
+		if not slot.is_empty() and slot.item_data.is_stackable:
+			var i_id: StringName = slot.item_data.item_id
+			var space: int = maxi(0, slot.item_data.max_stack - slot.quantity)
+			existing_stack_space[i_id] = int(existing_stack_space.get(i_id, 0)) + space
+
+	var needed_empty_slots: int = 0
+	for entry in entries:
+		if not (entry is Dictionary):
+			return false
+		var item: ItemData = entry.get("item", null) as ItemData
+		var qty_val: Variant = entry.get("quantity", 0)
+		if not (qty_val is int):
+			return false
+		var qty: int = int(qty_val)
+		if not validate_batch_item_entry(item, qty):
+			return false
+
+		var remaining_qty: int = qty
+		if item.is_stackable:
+			var available_in_stacks: int = int(existing_stack_space.get(item.item_id, 0))
+			var used_stack: int = mini(remaining_qty, available_in_stacks)
+			remaining_qty -= used_stack
+			existing_stack_space[item.item_id] = available_in_stacks - used_stack
+
+		while remaining_qty > 0:
+			needed_empty_slots += 1
+			var slot_cap: int = item.max_stack if item.is_stackable else 1
+			var placed: int = mini(remaining_qty, slot_cap)
+			remaining_qty -= placed
+			if item.is_stackable and placed < slot_cap:
+				existing_stack_space[item.item_id] = int(existing_stack_space.get(item.item_id, 0)) + (slot_cap - placed)
+
+	return get_free_slot_count() >= needed_empty_slots
+
+
+## Atomically adds a batch of item entries. Validates all items and concurrent slot capacity first,
+## checks the return value of each add_item() call, and rolls back all slot changes if any entry fails.
+func add_items_atomic(entries: Array[Dictionary]) -> bool:
+	if entries.is_empty():
+		return true
+	if not can_add_items_batch(entries):
+		return false
+
+	# Capture full slot state snapshot for guaranteed rollback
+	var backup_slots: Array[Dictionary] = []
+	backup_slots.resize(_slots.size())
+	for i in range(_slots.size()):
+		backup_slots[i] = {
+			"item_data": _slots[i].item_data,
+			"quantity": _slots[i].quantity
+		}
+
+	_suppress_batch_events = true
+	var added_records: Array[Dictionary] = []
+
+	for entry in entries:
+		var item: ItemData = entry.get("item", null) as ItemData
+		var qty: int = int(entry.get("quantity", 0))
+		var added: int = add_item(item, qty)
+		if added != qty:
+			# Rollback all modified slots to pre-transaction snapshot
+			_suppress_batch_events = false
+			for i in range(_slots.size()):
+				var snap: Dictionary = backup_slots[i]
+				var snap_item: ItemData = snap["item_data"] as ItemData
+				var snap_qty: int = int(snap["quantity"])
+				var slot := _slots[i]
+				if slot.item_data != snap_item or slot.quantity != snap_qty:
+					if snap_item == null or snap_qty <= 0:
+						slot.clear()
+					else:
+						slot.item_data = snap_item
+						slot.quantity = snap_qty
+					slot_updated.emit(i)
+			inventory_changed.emit()
+			var event_bus := _get_event_bus()
+			if event_bus and event_bus.has_signal("inventory_updated"):
+				event_bus.inventory_updated.emit()
+			return false
+		added_records.append({"item_id": item.item_id, "quantity": added})
+
+	_suppress_batch_events = false
+	inventory_changed.emit()
+	var event_bus := _get_event_bus()
+	if event_bus:
+		if event_bus.has_signal("inventory_updated"):
+			event_bus.inventory_updated.emit()
+		if event_bus.has_signal("item_collected"):
+			for rec in added_records:
+				event_bus.item_collected.emit(rec["item_id"], rec["quantity"])
+
+	return true
+
+
 func is_full() -> bool:
 	return get_free_slot_count() == 0
 
@@ -133,6 +249,8 @@ func add_item(item_data: ItemData, quantity: int = 1) -> int:
 		return 0
 	if item_data.item_id == &"" or item_data.item_id == "" or item_data.max_stack <= 0:
 		return 0
+	if not item_data.is_stackable and item_data.max_stack != 1:
+		return 0
 
 	var remaining := quantity
 	var added_total := 0
@@ -168,7 +286,7 @@ func add_item(item_data: ItemData, quantity: int = 1) -> int:
 				if remaining <= 0:
 					break
 
-	if added_total > 0:
+	if added_total > 0 and not _suppress_batch_events:
 		inventory_changed.emit()
 		var event_bus := _get_event_bus()
 		if event_bus and event_bus.has_signal("inventory_updated"):

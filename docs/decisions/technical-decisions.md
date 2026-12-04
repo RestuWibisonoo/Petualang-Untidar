@@ -356,48 +356,49 @@
 
 ---
 
-### ADR-023: Decoupled Runtime Quest State, Event Idempotency & Multi-Slot Atomic Reward Claims
+### ADR-023: Decoupled Runtime Quest State, Canonical Kill Event & Transactional Atomic Reward Claims
 
-* **Konteks:** Sistem quest membutuhkan penyimpanan progres yang dinamis (jumlah musuh dibunuh, item dikumpulkan, NPC diajak bicara) tanpa mengubah atau mencemari Custom Resource `QuestData` (.tres) statis pada disk, serta harus tahan terhadap lonjakan event duplikat dan kegagalan parsial saat inventaris pemain penuh.
+* **Status:** Accepted & Hardened (2026-12-04)
+* **Konteks:** Sistem quest membutuhkan penyimpanan progres dinamis tanpa mencemari `QuestData` (`.tres`) statis, harus tahan terhadap penghitungan kill ganda saat `BaseEnemy` memancarkan sinyal baru dan sinyal legacy secara bersamaan, menolak duplikasi `objective_id`, serta menjamin klaim hadiah tidak pernah kehilangan item atau memberikan EXP parsial ketika `InventoryManager` tidak tersedia atau `add_item()` gagal di tengah batch.
 * **Keputusan:**
-  1. `QuestData` dan `QuestObjectiveData` murni sebagai data blueprint statis (`.tres`), sedangkan progres runtime dicatat dalam objek terpisah `QuestRuntimeState` (`status`, `objective_progress`).
-  2. `QuestManager` mendengarkan `EventBus` (`enemy_defeated_at`, `item_collected`, `npc_interacted`) dengan cache deduplikasi bounded (`_processed_enemy_instances`) berbasis `instance_id`.
-  3. Klaim hadiah bersifat atomik: dilakukan simulasi penghitungan slot inventaris yang dibutuhkan secara simultan (memperhitungkan penumpukan stack item sejenis yang ada dan pembukaan slot kosong baru). Jika ruang tidak cukup, seluruh klaim ditolak tanpa memberikan EXP maupun item, status quest tetap `COMPLETED`, dan memunculkan notifikasi peringatan.
-* **Alasan Pemilihan:**
-  1. Menjaga integritas file `.tres` agar tidak berubah saat runtime atau corrupt saat export ke Web/Android.
-  2. Mencegah eksploit duplikasi event kill saat beberapa hitbox bertabrakan dalam interval singkat.
-  3. Melindungi pemain dari kehilangan reward quest (item hilang karena tas penuh).
-* **Konsekuensi:** Seluruh pengecekan progres quest harus dilakukan melalui `QuestManager`.
+  1. `QuestData` dan `QuestObjectiveData` murni sebagai blueprint statis; `QuestData.is_valid()` menolak duplikasi `objective_id`, dan `QuestManager.register_quest()` menolak registrasi quest tidak valid.
+  2. `QuestManager` hanya mendengarkan satu sinyal kematian musuh kanonis `EventBus.enemy_defeated_at` (tidak mendengarkan `enemy_defeated` legacy) dengan cache deduplikasi bounded (`MAX_PROCESSED_ENEMY_CACHE = 256`) berbasis `enemy_instance_id`.
+  3. Klaim hadiah bersifat transaksional penuh: `QuestManager.claim_reward()` mewajibkan ketersediaan `InventoryManager` (bila ada item reward) dan `CharacterStats` (bila ada EXP reward), memvalidasi seluruh entri item dan kapasitas simultan melalui `InventoryManager.can_add_items_batch()`, mengeksekusi `InventoryManager.add_items_atomic()` dengan snapshot rollback penuh serta penundaan sinyal `item_collected` hingga batch sukses, dan hanya memberikan EXP serta mengubah status ke `REWARD_CLAIMED` setelah seluruh transaksi item berhasil.
+* **Alternatif yang Dipertimbangkan:**
+  1. Deduplikasi gabungan antara `enemy_defeated_at` dan `enemy_defeated` berbasis timestamp: ditolak karena rapuh terhadap waktu frame dan menyebabkan double-count pada kematian musuh aktual.
+  2. Validasi slot langsung di `QuestManager` tanpa rollback: ditolak karena melanggar enkapsulasi `InventoryManager` dan rentan inkonsistensi bila `add_item()` gagal parsial.
+* **Konsekuensi:** Seluruh pengecekan progres quest dan klaim hadiah wajib melalui `QuestManager` dan `InventoryManager.add_items_atomic()`.
 
 ---
 
-### ADR-024: Stateless Dialogue Data, Layer 25 DialogueUI & Modal Player Input Lock
+### ADR-024: Immutable DialogueData, Runtime Quest Context & Layer 25 DialogueUI Modal Lock
 
-* **Konteks:** Diperlukan sistem interaksi percakapan NPC yang ringan, dapat menampilkan teks naratif multiline, mendukung input keyboard maupun layar sentuh, dan mencegah pemain bergerak atau memicu aksi tempur saat percakapan berlangsung, tanpa membangun dialogue tree yang terlalu kompleks (over-engineering).
+* **Status:** Accepted & Hardened (2026-12-04)
+* **Konteks:** Percakapan NPC membutuhkan tampilan dialog multiline cross-platform (keyboard & touch) yang mengunci input pemain, dapat menawarkan/menyelesaikan quest secara dinamis, namun tidak boleh memutasi Custom Resource `DialogueData` (`.tres`) yang dipakai bersama antar instance.
 * **Keputusan:**
-  1. Menggunakan resource `DialogueData` sederhana (`speaker_name`, `lines: Array[String]`, trigger `quest_to_give` & `quest_to_complete`).
-  2. `DialogueUI` ditempatkan pada CanvasLayer 25 (di atas gameplay HUD).
-  3. Saat dialog dibuka, game state dialihkan ke `GameState.DIALOGUE` dan `player.is_input_locked = true` diaktifkan, memblokir input pergerakan, serang, roll, dan interaksi.
-  4. Saat percakapan selesai, kendali pemain dipulihkan secara instan, dialog otomatis ditutup, dan quest pemicu diterima oleh `QuestManager`.
-* **Alasan Pemilihan:**
-  1. Memberikan fokus cerita yang imersif tanpa membiarkan karakter terdistraksi pergerakan fisik.
-  2. Menyediakan antarmuka yang ramah tombol sentuh dan keyboard ('E'/Space/Enter).
-* **Konsekuensi:** Semua interaksi dengan NPC dialihkan melalui `DialogueUI`.
+  1. `DialogueData` diperlakukan 100% read-only saat runtime.
+  2. `NPC` memilih `DialogueData` sesuai status quest dan melewatkan konteks quest runtime (`override_quest_to_give`, `override_quest_to_complete`) ke `DialogueUI.open_dialogue(...)` tanpa mengubah property resource asli.
+  3. `DialogueUI` (CanvasLayer 25) mengunci `player.is_input_locked = true` dan `GameState.DIALOGUE` selama percakapan, lalu memulihkannya saat dialog ditutup.
+  4. Kontrak `quest_to_complete` diterapkan secara aman & idempoten: saat dialog ditutup, quest hanya diselesaikan bila statusnya `ACTIVE` dan seluruh objektifnya benar-benar telah terpenuhi (`are_all_objectives_completed`).
+* **Alternatif yang Dipertimbangkan:**
+  1. Menulis `quest_to_give` langsung ke `default_dialogue`: ditolak karena mencemari shared resource `.tres` di memori.
+* **Konsekuensi:** Seluruh interaksi NPC melewatkan pemicu quest dinamis melalui parameter runtime `DialogueUI.open_dialogue()`.
 
 ---
 
-### ADR-025: Dungeon Door Key Validation, Inventory Consumption & Two-Phase Boss Encounter
+### ADR-025: Transactional Dungeon Door Scene Switching & Two-Phase Boss Attack Pattern
 
-* **Konteks:** Diperlukan mekanisme penjelajahan dungeon di mana pemain harus memiliki item kunci tertentu (`dungeon_key`) untuk membuka pintu dungeon, serta pertarungan boss yang menantang dengan fase tempur bertingkat.
+* **Status:** Accepted & Hardened (2026-12-04)
+* **Konteks:** Membuka pintu dungeon yang mengonsumsi `dungeon_key` sebelum perpindahan scene terbukti valid berisiko menghilangkan kunci pemain secara permanen bila scene tujuan rusak/non-`PackedScene` atau `change_scene_to_packed()` gagal. Selain itu, pertarungan boss dua fase harus menghadirkan perubahan pola serangan nyata pada Fase 2, bukan sekadar peningkatan statistik.
 * **Keputusan:**
-  1. `DungeonDoor` memeriksa keberadaan `required_key_id` pada `InventoryManager` pemain. Jika tidak ada, interaksi dibatalkan secara aman dan memunculkan floating text peringatan. Jika ada, kunci dikonsumsi dan transisi scene dipicu via `SceneManager.change_scene_with_spawn()`.
-  2. `BossEnemy` mewarisi `BaseEnemy`, memperkenalkan 2 fase tempur:
-     - Fase 1: Kecepatan 50.0 px/s, Damage 20, Cooldown 1.2s.
-     - Fase 2 (Enrage): Terpicu otomatis saat HP $\le 50\%$ (HP $\le 100$). Kecepatan meningkat menjadi 75.0 px/s, Damage meningkat menjadi 30, Cooldown serang berkurang menjadi 0.7s, dengan modulasi visual aura merah.
-     - Siklus kematian memancarkan sinyal `enemy_defeated_at` tunggal tanpa risiko duplikasi drop/EXP.
-* **Alasan Pemilihan:**
-  1. Memberikan gating eksplorasi yang solid melalui reward quest dan inventory progression.
-  2. Menghadirkan dinamika pertempuran boss yang menegangkan dan terikat kuat dengan sistem combat Phase 4 dan sistem loot Phase 5.
-* **Konsekuensi:** Level dungeon harus memiliki pintu keluar (`ExitDoor`) yang terhubung kembali ke overworld.
+  1. `SceneManager` menambahkan `validate_scene_path()` (memuat & memastikan `PackedScene.can_instantiate()`), mengembalikan `bool` pada `change_scene_with_spawn()`, memeriksa kode `Error` dari `change_scene_to_packed()`, memulihkan `target_spawn_point_id` pada kegagalan, serta menyediakan callback `on_committed` / `on_failed` dan sinyal `transition_succeeded` / `transition_failed`.
+  2. `DungeonDoor` hanya mengonsumsi `dungeon_key` dan mengubah `is_locked = false` di dalam callback `on_committed` setelah transisi scene terkonfirmasi berhasil, disertai guard `_is_transition_pending` terhadap spam input.
+  3. `BossEnemy` menggunakan `BossAttackState` (turunan `EnemyAttackState`):
+     - Fase 1 (`SINGLE_STRIKE`): serangan melee tunggal standar (speed 50, damage 20, cooldown 1.2s).
+     - Fase 2 (`ENRAGE_LUNGE_SLAM`, terpicu pada HP $\le 50\%$): speed 75, damage 30, cooldown 0.7s, aura merah, dan pola serang 2 tahap (*Forward Dash-Lunge* 190 px/s melalui `VelocityComponent` + `move_and_slide()` diikuti *360° Radial Enrage Slam* radius 28 px, damage 35, knockback 200) dengan pemulihan hitbox otomatis saat recovery/`exit()`.
+* **Alternatif yang Dipertimbangkan:**
+  1. Mengonsumsi kunci terlebih dahulu lalu melakukan rollback manual setelah fade: ditolak karena rentan terhadap penghapusan node scene lama saat transisi berhasil/gagal.
+  2. Hanya meningkatkan statistik Fase 2 tanpa state serangan khusus: ditolak karena tidak memberikan pengalaman pertarungan Fase 2 yang berbeda.
+* **Konsekuensi:** Setiap pintu dungeon dan transisi berbasis item konsumsi wajib menggunakan mekanisme callback transaksional `SceneManager`.
 
 

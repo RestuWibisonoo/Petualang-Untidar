@@ -73,8 +73,8 @@ func _connect_event_bus() -> void:
 		event_bus.quest_completed.connect(_on_quest_completed)
 	if event_bus.has_signal("quest_reward_claimed") and not event_bus.quest_reward_claimed.is_connected(_on_quest_reward_claimed):
 		event_bus.quest_reward_claimed.connect(_on_quest_reward_claimed)
-	if event_bus.has_signal("quest_objective_updated") and not event_bus.quest_objective_updated.is_connected(_on_objective_updated):
-		event_bus.quest_objective_updated.connect(_on_objective_updated)
+	if event_bus.has_signal("quest_progress_updated") and not event_bus.quest_progress_updated.is_connected(_on_quest_progress_updated):
+		event_bus.quest_progress_updated.connect(_on_quest_progress_updated)
 
 
 func is_open() -> bool:
@@ -220,12 +220,15 @@ func _select_quest(quest_id: StringName) -> void:
 			rewards_container.add_child(exp_lbl)
 
 		for item_rew in q.reward_items:
-			if item_rew and item_rew.item:
-				var item_lbl := Label.new()
-				item_lbl.text = "+ %dx %s" % [item_rew.quantity, item_rew.item.item_name]
-				item_lbl.add_theme_font_size_override("font_size", 9)
-				item_lbl.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0))
-				rewards_container.add_child(item_lbl)
+			if item_rew is Dictionary:
+				var rew_item: ItemData = item_rew.get("item", null) as ItemData
+				var rew_qty: int = int(item_rew.get("quantity", 1))
+				if rew_item:
+					var item_lbl := Label.new()
+					item_lbl.text = "+ %dx %s" % [rew_qty, rew_item.item_name]
+					item_lbl.add_theme_font_size_override("font_size", 9)
+					item_lbl.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0))
+					rewards_container.add_child(item_lbl)
 
 	# Claim button
 	if claim_button:
@@ -323,6 +326,6 @@ func _on_quest_reward_claimed(quest_id: StringName) -> void:
 		_refresh_all()
 
 
-func _on_objective_updated(_quest_id: StringName, _obj_id: StringName, _cur: int, _req: int) -> void:
-	if is_open() and _selected_quest_id == _quest_id:
+func _on_quest_progress_updated(quest_id: StringName, _cur: int, _req: int) -> void:
+	if is_open() and _selected_quest_id == quest_id:
 		_select_quest(_selected_quest_id)

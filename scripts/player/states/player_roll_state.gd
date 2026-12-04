@@ -35,6 +35,10 @@ func enter(_msg: Dictionary = {}) -> void:
 	if player.modular_visuals:
 		player.modular_visuals.play_animation(&"roll", player.get_facing_direction_name())
 
+	var audio_mgr := player.get_node_or_null("/root/AudioManager") if player.is_inside_tree() else null
+	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+		audio_mgr.play_sfx_by_id(&"dodge_roll", 0.08)
+
 
 func physics_update(delta: float) -> void:
 	if not player:

@@ -115,6 +115,9 @@ func physics_update(delta: float) -> void:
 		if not _slash_spawned:
 			_slash_spawned = true
 			_spawn_slash_vfx()
+			var audio_mgr := player.get_node_or_null("/root/AudioManager") if player.is_inside_tree() else null
+			if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+				audio_mgr.play_sfx_by_id(&"sword_swing", 0.08)
 		_combo_window_open = true
 
 	# Phase 3: Recovery

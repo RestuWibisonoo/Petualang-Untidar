@@ -6,6 +6,7 @@ extends Node2D
 ## Manages TileMapLayers, Y-Sort entity containers, spawn points, and feedback.
 
 @export var level_name: String = "Campus Zone"
+@export var bgm_track_id: StringName = &""
 
 @onready var ground_layer: TileMapLayer = get_node_or_null("GroundLayer") as TileMapLayer
 @onready var wall_deco_layer: TileMapLayer = get_node_or_null("WallDecorationLayer") as TileMapLayer
@@ -125,11 +126,19 @@ func _ready() -> void:
 			event_bus.info_panel_requested.connect(_on_info_panel_requested)
 		if event_bus.has_signal("info_panel_closed"):
 			event_bus.info_panel_closed.connect(_on_info_panel_closed)
+		if event_bus.has_signal("damage_dealt"):
+			event_bus.damage_dealt.connect(_on_damage_dealt_vfx)
+		if event_bus.has_signal("player_leveled_up"):
+			event_bus.player_leveled_up.connect(_on_player_leveled_up_vfx)
 
 	var game_manager := get_node_or_null("/root/GameManager")
 	if game_manager and "current_state" in game_manager:
 		if game_manager.current_state == 0: # GameState.BOOT
 			game_manager.change_state(2) # GameState.PLAYING
+
+	var audio_mgr := get_node_or_null("/root/AudioManager")
+	if audio_mgr and audio_mgr.has_method("set_level_bgm"):
+		audio_mgr.set_level_bgm(_resolve_level_bgm_id())
 
 
 func _process(_delta: float) -> void:
@@ -280,3 +289,48 @@ func _on_show_floating_text(text: String, world_pos: Vector2, color: Color) -> v
 	tween.tween_property(label, "position:y", label.position.y - 18.0, 0.8)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.8)
 	tween.tween_callback(label.queue_free)
+
+
+func _resolve_level_bgm_id() -> StringName:
+	if bgm_track_id != &"":
+		return bgm_track_id
+	var key := (level_name + " " + scene_file_path).to_lower()
+	if key.contains("dungeon") or key.contains("labirin"):
+		return &"dungeon_boss"
+	if key.contains("arena") or key.contains("tempur"):
+		return &"combat_arena"
+	return &"campus"
+
+
+func _on_damage_dealt_vfx(target: Node2D, _amount: int, _is_critical: bool) -> void:
+	if not target or not is_instance_valid(target) or not is_inside_tree():
+		return
+	_spawn_4frame_vfx("res://assets/effects/hit_spark.png", target.global_position + Vector2(0, -6), 0.22, Vector2(1.15, 1.15))
+
+
+func _on_player_leveled_up_vfx(_new_level: int, _stat_points: int) -> void:
+	if not player or not is_instance_valid(player) or not is_inside_tree():
+		return
+	_spawn_4frame_vfx("res://assets/effects/level_up_sparkle.png", player.global_position + Vector2(0, -10), 0.55, Vector2(1.5, 1.5))
+
+
+func _spawn_4frame_vfx(tex_path: String, world_pos: Vector2, duration: float, fx_scale: Vector2) -> void:
+	if not ResourceLoader.exists(tex_path):
+		return
+	var tex := load(tex_path) as Texture2D
+	if not tex:
+		return
+	var fx := Sprite2D.new()
+	fx.texture = tex
+	fx.hframes = 4
+	fx.frame = 0
+	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fx.global_position = world_pos
+	fx.scale = fx_scale
+	fx.z_index = 12
+	add_child(fx)
+
+	var tw := fx.create_tween()
+	tw.tween_property(fx, "frame", 3, duration * 0.75)
+	tw.parallel().tween_property(fx, "modulate:a", 0.0, duration)
+	tw.tween_callback(fx.queue_free)

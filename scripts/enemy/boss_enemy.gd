@@ -140,6 +140,9 @@ func trigger_enrage() -> void:
 func _on_slam_shockwave_triggered(origin: Vector2, radius: float) -> void:
 	if not is_inside_tree() or not get_parent():
 		return
+	var audio_mgr := get_node_or_null("/root/AudioManager")
+	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+		audio_mgr.play_sfx_by_id(&"boss_slam", 0.06)
 	var ring := ShockwaveRingVFX.new()
 	ring.target_radius = radius
 	ring.global_position = origin

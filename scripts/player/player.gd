@@ -233,6 +233,9 @@ func use_quickslot_potion() -> bool:
 	if not inventory_manager.remove_item(&"health_potion", 1):
 		return false
 	heal(potion_heal_amount)
+	var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+		audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
 	var event_bus := get_node_or_null("/root/EventBus") if is_inside_tree() else null
 	if event_bus and event_bus.has_signal("show_floating_text"):
 		event_bus.show_floating_text.emit("+%d HP" % potion_heal_amount, global_position + Vector2(0, -18), Color(0.3, 1.0, 0.45))

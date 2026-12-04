@@ -127,6 +127,9 @@ func _on_interacted(actor: Node) -> void:
 	if is_locked:
 		if not inv or not inv.has_item(required_key_id, 1):
 			var msg := "Pintu terkunci! Membutuhkan %s." % required_key_name
+			var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+			if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+				audio_mgr.play_sfx_by_id(&"door_locked")
 			if event_bus and event_bus.has_signal("show_floating_text"):
 				event_bus.show_floating_text.emit(msg, global_position + Vector2(0, -20), Color(0.95, 0.35, 0.35))
 			unlock_failed.emit(actor, "missing_key")
@@ -150,6 +153,7 @@ func _on_interacted(actor: Node) -> void:
 	var door_ref: DungeonDoor = self
 	var source_world: WorldBase = _find_parent_world()
 	var dm: Node = get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var audio_mgr: Node = get_node_or_null("/root/AudioManager") if is_inside_tree() else null
 	var persist_id: StringName = get_persistence_id()
 
 	var on_committed := func() -> void:
@@ -169,6 +173,8 @@ func _on_interacted(actor: Node) -> void:
 				event_bus.show_floating_text.emit(unlock_msg, door_ref.global_position + Vector2(0, -20), Color(0.3, 0.9, 0.4))
 		if dm and is_instance_valid(dm) and dm.has_method("capture_session_state") and source_world and is_instance_valid(source_world):
 			dm.capture_session_state(source_world)
+		if audio_mgr and is_instance_valid(audio_mgr) and audio_mgr.has_method("play_sfx_by_id"):
+			audio_mgr.play_sfx_by_id(&"door_open")
 		door_ref.door_entered.emit(actor, door_ref.target_scene_path)
 		print("[DungeonDoor] %s transitioned to: %s (spawn: %s)" % [door_ref.name, door_ref.target_scene_path, door_ref.target_spawn_id])
 

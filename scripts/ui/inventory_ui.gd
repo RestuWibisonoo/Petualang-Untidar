@@ -414,6 +414,9 @@ func _on_equip_pressed() -> void:
 		if stats:
 			stats.heal(30)
 		inv.remove_item_from_slot(_selected_slot_index, 1)
+		var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+		if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+			audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
 
 	refresh_all()
 

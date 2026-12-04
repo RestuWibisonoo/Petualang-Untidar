@@ -97,6 +97,19 @@ func _ready() -> void:
 
 	if gameplay_hud and player:
 		gameplay_hud.bind_player(player, self)
+		var legacy_debug := get_node_or_null("HUD/MarginContainer") as Control
+		if legacy_debug:
+			legacy_debug.visible = false
+		if zone_label:
+			zone_label.position = Vector2(10.0, 70.0)
+			zone_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55, 0.95))
+			zone_label.add_theme_color_override("font_shadow_color", Color(0.04, 0.06, 0.12, 0.9))
+			zone_label.add_theme_constant_override("shadow_offset_x", 1)
+			zone_label.add_theme_constant_override("shadow_offset_y", 1)
+		if prompt_label:
+			prompt_label.add_theme_color_override("font_shadow_color", Color(0.04, 0.06, 0.12, 0.95))
+			prompt_label.add_theme_constant_override("shadow_offset_x", 1)
+			prompt_label.add_theme_constant_override("shadow_offset_y", 1)
 
 	# Ensure LootSpawner exists in level
 	if not get_node_or_null("LootSpawner"):

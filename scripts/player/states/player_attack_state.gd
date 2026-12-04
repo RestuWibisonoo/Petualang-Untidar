@@ -22,6 +22,8 @@ var _attack_elapsed: float = 0.0
 var _attack_direction: Vector2 = Vector2.DOWN
 var _combo_buffered: bool = false
 var _combo_window_open: bool = false
+var _slash_spawned: bool = false
+var _slash_texture: Texture2D = null
 
 
 func _ready() -> void:
@@ -49,6 +51,9 @@ func enter(_msg: Dictionary = {}) -> void:
 	_attack_elapsed = 0.0
 	_combo_buffered = false
 	_combo_window_open = false
+	_slash_spawned = false
+	if not _slash_texture and ResourceLoader.exists("res://assets/effects/slash_arc.png"):
+		_slash_texture = load("res://assets/effects/slash_arc.png") as Texture2D
 
 	# 1. Determine attack direction using 8-directional mapping
 	if player.current_input_direction != Vector2.ZERO:
@@ -107,6 +112,9 @@ func physics_update(delta: float) -> void:
 	elif _attack_elapsed < (startup_duration + active_duration):
 		if hitbox and not hitbox.is_active:
 			hitbox.is_active = true
+		if not _slash_spawned:
+			_slash_spawned = true
+			_spawn_slash_vfx()
 		_combo_window_open = true
 
 	# Phase 3: Recovery
@@ -146,3 +154,27 @@ func exit() -> void:
 func buffer_combo_input() -> void:
 	if _combo_window_open and combo_stage < 2:
 		_combo_buffered = true
+
+
+func _spawn_slash_vfx() -> void:
+	if not _slash_texture or not player or not player.is_inside_tree():
+		return
+	var host := player.get_parent()
+	if not host:
+		return
+	var fx := Sprite2D.new()
+	fx.texture = _slash_texture
+	fx.hframes = 4
+	fx.frame = 0
+	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fx.global_position = player.global_position + _attack_direction * (attack_reach * 0.85) + Vector2(0, -4)
+	fx.rotation = _attack_direction.angle()
+	fx.flip_v = (combo_stage == 2)
+	fx.scale = Vector2(1.2, 1.2) if combo_stage == 2 else Vector2.ONE
+	fx.z_index = 10
+	host.add_child(fx)
+
+	var tw := fx.create_tween()
+	tw.tween_property(fx, "frame", 3, maxf(0.08, active_duration))
+	tw.parallel().tween_property(fx, "modulate:a", 0.0, maxf(0.12, active_duration + 0.04))
+	tw.tween_callback(fx.queue_free)

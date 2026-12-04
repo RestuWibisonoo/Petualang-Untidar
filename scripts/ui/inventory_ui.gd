@@ -43,6 +43,8 @@ signal closed
 
 var _selected_slot_index: int = -1
 var _slot_buttons: Array[Button] = []
+var _slot_style_normal: StyleBoxTexture = null
+var _slot_style_selected: StyleBoxTexture = null
 
 
 func _ready() -> void:
@@ -149,17 +151,44 @@ func _build_slot_grid() -> void:
 	var inv := _get_inv()
 	var cap: int = inv.slot_capacity if inv else 20
 
+	if not _slot_style_normal and ResourceLoader.exists("res://assets/ui/slot_frame.png"):
+		_slot_style_normal = StyleBoxTexture.new()
+		_slot_style_normal.texture = load("res://assets/ui/slot_frame.png") as Texture2D
+		_slot_style_normal.texture_margin_left = 4.0
+		_slot_style_normal.texture_margin_top = 4.0
+		_slot_style_normal.texture_margin_right = 4.0
+		_slot_style_normal.texture_margin_bottom = 4.0
+	if not _slot_style_selected and ResourceLoader.exists("res://assets/ui/slot_frame_selected.png"):
+		_slot_style_selected = StyleBoxTexture.new()
+		_slot_style_selected.texture = load("res://assets/ui/slot_frame_selected.png") as Texture2D
+		_slot_style_selected.texture_margin_left = 4.0
+		_slot_style_selected.texture_margin_top = 4.0
+		_slot_style_selected.texture_margin_right = 4.0
+		_slot_style_selected.texture_margin_bottom = 4.0
+
 	for i in range(cap):
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(34, 34)
 		btn.clip_text = true
 		btn.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if _slot_style_normal:
+			btn.add_theme_stylebox_override("normal", _slot_style_normal)
+		if _slot_style_selected:
+			btn.add_theme_stylebox_override("hover", _slot_style_selected)
+			btn.add_theme_stylebox_override("pressed", _slot_style_selected)
+			btn.add_theme_stylebox_override("focus", _slot_style_selected)
 
 		var icon_rect := TextureRect.new()
 		icon_rect.name = "Icon"
+		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		icon_rect.offset_left = 5.0
+		icon_rect.offset_top = 5.0
+		icon_rect.offset_right = -5.0
+		icon_rect.offset_bottom = -5.0
 		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.add_child(icon_rect)
 
@@ -168,7 +197,7 @@ func _build_slot_grid() -> void:
 		qty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		qty_lbl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		qty_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		qty_lbl.position = Vector2(-22, -14)
+		qty_lbl.position = Vector2(-24, -17)
 		qty_lbl.size = Vector2(20, 12)
 		qty_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		qty_lbl.add_theme_font_size_override("font_size", 9)
@@ -198,6 +227,8 @@ func refresh_grid() -> void:
 
 	for i in range(_slot_buttons.size()):
 		var btn := _slot_buttons[i]
+		if _slot_style_normal and _slot_style_selected:
+			btn.add_theme_stylebox_override("normal", _slot_style_selected if i == _selected_slot_index else _slot_style_normal)
 		var icon_rect := btn.get_node_or_null("Icon") as TextureRect
 		var qty_lbl := btn.get_node_or_null("Qty") as Label
 

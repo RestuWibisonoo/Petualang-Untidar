@@ -1,23 +1,23 @@
 [gd_scene format=3 uid="uid://bvyinvui001"]
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_ui.gd" id="1_invui"]
+[ext_resource type="Theme" path="res://resources/ui/untidar_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="3_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_header_bar.png" id="4_header"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.117647, 0.133333, 0.176471, 0.941176)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.243137, 0.278431, 0.34902, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_panel"]
+texture = ExtResource("3_panel")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
-bg_color = Color(0.180392, 0.203922, 0.270588, 1)
-border_width_bottom = 1
-border_color = Color(0.243137, 0.278431, 0.34902, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_header"]
+texture = ExtResource("4_header")
+texture_margin_left = 6.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
 
 [node name="InventoryUI" type="CanvasLayer"]
 layer = 25
@@ -31,6 +31,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 
 [node name="Backdrop" type="ColorRect" parent="MainPanel"]
 layout_mode = 1

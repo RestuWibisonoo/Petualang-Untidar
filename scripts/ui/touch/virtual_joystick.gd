@@ -11,6 +11,8 @@ signal movement_vector_changed(vector: Vector2)
 @export var deadzone: float = 0.1
 @export var base_color: Color = Color(0.2, 0.25, 0.35, 0.5)
 @export var handle_color: Color = Color(0.85, 0.9, 1.0, 0.8)
+@export var base_texture: Texture2D = null
+@export var knob_texture: Texture2D = null
 
 var _is_touching: bool = false
 var _touch_index: int = -1
@@ -32,13 +34,21 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	# Draw outer base ring
-	draw_circle(_center_position, max_radius, base_color)
-	draw_arc(_center_position, max_radius, 0.0, TAU, 32, base_color.lightened(0.3), 2.0)
+	# Draw outer base ring (pixel-art sprite if assigned, fallback to vector circle)
+	if base_texture:
+		var base_size := Vector2(max_radius * 2.0, max_radius * 2.0)
+		draw_texture_rect(base_texture, Rect2(_center_position - base_size * 0.5, base_size), false)
+	else:
+		draw_circle(_center_position, max_radius, base_color)
+		draw_arc(_center_position, max_radius, 0.0, TAU, 32, base_color.lightened(0.3), 2.0)
 
 	# Draw inner touch handle knob
 	var knob_pos := _center_position + _handle_offset
-	draw_circle(knob_pos, max_radius * 0.4, handle_color)
+	if knob_texture:
+		var knob_size := Vector2(max_radius * 0.85, max_radius * 0.85)
+		draw_texture_rect(knob_texture, Rect2(knob_pos - knob_size * 0.5, knob_size), false)
+	else:
+		draw_circle(knob_pos, max_radius * 0.4, handle_color)
 
 
 func _gui_input(event: InputEvent) -> void:

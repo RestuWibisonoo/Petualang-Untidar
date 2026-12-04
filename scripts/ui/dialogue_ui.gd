@@ -9,6 +9,7 @@ signal opened(dialogue_id: StringName)
 signal closed(dialogue_id: StringName)
 
 @onready var panel_container: PanelContainer = $PanelContainer
+@onready var portrait_rect: TextureRect = get_node_or_null("%PortraitRect") as TextureRect
 @onready var speaker_label: Label = %SpeakerLabel
 @onready var content_label: Label = %ContentLabel
 @onready var next_button: Button = %NextButton
@@ -105,6 +106,16 @@ func _display_current_line() -> void:
 
 	if speaker_label:
 		speaker_label.text = _current_dialogue.speaker_name
+
+	if portrait_rect:
+		var speaker_lower: String = _current_dialogue.speaker_name.to_lower()
+		var portrait_path: String = "res://assets/ui/portrait_npc_guide.png"
+		if speaker_lower.contains("gorgon") or speaker_lower.contains("boss"):
+			portrait_path = "res://assets/ui/portrait_boss_gorgon.png"
+		elif speaker_lower.contains("petualang") or speaker_lower.contains("player"):
+			portrait_path = "res://assets/ui/portrait_player.png"
+		if ResourceLoader.exists(portrait_path):
+			portrait_rect.texture = load(portrait_path) as Texture2D
 
 	if content_label:
 		content_label.text = _current_dialogue.get_line(_current_line_idx)

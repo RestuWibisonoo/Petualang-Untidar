@@ -1,18 +1,15 @@
 [gd_scene format=3 uid="uid://c7yam3k5p1r02"]
 
 [ext_resource type="Script" path="res://scripts/ui/info_dialog_panel.gd" id="1_panel"]
+[ext_resource type="Theme" path="res://resources/ui/untidar_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="3_frame"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
-bg_color = Color(0.0823529, 0.101961, 0.14902, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.854902, 0.701961, 0.2, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_box"]
+texture = ExtResource("3_frame")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 
 [node name="InfoDialogPanel" type="Control"]
 layout_mode = 3
@@ -21,6 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_panel")
 
 [node name="Backdrop" type="ColorRect" parent="."]

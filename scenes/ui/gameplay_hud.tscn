@@ -2,30 +2,57 @@
 
 [ext_resource type="Script" path="res://scripts/ui/gameplay_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/minimap_widget.gd" id="2_minimap"]
+[ext_resource type="Theme" path="res://resources/ui/untidar_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_frame_slate.png" id="4_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/bar_frame.png" id="5_bar_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/bar_fill_hp.png" id="6_hp_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/bar_fill_stamina.png" id="7_sta_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/bar_fill_exp.png" id="8_exp_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/portrait_player.png" id="9_portrait"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_heart.png" id="10_heart"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_stamina.png" id="11_sta"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_exp.png" id="12_exp"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_pause.png" id="13_pause"]
+[ext_resource type="Texture2D" path="res://assets/items/health_potion.png" id="14_potion"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.08, 0.1, 0.15, 0.82)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.5, 0.7, 0.85)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+texture = ExtResource("4_panel")
+texture_margin_left = 7.0
+texture_margin_top = 7.0
+texture_margin_right = 7.0
+texture_margin_bottom = 7.0
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.12, 0.12, 0.16, 0.95)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_bg"]
+texture = ExtResource("5_bar_bg")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
-bg_color = Color(0.86, 0.22, 0.24, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hp_fill"]
+texture = ExtResource("6_hp_fill")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sta_fill"]
-bg_color = Color(0.25, 0.78, 0.42, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sta_fill"]
+texture = ExtResource("7_sta_fill")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exp_fill"]
-bg_color = Color(0.28, 0.68, 0.96, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_exp_fill"]
+texture = ExtResource("8_exp_fill")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
 
 [node name="GameplayHUD" type="CanvasLayer"]
 layer = 12
@@ -38,6 +65,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("3_theme")
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
@@ -49,27 +77,40 @@ mouse_filter = 2
 
 [node name="StatusPanel" type="PanelContainer" parent="RootMargin/LayoutRoot"]
 layout_mode = 0
-offset_top = 66.0
-offset_right = 166.0
-offset_bottom = 122.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+offset_right = 214.0
+offset_bottom = 60.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
-[node name="StatusVBox" type="VBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel"]
+[node name="StatusHBox" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel"]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PortraitRect" type="TextureRect" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("9_portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusVBox" type="VBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 3
 
-[node name="TopRow" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox"]
+[node name="TopRow" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="LevelBadge" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox/TopRow"]
+[node name="LevelBadge" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
 theme_override_font_sizes/font_size = 9
 text = "Lv.1"
 
-[node name="HpValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox/TopRow"]
+[node name="HpValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -77,50 +118,85 @@ theme_override_font_sizes/font_size = 8
 text = "HP 100/100"
 horizontal_alignment = 2
 
-[node name="HpBar" type="ProgressBar" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 8)
+[node name="HpRow" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox"]
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
-value = 100.0
-show_percentage = false
+theme_override_constants/separation = 3
 
-[node name="StaminaRow" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox"]
+[node name="HeartIcon" type="TextureRect" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/HpRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(10, 10)
 layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_heart")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="StaminaBar" type="ProgressBar" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox/StaminaRow"]
+[node name="HpBar" type="ProgressBar" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/HpRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 9)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_sta_fill")
+theme_override_styles/background = SubResource("StyleBoxTexture_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxTexture_hp_fill")
 value = 100.0
 show_percentage = false
 
-[node name="StaminaValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox/StaminaRow"]
+[node name="StaminaRow" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="StaminaIcon" type="TextureRect" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/StaminaRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("11_sta")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StaminaBar" type="ProgressBar" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/StaminaRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxTexture_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxTexture_sta_fill")
+value = 100.0
+show_percentage = false
+
+[node name="StaminaValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/StaminaRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 7
 text = "STA 100/100"
 
-[node name="ExpRow" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox"]
+[node name="ExpRow" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox"]
 layout_mode = 2
+theme_override_constants/separation = 3
 
-[node name="ExpBar" type="ProgressBar" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox/ExpRow"]
+[node name="ExpIcon" type="TextureRect" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/ExpRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("12_exp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ExpBar" type="ProgressBar" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/ExpRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 5)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_exp_fill")
+theme_override_styles/background = SubResource("StyleBoxTexture_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxTexture_exp_fill")
 value = 0.0
 show_percentage = false
 
-[node name="ExpValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusVBox/ExpRow"]
+[node name="ExpValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/ExpRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 7
@@ -131,27 +207,29 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -94.0
-offset_top = 24.0
-offset_bottom = 114.0
+offset_left = -100.0
+offset_bottom = 100.0
 grow_horizontal = 0
 theme_override_constants/separation = 4
 
 [node name="PauseButton" type="Button" parent="RootMargin/LayoutRoot/TopRightBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(88, 20)
+texture_filter = 1
+custom_minimum_size = Vector2(96, 22)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "Pause [ESC]"
+icon = ExtResource("13_pause")
+expand_icon = true
 
 [node name="MinimapPanel" type="PanelContainer" parent="RootMargin/LayoutRoot/TopRightBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="MinimapWidget" type="Control" parent="RootMargin/LayoutRoot/TopRightBox/MinimapPanel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(84, 64)
+custom_minimum_size = Vector2(84, 62)
 layout_mode = 2
 script = ExtResource("2_minimap")
 
@@ -162,12 +240,12 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -56.0
-offset_top = -30.0
-offset_right = 56.0
+offset_left = -64.0
+offset_top = -34.0
+offset_right = 64.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="QuickslotHBox" type="HBoxContainer" parent="RootMargin/LayoutRoot/QuickslotPanel"]
 layout_mode = 2
@@ -175,14 +253,17 @@ theme_override_constants/separation = 6
 
 [node name="QuickPotionButton" type="Button" parent="RootMargin/LayoutRoot/QuickslotPanel/QuickslotHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(78, 22)
+texture_filter = 1
+custom_minimum_size = Vector2(88, 22)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "[K] Potion"
+icon = ExtResource("14_potion")
+expand_icon = true
 
 [node name="PotionCountLabel" type="Label" parent="RootMargin/LayoutRoot/QuickslotPanel/QuickslotHBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 1, 0.6, 1)
+theme_override_colors/font_color = Color(0.55, 1, 0.65, 1)
 theme_override_font_sizes/font_size = 9
 text = "x0"

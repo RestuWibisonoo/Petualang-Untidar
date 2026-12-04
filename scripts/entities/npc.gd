@@ -18,6 +18,11 @@ signal talked(player: Player)
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 @onready var collision_shape: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
 
+var _quest_marker: Sprite2D = null
+var _marker_bob_time: float = 0.0
+var _tex_quest_available: Texture2D = null
+var _tex_quest_turnin: Texture2D = null
+
 
 func _ready() -> void:
 	add_to_group(&"npc")
@@ -28,6 +33,56 @@ func _ready() -> void:
 	collision_mask = 3
 
 	_setup_interactable()
+	_setup_quest_marker()
+
+
+func _process(delta: float) -> void:
+	if _quest_marker:
+		_refresh_quest_marker()
+		if _quest_marker.visible:
+			_marker_bob_time += delta * 4.0
+			_quest_marker.position.y = -24.0 + sin(_marker_bob_time) * 2.0
+
+
+func _setup_quest_marker() -> void:
+	if ResourceLoader.exists("res://assets/effects/quest_marker_available.png"):
+		_tex_quest_available = load("res://assets/effects/quest_marker_available.png") as Texture2D
+	if ResourceLoader.exists("res://assets/effects/quest_marker_turnin.png"):
+		_tex_quest_turnin = load("res://assets/effects/quest_marker_turnin.png") as Texture2D
+	if not _tex_quest_available and not _tex_quest_turnin:
+		return
+	_quest_marker = Sprite2D.new()
+	_quest_marker.name = "QuestMarker"
+	_quest_marker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_quest_marker.position = Vector2(0.0, -24.0)
+	_quest_marker.z_index = 8
+	_quest_marker.visible = false
+	add_child(_quest_marker)
+	_refresh_quest_marker()
+
+
+func _refresh_quest_marker() -> void:
+	if not _quest_marker or not quest_to_offer:
+		if _quest_marker:
+			_quest_marker.visible = false
+		return
+	var qm := QuestManager.get_default()
+	if not qm:
+		_quest_marker.texture = _tex_quest_available
+		_quest_marker.visible = _tex_quest_available != null
+		return
+	if qm.is_quest_completed(quest_to_offer.quest_id):
+		_quest_marker.visible = false
+	elif qm.is_quest_active(quest_to_offer.quest_id):
+		var st := qm.get_quest_state(quest_to_offer.quest_id)
+		var ready_turnin: bool = (st != null and st.are_all_objectives_completed(quest_to_offer))
+		_quest_marker.texture = _tex_quest_turnin
+		_quest_marker.visible = ready_turnin and _tex_quest_turnin != null
+	elif qm.can_accept_quest(quest_to_offer.quest_id):
+		_quest_marker.texture = _tex_quest_available
+		_quest_marker.visible = _tex_quest_available != null
+	else:
+		_quest_marker.visible = false
 
 
 func _setup_interactable() -> void:

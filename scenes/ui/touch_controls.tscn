@@ -2,6 +2,23 @@
 
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="1_touch"]
 [ext_resource type="Script" path="res://scripts/ui/touch/virtual_joystick.gd" id="2_joystick"]
+[ext_resource type="Theme" path="res://resources/ui/untidar_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/joystick_base.png" id="4_joy_base"]
+[ext_resource type="Texture2D" path="res://assets/ui/joystick_knob.png" id="5_joy_knob"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_btn_attack.png" id="6_atk"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_btn_interact.png" id="7_int"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_btn_dodge.png" id="8_ddg"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_quest.png" id="9_quest"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_bag.png" id="10_bag"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_atk"]
+texture = ExtResource("6_atk")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_int"]
+texture = ExtResource("7_int")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ddg"]
+texture = ExtResource("8_ddg")
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 10
@@ -15,6 +32,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("3_theme")
 
 [node name="JoystickMargin" type="MarginContainer" parent="Root"]
 layout_mode = 1
@@ -29,10 +47,13 @@ theme_override_constants/margin_bottom = 16
 
 [node name="VirtualJoystick" type="Control" parent="Root/JoystickMargin"]
 unique_name_in_owner = true
+texture_filter = 1
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
 mouse_filter = 0
 script = ExtResource("2_joystick")
+base_texture = ExtResource("4_joy_base")
+knob_texture = ExtResource("5_joy_knob")
 
 [node name="ActionMargin" type="MarginContainer" parent="Root"]
 layout_mode = 1
@@ -54,35 +75,47 @@ theme_override_constants/separation = 10
 
 [node name="AttackButton" type="Button" parent="Root/ActionMargin/HBoxContainer"]
 unique_name_in_owner = true
+texture_filter = 1
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
-text = "ATTACK"
+theme_override_styles/normal = SubResource("StyleBoxTexture_atk")
+theme_override_styles/hover = SubResource("StyleBoxTexture_atk")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_atk")
+theme_override_styles/focus = SubResource("StyleBoxTexture_atk")
+text = ""
 
 [node name="InteractButton" type="Button" parent="Root/ActionMargin/HBoxContainer"]
 unique_name_in_owner = true
+texture_filter = 1
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
-text = "INTERACT"
+theme_override_styles/normal = SubResource("StyleBoxTexture_int")
+theme_override_styles/hover = SubResource("StyleBoxTexture_int")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_int")
+theme_override_styles/focus = SubResource("StyleBoxTexture_int")
+text = ""
 
 [node name="DodgeButton" type="Button" parent="Root/ActionMargin/HBoxContainer"]
 unique_name_in_owner = true
+texture_filter = 1
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
-text = "DODGE"
+theme_override_styles/normal = SubResource("StyleBoxTexture_ddg")
+theme_override_styles/hover = SubResource("StyleBoxTexture_ddg")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_ddg")
+theme_override_styles/focus = SubResource("StyleBoxTexture_ddg")
+text = ""
 
 [node name="TopRightMargin" type="MarginContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -120.0
-offset_bottom = 54.0
+offset_left = -132.0
+offset_bottom = 48.0
 grow_horizontal = 0
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 112
 
 [node name="HBoxTopRight" type="HBoxContainer" parent="Root/TopRightMargin"]
 layout_mode = 2
@@ -90,14 +123,20 @@ theme_override_constants/separation = 6
 
 [node name="QuestButton" type="Button" parent="Root/TopRightMargin/HBoxTopRight"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 38)
+texture_filter = 1
+custom_minimum_size = Vector2(56, 26)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "QUEST"
+icon = ExtResource("9_quest")
+expand_icon = true
 
 [node name="InventoryButton" type="Button" parent="Root/TopRightMargin/HBoxTopRight"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 38)
+texture_filter = 1
+custom_minimum_size = Vector2(50, 26)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "TAS"
+icon = ExtResource("10_bag")
+expand_icon = true

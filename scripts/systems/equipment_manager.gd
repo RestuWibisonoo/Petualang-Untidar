@@ -283,3 +283,44 @@ func _get_stats() -> CharacterStats:
 	if character_stats:
 		return character_stats
 	return CharacterStats.get_default()
+
+
+func export_save_data() -> Dictionary:
+	var result: Dictionary = {}
+	for slot in _equipped_items.keys():
+		var item: EquipmentData = _equipped_items[slot] as EquipmentData
+		if item and item.item_id != &"":
+			result[String(get_slot_string_name(slot))] = String(item.item_id)
+	return result
+
+
+func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
+	_equipped_items.clear()
+
+	var slot_map: Dictionary = {
+		"weapon": EquipmentData.EquipmentSlot.WEAPON,
+		"head": EquipmentData.EquipmentSlot.HEAD,
+		"body": EquipmentData.EquipmentSlot.BODY,
+		"accessory": EquipmentData.EquipmentSlot.ACCESSORY
+	}
+
+	if item_resolver.is_valid():
+		for slot_key in slot_map.keys():
+			if data.has(slot_key):
+				var item_id := StringName(str(data[slot_key]))
+				var resolved := item_resolver.call(item_id) as EquipmentData
+				if resolved:
+					var slot_enum: EquipmentData.EquipmentSlot = slot_map[slot_key]
+					_equipped_items[slot_enum] = resolved
+
+	recalculate_stats()
+
+	var vis := modular_visuals
+	if not vis and get_parent():
+		vis = get_parent().get_node_or_null("ModularVisuals") as ModularVisuals
+	if vis:
+		sync_modular_visuals(vis)
+
+	for slot_enum in slot_map.values():
+		var eq: EquipmentData = _equipped_items.get(slot_enum, null) as EquipmentData
+		equipment_changed.emit(slot_enum, eq)

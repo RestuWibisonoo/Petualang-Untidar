@@ -25,6 +25,7 @@ Seluruh dokumentasi teknis, audit, dan perencanaan proyek tersedia di direktori 
 - **[Phase 5 Implementation Report](docs/reports/2026-11-07-phase-5-loot-and-progression.md)**: Laporan implementasi inventory, equipment, loot table, EXP, dan stat progression.
 - **[Phase 6 Implementation Report](docs/reports/2026-11-08-phase-6-quest-and-dungeon-system.md)**: Laporan implementasi awal sistem quest, NPC dialogue, dungeon key, dan boss.
 - **[Phase 6 Post-Review Fixes Report](docs/reports/2026-12-04-phase-6-review-fixes.md)**: Laporan perbaikan temuan audit Phase 6 (single kill event, atomic rewards, transactional dungeon door, immutable dialogue, dan Boss Phase 2 Lunge-Slam).
+- **[Phase 7 Implementation Report](docs/reports/2026-12-04-phase-7-ui-and-persistence.md)**: Laporan implementasi Gameplay HUD, Minimap, Menu Flow (Main/Pause/Settings/Game Over), `DataManager` Save/Load JSON ber-checksum SHA-256, Web Base64 Backup, dan persistensi antar-scene.
 
 ## Lisensi & Hak Cipta
 Hak Cipta (c) 2026 Tim Pengembang Petualang Untidar.

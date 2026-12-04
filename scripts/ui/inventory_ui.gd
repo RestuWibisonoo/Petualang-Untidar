@@ -361,8 +361,13 @@ func _on_equip_pressed() -> void:
 		if equip:
 			equip.equip_from_inventory(_selected_slot_index)
 	elif item.item_type == ItemData.ItemType.CONSUMABLE:
-		# Use potion
+		# Use potion (do not consume if HP is already full)
 		var stats := _get_stats()
+		if stats and stats.current_health >= stats.max_health:
+			var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+			if eb and eb.has_signal("show_floating_text"):
+				eb.show_floating_text.emit("HP sudah penuh!", Vector2(320, 120), Color(0.8, 0.9, 1.0))
+			return
 		if stats:
 			stats.heal(30)
 		inv.remove_item_from_slot(_selected_slot_index, 1)

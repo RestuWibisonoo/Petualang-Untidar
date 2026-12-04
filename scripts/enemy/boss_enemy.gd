@@ -131,3 +131,11 @@ func trigger_enrage() -> void:
 
 	enraged.emit()
 	phase_changed.emit(current_phase)
+
+
+func _on_died() -> void:
+	if not is_dead and is_inside_tree():
+		var data_mgr := get_node_or_null("/root/DataManager")
+		if data_mgr and data_mgr.has_method("mark_boss_defeated"):
+			data_mgr.mark_boss_defeated(enemy_id)
+	super._on_died()

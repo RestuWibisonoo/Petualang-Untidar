@@ -24,6 +24,12 @@ extends Node2D
 @onready var pause_indicator: Label = get_node_or_null("HUD/MarginContainer/HBoxContainer/VBoxRight/PauseIndicator") as Label
 @onready var info_dialog: InfoDialogPanel = get_node_or_null("HUD/InfoDialogPanel") as InfoDialogPanel
 
+var gameplay_hud: GameplayHUD = null
+var pause_menu_ui: PauseMenuUI = null
+var settings_menu_ui: SettingsMenuUI = null
+var game_over_ui: GameOverUI = null
+var main_menu_ui: MainMenuUI = null
+
 
 func _ready() -> void:
 	print("=================================================")
@@ -71,6 +77,9 @@ func _ready() -> void:
 			var quest_ui := quest_scene.instantiate()
 			$HUD.add_child(quest_ui)
 
+	# Ensure Phase 7 UI systems exist in HUD (GameplayHUD, PauseMenuUI, SettingsMenuUI, GameOverUI, MainMenuUI)
+	_setup_phase_7_ui()
+
 	# Register default quests into QuestManager if empty
 	var qm := QuestManager.get_instance()
 	if qm and qm.get_all_quests().is_empty():
@@ -80,6 +89,14 @@ func _ready() -> void:
 		var q2: QuestData = load("res://resources/quests/quest_dungeon_boss.tres")
 		if q2:
 			qm.register_quest(q2)
+
+	# Apply any pending save-load or cross-scene session persistence from DataManager
+	var data_mgr := get_node_or_null("/root/DataManager")
+	if data_mgr and data_mgr.has_method("consume_pending_state_for_world"):
+		data_mgr.consume_pending_state_for_world(self)
+
+	if gameplay_hud and player:
+		gameplay_hud.bind_player(player, self)
 
 	# Ensure LootSpawner exists in level
 	if not get_node_or_null("LootSpawner"):
@@ -121,8 +138,63 @@ func _process(_delta: float) -> void:
 			pause_indicator.visible = game_manager.is_paused()
 
 
+func _setup_phase_7_ui() -> void:
+	if not has_node("HUD"):
+		return
+	var hud_node := $HUD
+
+	gameplay_hud = hud_node.get_node_or_null("GameplayHUD") as GameplayHUD
+	if not gameplay_hud:
+		var hud_scene: PackedScene = load("res://scenes/ui/gameplay_hud.tscn")
+		if hud_scene:
+			gameplay_hud = hud_scene.instantiate() as GameplayHUD
+			hud_node.add_child(gameplay_hud)
+
+	settings_menu_ui = hud_node.get_node_or_null("SettingsMenuUI") as SettingsMenuUI
+	if not settings_menu_ui:
+		var set_scene: PackedScene = load("res://scenes/ui/settings_menu_ui.tscn")
+		if set_scene:
+			settings_menu_ui = set_scene.instantiate() as SettingsMenuUI
+			hud_node.add_child(settings_menu_ui)
+
+	pause_menu_ui = hud_node.get_node_or_null("PauseMenuUI") as PauseMenuUI
+	if not pause_menu_ui:
+		var p_scene: PackedScene = load("res://scenes/ui/pause_menu_ui.tscn")
+		if p_scene:
+			pause_menu_ui = p_scene.instantiate() as PauseMenuUI
+			hud_node.add_child(pause_menu_ui)
+	if pause_menu_ui:
+		pause_menu_ui.target_world = self
+		if settings_menu_ui and not pause_menu_ui.settings_requested.is_connected(settings_menu_ui.open_menu):
+			pause_menu_ui.settings_requested.connect(settings_menu_ui.open_menu)
+
+	game_over_ui = hud_node.get_node_or_null("GameOverUI") as GameOverUI
+	if not game_over_ui:
+		var go_scene: PackedScene = load("res://scenes/ui/game_over_ui.tscn")
+		if go_scene:
+			game_over_ui = go_scene.instantiate() as GameOverUI
+			hud_node.add_child(game_over_ui)
+
+	main_menu_ui = hud_node.get_node_or_null("MainMenuUI") as MainMenuUI
+	if not main_menu_ui:
+		var mm_scene: PackedScene = load("res://scenes/ui/main_menu_ui.tscn")
+		if mm_scene:
+			main_menu_ui = mm_scene.instantiate() as MainMenuUI
+			hud_node.add_child(main_menu_ui)
+	if main_menu_ui:
+		main_menu_ui.target_player = player
+		if settings_menu_ui and not main_menu_ui.settings_requested.is_connected(settings_menu_ui.open_menu):
+			main_menu_ui.settings_requested.connect(settings_menu_ui.open_menu)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if info_dialog and info_dialog.is_open():
+		return
+	if settings_menu_ui and settings_menu_ui.is_open():
+		return
+	if main_menu_ui and main_menu_ui.is_open():
+		return
+	if game_over_ui and game_over_ui.is_open():
 		return
 
 	if event.is_action_pressed("pause"):

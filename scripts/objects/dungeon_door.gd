@@ -16,6 +16,7 @@ signal door_entered(actor: Node, target_scene: String)
 @export var required_key_name: String = "Kunci Labirin"
 @export var consumes_key: bool = true
 @export var is_locked: bool = true
+@export var door_id: StringName = &""
 @export var door_label: String = "Pintu Labirin"
 @export var transition_with_fade: bool = true
 @export var transition_duration: float = 0.3
@@ -26,7 +27,19 @@ var _is_transition_pending: bool = false
 
 
 func _ready() -> void:
+	var data_mgr := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if data_mgr and data_mgr.has_method("is_door_unlocked") and data_mgr.is_door_unlocked(get_persistence_id()):
+		is_locked = false
 	_setup_interactable()
+
+
+func get_persistence_id() -> StringName:
+	if door_id != &"":
+		return door_id
+	var scene_key := "world"
+	if is_inside_tree() and get_tree().current_scene:
+		scene_key = String(get_tree().current_scene.name)
+	return StringName("%s_%s" % [scene_key, name])
 
 
 func _setup_interactable() -> void:
@@ -132,6 +145,9 @@ func _on_interacted(actor: Node) -> void:
 	# 3. Initiate transactional transition: only consume key & unlock once SceneManager commits
 	_is_transition_pending = true
 	var door_ref: DungeonDoor = self
+	var source_world: WorldBase = _find_parent_world()
+	var dm: Node = get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var persist_id: StringName = get_persistence_id()
 
 	var on_committed := func() -> void:
 		if not is_instance_valid(door_ref):
@@ -142,10 +158,14 @@ func _on_interacted(actor: Node) -> void:
 				inv.remove_item(door_ref.required_key_id, 1)
 			door_ref.is_locked = false
 			door_ref._update_prompt_text()
+			if dm and is_instance_valid(dm) and dm.has_method("mark_door_unlocked"):
+				dm.mark_door_unlocked(persist_id)
 			door_ref.unlocked.emit(actor)
 			if event_bus and is_instance_valid(event_bus) and event_bus.has_signal("show_floating_text"):
 				var unlock_msg := "Pintu berhasil dibuka dengan %s!" % door_ref.required_key_name
 				event_bus.show_floating_text.emit(unlock_msg, door_ref.global_position + Vector2(0, -20), Color(0.3, 0.9, 0.4))
+		if dm and is_instance_valid(dm) and dm.has_method("capture_session_state") and source_world and is_instance_valid(source_world):
+			dm.capture_session_state(source_world)
 		door_ref.door_entered.emit(actor, door_ref.target_scene_path)
 		print("[DungeonDoor] %s transitioned to: %s (spawn: %s)" % [door_ref.name, door_ref.target_scene_path, door_ref.target_spawn_id])
 
@@ -167,3 +187,14 @@ func _on_interacted(actor: Node) -> void:
 	)
 	if not accepted:
 		_is_transition_pending = false
+
+
+func _find_parent_world() -> WorldBase:
+	var n: Node = self
+	while n:
+		if n is WorldBase:
+			return n as WorldBase
+		n = n.get_parent()
+	if is_inside_tree() and get_tree().current_scene is WorldBase:
+		return get_tree().current_scene as WorldBase
+	return null

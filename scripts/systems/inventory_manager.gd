@@ -516,3 +516,51 @@ func clear_inventory() -> void:
 		_slots[i].clear()
 		slot_updated.emit(i)
 	inventory_changed.emit()
+
+
+func export_save_data() -> Dictionary:
+	var saved_slots: Array[Dictionary] = []
+	for i in range(_slots.size()):
+		var slot := _slots[i]
+		if not slot.is_empty() and slot.item_data != null:
+			saved_slots.append({
+				"slot_index": i,
+				"item_id": String(slot.item_data.item_id),
+				"quantity": slot.quantity
+			})
+	return {
+		"slot_capacity": slot_capacity,
+		"slots": saved_slots
+	}
+
+
+func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
+	var target_cap: int = maxi(1, int(data.get("slot_capacity", slot_capacity)))
+	if target_cap != slot_capacity or _slots.size() != target_cap:
+		slot_capacity = target_cap
+		initialize_slots()
+	else:
+		for i in range(_slots.size()):
+			_slots[i].clear()
+
+	var raw_slots: Variant = data.get("slots", [])
+	if raw_slots is Array and item_resolver.is_valid():
+		for entry in raw_slots:
+			if not (entry is Dictionary):
+				continue
+			var idx: int = int(entry.get("slot_index", -1))
+			var item_id := StringName(str(entry.get("item_id", "")))
+			var qty: int = int(entry.get("quantity", 0))
+			if not is_valid_slot(idx) or item_id == &"" or qty <= 0:
+				continue
+			var resolved: ItemData = item_resolver.call(item_id) as ItemData
+			if resolved and validate_item_state(resolved, qty):
+				_slots[idx].item_data = resolved
+				_slots[idx].quantity = qty
+
+	for i in range(_slots.size()):
+		slot_updated.emit(i)
+	inventory_changed.emit()
+	var event_bus := _get_event_bus()
+	if event_bus and event_bus.has_signal("inventory_updated"):
+		event_bus.inventory_updated.emit()

@@ -236,3 +236,26 @@ func reset_all() -> void:
 	_last_equipment_bonuses.clear()
 	current_health = base_max_health
 	recalculate()
+
+
+func export_save_data() -> Dictionary:
+	return {
+		"level": level,
+		"current_exp": current_exp,
+		"available_stat_points": available_stat_points,
+		"allocated_health_points": allocated_health_points,
+		"allocated_attack_points": allocated_attack_points,
+		"allocated_defense_points": allocated_defense_points
+	}
+
+
+func import_save_data(data: Dictionary) -> void:
+	level = maxi(1, int(data.get("level", 1)))
+	exp_to_next_level = get_exp_required_for_level(level)
+	current_exp = clampi(int(data.get("current_exp", 0)), 0, maxi(0, exp_to_next_level - 1))
+	available_stat_points = maxi(0, int(data.get("available_stat_points", 0)))
+	allocated_health_points = maxi(0, int(data.get("allocated_health_points", 0)))
+	allocated_attack_points = maxi(0, int(data.get("allocated_attack_points", 0)))
+	allocated_defense_points = maxi(0, int(data.get("allocated_defense_points", 0)))
+	recalculate()
+	exp_changed.emit(current_exp, exp_to_next_level)

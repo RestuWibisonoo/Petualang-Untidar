@@ -31,8 +31,24 @@ func _on_interacted(actor: Node) -> void:
 		door_entered.emit(actor, target_scene_path)
 		print("[Door] %s triggered transition to: %s (spawn: %s)" % [name, target_scene_path, target_spawn_id])
 		if scene_mgr and scene_mgr.has_method("change_scene_with_spawn"):
-			scene_mgr.change_scene_with_spawn(target_scene_path, target_spawn_id, true)
+			var source_world: WorldBase = _find_parent_world()
+			var dm: Node = get_node_or_null("/root/DataManager")
+			var on_committed := func() -> void:
+				if dm and is_instance_valid(dm) and dm.has_method("capture_session_state") and source_world and is_instance_valid(source_world):
+					dm.capture_session_state(source_world)
+			scene_mgr.change_scene_with_spawn(target_scene_path, target_spawn_id, true, 0.3, on_committed)
 	else:
 		if event_bus and event_bus.has_signal("show_floating_text"):
 			event_bus.show_floating_text.emit("Pintu terkunci.", global_position + Vector2(0, -20), Color(0.9, 0.3, 0.3))
 		push_warning("[Door] Cannot transition: target scene path invalid or empty ('%s')" % target_scene_path)
+
+
+func _find_parent_world() -> WorldBase:
+	var n: Node = self
+	while n:
+		if n is WorldBase:
+			return n as WorldBase
+		n = n.get_parent()
+	if is_inside_tree() and get_tree().current_scene is WorldBase:
+		return get_tree().current_scene as WorldBase
+	return null

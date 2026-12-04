@@ -15,6 +15,10 @@ signal opened(actor: Node)
 
 
 func _ready() -> void:
+	var data_mgr := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if data_mgr and data_mgr.has_method("is_chest_opened") and data_mgr.is_chest_opened(chest_id):
+		is_opened = true
+
 	if interactable:
 		interactable.interaction_text = "Buka Peti"
 		interactable.interacted.connect(_on_interacted)
@@ -36,6 +40,9 @@ func open_chest(actor: Node) -> void:
 		interactable.is_interactable = false
 
 	_update_visuals()
+	var data_mgr := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if data_mgr and data_mgr.has_method("mark_chest_opened"):
+		data_mgr.mark_chest_opened(chest_id)
 	var event_bus := get_node_or_null("/root/EventBus")
 	if event_bus and event_bus.has_signal("show_floating_text"):
 		event_bus.show_floating_text.emit(reward_text, global_position + Vector2(0, -20), Color(1.0, 0.85, 0.2))

@@ -1,0 +1,616 @@
+extends Node
+
+## DataManager.gd
+## Central persistence, Save/Load, Web Base64 backup, settings storage,
+## and cross-scene runtime session manager for Petualang Untidar.
+## Runs in PROCESS_MODE_ALWAYS so saves/loads work cleanly from Pause/GameOver menus.
+
+signal save_completed(save_path: String)
+signal save_failed(reason: String)
+signal load_completed(save_path: String)
+signal load_failed(reason: String)
+signal settings_changed(settings: Dictionary)
+
+const SAVE_VERSION: int = 1
+const DEFAULT_SAVE_PATH: String = "user://savegame.json"
+const SETTINGS_SAVE_PATH: String = "user://settings.json"
+const DEFAULT_START_SCENE: String = "res://scenes/world/outdoor_test.tscn"
+
+# Registry mapping stable StringName item_id -> Resource path (.tres)
+var _item_registry: Dictionary = {
+	&"health_potion": "res://resources/items/health_potion.tres",
+	&"slime_jelly": "res://resources/items/slime_jelly.tres",
+	&"dungeon_key": "res://resources/items/dungeon_key.tres",
+	&"wooden_sword": "res://resources/equipment/wooden_sword.tres",
+	&"iron_sword": "res://resources/equipment/iron_sword.tres",
+	&"cloth_armor": "res://resources/equipment/cloth_armor.tres",
+	&"leather_armor": "res://resources/equipment/leather_armor.tres"
+}
+
+# Persistent world state across scenes and saves
+var _opened_chests: Dictionary = {}   # StringName -> bool
+var _unlocked_doors: Dictionary = {}  # StringName -> bool
+var _defeated_bosses: Dictionary = {} # StringName -> bool
+
+# Pending state payloads applied when the next WorldBase enters the tree
+var _pending_load_data: Dictionary = {}
+var _pending_session_data: Dictionary = {}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	load_settings()
+	print("[DataManager] Initialized (Save Schema v%d)." % SAVE_VERSION)
+
+
+# --- Item Resource Registry ---
+
+func register_item_resource(item_id: StringName, resource_path: String) -> void:
+	if item_id == &"" or resource_path.is_empty():
+		return
+	_item_registry[item_id] = resource_path
+
+
+func resolve_item_resource(item_id: StringName) -> ItemData:
+	if item_id == &"":
+		return null
+	var path: String = str(_item_registry.get(item_id, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var res: Resource = ResourceLoader.load(path)
+	return res as ItemData
+
+
+# --- Persistent World Flags ---
+
+func mark_chest_opened(chest_id: StringName) -> void:
+	if chest_id != &"":
+		_opened_chests[chest_id] = true
+
+
+func is_chest_opened(chest_id: StringName) -> bool:
+	return _opened_chests.has(chest_id) and bool(_opened_chests[chest_id])
+
+
+func mark_door_unlocked(door_id: StringName) -> void:
+	if door_id != &"":
+		_unlocked_doors[door_id] = true
+
+
+func is_door_unlocked(door_id: StringName) -> bool:
+	return _unlocked_doors.has(door_id) and bool(_unlocked_doors[door_id])
+
+
+func mark_boss_defeated(boss_id: StringName) -> void:
+	if boss_id != &"":
+		_defeated_bosses[boss_id] = true
+
+
+func is_boss_defeated(boss_id: StringName) -> bool:
+	return _defeated_bosses.has(boss_id) and bool(_defeated_bosses[boss_id])
+
+
+func reset_world_flags() -> void:
+	_opened_chests.clear()
+	_unlocked_doors.clear()
+	_defeated_bosses.clear()
+
+
+func export_world_state() -> Dictionary:
+	var chests: Array[String] = []
+	for k in _opened_chests.keys():
+		if bool(_opened_chests[k]):
+			chests.append(String(k))
+	chests.sort()
+
+	var doors: Array[String] = []
+	for k in _unlocked_doors.keys():
+		if bool(_unlocked_doors[k]):
+			doors.append(String(k))
+	doors.sort()
+
+	var bosses: Array[String] = []
+	for k in _defeated_bosses.keys():
+		if bool(_defeated_bosses[k]):
+			bosses.append(String(k))
+	bosses.sort()
+
+	return {
+		"opened_chests": chests,
+		"unlocked_doors": doors,
+		"defeated_bosses": bosses
+	}
+
+
+func import_world_state(world_state: Dictionary) -> void:
+	reset_world_flags()
+	var chests: Variant = world_state.get("opened_chests", [])
+	if chests is Array:
+		for cid in chests:
+			mark_chest_opened(StringName(str(cid)))
+
+	var doors: Variant = world_state.get("unlocked_doors", [])
+	if doors is Array:
+		for did in doors:
+			mark_door_unlocked(StringName(str(did)))
+
+	var bosses: Variant = world_state.get("defeated_bosses", [])
+	if bosses is Array:
+		for bid in bosses:
+			mark_boss_defeated(StringName(str(bid)))
+
+
+# --- Save Data Collection & Application ---
+
+func collect_save_data(world: WorldBase = null) -> Dictionary:
+	var target_world: WorldBase = world
+	if not target_world and is_inside_tree():
+		target_world = get_tree().current_scene as WorldBase
+
+	var player: Player = target_world.player if target_world else null
+	if not player and is_inside_tree():
+		var players := get_tree().get_nodes_in_group(&"player")
+		if not players.is_empty():
+			player = players[0] as Player
+
+	var scene_path: String = DEFAULT_START_SCENE
+	if target_world and not target_world.scene_file_path.is_empty():
+		scene_path = target_world.scene_file_path
+
+	var player_dict: Dictionary = {
+		"position": [0.0, 40.0],
+		"facing": [0.0, 1.0],
+		"current_health": 100,
+		"current_stamina": 100.0
+	}
+	var stats_dict: Dictionary = {}
+	var inv_dict: Dictionary = {}
+	var equip_dict: Dictionary = {}
+	var quest_dict: Dictionary = {}
+
+	if player:
+		player_dict["position"] = [player.global_position.x, player.global_position.y]
+		player_dict["facing"] = [player.last_movement_direction.x, player.last_movement_direction.y]
+		if player.health_component:
+			player_dict["current_health"] = player.health_component.current_health
+		elif player.character_stats:
+			player_dict["current_health"] = player.character_stats.current_health
+		if "current_stamina" in player:
+			player_dict["current_stamina"] = float(player.current_stamina)
+
+		if player.character_stats:
+			stats_dict = player.character_stats.export_save_data()
+		if player.inventory_manager:
+			inv_dict = player.inventory_manager.export_save_data()
+		if player.equipment_manager:
+			equip_dict = player.equipment_manager.export_save_data()
+		if player.quest_manager:
+			quest_dict = player.quest_manager.export_save_data()
+		else:
+			var qm := QuestManager.get_instance()
+			if qm:
+				quest_dict = qm.export_save_data()
+
+	var audio_dict: Dictionary = {}
+	var audio_mgr := get_node_or_null("/root/AudioManager")
+	if audio_mgr and audio_mgr.has_method("get_audio_settings"):
+		audio_dict = audio_mgr.get_audio_settings()
+
+	return {
+		"version": SAVE_VERSION,
+		"saved_at_unix": int(Time.get_unix_time_from_system()),
+		"scene_path": scene_path,
+		"player": player_dict,
+		"stats": stats_dict,
+		"inventory": inv_dict,
+		"equipment": equip_dict,
+		"quests": quest_dict,
+		"world_state": export_world_state(),
+		"audio": audio_dict
+	}
+
+
+func apply_save_data(data: Dictionary, world: WorldBase, restore_position: bool = true) -> bool:
+	if not validate_save_payload(data):
+		return false
+	if not world or not world.player:
+		return false
+
+	var player: Player = world.player
+
+	# 1. Restore persistent world flags first
+	var ws: Variant = data.get("world_state", {})
+	if ws is Dictionary:
+		import_world_state(ws)
+
+	# 2. Restore CharacterStats (level, EXP, allocated points)
+	var stats_data: Variant = data.get("stats", {})
+	if player.character_stats and stats_data is Dictionary and not stats_data.is_empty():
+		player.character_stats.import_save_data(stats_data)
+
+	# 3. Restore Equipment (recalculates equipment bonuses & modular visuals)
+	var equip_data: Variant = data.get("equipment", {})
+	if player.equipment_manager and equip_data is Dictionary:
+		player.equipment_manager.import_save_data(equip_data, Callable(self, "resolve_item_resource"))
+
+	# 4. Restore Inventory slots
+	var inv_data: Variant = data.get("inventory", {})
+	if player.inventory_manager and inv_data is Dictionary and not inv_data.is_empty():
+		player.inventory_manager.import_save_data(inv_data, Callable(self, "resolve_item_resource"))
+
+	# 5. Restore Quest states
+	var quest_data: Variant = data.get("quests", {})
+	var qm: QuestManager = player.quest_manager if player.quest_manager else QuestManager.get_instance()
+	if qm and quest_data is Dictionary and not quest_data.is_empty():
+		qm.import_save_data(quest_data)
+
+	# 6. Restore Player HP, Stamina, Facing, and Position (after stats/equipment recalculate max_health!)
+	var p_data: Variant = data.get("player", {})
+	if p_data is Dictionary:
+		if restore_position:
+			var pos_arr: Variant = p_data.get("position", null)
+			if pos_arr is Array and pos_arr.size() >= 2:
+				player.global_position = Vector2(float(pos_arr[0]), float(pos_arr[1]))
+
+		var face_arr: Variant = p_data.get("facing", null)
+		if face_arr is Array and face_arr.size() >= 2:
+			var face_vec := Vector2(float(face_arr[0]), float(face_arr[1]))
+			if face_vec.length_squared() > 0.001:
+				player.last_movement_direction = face_vec.normalized()
+
+		if player.character_stats:
+			player.character_stats.sync_with_player(player)
+
+		var saved_hp: int = int(p_data.get("current_health", player.health_component.max_health if player.health_component else 100))
+		if player.health_component:
+			var clamped_hp: int = clampi(saved_hp, 1, player.health_component.max_health)
+			player.health_component.current_health = clamped_hp
+			player.health_component.health_changed.emit(clamped_hp, player.health_component.max_health)
+			if player.character_stats:
+				player.character_stats.set_health_from_component(clamped_hp, player.health_component.max_health)
+
+		if "current_stamina" in player and "max_stamina" in player:
+			var saved_sta: float = clampf(float(p_data.get("current_stamina", player.max_stamina)), 0.0, float(player.max_stamina))
+			player.current_stamina = saved_sta
+			var eb := get_node_or_null("/root/EventBus")
+			if eb and eb.has_signal("player_stamina_changed"):
+				eb.player_stamina_changed.emit(player.current_stamina, float(player.max_stamina))
+
+		player.is_dead = false
+		player.is_input_locked = false
+
+	# 7. Restore Audio settings if present
+	var audio_data: Variant = data.get("audio", {})
+	var audio_mgr := get_node_or_null("/root/AudioManager")
+	if audio_mgr and audio_mgr.has_method("apply_audio_settings") and audio_data is Dictionary and not audio_data.is_empty():
+		audio_mgr.apply_audio_settings(audio_data)
+
+	# 8. Sync world interactable visual states (chests, dungeon doors)
+	_sync_world_nodes_from_flags(world)
+	return true
+
+
+func _sync_world_nodes_from_flags(world: Node) -> void:
+	if not world:
+		return
+	for child in world.get_children():
+		if child is TreasureChest:
+			var chest := child as TreasureChest
+			if is_chest_opened(chest.chest_id) and not chest.is_opened:
+				chest.is_opened = true
+				if chest.interactable:
+					chest.interactable.is_interactable = false
+				chest._update_visuals()
+		elif child is DungeonDoor:
+			var d_door := child as DungeonDoor
+			if is_door_unlocked(d_door.get_persistence_id()) and d_door.is_locked:
+				d_door.is_locked = false
+				d_door._update_prompt_text()
+		if child.get_child_count() > 0:
+			_sync_world_nodes_from_flags(child)
+
+
+# --- Envelope, Checksum & Schema Validation ---
+
+func _compute_payload_checksum(payload: Dictionary) -> String:
+	# Normalize via JSON roundtrip so int/float representation is canonical across save and parse
+	var normalized: Variant = JSON.parse_string(JSON.stringify(payload, "", true))
+	var canonical_json: String = JSON.stringify(normalized, "", true)
+	return canonical_json.sha256_text()
+
+
+func wrap_with_checksum(payload: Dictionary) -> Dictionary:
+	return {
+		"payload": payload,
+		"checksum": _compute_payload_checksum(payload)
+	}
+
+
+func unwrap_and_verify_envelope(envelope: Variant) -> Dictionary:
+	if not (envelope is Dictionary):
+		return {}
+	var env_dict := envelope as Dictionary
+	if not env_dict.has("payload") or not env_dict.has("checksum"):
+		return {}
+	var payload: Variant = env_dict["payload"]
+	var stored_checksum: String = str(env_dict["checksum"])
+	if not (payload is Dictionary) or stored_checksum.is_empty():
+		return {}
+
+	var computed: String = _compute_payload_checksum(payload as Dictionary)
+	if computed != stored_checksum:
+		return {}
+
+	if not validate_save_payload(payload as Dictionary):
+		return {}
+
+	return payload as Dictionary
+
+
+func validate_save_payload(payload: Dictionary) -> bool:
+	if payload.is_empty():
+		return false
+	var ver: int = int(payload.get("version", -1))
+	if ver <= 0 or ver > SAVE_VERSION:
+		return false
+	var scene_path: String = str(payload.get("scene_path", ""))
+	if scene_path.is_empty():
+		return false
+	if not (payload.get("player", null) is Dictionary):
+		return false
+	return true
+
+
+# --- File Persistence (user://savegame.json) ---
+
+func save_game(world: WorldBase = null, save_path: String = DEFAULT_SAVE_PATH) -> bool:
+	var payload: Dictionary = collect_save_data(world)
+	var envelope: Dictionary = wrap_with_checksum(payload)
+	var json_str: String = JSON.stringify(envelope, "  ", true)
+
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if not file:
+		var err_msg := "Failed to open save path '%s' for writing." % save_path
+		push_error("[DataManager] %s" % err_msg)
+		save_failed.emit(err_msg)
+		return false
+
+	file.store_string(json_str)
+	file.flush()
+	file.close()
+
+	save_completed.emit(save_path)
+	return true
+
+
+func has_save_file(save_path: String = DEFAULT_SAVE_PATH) -> bool:
+	return FileAccess.file_exists(save_path)
+
+
+func delete_save_file(save_path: String = DEFAULT_SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(save_path):
+		return true
+	var err := DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	return err == OK
+
+
+func read_save_file(save_path: String = DEFAULT_SAVE_PATH) -> Dictionary:
+	if not FileAccess.file_exists(save_path):
+		load_failed.emit("save_file_not_found")
+		return {}
+
+	var file := FileAccess.open(save_path, FileAccess.READ)
+	if not file:
+		load_failed.emit("save_file_unreadable")
+		return {}
+
+	var raw_text: String = file.get_as_text()
+	file.close()
+
+	var parsed: Variant = JSON.parse_string(raw_text)
+	if parsed == null:
+		load_failed.emit("invalid_json")
+		return {}
+
+	var verified_payload: Dictionary = unwrap_and_verify_envelope(parsed)
+	if verified_payload.is_empty():
+		load_failed.emit("checksum_or_schema_mismatch")
+		return {}
+
+	return verified_payload
+
+
+func load_game_into_world(world: WorldBase, save_path: String = DEFAULT_SAVE_PATH) -> bool:
+	var payload: Dictionary = read_save_file(save_path)
+	if payload.is_empty():
+		return false
+	var applied: bool = apply_save_data(payload, world, true)
+	if applied:
+		load_completed.emit(save_path)
+	else:
+		load_failed.emit("apply_failed")
+	return applied
+
+
+func load_and_transition(save_path: String = DEFAULT_SAVE_PATH, with_fade: bool = true, duration: float = 0.25) -> bool:
+	var payload: Dictionary = read_save_file(save_path)
+	if payload.is_empty():
+		return false
+
+	var target_scene: String = str(payload.get("scene_path", DEFAULT_START_SCENE))
+	var scene_mgr := get_node_or_null("/root/SceneManager")
+	if not scene_mgr or not scene_mgr.has_method("validate_scene_path"):
+		load_failed.emit("scene_manager_unavailable")
+		return false
+
+	if scene_mgr.validate_scene_path(target_scene) == null:
+		target_scene = DEFAULT_START_SCENE
+		if scene_mgr.validate_scene_path(target_scene) == null:
+			load_failed.emit("invalid_target_scene")
+			return false
+
+	_pending_load_data = payload
+	_pending_session_data.clear()
+
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and gm.has_method("change_state"):
+		gm.change_state(2) # GameState.PLAYING
+
+	var on_failed := func(reason: String) -> void:
+		_pending_load_data.clear()
+		load_failed.emit(reason)
+
+	var ok: bool = scene_mgr.change_scene_to_file(target_scene, with_fade, duration, Callable(), on_failed)
+	if ok:
+		load_completed.emit(save_path)
+	else:
+		_pending_load_data.clear()
+	return ok
+
+
+# --- Web Browser Base64 Backup / Restore ---
+
+func export_save_base64(world: WorldBase = null) -> String:
+	var payload: Dictionary = collect_save_data(world)
+	var envelope: Dictionary = wrap_with_checksum(payload)
+	var json_bytes: PackedByteArray = JSON.stringify(envelope, "", true).to_utf8_buffer()
+	return Marshalls.raw_to_base64(json_bytes)
+
+
+func decode_save_base64(base64_text: String) -> Dictionary:
+	var trimmed: String = base64_text.strip_edges()
+	if trimmed.is_empty():
+		return {}
+
+	var raw_bytes: PackedByteArray = Marshalls.base64_to_raw(trimmed)
+	if raw_bytes.is_empty():
+		return {}
+
+	var json_str: String = raw_bytes.get_string_from_utf8()
+	if json_str.is_empty():
+		return {}
+
+	var parsed: Variant = JSON.parse_string(json_str)
+	if parsed == null:
+		return {}
+
+	return unwrap_and_verify_envelope(parsed)
+
+
+func import_save_base64(base64_text: String, world: WorldBase = null, persist_to_file: bool = true, save_path: String = DEFAULT_SAVE_PATH) -> bool:
+	var verified_payload: Dictionary = decode_save_base64(base64_text)
+	if verified_payload.is_empty():
+		load_failed.emit("invalid_base64_backup")
+		return false
+
+	if persist_to_file:
+		var envelope: Dictionary = wrap_with_checksum(verified_payload)
+		var file := FileAccess.open(save_path, FileAccess.WRITE)
+		if file:
+			file.store_string(JSON.stringify(envelope, "  ", true))
+			file.flush()
+			file.close()
+
+	if world:
+		var applied: bool = apply_save_data(verified_payload, world, true)
+		if applied:
+			load_completed.emit("base64_import")
+		return applied
+
+	load_completed.emit("base64_import")
+	return true
+
+
+# --- Cross-Scene Runtime Session Persistence ---
+
+func capture_session_state(world: WorldBase) -> void:
+	if not world or not world.player:
+		return
+	_pending_session_data = collect_save_data(world)
+
+
+func has_pending_load() -> bool:
+	return not _pending_load_data.is_empty()
+
+
+func has_pending_session() -> bool:
+	return not _pending_session_data.is_empty()
+
+
+func consume_pending_state_for_world(world: WorldBase) -> bool:
+	if not world or not world.player:
+		return false
+
+	if not _pending_load_data.is_empty():
+		var load_copy: Dictionary = _pending_load_data.duplicate(true)
+		_pending_load_data.clear()
+		_pending_session_data.clear()
+		return apply_save_data(load_copy, world, true)
+
+	if not _pending_session_data.is_empty():
+		var session_copy: Dictionary = _pending_session_data.duplicate(true)
+		_pending_session_data.clear()
+		# Cross-scene door transition: keep target SpawnPoint position!
+		return apply_save_data(session_copy, world, false)
+
+	# Even without a pending load/session, apply world flags (opened chests/doors)
+	_sync_world_nodes_from_flags(world)
+	return false
+
+
+func clear_pending_states() -> void:
+	_pending_load_data.clear()
+	_pending_session_data.clear()
+
+
+func start_new_game_session() -> void:
+	clear_pending_states()
+	reset_world_flags()
+
+
+# --- Settings Persistence (user://settings.json) ---
+
+func save_settings(settings_path: String = SETTINGS_SAVE_PATH) -> bool:
+	var audio_mgr := get_node_or_null("/root/AudioManager")
+	var data: Dictionary = {
+		"master": 1.0,
+		"bgm": 1.0,
+		"sfx": 1.0
+	}
+	if audio_mgr and audio_mgr.has_method("get_audio_settings"):
+		data = audio_mgr.get_audio_settings()
+
+	var file := FileAccess.open(settings_path, FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_string(JSON.stringify(data, "  ", true))
+	file.flush()
+	file.close()
+	settings_changed.emit(data)
+	return true
+
+
+func load_settings(settings_path: String = SETTINGS_SAVE_PATH) -> Dictionary:
+	var defaults: Dictionary = {"master": 1.0, "bgm": 1.0, "sfx": 1.0}
+	if not FileAccess.file_exists(settings_path):
+		return defaults
+
+	var file := FileAccess.open(settings_path, FileAccess.READ)
+	if not file:
+		return defaults
+	var raw: String = file.get_as_text()
+	file.close()
+
+	var parsed: Variant = JSON.parse_string(raw)
+	if not (parsed is Dictionary):
+		return defaults
+
+	var result: Dictionary = {
+		"master": clampf(float(parsed.get("master", 1.0)), 0.0, 1.0),
+		"bgm": clampf(float(parsed.get("bgm", 1.0)), 0.0, 1.0),
+		"sfx": clampf(float(parsed.get("sfx", 1.0)), 0.0, 1.0)
+	}
+	var audio_mgr := get_node_or_null("/root/AudioManager")
+	if audio_mgr and audio_mgr.has_method("apply_audio_settings"):
+		audio_mgr.apply_audio_settings(result)
+	return result

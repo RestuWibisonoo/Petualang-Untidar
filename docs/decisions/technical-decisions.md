@@ -401,4 +401,35 @@
   2. Hanya meningkatkan statistik Fase 2 tanpa state serangan khusus: ditolak karena tidak memberikan pengalaman pertarungan Fase 2 yang berbeda.
 * **Konsekuensi:** Setiap pintu dungeon dan transisi berbasis item konsumsi wajib menggunakan mekanisme callback transaksional `SceneManager`.
 
+---
+
+### ADR-026: `DataManager` Autoload, Canonical SHA-256 Checksum & Cross-Scene Session Persistence
+
+* **Status:** Accepted (2026-12-04)
+* **Konteks:** Game membutuhkan penyimpanan progres permanen (`user://savegame.json`), cadangan teks Base64 untuk browser Web, persistensi pengaturan audio, serta keberlanjutan status pemain (HP, stamina, level, inventaris, equipment, quest, world flags) ketika berpindah antar-scene lewat pintu.
+* **Keputusan:**
+  1. Menambahkan `DataManager` (`scripts/autoload/data_manager.gd`) sebagai Autoload `PROCESS_MODE_ALWAYS` dengan Item Resource Registry berbasis stable `item_id` (`StringName`).
+  2. Membungkus payload save JSON dengan checksum SHA-256 yang dihitung dari representasi JSON terkanonikalisasi (menghindari mismatch tipe `int` vs `float` pasca `JSON.parse_string()`).
+  3. Membedakan dua jalur pemulihan pada `WorldBase._ready()` via `DataManager.consume_pending_state_for_world(self)`:
+     - *Load Save (`load_and_transition`)* memulihkan seluruh status termasuk koordinat posisi persis saat disimpan.
+     - *Cross-Scene Door Transition (`capture_session_state`)* memulihkan seluruh status progresi sambil mempertahankan posisi `SpawnPoints/<spawn_id>`.
+* **Alternatif yang Dipertimbangkan:**
+  1. Menyimpan seluruh state pada node `Player` tanpa Autoload: ditolak karena node `Player` dihancurkan setiap kali `change_scene_to_packed()` berpindah level.
+  2. Menggunakan Godot `ResourceSaver` (`.tres`/`.res`) untuk save game: ditolak karena kurang aman terhadap arbitrary code/script injection dan kurang ramah terhadap ekspor Base64/JSON lintas platform Web.
+* **Konsekuensi:** Seluruh item/equipment baru yang ingin dapat disimpan wajib terdaftar pada registry `DataManager`.
+
+---
+
+### ADR-027: Layered Modal Menu Stack & `MainScene` Compatibility
+
+* **Status:** Accepted (2026-12-04)
+* **Konteks:** Dibutuhkan HUD RPG (HP, Stamina, EXP, Quickslot, Minimap) serta layar Main Menu, Pause Menu, Settings, dan Game Over yang tetap merespons saat `get_tree().paused = true`, sekaligus mempertahankan kompatibilitas penuh dengan seluruh kontrak Phase 1–6 (termasuk `MainScene extends WorldBase`).
+* **Keputusan:**
+  1. Menempatkan `GameplayHUD` pada CanvasLayer 12 dan menu modal pada Layer 28–31 (`PauseMenuUI`, `SettingsMenuUI`, `GameOverUI`, `MainMenuUI`) dengan `PROCESS_MODE_ALWAYS`.
+  2. Mempertahankan `MainScene extends WorldBase` pada `scenes/main/main.tscn` dan menampilkan `MainMenuUI` sebagai overlay berbasis `GameState.MAIN_MENU` (otomatis tampil saat peluncuran interaktif non-headless).
+  3. Menambahkan sistem Stamina pada `Player` dan mencegah konsumsi sia-sia `health_potion` saat HP sudah penuh baik di Quickslot maupun `InventoryUI`.
+* **Alternatif yang Dipertimbangkan:**
+  1. Mengganti `scenes/main/main.tscn` menjadi Control scene terpisah: ditolak karena akan mematahkan kontrak arsitektur dan regression test `test_phase_3.gd` yang mensyaratkan `MainScene extends WorldBase`.
+* **Konsekuensi:** Seluruh menu modal wajib memulihkan input pemain (`is_input_locked = false`) dan `GameState` saat ditutup.
+
 

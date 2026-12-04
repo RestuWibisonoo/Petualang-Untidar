@@ -444,18 +444,40 @@ J / Space / Enter ────────┘    Input     └──── Canva
 
 ---
 
-## 8. Save / Load Architecture
+## 8. Save / Load, Cross-Scene Persistence & Menu Architecture
 
-* **Lokasi Penyimpanan:** `user://savegame.json`
-* **Strategi Serialisasi:**
-  * Komponen yang menyimpan data mengimplementasikan interface `get_save_data() -> Dictionary` dan `load_save_data(data: Dictionary) -> void`.
-  * `DataManager` mengumpulkan data dari:
-    1. Info Pemain (Level, EXP, posisi koordinat dunia, nama map aktif).
-    2. Statistik Terkini (Current HP, Stamina).
-    3. Inventaris & Equipment Terpasang.
-    4. Status Quest (Daftar quest aktif dan komplit).
-    5. State Lingkungan (Peti harta yang sudah dibuka, NPC yang sudah diajak bicara).
-* **Keamanan Data:** Menyimpan hash checksum sederhana di akhir file untuk mendeteksi manipulasi data atau file save yang rusak saat crash.
+### 8.1 `DataManager` Autoload (`scripts/autoload/data_manager.gd`)
+* **Lokasi Penyimpanan:** `user://savegame.json` (data permainan) dan `user://settings.json` (pengaturan audio Master/BGM/SFX).
+* **Item Resource Registry:** Memetakan `StringName` `item_id` stabil ke path `.tres` agar serialisasi JSON murni menyimpan ID stabil tanpa referensi objek engine.
+* **Strategi Serialisasi (Schema v1):**
+  * `CharacterStats`, `InventoryManager`, `EquipmentManager`, dan `QuestManager` masing-masing menyediakan pasangan method `export_save_data()` & `import_save_data()`.
+  * `DataManager.collect_save_data(world)` mengumpulkan:
+    1. Info Pemain (`scene_path`, `position`, `facing`, `current_health`, `current_stamina`).
+    2. Statistik & Progresi (`level`, `current_exp`, `available_stat_points`, alokasi HP/ATK/DEF).
+    3. Inventaris (`slot_capacity`, daftar slot terisi `slot_index`/`item_id`/`quantity`) & Equipment terpasang.
+    4. Status Quest (`QuestManager.export_save_data()`).
+    5. World Flags (`opened_chests`, `unlocked_doors`, `defeated_bosses`).
+    6. Pengaturan Audio (`master`, `bgm`, `sfx`).
+* **Keamanan & Integritas Data (SHA-256):**
+  * Payload dibungkus dalam envelope `{ "payload": {...}, "checksum": "<sha256_hex>" }`.
+  * Hash SHA-256 dihitung atas representasi JSON terkanonikalisasi (normalisasi roundtrip int/float) sehingga validasi deterministik dan langsung menolak file korup maupun hasil manipulasi.
+* **Web Browser Base64 Backup:**
+  * `export_save_base64()` menyandikan envelope JSON ber-checksum ke Base64; `decode_save_base64()` dan `import_save_base64()` memverifikasi UTF-8, JSON, checksum, dan versi skema sebelum menerapkan state.
+* **Cross-Scene Runtime Persistence:**
+  * Saat berpindah scene via `Door` atau `DungeonDoor`, callback `on_committed` memanggil `DataManager.capture_session_state(source_world)`.
+  * Saat `WorldBase._ready()` di scene tujuan dijalankan, `DataManager.consume_pending_state_for_world(self)` memulihkan seluruh status pemain sambil mempertahankan posisi `SpawnPoints/<spawn_id>` (sedangkan `load_and_transition()` memulihkan koordinat save presisi).
+
+### 8.2 Layered Gameplay HUD & Modal Menu Stack
+* **CanvasLayer Hierarchy:**
+  * Layer 10: `TouchControls` (VirtualJoystick & tombol aksi sentuh).
+  * Layer 12: `GameplayHUD` (HP Bar, Stamina Bar, EXP/Level Bar, Quickslot Potion `[K]`, Minimap Radar `[M]`, tombol Pause, safe-area padding).
+  * Layer 24: `QuestUI`.
+  * Layer 25: `InventoryUI` & `DialogueUI`.
+  * Layer 28: `PauseMenuUI` (`PROCESS_MODE_ALWAYS`, termasuk sub-panel Web Base64 Backup).
+  * Layer 29: `SettingsMenuUI` (`PROCESS_MODE_ALWAYS`, slider Master/BGM/SFX).
+  * Layer 30: `GameOverUI` (`PROCESS_MODE_ALWAYS`, otomatis terbuka saat `GameState.GAME_OVER`).
+  * Layer 31: `MainMenuUI` (`PROCESS_MODE_ALWAYS`, overlay layar judul di `MainScene` tanpa mematahkan pewarisan `WorldBase`).
+  * Layer 100: `SceneManager` fade overlay.
 
 ---
 

@@ -9,6 +9,10 @@ extends CharacterBody2D
 @export var roll_speed: float = 240.0
 @export var roll_duration: float = 0.25
 @export var defense: int = 0
+@export var max_stamina: float = 100.0
+@export var stamina_regen_rate: float = 25.0
+@export var roll_stamina_cost: float = 20.0
+@export var potion_heal_amount: int = 30
 
 @onready var velocity_component: VelocityComponent = $VelocityComponent
 @onready var health_component: HealthComponent = $HealthComponent
@@ -27,6 +31,8 @@ var current_input_direction: Vector2 = Vector2.ZERO
 var last_movement_direction: Vector2 = Vector2.DOWN
 var touch_input_direction: Vector2 = Vector2.ZERO
 var is_input_locked: bool = false
+var is_dead: bool = false
+var current_stamina: float = 100.0
 
 
 func _ready() -> void:
@@ -41,6 +47,21 @@ func _ready() -> void:
 
 	_setup_combat_nodes()
 	_setup_progression_nodes()
+
+	current_stamina = max_stamina
+	if health_component and not health_component.died.is_connected(_on_health_died):
+		health_component.died.connect(_on_health_died)
+
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	var is_rolling: bool = state_machine != null and state_machine.get_current_state_name() == &"roll"
+	if not is_rolling and current_stamina < max_stamina:
+		current_stamina = minf(max_stamina, current_stamina + stamina_regen_rate * delta)
+		var event_bus := get_node_or_null("/root/EventBus")
+		if event_bus and event_bus.has_signal("player_stamina_changed"):
+			event_bus.player_stamina_changed.emit(current_stamina, max_stamina)
 
 
 func _setup_combat_nodes() -> void:
@@ -165,6 +186,59 @@ func _on_health_component_changed(current: int, max_val: int) -> void:
 		character_stats.set_health_from_component(current, max_val)
 
 
+func _on_health_died() -> void:
+	if is_dead:
+		return
+	is_dead = true
+	is_input_locked = true
+	velocity = Vector2.ZERO
+	if velocity_component:
+		velocity_component.stop()
+	if hitbox_component:
+		hitbox_component.is_active = false
+
+	var event_bus := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+	if event_bus and event_bus.has_signal("player_died"):
+		event_bus.player_died.emit()
+
+	var gm := get_node_or_null("/root/GameManager") if is_inside_tree() else null
+	if gm and gm.has_method("change_state"):
+		gm.change_state(5) # GameState.GAME_OVER
+
+
+func consume_stamina(amount: float) -> bool:
+	if amount <= 0.0:
+		return true
+	if current_stamina < amount:
+		return false
+	current_stamina = maxf(0.0, current_stamina - amount)
+	var event_bus := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+	if event_bus and event_bus.has_signal("player_stamina_changed"):
+		event_bus.player_stamina_changed.emit(current_stamina, max_stamina)
+	return true
+
+
+func use_quickslot_potion() -> bool:
+	if is_dead or is_input_locked or not inventory_manager:
+		return false
+	if not inventory_manager.has_item(&"health_potion", 1):
+		return false
+	var cur_hp: int = health_component.current_health if health_component else (character_stats.current_health if character_stats else 0)
+	var max_hp: int = health_component.max_health if health_component else (character_stats.max_health if character_stats else 100)
+	if cur_hp >= max_hp:
+		var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+		if eb and eb.has_signal("show_floating_text"):
+			eb.show_floating_text.emit("HP sudah penuh!", global_position + Vector2(0, -18), Color(0.8, 0.9, 1.0))
+		return false
+	if not inventory_manager.remove_item(&"health_potion", 1):
+		return false
+	heal(potion_heal_amount)
+	var event_bus := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+	if event_bus and event_bus.has_signal("show_floating_text"):
+		event_bus.show_floating_text.emit("+%d HP" % potion_heal_amount, global_position + Vector2(0, -18), Color(0.3, 1.0, 0.45))
+	return true
+
+
 func heal(amount: int) -> void:
 	if health_component:
 		health_component.heal(amount)
@@ -220,10 +294,11 @@ func set_touch_input(touch_dir: Vector2) -> void:
 
 
 func trigger_dodge() -> void:
-	if is_input_locked:
+	if is_input_locked or is_dead:
 		return
 	if state_machine and (state_machine.get_current_state_name() == &"idle" or state_machine.get_current_state_name() == &"move"):
-		state_machine.transition_to(&"roll")
+		if consume_stamina(roll_stamina_cost):
+			state_machine.transition_to(&"roll")
 
 
 func trigger_attack() -> void:

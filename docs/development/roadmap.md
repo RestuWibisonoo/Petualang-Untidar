@@ -18,8 +18,8 @@
 | **Phase 4** | Combat System | **APPROVED** | 4 |
 | **Phase 5** | Loot & Progression | **APPROVED** | 5 |
 | **Phase 6** | Quest & Dungeon | **APPROVED** | 6 |
-| **Phase 7** | UI & Persistence | **PLANNED** | 7 (Immediate Next) |
-| **Phase 8** | Deployment & Optimization | **PLANNED** | 8 |
+| **Phase 7** | UI & Persistence | **APPROVED** | 7 |
+| **Phase 8** | Deployment & Optimization | **PLANNED** | 8 (Immediate Next) |
 
 ---
 
@@ -185,20 +185,31 @@
 
 ## Phase 7: UI & Persistence
 
-* **Tujuan:** Merancang antarmuka pengguna (HUD, Inventory UI, Quest Log, Menu Pause, Game Over) dan sistem penyimpanan data (Save/Load).
-* **Status Pekerjaan:** **PLANNED**
+* **Tujuan:** Merancang antarmuka pengguna lengkap (Gameplay HUD, Menu Utama, Menu Pause, Pengaturan Audio, Layar Game Over) dan sistem penyimpanan data (Save/Load JSON ber-checksum, cadangan Web Base64, serta persistensi state antar-scene).
+* **Status Pekerjaan:** **APPROVED** (Tervalidasi via automated headless unit suite 74/74 assertions dan runtime simulation suite 53/53 assertions; Total regresi Phase 1–7: 1,011/1,011 assertions PASS pada 12 suites, 0 failures; uji fisik Android & browser Web export dijadwalkan pada Phase 8)
 * **Dependencies:** Phase 1 s/d Phase 6.
-* **Daftar Pekerjaan:**
-  1. Pembuatan HUD: Bar HP, Bar Stamina, Indikator EXP, Quickslot Potion, Minimap kecil.
-  2. Layar antarmuka UI Inventaris dan Equipment dengan drag-and-drop atau touch tap.
-  3. Implementasi `DataManager`: Serialisasi status lengkap pemain ke `user://savegame.json`.
-  4. Layar Main Menu, Settings (pengaturan volume BGM/SFX), dan Pause Menu.
-  5. Fitur cadangan save game teks Base64 untuk pemain Web browser.
-* **Expected Deliverables:**
-  - Seluruh UI responsif terhadap berbagai rasio layar Android dan Web desktop.
-  - Game dapat disimpan, ditutup, dibuka kembali, dan memuat status sebelumnya secara sempurna.
-* **Acceptance Criteria:**
-  - Data HP, posisi koordinat, quest aktif, dan barang di tas kembali persis seperti saat disimpan.
+* **Daftar Pekerjaan Selesai:**
+  1. Implementasi Autoload `DataManager` (`scripts/autoload/data_manager.gd`):
+     - Serialisasi & deserialisasi penuh ke `user://savegame.json` mencakup scene aktif, koordinat & arah hadap pemain, HP, Stamina, Level/EXP/Stat Points, Inventory, Equipment (+ sinkronisasi `ModularVisuals`), Quest state, World flags (peti terbuka, pintu dungeon terbuka, boss terkalahkan), dan pengaturan Audio.
+     - Validasi integritas SHA-256 pada payload JSON terkanonikalisasi (tahan terhadap normalisasi int/float parser JSON dan menolak file korup/dimanipulasi).
+     - Cadangan manual teks **Base64** (`export_save_base64` / `decode_save_base64` / `import_save_base64`) untuk pemain Web browser.
+     - Persistensi sesi lintas-scene (`capture_session_state` / `consume_pending_state_for_world`) saat pemain berpindah lewat `Door` atau `DungeonDoor`, serta pemulihan koordinat presisi saat memuat save (`load_and_transition`).
+     - Penyimpanan preferensi volume Master/BGM/SFX pada `user://settings.json` terhubung dengan `AudioManager`.
+  2. Sistem Stamina, Quickslot Potion & Alur Kematian Pemain pada `Player`:
+     - Stamina (max 100, biaya roll 20, regenerasi 25/s) tersinkron ke `EventBus.player_stamina_changed`.
+     - Quickslot Potion (`use_quickslot_potion()`) dan pemakaian potion di `InventoryUI` menolak pemakaian sia-sia ketika HP sudah penuh.
+     - Kematian pemain (`HealthComponent.died`) memicu `EventBus.player_died`, mengunci input, dan mengalihkan state ke `GameState.GAME_OVER`.
+  3. Pembuatan `GameplayHUD` (Layer 12) + `MinimapWidget`:
+     - Bar HP, Bar Stamina, Badge Level + Bar EXP real-time, tombol Quickslot Potion (`[K]` / tap) dengan penghitung stok, tombol Pause ramah sentuh, radar minimap toggleable (`[M]`), dan padding safe-area mobile (`DisplayServer.get_display_cutouts()`).
+  4. Pembuatan Stack Menu Modal (`PROCESS_MODE_ALWAYS`, responsif 640×360 desktop & touch):
+     - `PauseMenuUI` (Layer 28): Resume, Save, Load, panel Web Base64 Export/Import, Settings, Main Menu.
+     - `SettingsMenuUI` (Layer 29): Slider Master, BGM, dan SFX dengan persistensi otomatis.
+     - `GameOverUI` (Layer 30): Muat Save Terakhir, Ulangi Area, dan Menu Utama.
+     - `MainMenuUI` (Layer 31): Mulai Baru, Lanjutkan Petualangan, Pengaturan Audio, dengan input lock aman di `MainScene`.
+* **Verified Deliverables & Acceptance Criteria:**
+  - Data HP, stamina, koordinat, level/EXP, equipment, inventaris, quest aktif, dan status peti/pintu kembali persis seperti saat disimpan maupun saat berpindah ruangan.
+  - File save yang rusak atau kode Base64 yang dimanipulasi ditolak aman tanpa merusak state berjalan.
+  - Seluruh 12 test suite headless (Phase 1–7) lulus **1,011/1,011 assertions** (0 failures).
 
 ---
 

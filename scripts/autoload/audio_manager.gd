@@ -11,6 +11,10 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_pool_index: int = 0
 var _audio_unlocked: bool = false
 
+var master_volume: float = 1.0
+var bgm_volume: float = 1.0
+var sfx_volume: float = 1.0
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -49,11 +53,11 @@ func play_bgm(stream: AudioStream, fade_duration: float = 0.5) -> void:
 			_bgm_player.stream = stream
 			_bgm_player.play()
 			var fade_in := create_tween()
-			fade_in.tween_property(_bgm_player, "volume_db", 0.0, fade_duration)
+			fade_in.tween_property(_bgm_player, "volume_db", _get_bgm_db(), fade_duration)
 		)
 	else:
 		_bgm_player.stream = stream
-		_bgm_player.volume_db = 0.0
+		_bgm_player.volume_db = _get_bgm_db()
 		_bgm_player.play()
 
 
@@ -81,12 +85,67 @@ func play_sfx(stream: AudioStream, pitch_variance: float = 0.0) -> void:
 	_sfx_pool_index = (_sfx_pool_index + 1) % SFX_POOL_SIZE
 
 	player.stream = stream
+	player.volume_db = _get_sfx_db()
 	if pitch_variance > 0.0:
 		player.pitch_scale = randf_range(1.0 - pitch_variance, 1.0 + pitch_variance)
 	else:
 		player.pitch_scale = 1.0
 
 	player.play()
+
+
+func _get_bgm_db() -> float:
+	if bgm_volume <= 0.001:
+		return -80.0
+	return linear_to_db(bgm_volume)
+
+
+func _get_sfx_db() -> float:
+	if sfx_volume <= 0.001:
+		return -80.0
+	return linear_to_db(sfx_volume)
+
+
+func set_master_volume(volume_percent: float) -> void:
+	master_volume = clampf(volume_percent, 0.0, 1.0)
+	set_bus_volume(&"Master", master_volume)
+
+
+func set_bgm_volume(volume_percent: float) -> void:
+	bgm_volume = clampf(volume_percent, 0.0, 1.0)
+	var bgm_bus := AudioServer.get_bus_index(&"BGM")
+	if bgm_bus >= 0:
+		set_bus_volume(&"BGM", bgm_volume)
+	if _bgm_player:
+		_bgm_player.volume_db = _get_bgm_db()
+
+
+func set_sfx_volume(volume_percent: float) -> void:
+	sfx_volume = clampf(volume_percent, 0.0, 1.0)
+	var sfx_bus := AudioServer.get_bus_index(&"SFX")
+	if sfx_bus >= 0:
+		set_bus_volume(&"SFX", sfx_volume)
+	var db := _get_sfx_db()
+	for sfx_p in _sfx_players:
+		if sfx_p:
+			sfx_p.volume_db = db
+
+
+func get_audio_settings() -> Dictionary:
+	return {
+		"master": master_volume,
+		"bgm": bgm_volume,
+		"sfx": sfx_volume
+	}
+
+
+func apply_audio_settings(settings: Dictionary) -> void:
+	if settings.has("master"):
+		set_master_volume(float(settings["master"]))
+	if settings.has("bgm"):
+		set_bgm_volume(float(settings["bgm"]))
+	if settings.has("sfx"):
+		set_sfx_volume(float(settings["sfx"]))
 
 
 func set_bus_volume(bus_name: StringName, volume_percent: float) -> void:

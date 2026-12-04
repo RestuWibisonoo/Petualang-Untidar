@@ -22,6 +22,7 @@ signal door_entered(actor: Node, target_scene: String)
 @export var transition_duration: float = 0.3
 
 @onready var interactable: Interactable = get_node_or_null("Interactable") as Interactable
+@onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 
 var _is_transition_pending: bool = false
 
@@ -64,6 +65,8 @@ func _setup_interactable() -> void:
 
 
 func _update_prompt_text() -> void:
+	if sprite and sprite.hframes >= 2:
+		sprite.frame = 0 if is_locked else 1
 	if interactable:
 		if is_locked:
 			interactable.interaction_text = "Buka %s (Terkunci)" % door_label

@@ -77,6 +77,10 @@ func _ready() -> void:
 	if health_component and not health_component.health_changed.is_connected(_on_boss_health_changed):
 		health_component.health_changed.connect(_on_boss_health_changed)
 
+	# Connect Phase 2 slam shockwave signal to procedural ring VFX
+	if not slam_shockwave_triggered.is_connected(_on_slam_shockwave_triggered):
+		slam_shockwave_triggered.connect(_on_slam_shockwave_triggered)
+
 	# Verify if already below threshold (e.g., if spawned with reduced health)
 	if health_component and health_component.get_health_ratio() <= phase_2_health_threshold:
 		trigger_enrage()
@@ -131,6 +135,15 @@ func trigger_enrage() -> void:
 
 	enraged.emit()
 	phase_changed.emit(current_phase)
+
+
+func _on_slam_shockwave_triggered(origin: Vector2, radius: float) -> void:
+	if not is_inside_tree() or not get_parent():
+		return
+	var ring := ShockwaveRingVFX.new()
+	ring.target_radius = radius
+	ring.global_position = origin
+	get_parent().add_child(ring)
 
 
 func _on_died() -> void:

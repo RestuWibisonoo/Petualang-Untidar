@@ -4,6 +4,8 @@ extends Node
 ## Manages BGM and SFX playback, volume control, and browser audio unlocking.
 ## Runs in PROCESS_MODE_ALWAYS so audio keeps playing regardless of pause state.
 
+signal audio_unlocked
+
 const SFX_POOL_SIZE: int = 8
 
 var _bgm_player: AudioStreamPlayer
@@ -162,10 +164,20 @@ func set_bus_volume(bus_name: StringName, volume_percent: float) -> void:
 		AudioServer.set_bus_volume_db(bus_index, linear_to_db(clamped))
 
 
+func _input(event: InputEvent) -> void:
+	if _audio_unlocked:
+		return
+	if event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventKey:
+		if event.is_pressed():
+			unlock_audio()
+
+
 func unlock_audio() -> void:
 	if _audio_unlocked:
 		return
 	_audio_unlocked = true
+	apply_audio_settings(get_audio_settings())
+	audio_unlocked.emit()
 	print("[AudioManager] Web/Mobile Audio context unlocked.")
 
 

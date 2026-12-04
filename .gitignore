@@ -1,3 +1,14 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Exported build artifacts
+builds/
+*.apk
+*.aab
+*.pck
+*.wasm
+
+# Release signing keystores (NEVER commit credentials)
+*.keystore
+*.jks

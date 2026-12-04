@@ -432,4 +432,17 @@
   1. Mengganti `scenes/main/main.tscn` menjadi Control scene terpisah: ditolak karena akan mematahkan kontrak arsitektur dan regression test `test_phase_3.gd` yang mensyaratkan `MainScene extends WorldBase`.
 * **Konsekuensi:** Seluruh menu modal wajib memulihkan input pemain (`is_input_locked = false`) dan `GameState` saat ditutup.
 
+---
+
+### ADR-028: Single-Threaded WebGL Export, Mobile Lifecycle Auto-Pause & Signal Hygiene
+
+* **Status:** Accepted (2026-12-04)
+* **Konteks:** Target distribusi proyek mencakup web hosting standar (itch.io / GitHub Pages / server kampus yang umumnya tidak menyediakan header COOP/COEP) serta perangkat Android yang dapat sewaktu-waktu masuk background karena panggilan telepon atau perpindahan aplikasi.
+* **Keputusan:**
+  1. Mengonfigurasi preset Web pada `export_presets.cfg` dengan `variant/thread_support=false` (single-threaded WASM), `canvas_resize_policy=2`, PWA aktif, dan `exclude_filter` yang memisahkan `tests/*` & `docs/*`.
+  2. Mengonfigurasi preset Android APK (`export_format=0`) & AAB (`export_format=1`) untuk `arm64-v8a` + `armeabi-v7a`, `min_sdk=24`, `target_sdk=35`, tanpa menyimpan kredensial keystore di repository (dilindungi `.gitignore`).
+  3. Menangani `NOTIFICATION_APPLICATION_PAUSED`, `NOTIFICATION_WM_GO_BACK_REQUEST`, dan `NOTIFICATION_APPLICATION_FOCUS_OUT` di `GameManager` untuk auto-pause gameplay aktif dan menyimpan preferensi audio, serta membatasi `Engine.max_fps = 60` pada mobile.
+  4. Mengaktifkan auto-unlock audio Web/Mobile pada input pertama di `AudioManager._input()` dan mengganti koneksi lambda anonim pada `InventoryUI` menjadi named methods agar bebas kebocoran koneksi sinyal.
+* **Konsekuensi:** Build Web berjalan luas tanpa konfigurasi server khusus, sedangkan verifikasi final pada perangkat Android fisik dan browser nyata mengikuti checklist `docs/deployment/export-and-release-guide.md`.
+
 

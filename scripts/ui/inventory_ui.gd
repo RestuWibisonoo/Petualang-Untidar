@@ -94,17 +94,29 @@ func _connect_managers() -> void:
 
 	var equip := _get_equip()
 	if equip:
-		if not equip.equipment_changed.is_connected(func(_s, _i): refresh_all()):
-			equip.equipment_changed.connect(func(_s, _i): refresh_all())
+		if not equip.equipment_changed.is_connected(_on_manager_equipment_changed):
+			equip.equipment_changed.connect(_on_manager_equipment_changed)
 
 	var stats := _get_stats()
 	if stats:
 		if not stats.stats_changed.is_connected(refresh_stats):
 			stats.stats_changed.connect(refresh_stats)
-		if not stats.health_changed.is_connected(func(_c, _m): refresh_stats()):
-			stats.health_changed.connect(func(_c, _m): refresh_stats())
-		if not stats.exp_changed.is_connected(func(_c, _m): refresh_stats()):
-			stats.exp_changed.connect(func(_c, _m): refresh_stats())
+		if not stats.health_changed.is_connected(_on_manager_health_changed):
+			stats.health_changed.connect(_on_manager_health_changed)
+		if not stats.exp_changed.is_connected(_on_manager_exp_changed):
+			stats.exp_changed.connect(_on_manager_exp_changed)
+
+
+func _on_manager_equipment_changed(_slot: EquipmentData.EquipmentSlot, _item: EquipmentData) -> void:
+	refresh_all()
+
+
+func _on_manager_health_changed(_cur: int, _max_val: int) -> void:
+	refresh_stats()
+
+
+func _on_manager_exp_changed(_cur_exp: int, _req_exp: int) -> void:
+	refresh_stats()
 
 
 func toggle_ui() -> void:

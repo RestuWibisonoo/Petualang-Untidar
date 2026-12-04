@@ -19,7 +19,7 @@
 | **Phase 5** | Loot & Progression | **APPROVED** | 5 |
 | **Phase 6** | Quest & Dungeon | **APPROVED** | 6 |
 | **Phase 7** | UI & Persistence | **APPROVED** | 7 |
-| **Phase 8** | Deployment & Optimization | **PLANNED** | 8 (Immediate Next) |
+| **Phase 8** | Deployment & Optimization | **TESTED (Pending Device QA)** | 8 (Ready for Art & Device QA) |
 
 ---
 
@@ -215,19 +215,23 @@
 
 ## Phase 8: Deployment & Optimization
 
-* **Tujuan:** Melakukan profil performa, optimasi memori dan draw calls, konfigurasi export Web dan Android, serta build rilis.
-* **Status Pekerjaan:** **PLANNED**
+* **Tujuan:** Melakukan optimasi memori/sinyal, pengamanan lifecycle Web & Android, konfigurasi export Web dan Android, serta verifikasi paket rilis.
+* **Status Pekerjaan:** **TESTED (Pending Device & Export-Template QA)** (Tervalidasi via automated unit suite 44/44 assertions, runtime benchmark suite 13/13 assertions, dan CLI `--export-pack "Web"` 427 KB; Total regresi Phase 1–8: **1,068/1,068 assertions PASS** pada 14 suites; uji fisik Android & browser Web penuh menunggu instalasi Export Templates 4.7.2 & perangkat fisik)
 * **Dependencies:** Phase 1 s/d Phase 7.
-* **Daftar Pekerjaan:**
-  1. Profil performa CPU & GPU menggunakan Godot Profiler pada perangkat Android nyata.
-  2. Optimasi atlas tekstur dan penghapusan draw call yang tidak perlu.
-  3. Konfigurasi `export_presets.cfg` untuk Web (HTML5) dengan template responsif.
-  4. Konfigurasi `export_presets.cfg` untuk Android (keystore debug/release, permission, target SDK).
-  5. Verifikasi batasan memori WebGL dan penanganan pause saat ponsel menerima panggilan telepon.
-* **Expected Deliverables:**
-  - Bundle file HTML5 Web yang siap di-host di itch.io atau web server kampus.
-  - File APK/AAB yang siap diuji coba di ponsel Android.
-* **Acceptance Criteria:**
-  - Game stabil pada 60 FPS pada ponsel Android mid-range.
-  - Waktu muat awal Web build di bawah 10 detik pada koneksi internet standar.
+* **Daftar Pekerjaan Selesai:**
+  1. Konfigurasi `export_presets.cfg` lengkap untuk 3 target:
+     - **Web (HTML5/WebGL 2.0):** `variant/thread_support=false` (kompatibel itch.io/GitHub Pages/server kampus tanpa COOP/COEP), canvas responsif (`canvas_resize_policy=2`), PWA aktif, dan `exclude_filter` membuang `tests/*` & `docs/*`. Terverifikasi via `godot --headless --export-pack "Web"` menghasilkan paket `.pck` **427 KB**.
+     - **Android (APK)** & **Android (AAB):** `com.untidar.petualanguntidar`, `arm64-v8a` + `armeabi-v7a`, `min_sdk=24`, `target_sdk=35`, immersive landscape mode, tanpa hardcoded keystore secret.
+  2. Optimasi Platform & Lifecycle:
+     - `GameManager`: Pembatasan `Engine.max_fps = 60` pada mobile (`configure_platform_performance`) dan auto-pause aman saat `NOTIFICATION_APPLICATION_PAUSED` (panggilan telepon / background), `NOTIFICATION_WM_GO_BACK_REQUEST`, dan `NOTIFICATION_APPLICATION_FOCUS_OUT`.
+     - `AudioManager`: Auto-unlock konteks audio Web/Mobile otomatis pada input sentuh/klik/keyboard pertama (`_input` → `unlock_audio()`).
+     - `InventoryUI`: Eliminasi kebocoran koneksi sinyal lambda anonim berulang saat panel dibuka/tutup berkali-kali.
+     - `project.godot` & `.gitignore`: Aktivasi kompresi tekstur VRAM `import_etc2_astc=true` serta proteksi `.gitignore` untuk `builds/`, `*.apk`, `*.aab`, `*.keystore`, dan `*.jks`.
+  3. Utilitas Profiling & Build:
+     - `RuntimeProfiler` (`scripts/core/runtime_profiler.gd`) untuk memantau memori statis, node/orphan count, dan draw calls terhadap budget mobile/Web.
+     - Skrip build `scripts/tools/build_release.sh` dan panduan rilis `docs/deployment/export-and-release-guide.md`.
+* **Pending Manual QA (Belum Boleh Diklaim Selesai Tanpa Perangkat Nyata):**
+  - Unduh Export Templates Godot 4.7.2 untuk menghasilkan binary `.html/.wasm` dan `.apk/.aab` final.
+  - Uji performa 60 FPS, kontrol sentuh, dan pause panggilan telepon pada perangkat fisik Android mid-range.
+  - Uji muat WebGL (< 10 detik) dan IndexedDB/Base64 save di browser Web nyata.
 

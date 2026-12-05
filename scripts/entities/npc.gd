@@ -9,6 +9,7 @@ signal talked(player: Player)
 
 @export var npc_id: StringName = &"npc_guide"
 @export var npc_name: String = "Prof. Untidar"
+@export var sprite_texture: Texture2D
 @export var default_dialogue: DialogueData
 @export var active_quest_dialogue: DialogueData
 @export var completed_quest_dialogue: DialogueData
@@ -31,6 +32,9 @@ func _ready() -> void:
 	# Layer 5 (NPC/Enemy Body: 16), Mask 1 (World) | 2 (Player)
 	collision_layer = 16
 	collision_mask = 3
+
+	if sprite and sprite_texture:
+		sprite.texture = sprite_texture
 
 	_setup_interactable()
 	_setup_quest_marker()

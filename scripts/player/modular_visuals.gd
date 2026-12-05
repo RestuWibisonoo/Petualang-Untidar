@@ -65,15 +65,37 @@ func _init_layers() -> void:
 		if child is Sprite2D:
 			var key: StringName = StringName(child.name)
 			_layers[key] = child
-			if LAYER_Z_ORDER.has(key):
-				(child as Sprite2D).z_index = int(LAYER_Z_ORDER[key])
+			# Keep all modular character sprites at z_index = 0 so Y-Sort against buildings/trees/props
+			# applies uniformly to body, clothing, hair, and weapon; internal layer stacking uses tree order.
+			(child as Sprite2D).z_index = 0
+	_update_directional_layer_order(_facing_direction)
 
 
 func _update_directional_layer_order(dir: StringName) -> void:
-	var back_layer := get_layer_node(LAYER_ACCESSORY_BACK)
-	if back_layer:
-		# When facing UP, backpack renders over Armor (3) and beneath Hair (5)
-		back_layer.z_index = 4 if dir == &"up" else int(LAYER_Z_ORDER[LAYER_ACCESSORY_BACK])
+	# Enforce deterministic back-to-front tree order for all 10 modular layers at z_index = 0.
+	# When facing UP, backpack (AccessoryBack) moves above Armor and beneath Hair.
+	var ordered: Array[StringName] = []
+	if dir == &"up":
+		ordered = [
+			LAYER_BODY,
+			LAYER_LEGWEAR,
+			LAYER_CLOTHING,
+			LAYER_ARMOR,
+			LAYER_ACCESSORY_BACK,
+			LAYER_HEADGEAR,
+			LAYER_HAIR,
+			LAYER_ACCESSORY_FRONT,
+			LAYER_WEAPON,
+			LAYER_EFFECTS
+		]
+	else:
+		ordered = ALL_LAYERS
+	var idx: int = 0
+	for layer_name in ordered:
+		var node := get_layer_node(layer_name)
+		if node and node.get_parent() == self:
+			move_child(node, idx)
+			idx += 1
 
 
 func _ensure_combat_animations() -> void:

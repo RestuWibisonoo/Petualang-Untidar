@@ -2,14 +2,20 @@ class_name GameplayHUD
 extends CanvasLayer
 
 ## GameplayHUD.gd
-## Persistent RPG HUD displaying Player HP bar, Stamina bar, EXP & Level bar,
-## Quickslot Potion button with live stock counter, Minimap radar, and Pause button.
-## Responsive for 640x360 desktop and mobile (including display cutout safe-area padding).
+## Sleek, compact pixel-crisp RPG HUD for 640x360 desktop and mobile:
+## - Compact StatusPanel (Portrait + Lv + Rank + Gold + slim HP/STA/EXP bars)
+## - Compact left-edge 22x22 Pixel-Art Icon Hotbar (K Potion, SPC Dash, L Heavy, F Guard, R Bolt)
+## - Clean top-right Pause icon button + vibrant Minimap + collapsible slim Quest Tracker
+## - Smart Proximity Auto-Fade: smoothly dims any HUD cluster to 0.22 alpha when Player nears it!
 
 signal quick_potion_pressed
 signal pause_button_pressed
 
 @onready var root_margin: MarginContainer = $RootMargin
+@onready var status_panel: PanelContainer = get_node_or_null("%StatusPanel") as PanelContainer
+@onready var top_right_box: VBoxContainer = get_node_or_null("%TopRightBox") as VBoxContainer
+@onready var left_action_dock: VBoxContainer = get_node_or_null("%LeftActionDock") as VBoxContainer
+@onready var top_row: HBoxContainer = get_node_or_null("%TopRow") as HBoxContainer
 @onready var level_badge: Label = %LevelBadge
 @onready var hp_bar: ProgressBar = %HpBar
 @onready var hp_value_label: Label = %HpValueLabel
@@ -22,6 +28,7 @@ signal pause_button_pressed
 @onready var pause_btn: Button = %PauseButton
 @onready var minimap_panel: PanelContainer = %MinimapPanel
 @onready var minimap_widget: MinimapWidget = %MinimapWidget
+@onready var minimap_zone_label: Label = get_node_or_null("%MinimapZoneLabel") as Label
 @onready var quest_tracker_panel: PanelContainer = get_node_or_null("%QuestTrackerPanel") as PanelContainer
 @onready var quest_tracker_title: Label = get_node_or_null("%QuestTrackerTitle") as Label
 @onready var quest_tracker_objectives: VBoxContainer = get_node_or_null("%QuestTrackerObjectives") as VBoxContainer
@@ -29,46 +36,251 @@ signal pause_button_pressed
 const QUEST_TARGET_LABELS: Dictionary = {
 	&"dummy_slime": "Slime",
 	&"spitter_slime": "Slime Peludah",
+	&"wild_charger": "Babi Hutan Tidar",
 	&"slime_jelly": "Slime Jelly",
+	&"dungeon_sentinel": "Ksatria Labirin",
 	&"boss_gorgon": "Boss Gorgon",
 	&"npc_guide": "Prof. Untidar",
 	&"npc_guild_scout": "Kael (Guild)",
+	&"npc_nomad_merchant": "Bima (Lembah)",
 	&"dungeon_key": "Kunci Labirin",
 	&"breakable_any": "Peti/Kristal Kuno",
 	&"dungeon_frontier": "Zona Dungeon",
 	&"dungeon_floor_1": "Dungeon Lt. 1",
+	&"dungeon_floor_2": "Dungeon Lt. 2",
 	&"dungeon_room": "Ruang Boss Gorgon",
 }
 
+const PROXIMITY_FADE_MARGIN: float = 24.0
+const PROXIMITY_FADE_ALPHA: float = 0.22
+const PROXIMITY_FADE_SPEED: float = 10.5
+
 var _target_player: Player = null
 var _minimap_visible: bool = true
+var _quest_tracker_collapsed: bool = false
 var _combo_badge: PanelContainer = null
 var _combo_label: Label = null
-var _combat_cd_panel: PanelContainer = null
-var _dash_cd_label: Label = null
-var _heavy_cd_label: Label = null
-var _guard_cd_label: Label = null
-var _ranged_cd_label: Label = null
 var _gold_value_label: Label = null
 var _guild_rank_badge: Label = null
+var _font_bold: Font = null
 var _font_compact: Font = null
+
+# Compact 22x22 skill icon slots: { "panel", "style", "dim", "cd_label", "ready_border", "active_border" }
+var _skill_slots: Dictionary = {}
 
 
 func _ready() -> void:
 	layer = 12
+	_font_bold = load("res://assets/fonts/untidar_pixel_bold.ttf") as Font
+	_font_compact = load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
 	apply_safe_area_padding()
 
 	if quick_potion_btn:
 		quick_potion_btn.pressed.connect(_on_quick_potion_pressed)
 	if pause_btn:
 		pause_btn.pressed.connect(_on_pause_pressed)
+	if quest_tracker_panel:
+		quest_tracker_panel.gui_input.connect(_on_quest_tracker_gui_input)
 
-	_setup_combat_hud_widgets()
+	_setup_status_badges()
+	_setup_compact_skill_hotbar()
 	_setup_minimap_hotkey_badge()
 	_setup_quest_tracker_style()
 	_connect_event_bus()
 	refresh_from_player()
 	refresh_quest_tracker()
+
+
+func _process(delta: float) -> void:
+	_refresh_combat_cooldowns()
+	_update_proximity_hud_fade(delta)
+
+
+func _setup_status_badges() -> void:
+	# Inline Guild Rank badge + compact Coin icon & count right inside StatusPanel TopRow!
+	var row: HBoxContainer = top_row if top_row else (level_badge.get_parent() as HBoxContainer if level_badge else null)
+	if not row:
+		return
+
+	_guild_rank_badge = Label.new()
+	_guild_rank_badge.name = "GuildRankBadge"
+	_guild_rank_badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _font_bold:
+		_guild_rank_badge.add_theme_font_override("font", _font_bold)
+	_guild_rank_badge.add_theme_font_size_override("font_size", 8)
+	_guild_rank_badge.add_theme_color_override("font_color", CharacterStats.get_rank_color(&"E"))
+	_guild_rank_badge.text = "[E]"
+	row.add_child(_guild_rank_badge)
+	row.move_child(_guild_rank_badge, level_badge.get_index() + 1)
+
+	var coin_tex := load("res://assets/ui/icon_coin.png") as Texture2D
+	var insert_idx: int = _guild_rank_badge.get_index() + 1
+	if coin_tex:
+		var coin_rect := TextureRect.new()
+		coin_rect.name = "CoinIcon"
+		coin_rect.texture = coin_tex
+		coin_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		coin_rect.custom_minimum_size = Vector2(9.0, 9.0)
+		coin_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		coin_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		coin_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		coin_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(coin_rect)
+		row.move_child(coin_rect, insert_idx)
+		insert_idx += 1
+
+	_gold_value_label = Label.new()
+	_gold_value_label.name = "GoldValueLabel"
+	_gold_value_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _font_compact:
+		_gold_value_label.add_theme_font_override("font", _font_compact)
+	_gold_value_label.add_theme_font_size_override("font_size", 8)
+	_gold_value_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
+	_gold_value_label.text = "0"
+	row.add_child(_gold_value_label)
+	row.move_child(_gold_value_label, insert_idx)
+
+
+func _setup_compact_skill_hotbar() -> void:
+	if not left_action_dock:
+		return
+
+	var slot_specs := [
+		{
+			"id": &"dash",
+			"key": "SPC",
+			"icon": "res://assets/ui/icon_dodge_hud.png",
+			"ready_col": Color(0.36, 0.88, 1.0, 0.90),
+			"active_col": Color(0.70, 0.98, 1.0, 1.0),
+		},
+		{
+			"id": &"heavy",
+			"key": "L",
+			"icon": "res://assets/ui/icon_heavy_hud.png",
+			"ready_col": Color(1.0, 0.80, 0.34, 0.90),
+			"active_col": Color(1.0, 0.94, 0.56, 1.0),
+		},
+		{
+			"id": &"guard",
+			"key": "F",
+			"icon": "res://assets/ui/icon_guard_hud.png",
+			"ready_col": Color(0.46, 0.76, 1.0, 0.88),
+			"active_col": Color(0.50, 0.98, 1.0, 1.0),
+		},
+		{
+			"id": &"ranged",
+			"key": "R",
+			"icon": "res://assets/ui/icon_bolt_hud.png",
+			"ready_col": Color(0.76, 0.50, 1.0, 0.90),
+			"active_col": Color(0.54, 0.96, 1.0, 1.0),
+		},
+	]
+
+	for spec in slot_specs:
+		var slot_id: StringName = spec["id"]
+		var slot := PanelContainer.new()
+		slot.name = "SkillSlot_%s" % String(slot_id)
+		slot.custom_minimum_size = Vector2(22.0, 22.0)
+		slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.08, 0.15, 0.86)
+		sb.border_color = spec["ready_col"]
+		sb.set_border_width_all(1)
+		sb.content_margin_left = 2.0
+		sb.content_margin_right = 2.0
+		sb.content_margin_top = 2.0
+		sb.content_margin_bottom = 2.0
+		slot.add_theme_stylebox_override("panel", sb)
+
+		var holder := Control.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(holder)
+
+		var icon_rect := TextureRect.new()
+		icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if ResourceLoader.exists(String(spec["icon"])):
+			icon_rect.texture = load(String(spec["icon"])) as Texture2D
+		holder.add_child(icon_rect)
+
+		var dim := ColorRect.new()
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dim.color = Color(0.02, 0.04, 0.08, 0.68)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dim.visible = false
+		holder.add_child(dim)
+
+		var key_lbl := Label.new()
+		key_lbl.text = String(spec["key"])
+		key_lbl.position = Vector2(0.0, -2.0)
+		key_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		key_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if _font_compact:
+			key_lbl.add_theme_font_override("font", _font_compact)
+		key_lbl.add_theme_font_size_override("font_size", 8)
+		key_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62))
+		key_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12))
+		key_lbl.add_theme_constant_override("outline_size", 2)
+		holder.add_child(key_lbl)
+
+		var cd_lbl := Label.new()
+		cd_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cd_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cd_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cd_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		cd_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if _font_bold:
+			cd_lbl.add_theme_font_override("font", _font_bold)
+		cd_lbl.add_theme_font_size_override("font_size", 8)
+		cd_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.86))
+		cd_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.10))
+		cd_lbl.add_theme_constant_override("outline_size", 2)
+		cd_lbl.visible = false
+		holder.add_child(cd_lbl)
+
+		left_action_dock.add_child(slot)
+		_skill_slots[slot_id] = {
+			"panel": slot,
+			"style": sb,
+			"dim": dim,
+			"cd_label": cd_lbl,
+			"ready_col": spec["ready_col"],
+			"active_col": spec["active_col"],
+		}
+
+	# Compact Combo Badge directly at top-center under interaction prompt
+	var layout_root := get_node_or_null("RootMargin/LayoutRoot") as Control
+	if layout_root:
+		_combo_badge = PanelContainer.new()
+		_combo_badge.name = "CombatComboBadge"
+		_combo_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_combo_badge.visible = false
+		_combo_badge.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_combo_badge.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_combo_badge.offset_top = 46.0
+		var cb_sb := StyleBoxFlat.new()
+		cb_sb.bg_color = Color(0.14, 0.08, 0.06, 0.86)
+		cb_sb.border_color = Color(1.0, 0.80, 0.28, 0.94)
+		cb_sb.set_border_width_all(1)
+		cb_sb.content_margin_left = 7.0
+		cb_sb.content_margin_right = 7.0
+		cb_sb.content_margin_top = 2.0
+		cb_sb.content_margin_bottom = 2.0
+		_combo_badge.add_theme_stylebox_override("panel", cb_sb)
+
+		_combo_label = Label.new()
+		_combo_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if _font_bold:
+			_combo_label.add_theme_font_override("font", _font_bold)
+		_combo_label.add_theme_font_size_override("font_size", 8)
+		_combo_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.42))
+		_combo_badge.add_child(_combo_label)
+		layout_root.add_child(_combo_badge)
 
 
 func _setup_minimap_hotkey_badge() -> void:
@@ -88,9 +300,8 @@ func _setup_minimap_hotkey_badge() -> void:
 	badge.offset_top = -11.0
 	badge.offset_bottom = -1.0
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var fcmp := load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
-	if fcmp:
-		badge.add_theme_font_override("font", fcmp)
+	if _font_compact:
+		badge.add_theme_font_override("font", _font_compact)
 	badge.add_theme_font_size_override("font_size", 8)
 	badge.add_theme_color_override("font_color", Color(1.0, 0.92, 0.44))
 	badge.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12))
@@ -98,196 +309,89 @@ func _setup_minimap_hotkey_badge() -> void:
 	minimap_widget.add_child(badge)
 
 
-func _process(_delta: float) -> void:
-	_refresh_combat_cooldowns()
-
-
-func _setup_combat_hud_widgets() -> void:
-	var layout_root := get_node_or_null("RootMargin/LayoutRoot") as Control
-	var left_dock := get_node_or_null("%LeftActionDock") as VBoxContainer
-	if not left_dock and layout_root:
-		left_dock = layout_root.get_node_or_null("LeftActionDock") as VBoxContainer
-	if not left_dock:
-		return
-	var font_bold := load("res://assets/fonts/untidar_pixel_bold.ttf") as Font
-	var font_cmp := load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
-
-	# 0a. Compact Guild Rank Badge inside StatusPanel TopRow (right beside Lv.1)
-	if level_badge and level_badge.get_parent():
-		_guild_rank_badge = Label.new()
-		_guild_rank_badge.name = "GuildRankBadge"
-		_guild_rank_badge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		if font_bold:
-			_guild_rank_badge.add_theme_font_override("font", font_bold)
-		_guild_rank_badge.add_theme_font_size_override("font_size", 8)
-		_guild_rank_badge.add_theme_color_override("font_color", CharacterStats.get_rank_color(&"E"))
-		_guild_rank_badge.text = "[E]"
-		level_badge.get_parent().add_child(_guild_rank_badge)
-		level_badge.get_parent().move_child(_guild_rank_badge, level_badge.get_index() + 1)
-
-	# 0b. Compact Gold Counter inside QuickslotHBox (zero extra vertical HUD height!)
-	if quick_potion_btn and quick_potion_btn.get_parent():
-		var q_hbox := quick_potion_btn.get_parent()
-		var sep := ColorRect.new()
-		sep.custom_minimum_size = Vector2(1, 12)
-		sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sep.color = Color(0.45, 0.56, 0.76, 0.65)
-		q_hbox.add_child(sep)
-
-		var coin_tex := load("res://assets/ui/icon_coin.png") as Texture2D
-		if coin_tex:
-			var coin_rect := TextureRect.new()
-			coin_rect.texture = coin_tex
-			coin_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			coin_rect.custom_minimum_size = Vector2(12, 12)
-			coin_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			coin_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			coin_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			q_hbox.add_child(coin_rect)
-
-		_gold_value_label = Label.new()
-		_gold_value_label.name = "GoldValueLabel"
-		_gold_value_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		if font_bold:
-			_gold_value_label.add_theme_font_override("font", font_bold)
-		_gold_value_label.add_theme_font_size_override("font_size", 8)
-		_gold_value_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
-		_gold_value_label.text = "0"
-		q_hbox.add_child(_gold_value_label)
-
-	# 1. Compact Left-Side Combat Action Readiness Panel (directly under QuickslotPanel, safely above VirtualJoystick)
-	_combat_cd_panel = PanelContainer.new()
-	_combat_cd_panel.name = "CombatCooldownPanel"
-	_combat_cd_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combat_cd_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var cd_sb := StyleBoxFlat.new()
-	cd_sb.bg_color = Color(0.08, 0.12, 0.20, 0.84)
-	cd_sb.border_color = Color(0.42, 0.56, 0.78, 0.85)
-	cd_sb.set_border_width_all(1)
-	cd_sb.content_margin_left = 6
-	cd_sb.content_margin_right = 6
-	cd_sb.content_margin_top = 3
-	cd_sb.content_margin_bottom = 3
-	_combat_cd_panel.add_theme_stylebox_override("panel", cd_sb)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 2)
-	_combat_cd_panel.add_child(vbox)
-
-	_dash_cd_label = Label.new()
-	_dash_cd_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if font_cmp:
-		_dash_cd_label.add_theme_font_override("font", font_cmp)
-	_dash_cd_label.add_theme_font_size_override("font_size", 8)
-	_dash_cd_label.text = "[SPC] DASH"
-	vbox.add_child(_dash_cd_label)
-
-	_heavy_cd_label = Label.new()
-	_heavy_cd_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if font_cmp:
-		_heavy_cd_label.add_theme_font_override("font", font_cmp)
-	_heavy_cd_label.add_theme_font_size_override("font_size", 8)
-	_heavy_cd_label.text = "[RMB/L] HEAVY"
-	vbox.add_child(_heavy_cd_label)
-
-	_guard_cd_label = Label.new()
-	_guard_cd_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if font_cmp:
-		_guard_cd_label.add_theme_font_override("font", font_cmp)
-	_guard_cd_label.add_theme_font_size_override("font_size", 8)
-	_guard_cd_label.text = "[F] GUARD/PARRY"
-	vbox.add_child(_guard_cd_label)
-
-	_ranged_cd_label = Label.new()
-	_ranged_cd_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if font_cmp:
-		_ranged_cd_label.add_theme_font_override("font", font_cmp)
-	_ranged_cd_label.add_theme_font_size_override("font_size", 8)
-	_ranged_cd_label.text = "[R] ARCANE BOLT"
-	vbox.add_child(_ranged_cd_label)
-
-	left_dock.add_child(_combat_cd_panel)
-
-	# 2. Live Combo Counter Pill (stacks cleanly below CombatCooldownPanel only during active combo!)
-	_combo_badge = PanelContainer.new()
-	_combo_badge.name = "ComboBadge"
-	_combo_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_combo_badge.visible = false
-	var c_sb := StyleBoxFlat.new()
-	c_sb.bg_color = Color(0.08, 0.12, 0.22, 0.88)
-	c_sb.border_color = Color(0.96, 0.78, 0.24, 0.96)
-	c_sb.set_border_width_all(1)
-	c_sb.content_margin_left = 6
-	c_sb.content_margin_right = 6
-	c_sb.content_margin_top = 3
-	c_sb.content_margin_bottom = 3
-	_combo_badge.add_theme_stylebox_override("panel", c_sb)
-
-	_combo_label = Label.new()
-	_combo_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if font_bold:
-		_combo_label.add_theme_font_override("font", font_bold)
-	_combo_label.add_theme_font_size_override("font_size", 8)
-	_combo_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.38))
-	_combo_label.add_theme_color_override("font_outline_color", Color(0.05, 0.06, 0.12))
-	_combo_label.add_theme_constant_override("outline_size", 1)
-	_combo_badge.add_child(_combo_label)
-	left_dock.add_child(_combo_badge)
-
-
 func _refresh_combat_cooldowns() -> void:
-	if not _dash_cd_label or not _heavy_cd_label:
-		return
 	var pl := _resolve_player()
-	if not pl:
+	if not pl or _skill_slots.is_empty():
 		return
-	if pl.dash_cooldown_timer > 0.01:
-		_dash_cd_label.text = "[SPC] %.1fs" % pl.dash_cooldown_timer
-		_dash_cd_label.add_theme_color_override("font_color", Color(0.55, 0.62, 0.72))
-	elif pl.current_stamina < pl.roll_stamina_cost:
-		_dash_cd_label.text = "[SPC] LOW STA"
-		_dash_cd_label.add_theme_color_override("font_color", Color(0.86, 0.56, 0.44))
+
+	# Dash [SPC]
+	var d_cost: float = pl.roll_stamina_cost
+	_update_skill_slot(&"dash", pl.dash_cooldown_timer, pl.current_stamina < d_cost, false)
+
+	# Heavy Cleave [L]
+	var h_cost: float = pl.combat_config.heavy_stamina_cost if pl.combat_config else 25.0
+	_update_skill_slot(&"heavy", pl.heavy_cooldown_timer, pl.current_stamina < h_cost, false)
+
+	# Guard / Parry [F]
+	_update_skill_slot(&"guard", 0.0, pl.current_stamina < 4.0 and not pl.is_guarding, pl.is_guarding)
+
+	# Arcane Bolt [R]
+	var r_cost: float = pl.combat_config.ranged_stamina_cost if pl.combat_config else 18.0
+	_update_skill_slot(&"ranged", pl.ranged_cooldown_timer, pl.current_stamina < r_cost, false)
+
+
+func _update_skill_slot(slot_id: StringName, cd_remaining: float, low_stamina: bool, is_active: bool) -> void:
+	if not _skill_slots.has(slot_id):
+		return
+	var s: Dictionary = _skill_slots[slot_id]
+	var sb: StyleBoxFlat = s["style"]
+	var dim: ColorRect = s["dim"]
+	var cd_lbl: Label = s["cd_label"]
+
+	if cd_remaining > 0.04:
+		dim.visible = true
+		cd_lbl.visible = true
+		cd_lbl.text = "%.1f" % cd_remaining
+		sb.border_color = Color(0.36, 0.42, 0.54, 0.72)
+	elif low_stamina:
+		dim.visible = true
+		cd_lbl.visible = false
+		sb.border_color = Color(0.86, 0.46, 0.34, 0.85)
+	elif is_active:
+		dim.visible = false
+		cd_lbl.visible = false
+		sb.border_color = s["active_col"]
 	else:
-		_dash_cd_label.text = "[SPC] DASH"
-		_dash_cd_label.add_theme_color_override("font_color", Color(0.56, 0.94, 1.0))
+		dim.visible = false
+		cd_lbl.visible = false
+		sb.border_color = s["ready_col"]
 
-	var heavy_cost: float = pl.combat_config.heavy_stamina_cost if pl.combat_config else 25.0
-	if pl.heavy_cooldown_timer > 0.01:
-		_heavy_cd_label.text = "[RMB/L] %.1fs" % pl.heavy_cooldown_timer
-		_heavy_cd_label.add_theme_color_override("font_color", Color(0.55, 0.62, 0.72))
-	elif pl.current_stamina < heavy_cost:
-		_heavy_cd_label.text = "[RMB/L] LOW STA"
-		_heavy_cd_label.add_theme_color_override("font_color", Color(0.86, 0.56, 0.44))
-	else:
-		_heavy_cd_label.text = "[RMB/L] HEAVY"
-		_heavy_cd_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.36))
 
-	if _guard_cd_label:
-		if pl.is_guarding and pl.parry_window_timer > 0.0:
-			_guard_cd_label.text = "[F] PARRY!"
-			_guard_cd_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.34))
-		elif pl.is_guarding:
-			_guard_cd_label.text = "[F] GUARDING"
-			_guard_cd_label.add_theme_color_override("font_color", Color(0.45, 0.94, 1.0))
-		elif pl.is_sprinting:
-			_guard_cd_label.text = "[SHF] SPRINT"
-			_guard_cd_label.add_theme_color_override("font_color", Color(0.48, 1.0, 0.68))
-		else:
-			_guard_cd_label.text = "[F] GUARD"
-			_guard_cd_label.add_theme_color_override("font_color", Color(0.72, 0.86, 1.0))
+func _update_proximity_hud_fade(delta: float) -> void:
+	var pl := _resolve_player()
+	if not pl or not is_inside_tree():
+		return
+	var vp := get_viewport()
+	if not vp:
+		return
 
-	if _ranged_cd_label:
-		var r_cost: float = pl.combat_config.ranged_stamina_cost if pl.combat_config else 18.0
-		if pl.ranged_cooldown_timer > 0.01:
-			_ranged_cd_label.text = "[R] %.1fs" % pl.ranged_cooldown_timer
-			_ranged_cd_label.add_theme_color_override("font_color", Color(0.55, 0.62, 0.72))
-		elif pl.current_stamina < r_cost:
-			_ranged_cd_label.text = "[R] LOW STA"
-			_ranged_cd_label.add_theme_color_override("font_color", Color(0.86, 0.56, 0.44))
-		else:
-			_ranged_cd_label.text = "[R] BOLT"
-			_ranged_cd_label.add_theme_color_override("font_color", Color(0.78, 0.64, 1.0))
+	# Project world player position into screen/canvas viewport coordinates
+	var screen_pos: Vector2 = vp.get_canvas_transform() * pl.global_position
+	var blend: float = clampf(delta * PROXIMITY_FADE_SPEED, 0.0, 1.0)
+
+	for cluster in [status_panel, left_action_dock, top_right_box]:
+		if not cluster or not is_instance_valid(cluster) or not cluster.visible:
+			continue
+		var grect: Rect2 = cluster.get_global_rect().grow(PROXIMITY_FADE_MARGIN)
+		var near: bool = grect.has_point(screen_pos)
+		var desired: float = PROXIMITY_FADE_ALPHA if near else 1.0
+		var cur: float = cluster.modulate.a
+		if absf(cur - desired) <= 0.004:
+			if cur != desired:
+				cluster.modulate.a = desired
+			continue
+		cluster.modulate.a = lerpf(cur, desired, blend)
+
+
+func get_panel_proximity_alpha(panel_key: StringName) -> float:
+	match panel_key:
+		&"status":
+			return status_panel.modulate.a if status_panel else 1.0
+		&"left_dock":
+			return left_action_dock.modulate.a if left_action_dock else 1.0
+		&"top_right":
+			return top_right_box.modulate.a if top_right_box else 1.0
+	return 1.0
 
 
 func _on_combat_combo_updated(hit_count: int, total_damage: int, last_stage_label: String) -> void:
@@ -307,16 +411,28 @@ func bind_player(player: Player, world: Node2D = null) -> void:
 	if minimap_widget:
 		minimap_widget.target_player = player
 		minimap_widget.target_world = world
+	if minimap_zone_label and world and "level_name" in world:
+		minimap_zone_label.text = _shorten_zone_title(str(world.get("level_name")))
 	refresh_from_player()
+
+
+func _shorten_zone_title(raw: String) -> String:
+	var s: String = raw.strip_edges()
+	var dash_idx: int = s.find("—")
+	if dash_idx > 0:
+		s = s.substr(0, dash_idx).strip_edges()
+	if s.length() > 16:
+		s = s.substr(0, 15).strip_edges()
+	return s
 
 
 func apply_safe_area_padding() -> void:
 	if not root_margin:
 		return
-	var left_pad: int = 8
-	var top_pad: int = 8
-	var right_pad: int = 8
-	var bottom_pad: int = 8
+	var left_pad: int = 6
+	var top_pad: int = 6
+	var right_pad: int = 6
+	var bottom_pad: int = 6
 	if OS.has_feature("mobile"):
 		var cutouts: Array[Rect2] = DisplayServer.get_display_cutouts()
 		if not cutouts.is_empty():
@@ -427,18 +543,26 @@ func refresh_from_player() -> void:
 
 
 func _setup_quest_tracker_style() -> void:
-	_font_compact = load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
 	if not quest_tracker_panel:
 		return
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.09, 0.16, 0.86)
-	sb.border_color = Color(0.84, 0.70, 0.32, 0.88)
+	sb.bg_color = Color(0.05, 0.08, 0.14, 0.72)
+	sb.border_color = Color(0.76, 0.64, 0.32, 0.72)
 	sb.set_border_width_all(1)
-	sb.content_margin_left = 6.0
-	sb.content_margin_right = 6.0
-	sb.content_margin_top = 4.0
-	sb.content_margin_bottom = 4.0
+	sb.content_margin_left = 5.0
+	sb.content_margin_right = 5.0
+	sb.content_margin_top = 3.0
+	sb.content_margin_bottom = 3.0
 	quest_tracker_panel.add_theme_stylebox_override("panel", sb)
+
+
+func _on_quest_tracker_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			_quest_tracker_collapsed = not _quest_tracker_collapsed
+			refresh_quest_tracker()
+			get_viewport().set_input_as_handled()
 
 
 func _on_quest_event_1(_quest_id: StringName) -> void:
@@ -449,17 +573,20 @@ func _on_quest_reward_claimed_qm(_quest_id: StringName, _reward_exp: int, _rewar
 	refresh_quest_tracker()
 
 
-func _on_quest_progress_updated(_quest_id: StringName, _cur: int, _req: int) -> void:
+func _on_quest_objective_updated(_quest_id: StringName, _objective_id: StringName, _cur: int, _req: int) -> void:
 	refresh_quest_tracker()
 
 
-func _on_quest_objective_updated(_quest_id: StringName, _obj_id: StringName, _cur: int, _req: int) -> void:
+func _on_quest_progress_updated(_quest_id: StringName, _cur: int, _total: int) -> void:
 	refresh_quest_tracker()
 
 
 func refresh_quest_tracker() -> void:
 	if not quest_tracker_panel or not quest_tracker_title or not quest_tracker_objectives:
 		return
+
+	for child in quest_tracker_objectives.get_children():
+		child.queue_free()
 
 	var qm := QuestManager.get_default()
 	if not qm:
@@ -468,58 +595,50 @@ func refresh_quest_tracker() -> void:
 
 	var tracked_quest: QuestData = null
 	var tracked_state: QuestRuntimeState = null
-	var is_turnin_ready: bool = false
-
-	# Prefer active quest first; fall back to any completed quest whose reward hasn't been claimed yet
-	var active_list := qm.get_active_quests()
-	if not active_list.is_empty():
-		tracked_quest = active_list[0]
-		tracked_state = qm.get_quest_state(tracked_quest.quest_id)
-		if tracked_state and tracked_state.are_all_objectives_completed(tracked_quest):
-			is_turnin_ready = true
-	else:
-		for cq in qm.get_completed_quests():
-			var cst := qm.get_quest_state(cq.quest_id)
-			if cst and not cst.is_reward_claimed:
-				tracked_quest = cq
-				tracked_state = cst
-				is_turnin_ready = true
-				break
+	for q in qm.get_all_quests():
+		var st := qm.get_quest_state(q.quest_id)
+		if not st:
+			continue
+		if st.status == QuestRuntimeState.QuestStatus.COMPLETED:
+			tracked_quest = q
+			tracked_state = st
+			break
+		if st.status == QuestRuntimeState.QuestStatus.ACTIVE and tracked_quest == null:
+			tracked_quest = q
+			tracked_state = st
 
 	if not tracked_quest or not tracked_state:
 		quest_tracker_panel.visible = false
 		return
 
 	quest_tracker_panel.visible = true
-	quest_tracker_title.text = tracked_quest.title
-
-	for ch in quest_tracker_objectives.get_children():
-		ch.queue_free()
-
-	if is_turnin_ready:
-		var giver_name: String = str(QUEST_TARGET_LABELS.get(tracked_quest.quest_giver_id, "Pemberi Quest"))
-		_add_tracker_line("✓ Siap lapor ke %s!" % giver_name, Color(0.50, 1.0, 0.65))
+	var fold_icon: String = "[+]" if _quest_tracker_collapsed else "[-]"
+	quest_tracker_title.text = "%s %s" % [fold_icon, tracked_quest.title]
+	quest_tracker_objectives.visible = not _quest_tracker_collapsed
+	if _quest_tracker_collapsed:
 		return
 
-	# Check if all non-talk objectives are complete so we highlight final turn-in cleanly
-	var has_non_talk: bool = false
-	var all_non_talk_done: bool = true
+	if tracked_state.status == QuestRuntimeState.QuestStatus.COMPLETED:
+		var giver_name: String = str(QUEST_TARGET_LABELS.get(tracked_quest.quest_giver_id, "NPC Quest"))
+		_add_tracker_line("✓ Klaim di %s!" % giver_name, Color(0.55, 1.0, 0.62))
+		return
+
+	var has_non_talk := false
+	var all_non_talk_done := true
 	for obj in tracked_quest.objectives:
-		if obj and obj.objective_type != QuestObjectiveData.ObjectiveType.TALK_TO_NPC:
+		if obj.objective_type != QuestObjectiveData.ObjectiveType.TALK_TO_NPC:
 			has_non_talk = true
-			if tracked_state.get_progress(obj.objective_id) < maxi(1, obj.required_amount):
+			if tracked_state.get_progress(obj.objective_id) < obj.required_amount:
 				all_non_talk_done = false
 
 	for obj in tracked_quest.objectives:
-		if not obj:
-			continue
 		var cur: int = tracked_state.get_progress(obj.objective_id)
 		var req: int = maxi(1, obj.required_amount)
 		var done: bool = cur >= req
 		var short_name: String = _format_objective_short_name(obj)
 		if not done and has_non_talk and all_non_talk_done and obj.objective_type == QuestObjectiveData.ObjectiveType.TALK_TO_NPC:
 			var npc_lbl: String = str(QUEST_TARGET_LABELS.get(obj.target_id, short_name))
-			_add_tracker_line("• Siap lapor ke %s!" % npc_lbl, Color(1.0, 0.90, 0.36))
+			_add_tracker_line("• Lapor %s!" % npc_lbl, Color(1.0, 0.90, 0.36))
 			continue
 		var prefix: String = "✓ " if done else "• "
 		var line_text: String = "%s%s: %d/%d" % [prefix, short_name, mini(cur, req), req]
@@ -539,9 +658,9 @@ func _format_objective_short_name(obj: QuestObjectiveData) -> String:
 		QuestObjectiveData.ObjectiveType.COLLECT_ITEM:
 			return target_label
 		QuestObjectiveData.ObjectiveType.EXPLORE_AREA:
-			return "Jelajahi %s" % target_label
+			return "Masuk %s" % target_label
 		QuestObjectiveData.ObjectiveType.BREAK_PROP:
-			return "Hancurkan %s" % target_label
+			return "Pecahkan %s" % target_label
 	return target_label
 
 

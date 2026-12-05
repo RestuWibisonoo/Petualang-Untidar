@@ -53,6 +53,7 @@ func enter(_msg: Dictionary = {}) -> void:
 		player.modular_visuals.play_animation(&"roll", player.get_facing_direction_name())
 		player.modular_visuals.modulate = Color(0.86, 0.96, 1.15, 0.85)
 	_spawn_dash_afterimage()
+	player.spawn_dash_dust_burst(_roll_direction)
 
 	var audio_mgr := player.get_node_or_null("/root/AudioManager") if player.is_inside_tree() else null
 	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
@@ -77,9 +78,11 @@ func physics_update(delta: float) -> void:
 
 	_roll_timer -= delta
 	_afterimage_timer += delta
+	player.spawn_sprint_dust(delta * 2.2)
 	if _afterimage_timer >= 0.07 and _roll_timer > 0.04:
 		_afterimage_timer = 0.0
 		_spawn_dash_afterimage()
+	player.spawn_dash_dust_burst(_roll_direction)
 
 	# Allow crisp attack buffering near the end of a dash
 	if not player.is_action_input_blocked() and Input.is_action_just_pressed("attack"):

@@ -153,10 +153,12 @@ func spawn_loot_from_table(enemy_id: StringName, world_pos: Vector2, table: Loot
 
 		var world_item := _instantiate_world_item(item_data, qty)
 		if world_item:
-			# Radial scatter offset
+			# Radial scatter offset + crisp pop-bounce drop arc
 			var offset_dist: float = 12.0 if drops.size() > 1 else 0.0
 			var offset := Vector2.RIGHT.rotated(angle_step * i) * offset_dist
 			world_item.global_position = world_pos + offset
+			var bounce_vec: Vector2 = offset if offset.length_squared() > 1.0 else Vector2(rng.randf_range(-8.0, 8.0), rng.randf_range(-5.0, 5.0))
+			world_item.play_drop_bounce(bounce_vec)
 
 			if parent_node:
 				parent_node.call_deferred("add_child", world_item)

@@ -52,15 +52,37 @@ func _init() -> void:
 func _ensure_arena_dungeon_tileset() -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(16, 16)
+	ts.add_physics_layer()
+	ts.set_physics_layer_collision_layer(0, 1)
+	ts.set_physics_layer_collision_mask(0, 0)
+
 	var src := TileSetAtlasSource.new()
 	src.texture = load(ARENA_DUNGEON_TILESET_TEX) as Texture2D
 	src.texture_region_size = Vector2i(16, 16)
+	ts.add_source(src, 0)
+
+	var full_box := PackedVector2Array([
+		Vector2(-8.0, -8.0), Vector2(8.0, -8.0),
+		Vector2(8.0, 8.0), Vector2(-8.0, 8.0),
+	])
+	var solid_wall_tiles: Array[Vector2i] = [
+		Vector2i(6, 0), Vector2i(7, 0), # Arena battlement & torch wall
+		Vector2i(6, 1), Vector2i(7, 1), # Obsidian crypt & sconce wall
+		Vector2i(2, 2), Vector2i(3, 2), # South wall caps (Arena & Dungeon)
+	]
+
 	for ty in range(3):
 		for tx in range(8):
 			if ty == 2 and tx >= 4:
 				continue
-			src.create_tile(Vector2i(tx, ty))
-	ts.add_source(src, 0)
+			var coord := Vector2i(tx, ty)
+			src.create_tile(coord)
+			if solid_wall_tiles.has(coord):
+				var td: TileData = src.get_tile_data(coord, 0)
+				if td:
+					td.add_collision_polygon(0)
+					td.set_collision_polygon_points(0, 0, full_box)
+
 	ResourceSaver.save(ts, ARENA_DUNGEON_TILESET_PATH)
 	return load(ARENA_DUNGEON_TILESET_PATH) as TileSet
 
@@ -126,9 +148,12 @@ func _add_prop_sprite(parent: Node2D, scene_root: Node, prop_name: String, tex_p
 		body.owner = scene_root
 		var spr := Sprite2D.new()
 		spr.name = "Sprite2D"
-		spr.texture = load(tex_path) as Texture2D
+		var prop_tex := load(tex_path) as Texture2D
+		spr.texture = prop_tex
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		spr.offset = Vector2(0.0, offset_y)
+		if prop_tex and prop_tex.get_height() >= 40:
+			body.add_to_group(&"occluder", true)
 		body.add_child(spr)
 		spr.owner = scene_root
 		var col := CollisionShape2D.new()
@@ -383,11 +408,11 @@ func _build_combat_arena(ad_ts: TileSet) -> void:
 
 	# High-detail Javanese Sandstone Colosseum Courtyard + Gold-Framed Slate Fighting Ring
 	for y in range(-8, 9):
-		for x in range(-10, 11):
+		for x in range(-12, 12):
 			if y == 8 and (x < -1 or x > 0):
 				ground.set_cell(Vector2i(x, y), 0, Vector2i(2, 2))  # Arena south wall cap
-			elif x == -10 or x == 10:
-				ground.set_cell(Vector2i(x, y), 0, Vector2i(6, 0))  # Side battlement wall
+			elif x == -12 or x == 11:
+				ground.set_cell(Vector2i(x, y), 0, Vector2i(6, 0))  # Side battlement wall flush with WorldBoundaries (±176px)
 			elif abs(x) == 7 and y >= -5 and y <= 5:
 				ground.set_cell(Vector2i(x, y), 0, Vector2i(4, 0))  # Gold-crimson ring border
 			elif abs(y) == 5 and x >= -7 and x <= 7:
@@ -404,7 +429,7 @@ func _build_combat_arena(ad_ts: TileSet) -> void:
 		ground.set_cell(pos, 0, Vector2i(5, 0))
 
 	# North battlement wall & mounted flaming sconces
-	for x in range(-10, 11):
+	for x in range(-12, 12):
 		var tile := Vector2i(7, 0) if (abs(x) == 3 or abs(x) == 7) else Vector2i(6, 0)
 		wall_deco.set_cell(Vector2i(x, -8), 0, tile)
 

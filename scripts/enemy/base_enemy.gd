@@ -22,6 +22,9 @@ signal defeated(enemy_id: StringName, position: Vector2)
 @export var exp_reward: int = 0
 @export var gold_reward: int = 12
 @export var loot_table: LootTable = null
+@export var patrol_enabled: bool = true
+@export var patrol_radius: float = 42.0
+@export var show_world_hp_bar: bool = true
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 @onready var collision_shape: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -31,15 +34,22 @@ signal defeated(enemy_id: StringName, position: Vector2)
 @onready var hitbox_component: HitboxComponent = get_node_or_null("HitboxComponent") as HitboxComponent
 @onready var state_machine: StateMachine = get_node_or_null("StateMachine") as StateMachine
 
+var home_position: Vector2 = Vector2.ZERO
 var target_player: CharacterBody2D = null
 var attack_cooldown_timer: float = 0.0
 var parry_stun_timer: float = 0.0
 var is_dead: bool = false
 var _pre_stun_modulate: Color = Color.WHITE
+var _world_hp_bar_root: Control = null
+var _world_hp_bar_fill: ColorRect = null
+var _world_hp_bar_trail: ColorRect = null
+var _world_hp_bar_width: float = 22.0
+var _world_hp_trail_tween: Tween = null
 
 
 func _ready() -> void:
 	add_to_group(&"enemy")
+	home_position = global_position
 
 	# Physics Layer: Layer 5 (Enemy Body: 16), Mask 1 (World: 1) | 2 (Player Body: 2) | 16 (Enemy Body: 16) = 19
 	collision_layer = 16
@@ -54,12 +64,17 @@ func _ready() -> void:
 		health_component.current_health = max_health
 		if not health_component.died.is_connected(_on_died):
 			health_component.died.connect(_on_died)
+		if not health_component.health_changed.is_connected(_on_world_hp_changed):
+			health_component.health_changed.connect(_on_world_hp_changed)
 
 	if velocity_component:
 		velocity_component.max_speed = move_speed
 
 	if hurtbox_component and not hurtbox_component.hit_received.is_connected(_on_hit_received):
 		hurtbox_component.hit_received.connect(_on_hit_received)
+
+	if show_world_hp_bar:
+		_setup_world_hp_bar()
 
 
 func _physics_process(delta: float) -> void:
@@ -237,6 +252,8 @@ func _on_died() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	if _world_hp_bar_root and is_instance_valid(_world_hp_bar_root):
+		_world_hp_bar_root.visible = false
 
 	# Disable AI processing
 	if state_machine:
@@ -288,3 +305,93 @@ func _on_died() -> void:
 			tween.chain().tween_callback(queue_free)
 		else:
 			queue_free()
+
+
+func _setup_world_hp_bar() -> void:
+	if _world_hp_bar_root and is_instance_valid(_world_hp_bar_root):
+		return
+	_world_hp_bar_root = Control.new()
+	_world_hp_bar_root.name = "WorldHPBar"
+	_world_hp_bar_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_hp_bar_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_world_hp_bar_root.z_index = 14
+	_world_hp_bar_root.visible = false
+
+	var border := ColorRect.new()
+	border.name = "Border"
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	border.position = Vector2(-12.0, 0.0)
+	border.size = Vector2(_world_hp_bar_width + 2.0, 4.0)
+	border.color = Color(0.06, 0.05, 0.09, 0.92)
+	_world_hp_bar_root.add_child(border)
+
+	var track := ColorRect.new()
+	track.name = "Track"
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.position = Vector2(-11.0, 1.0)
+	track.size = Vector2(_world_hp_bar_width, 2.0)
+	track.color = Color(0.20, 0.08, 0.11, 0.96)
+	_world_hp_bar_root.add_child(track)
+
+	_world_hp_bar_trail = ColorRect.new()
+	_world_hp_bar_trail.name = "HitTrail"
+	_world_hp_bar_trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_hp_bar_trail.position = Vector2(-11.0, 1.0)
+	_world_hp_bar_trail.size = Vector2(_world_hp_bar_width, 2.0)
+	_world_hp_bar_trail.color = Color(1.0, 0.84, 0.42, 0.92)
+	_world_hp_bar_root.add_child(_world_hp_bar_trail)
+
+	_world_hp_bar_fill = ColorRect.new()
+	_world_hp_bar_fill.name = "Fill"
+	_world_hp_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_hp_bar_fill.position = Vector2(-11.0, 1.0)
+	_world_hp_bar_fill.size = Vector2(_world_hp_bar_width, 2.0)
+	_world_hp_bar_fill.color = Color(0.92, 0.22, 0.28, 1.0)
+	_world_hp_bar_root.add_child(_world_hp_bar_fill)
+
+	add_child(_world_hp_bar_root)
+	_position_world_hp_bar()
+
+
+func _position_world_hp_bar() -> void:
+	if not _world_hp_bar_root or not is_instance_valid(_world_hp_bar_root):
+		return
+	var top_y: float = -16.0
+	if sprite and sprite.texture:
+		var tex_h: float = float(sprite.texture.get_height()) * absf(sprite.scale.y)
+		if sprite.vframes > 1:
+			tex_h /= float(sprite.vframes)
+		top_y = clampf(sprite.offset.y - tex_h * 0.5 - 6.0, -30.0, -14.0)
+	_world_hp_bar_root.position = Vector2(0.0, round(top_y))
+
+
+func _on_world_hp_changed(cur: int, max_hp: int) -> void:
+	if not show_world_hp_bar:
+		return
+	if not _world_hp_bar_root or not is_instance_valid(_world_hp_bar_root):
+		_setup_world_hp_bar()
+	if not _world_hp_bar_root:
+		return
+	if is_dead or cur <= 0 or cur >= max_hp or max_hp <= 0:
+		_world_hp_bar_root.visible = false
+		return
+	_position_world_hp_bar()
+	_world_hp_bar_root.visible = true
+	var ratio: float = clampf(float(cur) / float(max_hp), 0.0, 1.0)
+	var target_w: float = maxf(1.0, round(_world_hp_bar_width * ratio))
+	if _world_hp_bar_fill:
+		_world_hp_bar_fill.size.x = target_w
+	if _world_hp_bar_trail:
+		if _world_hp_bar_trail.size.x < target_w:
+			_world_hp_bar_trail.size.x = target_w
+		elif is_inside_tree():
+			if _world_hp_trail_tween and _world_hp_trail_tween.is_valid():
+				_world_hp_trail_tween.kill()
+			_world_hp_trail_tween = create_tween()
+			_world_hp_trail_tween.tween_property(_world_hp_bar_trail, "size:x", target_w, 0.24).set_ease(Tween.EASE_OUT)
+		else:
+			_world_hp_bar_trail.size.x = target_w
+
+
+func get_world_hp_bar() -> Control:
+	return _world_hp_bar_root

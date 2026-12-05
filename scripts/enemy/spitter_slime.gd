@@ -45,6 +45,9 @@ func _ready() -> void:
 	super._ready()
 	attack_cooldown_timer = initial_attack_delay
 
+	if state_machine:
+		state_machine.set_physics_process(false)
+
 	if not sprite:
 		sprite = Sprite2D.new()
 		sprite.name = "Sprite2D"
@@ -133,15 +136,24 @@ func _physics_process(delta: float) -> void:
 	match _ai_phase:
 		&"idle":
 			_hide_telegraph()
-			if velocity_component:
+			if dist <= aggro_radius and not (pl is Player and (pl as Player).is_dead):
+				_ai_phase = &"reposition"
+				return
+			var to_home: Vector2 = home_position - global_position
+			if patrol_enabled and to_home.length() > 14.0:
+				var hdir: Vector2 = to_home.normalized()
+				if sprite and absf(hdir.x) > 0.05:
+					sprite.flip_h = hdir.x < 0.0
+				if velocity_component:
+					velocity_component.accelerate_in_direction(hdir * 0.65, delta)
+					velocity_component.apply_to_body(self, delta)
+			elif velocity_component:
 				velocity_component.decelerate(delta)
 				velocity_component.apply_to_body(self, delta)
-			if dist <= aggro_radius:
-				_ai_phase = &"reposition"
 
 		&"reposition":
 			_hide_telegraph()
-			if dist > deaggro_radius:
+			if dist > deaggro_radius or (pl is Player and (pl as Player).is_dead):
 				_ai_phase = &"idle"
 				return
 

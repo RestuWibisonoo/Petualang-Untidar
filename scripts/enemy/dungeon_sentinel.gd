@@ -47,6 +47,8 @@ func _init() -> void:
 	knockback_force = 175.0
 	exp_reward = 220
 	gold_reward = 85
+	show_world_hp_bar = false
+	patrol_enabled = false
 
 
 func _ready() -> void:

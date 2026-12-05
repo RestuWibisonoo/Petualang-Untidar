@@ -460,6 +460,49 @@ func has_save_file(save_path: String = DEFAULT_SAVE_PATH) -> bool:
 	return FileAccess.file_exists(save_path)
 
 
+func get_save_summary(save_path: String = DEFAULT_SAVE_PATH) -> Dictionary:
+	if not FileAccess.file_exists(save_path):
+		return {"exists": false}
+	var file := FileAccess.open(save_path, FileAccess.READ)
+	if not file:
+		return {"exists": false}
+	var text := file.get_as_text()
+	file.close()
+	var parsed: Variant = JSON.parse_string(text)
+	if not (parsed is Dictionary):
+		return {"exists": false}
+	var raw_dict: Dictionary = parsed as Dictionary
+	var data: Dictionary = raw_dict["payload"] as Dictionary if (raw_dict.has("payload") and raw_dict["payload"] is Dictionary) else raw_dict
+	var stats_dict: Dictionary = data.get("stats", {}) if data.get("stats") is Dictionary else {}
+	var scene_path: String = str(data.get("scene_path", ""))
+	var zone_map: Dictionary = {
+		"campus_tuguran": "Kampus Tuguran",
+		"main": "Kampus Tuguran",
+		"gku_interior": "GKU Suparsono",
+		"rektorat_guild_interior": "Rektorat — Ruang Guild",
+		"perpus_interior": "Perpustakaan UNTIDAR",
+		"training_arena": "Arena Training",
+		"combat_arena": "Arena Tempur",
+		"dungeon_frontier": "Zona Gerbang Dungeon",
+		"untidar_wilds": "Lembah Tidar (Open World)",
+		"dungeon_floor_1": "Dungeon Lantai 1",
+		"dungeon_floor_2": "Dungeon Lantai 2",
+		"dungeon_room": "Ruang Boss Gorgon",
+		"outdoor_test": "Kampus Outdoor",
+		"building_test": "Gedung GKB",
+	}
+	var base: String = scene_path.get_file().get_basename().to_lower()
+	var zone_name: String = str(zone_map.get(base, "Kampus Tuguran"))
+	return {
+		"exists": true,
+		"level": int(stats_dict.get("level", 1)),
+		"guild_rank": str(stats_dict.get("guild_rank", "E")),
+		"gold": int(stats_dict.get("gold", 0)),
+		"zone_name": zone_name,
+		"scene_path": scene_path,
+	}
+
+
 func delete_save_file(save_path: String = DEFAULT_SAVE_PATH) -> bool:
 	if not FileAccess.file_exists(save_path):
 		return true

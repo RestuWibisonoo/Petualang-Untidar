@@ -24,7 +24,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.55)
+color = Color(0.02, 0.04, 0.09, 0.72)
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 anchors_preset = 15
@@ -53,11 +53,18 @@ theme_override_constants/separation = 5
 
 [node name="Title" type="Label" parent="CenterContainer/PausePanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_color = Color(1, 0.9, 0.38, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.14, 1)
+theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("4_font_bold")
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 10
 text = "GAME DIJEDA"
 horizontal_alignment = 1
+
+[node name="TitleDivider" type="ColorRect" parent="CenterContainer/PausePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.88, 0.74, 0.34, 0.6)
 
 [node name="ResumeButton" type="Button" parent="CenterContainer/PausePanel/Margin/VBox"]
 unique_name_in_owner = true

@@ -507,7 +507,7 @@ func trigger_ranged_skill() -> bool:
 	var cast_dir: Vector2 = current_input_direction if current_input_direction.length_squared() > 0.01 else last_movement_direction
 	if cast_dir.length_squared() <= 0.001:
 		cast_dir = Vector2.DOWN
-	cast_dir = cast_dir.normalized()
+	cast_dir = resolve_ranged_aim_direction(cast_dir.normalized())
 	last_movement_direction = cast_dir
 
 	var atk_val: int = character_stats.attack if character_stats else (combat_config.ranged_base_damage_fallback if combat_config else 18)
@@ -533,6 +533,46 @@ func trigger_ranged_skill() -> bool:
 		audio_mgr.play_sfx_by_id(&"sword_swing", 0.14)
 	ranged_skill_cast.emit(bolt)
 	return true
+
+
+## Subtle ~20-degree forward cone soft-aim assist for Arcane Bolt ([R]):
+## Gently snaps cast_dir toward the closest living enemy or unactivated DungeonSwitch
+## within the forward cone so ranged combat and crystal switch puzzles feel crisp.
+func resolve_ranged_aim_direction(base_dir: Vector2, max_angle_deg: float = 20.0, max_range: float = 240.0) -> Vector2:
+	var dir_n: Vector2 = base_dir.normalized() if base_dir.length_squared() > 0.001 else Vector2.DOWN
+	if not is_inside_tree():
+		return dir_n
+
+	var cos_limit: float = cos(deg_to_rad(max_angle_deg))
+	var best_dir: Vector2 = dir_n
+	var best_score: float = INF
+
+	var tree := get_tree()
+	for grp in [&"enemy", &"dungeon_switch"]:
+		for node in tree.get_nodes_in_group(grp):
+			if not (node is Node2D) or not is_instance_valid(node):
+				continue
+			if grp == &"enemy":
+				if node is BaseEnemy and (node as BaseEnemy).is_dead:
+					continue
+			elif grp == &"dungeon_switch":
+				if node is DungeonSwitch and (node as DungeonSwitch).is_activated:
+					continue
+			var target_pos: Vector2 = (node as Node2D).global_position
+			var to_t: Vector2 = target_pos - global_position
+			var dist: float = to_t.length()
+			if dist < 12.0 or dist > max_range:
+				continue
+			var dir_to: Vector2 = to_t / dist
+			var align: float = dir_n.dot(dir_to)
+			if align < cos_limit:
+				continue
+			var score: float = (1.0 - align) * 2.5 + (dist / max_range) * 0.35
+			if score < best_score:
+				best_score = score
+				best_dir = dir_to
+
+	return best_dir
 
 
 func use_quickslot_potion() -> bool:
@@ -819,10 +859,11 @@ func spawn_sprint_dust(delta: float) -> void:
 	_sprint_dust_timer -= delta
 	if _sprint_dust_timer > 0.0 or not is_inside_tree() or not get_parent():
 		return
-	_sprint_dust_timer = 0.15
+	_sprint_dust_timer = 0.14
 	var puff := ColorRect.new()
+	puff.name = "FootstepDust"
 	puff.size = Vector2(3.0, 2.0)
-	puff.color = Color(0.86, 0.84, 0.78, 0.65)
+	puff.color = Color(0.88, 0.85, 0.78, 0.68)
 	puff.top_level = true
 	puff.z_index = 2
 	puff.position = global_position + Vector2(randf_range(-4.0, 4.0), 4.0)
@@ -832,6 +873,28 @@ func spawn_sprint_dust(delta: float) -> void:
 	tw.tween_property(puff, "position", puff.position + Vector2(0.0, -5.0), 0.22)
 	tw.tween_property(puff, "modulate:a", 0.0, 0.22)
 	tw.chain().tween_callback(puff.queue_free)
+
+
+func spawn_dash_dust_burst(dash_dir: Vector2) -> void:
+	if not is_inside_tree() or not get_parent():
+		return
+	var host := get_parent()
+	var back: Vector2 = -dash_dir.normalized() if dash_dir.length_squared() > 0.001 else Vector2.UP
+	for i in range(3):
+		var puff := ColorRect.new()
+		puff.name = "DashDust_%d" % i
+		puff.size = Vector2(3.0, 3.0) if i == 1 else Vector2(2.0, 2.0)
+		puff.color = Color(0.92, 0.90, 0.82, 0.78)
+		puff.top_level = true
+		puff.z_index = 2
+		puff.position = global_position + Vector2(randf_range(-3.0, 3.0), 4.0)
+		host.add_child(puff)
+		var spread: Vector2 = back.rotated(deg_to_rad(float(i - 1) * 24.0)) * randf_range(8.0, 14.0)
+		var tw := puff.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(puff, "position", puff.position + spread + Vector2(0.0, -3.0), 0.24).set_ease(Tween.EASE_OUT)
+		tw.tween_property(puff, "modulate:a", 0.0, 0.24)
+		tw.chain().tween_callback(puff.queue_free)
 
 
 func trigger_dodge() -> bool:

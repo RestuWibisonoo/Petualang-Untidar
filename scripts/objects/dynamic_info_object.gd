@@ -24,8 +24,9 @@ func _ready() -> void:
 		interactable.collision_mask = 0
 		var col := CollisionShape2D.new()
 		var shape := CircleShape2D.new()
-		shape.radius = 28.0
+		shape.radius = 34.0
 		col.shape = shape
+		col.position = Vector2(0.0, 6.0)
 		interactable.add_child(col)
 		add_child(interactable)
 
@@ -101,6 +102,11 @@ func _build_bestiary_text() -> String:
 			"id": "spitter_slime",
 			"name": "Slime Peludah (Ranged)",
 			"tip": "Menembakkan bola asam jarak jauh setelah garis bidik hijau. Dash [Spasi] menembus proyektil atau balas dari jauh dengan Arcane Bolt [R]!"
+		},
+		{
+			"id": "wild_charger",
+			"name": "Babi Hutan Tidar (Lembah Open-World)",
+			"tip": "Cepat dan agresif dengan serudukan garis oranye (! SERUDUK !). Dash ke samping [Spasi] atau Perfect Parry [F] untuk langsung men-stun!"
 		},
 		{
 			"id": "dungeon_sentinel",

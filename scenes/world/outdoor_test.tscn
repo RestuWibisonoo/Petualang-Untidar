@@ -119,74 +119,74 @@ y_sort_enabled = true
 position = Vector2(-50, 90)
 collision_mask = 0
 
-[node name="CampusProps" type="Node2D" parent="YSortEntities" unique_id=507390139]
+[node name="CampusProps" type="Node2D" parent="YSortEntities" unique_id=1801482954]
 y_sort_enabled = true
 
-[node name="CampusGateSign" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=97297158]
+[node name="CampusGateSign" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=762018494]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(0, 198)
 texture = ExtResource("17_cadck")
 offset = Vector2(0, -12)
 
-[node name="LampNW" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=1224392281]
+[node name="LampNW" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=598712848]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(-42, -74)
 texture = ExtResource("18_tisk3")
 offset = Vector2(0, -16)
 
-[node name="LampNE" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=2139774116]
+[node name="LampNE" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=575994904]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(42, -74)
 texture = ExtResource("18_tisk3")
 offset = Vector2(0, -16)
 
-[node name="LampSW" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=1898386892]
+[node name="LampSW" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=891991340]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(-34, 118)
 texture = ExtResource("18_tisk3")
 offset = Vector2(0, -16)
 
-[node name="LampSE" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=1115663046]
+[node name="LampSE" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=1817226111]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(34, 118)
 texture = ExtResource("18_tisk3")
 offset = Vector2(0, -16)
 
-[node name="BenchWest" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=197390934]
+[node name="BenchWest" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=798911220]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(-84, 72)
 texture = ExtResource("19_xq77g")
 offset = Vector2(0, -4)
 
-[node name="BenchEast" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=209735746]
+[node name="BenchEast" type="Sprite2D" parent="YSortEntities/CampusProps" unique_id=2053214707]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(84, 72)
 texture = ExtResource("19_xq77g")
 offset = Vector2(0, -4)
 
-[node name="TreeNW" type="StaticBody2D" parent="YSortEntities/CampusProps" unique_id=1150312652 instance=ExtResource("7_dpe4d")]
+[node name="TreeNW" type="StaticBody2D" parent="YSortEntities/CampusProps" unique_id=198964657 instance=ExtResource("7_dpe4d")]
 y_sort_enabled = true
 position = Vector2(-235, -145)
 collision_mask = 0
 
-[node name="TreeNE" type="StaticBody2D" parent="YSortEntities/CampusProps" unique_id=1213454229 instance=ExtResource("7_dpe4d")]
+[node name="TreeNE" type="StaticBody2D" parent="YSortEntities/CampusProps" unique_id=896933316 instance=ExtResource("7_dpe4d")]
 y_sort_enabled = true
 position = Vector2(240, -145)
 collision_mask = 0
 
-[node name="TreeSW" type="StaticBody2D" parent="YSortEntities/CampusProps" unique_id=422023798 instance=ExtResource("7_dpe4d")]
+[node name="TreeSW" type="StaticBody2D" parent="YSortEntities/CampusProps" unique_id=1370216720 instance=ExtResource("7_dpe4d")]
 y_sort_enabled = true
 position = Vector2(-235, 155)
 collision_mask = 0
 
-[node name="TreeSE" type="StaticBody2D" parent="YSortEntities/CampusProps" unique_id=2009308612 instance=ExtResource("7_dpe4d")]
+[node name="TreeSE" type="StaticBody2D" parent="YSortEntities/CampusProps" unique_id=476577421 instance=ExtResource("7_dpe4d")]
 y_sort_enabled = true
 position = Vector2(235, 155)
 collision_mask = 0

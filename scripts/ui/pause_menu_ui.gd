@@ -70,6 +70,8 @@ func open_menu() -> void:
 	if backup_panel:
 		backup_panel.visible = false
 	_refresh_buttons()
+	if resume_btn:
+		resume_btn.call_deferred("grab_focus")
 
 
 func close_menu() -> void:
@@ -95,6 +97,9 @@ func _on_game_state_changed(_prev_state: int, new_state: int) -> void:
 
 
 func _on_resume_pressed() -> void:
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"ui_confirm", 0.04)
 	var gm := get_node_or_null("/root/GameManager") if is_inside_tree() else null
 	if gm and gm.has_method("resume_game"):
 		gm.resume_game()

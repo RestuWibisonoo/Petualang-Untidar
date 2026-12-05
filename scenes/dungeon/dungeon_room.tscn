@@ -65,7 +65,7 @@ script = ExtResource("1_dungeon")
 level_name = "Labirin Bawah Tanah Untidar"
 map_bounds = Rect2(-160, -128, 336, 272)
 
-[node name="RoomBackdrop" type="Polygon2D" parent="." unique_id=1308160215]
+[node name="RoomBackdrop" type="Polygon2D" parent="." unique_id=1375186050]
 z_index = -20
 color = Color(0.04, 0.03, 0.07, 1)
 polygon = PackedVector2Array(-800, -600, 800, -600, 800, 600, -800, 600)
@@ -128,7 +128,7 @@ reward_text = "Mendapatkan Iron Sword (Harta Labirin)!"
 reward_item_id = &"iron_sword"
 reward_gold = 100
 
-[node name="CampusReturnPortal" type="Node2D" parent="YSortEntities/Interactables" unique_id=1799988741 instance=ExtResource("6_door")]
+[node name="CampusReturnPortal" type="Node2D" parent="YSortEntities/Interactables" unique_id=400293116 instance=ExtResource("6_door")]
 y_sort_enabled = true
 position = Vector2(-108, -44)
 script = ExtResource("9_h2ie7")
@@ -137,11 +137,11 @@ target_spawn_id = &"from_dungeon_frontier"
 door_label = "Portal Cepat ke Kampus Tuguran"
 hide_visual_sprite = true
 
-[node name="PortalAura" type="Polygon2D" parent="YSortEntities/Interactables/CampusReturnPortal" unique_id=29776257]
+[node name="PortalAura" type="Polygon2D" parent="YSortEntities/Interactables/CampusReturnPortal" unique_id=254015151]
 color = Color(0.32, 0.86, 1, 0.55)
 polygon = PackedVector2Array(12, 0, 11.086555, 3.0614674, 8.485281, 5.656854, 4.592201, 7.391036, 7.3478806e-16, 8, -4.592201, 7.391036, -8.485281, 5.656854, -11.086555, 3.0614674, -12, 9.797175e-16, -11.086555, -3.0614674, -8.485281, -5.656854, -4.592201, -7.391036, -2.2043643e-15, -8, 4.592201, -7.391036, 8.485281, -5.656854, 11.086555, -3.0614674)
 
-[node name="PortalLabel" type="Label" parent="YSortEntities/Interactables/CampusReturnPortal" unique_id=253800795]
+[node name="PortalLabel" type="Label" parent="YSortEntities/Interactables/CampusReturnPortal" unique_id=83114378]
 texture_filter = 1
 custom_minimum_size = Vector2(84, 0)
 offset_left = -42.0
@@ -156,24 +156,24 @@ theme_override_constants/outline_size = 2
 text = "Portal Kampus"
 horizontal_alignment = 1
 
-[node name="DungeonProps" type="Node2D" parent="YSortEntities" unique_id=2032632499]
+[node name="DungeonProps" type="Node2D" parent="YSortEntities" unique_id=748604144]
 y_sort_enabled = true
 
-[node name="ArcaneBrazierNW" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=2053934510]
+[node name="ArcaneBrazierNW" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=1597476762]
 y_sort_enabled = true
 position = Vector2(-138, -96)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNW" unique_id=1604374353]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNW" unique_id=245949532]
 texture_filter = 1
 texture = ExtResource("12_eh1p3")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNW" unique_id=81409414]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNW" unique_id=1049869245]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_eh1p3")
 
-[node name="Glow" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNW" unique_id=26486711]
+[node name="Glow" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNW" unique_id=1681159541]
 modulate = Color(0.58, 0.42, 1, 0.62)
 z_index = 4
 material = SubResource("CanvasItemMaterial_pcvlv")
@@ -181,21 +181,21 @@ position = Vector2(0, -22)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("13_pcvlv")
 
-[node name="ArcaneBrazierNE" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=894060017]
+[node name="ArcaneBrazierNE" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=240950381]
 y_sort_enabled = true
 position = Vector2(138, -96)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNE" unique_id=1358468759]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNE" unique_id=535257587]
 texture_filter = 1
 texture = ExtResource("12_eh1p3")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNE" unique_id=1730820981]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNE" unique_id=134064451]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_66o8q")
 
-[node name="Glow" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNE" unique_id=1263099487]
+[node name="Glow" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierNE" unique_id=1200517996]
 modulate = Color(0.58, 0.42, 1, 0.62)
 z_index = 4
 material = SubResource("CanvasItemMaterial_thdv5")
@@ -203,21 +203,21 @@ position = Vector2(0, -22)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("13_pcvlv")
 
-[node name="ArcaneBrazierSW" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=1488710115]
+[node name="ArcaneBrazierSW" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=1407927659]
 y_sort_enabled = true
 position = Vector2(-138, 106)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSW" unique_id=913545094]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSW" unique_id=1286091053]
 texture_filter = 1
 texture = ExtResource("12_eh1p3")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSW" unique_id=270307021]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSW" unique_id=343048882]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_47tgi")
 
-[node name="Glow" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSW" unique_id=731293628]
+[node name="Glow" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSW" unique_id=158377720]
 modulate = Color(0.58, 0.42, 1, 0.62)
 z_index = 4
 material = SubResource("CanvasItemMaterial_nrfxo")
@@ -225,21 +225,21 @@ position = Vector2(0, -22)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("13_pcvlv")
 
-[node name="ArcaneBrazierSE" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=889431465]
+[node name="ArcaneBrazierSE" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=751510939]
 y_sort_enabled = true
 position = Vector2(138, 106)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSE" unique_id=1004191220]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSE" unique_id=1443691192]
 texture_filter = 1
 texture = ExtResource("12_eh1p3")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSE" unique_id=853396420]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSE" unique_id=1396183090]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_a1esi")
 
-[node name="Glow" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSE" unique_id=1124469085]
+[node name="Glow" type="Sprite2D" parent="YSortEntities/DungeonProps/ArcaneBrazierSE" unique_id=259776897]
 modulate = Color(0.58, 0.42, 1, 0.62)
 z_index = 4
 material = SubResource("CanvasItemMaterial_gwlah")
@@ -247,31 +247,31 @@ position = Vector2(0, -22)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("13_pcvlv")
 
-[node name="SanctumPillarNW" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=1305408988]
+[node name="SanctumPillarNW" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=1842551635 groups=["occluder"]]
 y_sort_enabled = true
 position = Vector2(-106, -94)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/SanctumPillarNW" unique_id=1615158947]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/SanctumPillarNW" unique_id=768263658]
 texture_filter = 1
 texture = ExtResource("14_66o8q")
 offset = Vector2(0, -18)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/SanctumPillarNW" unique_id=1578211235]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/SanctumPillarNW" unique_id=1959309299]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_3p8nx")
 
-[node name="SanctumPillarNE" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=2018144496]
+[node name="SanctumPillarNE" type="StaticBody2D" parent="YSortEntities/DungeonProps" unique_id=425506119 groups=["occluder"]]
 y_sort_enabled = true
 position = Vector2(106, -94)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/SanctumPillarNE" unique_id=698356794]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/DungeonProps/SanctumPillarNE" unique_id=1224650618]
 texture_filter = 1
 texture = ExtResource("14_66o8q")
 offset = Vector2(0, -18)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/SanctumPillarNE" unique_id=1805658087]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/DungeonProps/SanctumPillarNE" unique_id=1776425827]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_1e4wn")
 
@@ -401,5 +401,5 @@ theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
 text = "Labirin Bawah Tanah Untidar"
 
-[node name="DungeonAmbience" type="CanvasModulate" parent="." unique_id=2046126384]
+[node name="DungeonAmbience" type="CanvasModulate" parent="." unique_id=819166109]
 color = Color(0.88, 0.86, 0.96, 1)

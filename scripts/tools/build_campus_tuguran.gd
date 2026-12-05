@@ -217,6 +217,7 @@ func _add_building(
 	body.collision_layer = 1
 	body.collision_mask = 0
 	body.add_to_group(&"landmark", true)
+	body.add_to_group(&"occluder", true)
 	parent.add_child(body)
 	body.owner = root
 
@@ -235,7 +236,9 @@ func _add_building(
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(col_w, col_h)
 	col.shape = shape
-	col.position = Vector2(col_offset_x, 2.0 - col_h * 0.5)
+	# Lower bottom edge to building.y + 7.0 so approaching player (top collider at player.y + 2)
+	# stops cleanly at player.y >= building.y + 5.0 -> NEVER Y-Sort clips into the front facade!
+	col.position = Vector2(col_offset_x, 7.0 - col_h * 0.5)
 	body.add_child(col)
 	col.owner = root
 
@@ -292,6 +295,8 @@ func _add_solid_prop(
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var th: float = float(tex.get_height()) if tex else 32.0
 	spr.offset = Vector2(0.0, -th * 0.5 + 3.0)
+	if th >= 44.0:
+		body.add_to_group(&"occluder", true)
 	body.add_child(spr)
 	spr.owner = root
 
@@ -440,10 +445,11 @@ func _build_scene() -> void:
 	_mark_zone(grid, 76, 5, 92, 12, "park")       # NE Botanical Park
 	_mark_zone(grid, 68, 67, 84, 71, "park")      # Taman Masjid & Promenade Timur-Selatan!
 
-	# Main Roads (Asphalt — North Main Avenue extends cleanly through East-North Dungeon Exit!)
+	# Main Roads (Asphalt — North Main Avenue extends through NE Dungeon Exit, SE Avenue connects to Open World!)
 	_mark_zone(grid, 1, 16, 107, 18, "road")      # North Main Avenue
 	_mark_zone(grid, 68, 18, 70, 64, "road")      # East Vertical Spine
 	_mark_zone(grid, 1, 62, 70, 64, "road")       # South Main Avenue
+	_mark_zone(grid, 102, 62, 107, 64, "paving")  # Clean paved gateway out SE opening to Lembah Tidar Open World!
 
 	# Render GroundLayer from semantic grid with crisp 8-way border transitions!
 	for y in range(MAP_H_TILES):
@@ -759,7 +765,7 @@ func _build_scene() -> void:
 	var door_scene: PackedScene = load(DOOR_SCENE)
 	var gku_door := door_scene.instantiate() as Node2D
 	gku_door.name = "GKUDoor"
-	gku_door.position = Vector2(426.0, 638.0)
+	gku_door.position = Vector2(426.0, 640.0)
 	gku_door.set("target_scene_path", "res://scenes/world/gku_interior.tscn")
 	gku_door.set("target_spawn_id", &"from_outdoor")
 	gku_door.set("door_label", "Masuk GKU dr. H. R. Suparsono")
@@ -769,7 +775,7 @@ func _build_scene() -> void:
 
 	var rektorat_door := door_scene.instantiate() as Node2D
 	rektorat_door.name = "RektoratDoor"
-	rektorat_door.position = Vector2(792.0, 634.0)
+	rektorat_door.position = Vector2(792.0, 636.0)
 	rektorat_door.set("target_scene_path", "res://scenes/world/rektorat_guild_interior.tscn")
 	rektorat_door.set("target_spawn_id", &"from_campus")
 	rektorat_door.set("door_label", "Masuk Rektorat — Ruang Guild")
@@ -779,7 +785,7 @@ func _build_scene() -> void:
 
 	var perpus_door := door_scene.instantiate() as Node2D
 	perpus_door.name = "PerpusDoor"
-	perpus_door.position = Vector2(382.0, 972.0)
+	perpus_door.position = Vector2(382.0, 974.0)
 	perpus_door.set("target_scene_path", "res://scenes/world/perpus_interior.tscn")
 	perpus_door.set("target_spawn_id", &"from_campus")
 	perpus_door.set("door_label", "Masuk Perpustakaan UNTIDAR")
@@ -819,6 +825,23 @@ func _build_scene() -> void:
 	frontier_door.set("hide_visual_sprite", true)
 	interactables.add_child(frontier_door)
 	frontier_door.owner = root
+
+	# East-South Campus Road Exit -> Open-World Untidar Wilds (Lembah & Hutan Pinggiran Tidar)!
+	var wilds_door := door_scene.instantiate() as Node2D
+	wilds_door.name = "UntidarWildsDoor"
+	wilds_door.position = Vector2(1700.0, 1016.0)
+	wilds_door.set("target_scene_path", "res://scenes/world/untidar_wilds.tscn")
+	wilds_door.set("target_spawn_id", &"from_campus")
+	wilds_door.set("door_label", "Keluar ke Lembah Tidar (Open World)")
+	wilds_door.set("hide_visual_sprite", true)
+	interactables.add_child(wilds_door)
+	wilds_door.owner = root
+
+	_add_info_board(
+		interactables, root, "BoardGerbangWilds", Vector2(1632.0, 982.0),
+		"Gerbang Tenggara — Lembah Tidar (Open World)",
+		"JALUR EKSPLORASI & PERBURUAN LEMBAH TIDAR!\nDi luar gerbang tenggara ini terbentang padang rumput, hutan rimbun, sungai berjembatan, dan perkemahan pengembara.\n• Cocok untuk berburu Koin, EXP, Slime Liar, Slime Peludah & Babi Hutan Tidar (respawn berkala).\n• Kunjungi Bima di Perkemahan Selatan untuk Quest Perburuan & Surya untuk belanja di lapangan!"
+	)
 
 	_add_info_board(
 		interactables, root, "BoardGerbangDungeon", Vector2(1632.0, 236.0),
@@ -957,6 +980,26 @@ func _build_scene() -> void:
 	_add_solid_prop(props, root, "SignpostSelatan", "res://assets/objects/campus/prop_signpost_rpg.png", Vector2(344, 1060), Vector2(16, 10), -3.0)
 	_add_solid_prop(props, root, "SignpostMasjid", "res://assets/objects/campus/prop_signpost_rpg.png", Vector2(1374, 1114), Vector2(16, 10), -3.0)
 	_add_solid_prop(props, root, "SignpostDungeonTimur", "res://assets/objects/campus/prop_signpost_rpg.png", Vector2(1636, 314), Vector2(16, 10), -3.0)
+	_add_solid_prop(props, root, "SignpostWildsSE", "res://assets/objects/campus/prop_signpost_rpg.png", Vector2(1642, 1056), Vector2(16, 10), -3.0)
+	_add_solid_prop(props, root, "WildsGatePillarN", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(1682, 982), Vector2(20, 14), -4.0)
+	_add_solid_prop(props, root, "WildsGatePillarS", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(1682, 1054), Vector2(20, 14), -4.0)
+
+	var wilds_gate_lbl := Label.new()
+	wilds_gate_lbl.name = "WildsGateLabel"
+	wilds_gate_lbl.text = "Lembah Tidar (Open World) →"
+	wilds_gate_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	wilds_gate_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	wilds_gate_lbl.position = Vector2(1544.0, 960.0)
+	wilds_gate_lbl.custom_minimum_size = Vector2(146.0, 0.0)
+	wilds_gate_lbl.z_index = 9
+	if dojo_font:
+		wilds_gate_lbl.add_theme_font_override("font", dojo_font)
+	wilds_gate_lbl.add_theme_font_size_override("font_size", 8)
+	wilds_gate_lbl.add_theme_color_override("font_color", Color(0.64, 1.0, 0.62))
+	wilds_gate_lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.08, 0.06, 1.0))
+	wilds_gate_lbl.add_theme_constant_override("outline_size", 2)
+	props.add_child(wilds_gate_lbl)
+	wilds_gate_lbl.owner = root
 
 	# Outdoor Umbrella Dining & Study Tables (Kantin Patio + Teras Santai FKIP 3!)
 	var kantin_tables := [
@@ -1108,16 +1151,14 @@ func _build_scene() -> void:
 		[1366, mh_a, Vector2(66, 18)],
 		[1446, mh_b, Vector2(66, 18)],
 		[1526, mh_w, Vector2(66, 18)],
-		[1606, mh_a, Vector2(66, 18)],
-		[1666, mh_p, Vector2(34, 18)],
+		[1594, mh_p, Vector2(34, 18)],
 	]
 	for i in range(se_n_specs.size()):
 		_add_solid_prop(props, root, "MotorSE_N%d" % i, str(se_n_specs[i][1]), Vector2(float(se_n_specs[i][0]), 1002), se_n_specs[i][2], -6.0)
-	var se_s_xs := [1228, 1308, 1388, 1468, 1548, 1628]
-	var se_s_tex := [mh_w, mh_a, mh_b, mh_w, mh_b, mh_a]
+	var se_s_xs := [1228, 1308, 1388, 1468, 1548]
+	var se_s_tex := [mh_w, mh_a, mh_b, mh_w, mh_b]
 	for i in range(se_s_xs.size()):
 		_add_solid_prop(props, root, "MotorSE_S%d" % i, se_s_tex[i], Vector2(float(se_s_xs[i]), 1052), Vector2(66, 18), -6.0)
-	_add_solid_prop(props, root, "MotorSE_Solo", mv_s, Vector2(1676, 1052), Vector2(24, 14), -5.0)
 
 	# 8. Parkiran Depan FKIP 2 (full span across 556..1018!) + Overflow FKIP 3 Teras!
 	var fkip2_specs := [
@@ -1271,6 +1312,7 @@ func _build_scene() -> void:
 	gerbang_arch.texture = load("res://assets/objects/campus/prop_gerbang_arch.png") as Texture2D
 	gerbang_arch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	gerbang_arch.position = Vector2(44.0, 272.0)
+	gerbang_arch.add_to_group(&"occluder", true)
 	overhead.add_child(gerbang_arch)
 	gerbang_arch.owner = root
 
@@ -1279,6 +1321,7 @@ func _build_scene() -> void:
 	east_dungeon_arch.texture = load("res://assets/objects/east_dungeon_arch.png") as Texture2D
 	east_dungeon_arch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	east_dungeon_arch.position = Vector2(1676.0, 272.0)
+	east_dungeon_arch.add_to_group(&"occluder", true)
 	overhead.add_child(east_dungeon_arch)
 	east_dungeon_arch.owner = root
 
@@ -1352,6 +1395,7 @@ func _build_scene() -> void:
 		["from_arena", Vector2(1018.0, 676.0)],
 		["from_dungeon", Vector2(1644.0, 280.0)],
 		["from_dungeon_frontier", Vector2(1644.0, 280.0)],
+		["from_wilds", Vector2(1656.0, 1016.0)],
 	]
 	for sp in spawn_specs:
 		var m := Marker2D.new()

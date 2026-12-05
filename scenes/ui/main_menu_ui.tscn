@@ -15,6 +15,28 @@ texture_margin_top = 8.0
 texture_margin_right = 8.0
 texture_margin_bottom = 8.0
 
+[sub_resource type="Gradient" id="Gradient_vignette"]
+offsets = PackedFloat32Array(0.0, 0.55, 1.0)
+colors = PackedColorArray(0.03, 0.05, 0.11, 0.28, 0.03, 0.05, 0.11, 0.52, 0.02, 0.03, 0.08, 0.84)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vignette"]
+gradient = SubResource("Gradient_vignette")
+fill = 1
+fill_from = Vector2(0.5, 0.45)
+fill_to = Vector2(1.0, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_savecard"]
+bg_color = Color(0.05, 0.08, 0.15, 0.90)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.72, 0.34, 0.78)
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+
 [node name="MainMenuUI" type="CanvasLayer"]
 layer = 31
 process_mode = 3
@@ -31,13 +53,16 @@ texture = ExtResource("3_bg")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="BackdropTint" type="ColorRect" parent="."]
+[node name="VignetteOverlay" type="TextureRect" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.05, 0.1, 0.34)
+mouse_filter = 0
+texture = SubResource("GradientTexture2D_vignette")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 anchors_preset = 15
@@ -49,11 +74,12 @@ theme = ExtResource("2_theme")
 
 [node name="MainVBox" type="VBoxContainer" parent="CenterContainer"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="TitleBanner" type="Control" parent="CenterContainer/MainVBox"]
-custom_minimum_size = Vector2(264, 62)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(288, 66)
 layout_mode = 2
 
 [node name="LogoTexture" type="TextureRect" parent="CenterContainer/MainVBox/TitleBanner"]
@@ -73,13 +99,13 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 21.0
-offset_bottom = -3.0
+offset_top = 18.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.42, 1)
+theme_override_colors/font_color = Color(1, 0.91, 0.42, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.14, 1)
-theme_override_colors/font_shadow_color = Color(0.04, 0.06, 0.12, 0.95)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.10, 0.95)
 theme_override_constants/outline_size = 4
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
@@ -89,57 +115,97 @@ text = "PETUALANG UNTIDAR"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="SubtitleBanner" type="Label" parent="CenterContainer/MainVBox/TitleBanner"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -12.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.84, 0.92, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.12, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("7_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "2D Action-RPG • Kampus Tuguran Universitas Tidar"
+horizontal_alignment = 1
+
 [node name="Panel" type="PanelContainer" parent="CenterContainer/MainVBox"]
-custom_minimum_size = Vector2(256, 152)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(268, 146)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="Margin" type="MarginContainer" parent="CenterContainer/MainVBox/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
 
 [node name="VBox" type="VBoxContainer" parent="CenterContainer/MainVBox/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 5
 
-[node name="Subtitle" type="Label" parent="CenterContainer/MainVBox/Panel/Margin/VBox"]
+[node name="SaveInfoCard" type="PanelContainer" parent="CenterContainer/MainVBox/Panel/Margin/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.74, 0.88, 1, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_savecard")
+
+[node name="MainMenuStatusLabel" type="Label" parent="CenterContainer/MainVBox/Panel/Margin/VBox/SaveInfoCard"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.90, 0.62, 1)
 theme_override_fonts/font = ExtResource("7_font_cmp")
 theme_override_font_sizes/font_size = 8
-text = "2D Pixel Art Action Adventure RPG"
+text = "Belum ada save game."
 horizontal_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="CenterContainer/MainVBox/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "Lanjutkan Petualangan"
 
 [node name="NewGameButton" type="Button" parent="CenterContainer/MainVBox/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "Mulai Petualangan Baru"
 
+[node name="ControlsButton" type="Button" parent="CenterContainer/MainVBox/Panel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 23)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Panduan Kontrol"
+
 [node name="MainSettingsButton" type="Button" parent="CenterContainer/MainVBox/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "Pengaturan Audio"
 
-[node name="MainMenuStatusLabel" type="Label" parent="CenterContainer/MainVBox/Panel/Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.85, 0.96, 1)
+[node name="FooterLabel" type="Label" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -15.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.76, 0.84, 0.96, 0.85)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.10, 0.95)
+theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("7_font_cmp")
 theme_override_font_sizes/font_size = 8
-text = ""
+text = "Petualang Untidar v1.0 • [Atas/Bawah] Pilih • [Enter] Konfirmasi"
 horizontal_alignment = 1

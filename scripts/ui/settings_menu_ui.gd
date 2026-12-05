@@ -44,6 +44,8 @@ func open_menu() -> void:
 	_is_open = true
 	visible = true
 	_sync_from_audio_manager()
+	if close_btn:
+		close_btn.call_deferred("grab_focus")
 	opened.emit()
 
 

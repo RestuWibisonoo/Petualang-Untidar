@@ -40,6 +40,10 @@ func open_menu() -> void:
 	var has_save: bool = dm != null and dm.has_method("has_save_file") and dm.has_save_file()
 	if load_save_btn:
 		load_save_btn.disabled = not has_save
+	if load_save_btn and not load_save_btn.disabled:
+		load_save_btn.call_deferred("grab_focus")
+	elif retry_btn:
+		retry_btn.call_deferred("grab_focus")
 
 
 func close_menu() -> void:

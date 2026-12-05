@@ -29,7 +29,6 @@ signal player_perfect_dodged
 @export var lunge_speed: float = 210.0
 @export var lunge_reach: float = 44.0
 
-var home_position: Vector2 = Vector2.ZERO
 var _ai_phase: StringName = &"idle" # idle, chase, telegraph, lunge, recovery, hurt
 var _phase_timer: float = 0.0
 var _attack_dir: Vector2 = Vector2.RIGHT
@@ -57,6 +56,8 @@ func _ready() -> void:
 	knockback_force = 165.0
 	exp_reward = 0
 	gold_reward = 0
+	show_world_hp_bar = false
+	patrol_enabled = false
 	home_position = global_position
 
 	_ensure_visual_and_shapes()

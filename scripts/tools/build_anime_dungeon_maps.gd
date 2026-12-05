@@ -180,6 +180,8 @@ func _add_solid_prop(
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var th: float = float(tex.get_height()) if tex else 32.0
 	spr.offset = Vector2(0.0, -th * 0.5 + 3.0)
+	if th >= 40.0:
+		body.add_to_group(&"occluder", true)
 	body.add_child(spr)
 	spr.owner = root
 
@@ -536,7 +538,7 @@ func _build_dungeon_frontier(ts: TileSet) -> void:
 	y_sort.add_child(props)
 	props.owner = root
 
-	_add_solid_prop(props, root, "GuildExpeditionTent", "res://assets/objects/guild_tent.png", Vector2(154.0, 360.0), Vector2(54.0, 26.0), -9.0, true)
+	_add_solid_prop(props, root, "GuildExpeditionTent", "res://assets/objects/guild_tent.png", Vector2(154.0, 360.0), Vector2(54.0, 26.0), -6.0, true)
 	_add_label(props, root, "GuildCampLabel", "Pos Ekspedisi Guild", Vector2(100.0, 294.0), 108.0, Color(1.0, 0.92, 0.56))
 	_add_label(props, root, "RiftGateLabel", "Gerbang Rift Dungeon", Vector2(326.0, 52.0), 132.0, Color(0.68, 0.90, 1.0))
 	_add_label(props, root, "CampusExitLabel", "← Kampus UNTIDAR", Vector2(12.0, 232.0), 104.0, Color(1.0, 0.94, 0.62))

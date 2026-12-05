@@ -33,6 +33,7 @@ var settings_menu_ui: SettingsMenuUI = null
 var game_over_ui: GameOverUI = null
 var main_menu_ui: MainMenuUI = null
 var full_map_overlay: FullMapOverlay = null
+var occlusion_fader: OcclusionFader = null
 
 
 func _ready() -> void:
@@ -104,6 +105,7 @@ func _ready() -> void:
 	if qm:
 		for q_path in [
 			"res://resources/quests/quest_first_steps.tres",
+			"res://resources/quests/quest_wilds_hunt.tres",
 			"res://resources/quests/quest_frontier_patrol.tres",
 			"res://resources/quests/quest_labyrinth_trial.tres",
 			"res://resources/quests/quest_dungeon_boss.tres",
@@ -145,8 +147,20 @@ func _ready() -> void:
 		var font_bold: Font = load("res://assets/fonts/untidar_pixel_bold.ttf") as Font
 		var font_reg: Font = load("res://assets/fonts/untidar_pixel.ttf") as Font
 		if zone_label:
-			zone_label.position = Vector2(8.0, 70.0)
+			# Sleek Top-Center Auto-Fading Zone Arrival Banner (never collides with LeftActionDock!)
+			zone_label.anchor_left = 0.5
+			zone_label.anchor_right = 0.5
+			zone_label.anchor_top = 0.0
+			zone_label.anchor_bottom = 0.0
+			zone_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			zone_label.grow_vertical = Control.GROW_DIRECTION_END
+			zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			zone_label.offset_left = 0.0
+			zone_label.offset_right = 0.0
+			zone_label.offset_top = 26.0
+			zone_label.offset_bottom = 42.0
 			zone_label.size = Vector2.ZERO
+			zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			zone_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			if font_bold:
 				zone_label.add_theme_font_override("font", font_bold)
@@ -156,14 +170,28 @@ func _ready() -> void:
 			zone_label.add_theme_constant_override("shadow_offset_x", 1)
 			zone_label.add_theme_constant_override("shadow_offset_y", 1)
 			var zone_pill := StyleBoxFlat.new()
-			zone_pill.bg_color = Color(0.06, 0.09, 0.17, 0.80)
-			zone_pill.border_color = Color(0.84, 0.70, 0.34, 0.72)
+			zone_pill.bg_color = Color(0.05, 0.08, 0.16, 0.84)
+			zone_pill.border_color = Color(0.88, 0.74, 0.36, 0.82)
 			zone_pill.set_border_width_all(1)
-			zone_pill.content_margin_left = 6.0
-			zone_pill.content_margin_right = 6.0
+			zone_pill.content_margin_left = 10.0
+			zone_pill.content_margin_right = 10.0
 			zone_pill.content_margin_top = 2.0
 			zone_pill.content_margin_bottom = 2.0
 			zone_label.add_theme_stylebox_override("normal", zone_pill)
+			var z_min := zone_label.get_combined_minimum_size()
+			var z_hw := ceilf(z_min.x * 0.5)
+			zone_label.offset_left = -z_hw
+			zone_label.offset_right = z_hw
+			zone_label.modulate.a = 0.0
+			if is_inside_tree():
+				var z_tw := zone_label.create_tween()
+				z_tw.tween_property(zone_label, "modulate:a", 1.0, 0.25)
+				z_tw.tween_interval(2.35)
+				z_tw.tween_property(zone_label, "modulate:a", 0.0, 0.45)
+				z_tw.tween_callback(func() -> void:
+					if zone_label and is_instance_valid(zone_label):
+						zone_label.visible = false
+				)
 		if prompt_label:
 			# Top-center interaction prompt pill so the bottom-center play area remains 100% unobstructed
 			prompt_label.anchor_left = 0.5
@@ -199,6 +227,14 @@ func _ready() -> void:
 		var spawner := LootSpawner.new()
 		spawner.name = "LootSpawner"
 		add_child(spawner)
+
+	# Mount lightweight OcclusionFader for automatic transparency behind buildings/trees/props
+	occlusion_fader = get_node_or_null("OcclusionFader") as OcclusionFader
+	if not occlusion_fader:
+		occlusion_fader = OcclusionFader.new()
+		occlusion_fader.name = "OcclusionFader"
+		add_child(occlusion_fader)
+	occlusion_fader.target_player = player
 
 	var event_bus := get_node_or_null("/root/EventBus")
 	if event_bus:

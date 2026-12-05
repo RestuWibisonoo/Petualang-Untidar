@@ -39,6 +39,10 @@ func _ready() -> void:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if sprite_texture:
 			sprite.texture = sprite_texture
+			if sprite_texture.get_width() < 64 or sprite_texture.get_height() < 64:
+				sprite.hframes = 1
+				sprite.vframes = 1
+				sprite.frame = 0
 
 	_setup_interactable()
 	_setup_quest_marker()

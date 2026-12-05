@@ -24,7 +24,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.12, 0, 0, 0.7)
+color = Color(0.10, 0.02, 0.04, 0.76)
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 anchors_preset = 15
@@ -52,13 +52,18 @@ theme_override_constants/separation = 7
 
 [node name="Title" type="Label" parent="CenterContainer/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.36, 0.36, 1)
+theme_override_colors/font_color = Color(1, 0.38, 0.36, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.02, 0.04, 1)
-theme_override_constants/outline_size = 2
+theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("4_font_bold")
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 10
 text = "PETUALANGAN TERHENTI"
 horizontal_alignment = 1
+
+[node name="TitleDivider" type="ColorRect" parent="CenterContainer/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.92, 0.34, 0.34, 0.65)
 
 [node name="Subtitle" type="Label" parent="CenterContainer/Panel/Margin/VBox"]
 layout_mode = 2

@@ -25,15 +25,17 @@ func physics_update(delta: float) -> void:
 		return
 
 	var target := enemy.find_target_player()
-	if not target or not is_instance_valid(target):
-		state_machine.transition_to(&"idle")
+	if not target or not is_instance_valid(target) or (target is Player and (target as Player).is_dead):
+		state_machine.transition_to(&"idle", {"return_home": enemy.patrol_enabled})
 		return
 
 	var dist: float = enemy.global_position.distance_to(target.global_position)
+	var leash_limit: float = maxf(enemy.deaggro_radius * 1.65, 290.0)
+	var dist_from_home: float = enemy.global_position.distance_to(enemy.home_position)
 
-	# 1. Target escaped beyond de-aggro threshold
-	if dist > enemy.deaggro_radius:
-		state_machine.transition_to(&"idle")
+	# 1. Target escaped beyond de-aggro threshold or enemy dragged too far from home territory
+	if dist > enemy.deaggro_radius or (enemy.patrol_enabled and dist_from_home > leash_limit):
+		state_machine.transition_to(&"idle", {"return_home": enemy.patrol_enabled})
 		return
 
 	# 2. Within attack range and cooldown ready

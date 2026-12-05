@@ -249,7 +249,7 @@ func _add_solid_furniture(
 	tex_path: String,
 	pos: Vector2,
 	col_size: Vector2,
-	col_offset_y: float = -4.0
+	col_bottom_offset: float = 5.0
 ) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.name = f_name
@@ -267,6 +267,8 @@ func _add_solid_furniture(
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var th: float = float(tex.get_height()) if tex else 24.0
 	spr.offset = Vector2(0.0, -th * 0.5 + 3.0)
+	if th >= 56.0:
+		body.add_to_group(&"occluder", true)
 	body.add_child(spr)
 	spr.owner = root
 
@@ -275,7 +277,9 @@ func _add_solid_furniture(
 	var rect := RectangleShape2D.new()
 	rect.size = col_size
 	col.shape = rect
-	col.position = Vector2(0.0, col_offset_y)
+	# Align bottom edge cleanly at pos.y + col_bottom_offset (+5..+6 px) so player approaching
+	# from the front stops at player.y >= pos.y + 3 -> ZERO Y-Sort clip or pass-through!
+	col.position = Vector2(0.0, col_bottom_offset - col_size.y * 0.5)
 	body.add_child(col)
 	col.owner = root
 	return body
@@ -289,7 +293,8 @@ func _add_dynamic_station(
 	pos: Vector2,
 	col_size: Vector2,
 	mode: StringName,
-	prompt: String
+	prompt: String,
+	col_bottom_offset: float = 6.0
 ) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.name = s_name
@@ -315,7 +320,7 @@ func _add_dynamic_station(
 	var rect := RectangleShape2D.new()
 	rect.size = col_size
 	col.shape = rect
-	col.position = Vector2(0.0, -5.0)
+	col.position = Vector2(0.0, col_bottom_offset - col_size.y * 0.5)
 	body.add_child(col)
 	col.owner = root
 	return body
@@ -420,12 +425,12 @@ func _build_gku_interior(ts: TileSet) -> void:
 				ground.set_cell(Vector2i(x, y), 0, T_MARBLE_A if ((x + y) % 2 == 0) else T_MARBLE_B)
 
 	# Podium on wooden lecture stage + symmetrical student desks + potted plants
-	_add_solid_furniture(props, root, "PodiumGKU", "res://assets/objects/interior/prop_podium.png", Vector2(192.0, 68.0), Vector2(26.0, 14.0), -4.0)
+	_add_solid_furniture(props, root, "PodiumGKU", "res://assets/objects/interior/prop_podium.png", Vector2(192.0, 68.0), Vector2(28.0, 20.0), 5.0)
 	for dy in [122.0, 166.0, 210.0]:
-		_add_solid_furniture(props, root, "DeskW_%d" % int(dy), "res://assets/objects/interior/prop_lecture_desk.png", Vector2(96.0, dy), Vector2(34.0, 14.0), -3.0)
-		_add_solid_furniture(props, root, "DeskE_%d" % int(dy), "res://assets/objects/interior/prop_lecture_desk.png", Vector2(288.0, dy), Vector2(34.0, 14.0), -3.0)
+		_add_solid_furniture(props, root, "DeskW_%d" % int(dy), "res://assets/objects/interior/prop_lecture_desk.png", Vector2(96.0, dy), Vector2(36.0, 16.0), 5.0)
+		_add_solid_furniture(props, root, "DeskE_%d" % int(dy), "res://assets/objects/interior/prop_lecture_desk.png", Vector2(288.0, dy), Vector2(36.0, 16.0), 5.0)
 	for pp in [Vector2(42.0, 56.0), Vector2(342.0, 56.0), Vector2(42.0, 250.0), Vector2(342.0, 250.0)]:
-		_add_solid_furniture(props, root, "Plant_%d_%d" % [int(pp.x), int(pp.y)], "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(14.0, 10.0), -3.0)
+		_add_solid_furniture(props, root, "Plant_%d_%d" % [int(pp.x), int(pp.y)], "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(16.0, 14.0), 5.0)
 
 	# Info Board & Lore Lecturer NPC & Hidden Corner Chest
 	var board := (load(BOARD_SCENE) as PackedScene).instantiate() as StaticBody2D
@@ -505,18 +510,18 @@ func _build_rektorat_guild_interior(ts: TileSet) -> void:
 			else:
 				ground.set_cell(Vector2i(x, y), 0, T_MARBLE_A if ((x + y) % 2 == 0) else T_MARBLE_B)
 
-	# Anime Adventurer Guild Reception Counter + Interactive Guild Mission Board + Trophies
-	_add_solid_furniture(props, root, "GuildReceptionCounter", "res://assets/objects/interior/prop_guild_counter.png", Vector2(208.0, 92.0), Vector2(78.0, 18.0), -5.0)
+	# Anime Adventurer Guild Reception Counter + Flush-Wall Guild Mission Board + Trophies
+	_add_solid_furniture(props, root, "GuildReceptionCounter", "res://assets/objects/interior/prop_guild_counter.png", Vector2(208.0, 92.0), Vector2(80.0, 22.0), 5.0)
 	_add_dynamic_station(
 		inter, root, "GuildMissionBoard", "res://assets/objects/interior/prop_guild_board.png",
-		Vector2(96.0, 76.0), Vector2(40.0, 14.0), &"guild_board", "Cek Papan Misi & Peringkat Guild"
+		Vector2(96.0, 62.0), Vector2(44.0, 32.0), &"guild_board", "Cek Papan Misi & Peringkat Guild", 6.0
 	)
-	_add_solid_furniture(props, root, "GuildTrophy1", "res://assets/objects/interior/prop_trophy_pedestal.png", Vector2(316.0, 74.0), Vector2(18.0, 14.0), -4.0)
-	_add_solid_furniture(props, root, "GuildTrophy2", "res://assets/objects/interior/prop_trophy_pedestal.png", Vector2(352.0, 74.0), Vector2(18.0, 14.0), -4.0)
-	_add_solid_furniture(props, root, "GuildDeskWest", "res://assets/objects/interior/prop_study_table.png", Vector2(88.0, 184.0), Vector2(40.0, 16.0), -4.0)
-	_add_solid_furniture(props, root, "GuildDeskEast", "res://assets/objects/interior/prop_study_table.png", Vector2(328.0, 184.0), Vector2(40.0, 16.0), -4.0)
+	_add_solid_furniture(props, root, "GuildTrophy1", "res://assets/objects/interior/prop_trophy_pedestal.png", Vector2(316.0, 66.0), Vector2(20.0, 22.0), 5.0)
+	_add_solid_furniture(props, root, "GuildTrophy2", "res://assets/objects/interior/prop_trophy_pedestal.png", Vector2(352.0, 66.0), Vector2(20.0, 22.0), 5.0)
+	_add_solid_furniture(props, root, "GuildDeskWest", "res://assets/objects/interior/prop_study_table.png", Vector2(88.0, 184.0), Vector2(42.0, 18.0), 5.0)
+	_add_solid_furniture(props, root, "GuildDeskEast", "res://assets/objects/interior/prop_study_table.png", Vector2(328.0, 184.0), Vector2(42.0, 18.0), 5.0)
 	for pp in [Vector2(42.0, 62.0), Vector2(374.0, 62.0), Vector2(42.0, 250.0), Vector2(374.0, 250.0)]:
-		_add_solid_furniture(props, root, "GuildPlant_%d_%d" % [int(pp.x), int(pp.y)], "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(14.0, 10.0), -3.0)
+		_add_solid_furniture(props, root, "GuildPlant_%d_%d" % [int(pp.x), int(pp.y)], "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(16.0, 14.0), 5.0)
 
 	# Guild Receptionist & Combat Mentor NPC (wider interactable reach across counter!)
 	var luna := _add_npc(
@@ -590,16 +595,16 @@ func _build_perpus_interior(ts: TileSet) -> void:
 
 	# Tall bookshelves framing west & east aisles + warm study tables + glowing Bestiary Archive Lectern!
 	for bx in [66.0, 118.0, 298.0, 350.0]:
-		_add_solid_furniture(props, root, "BookshelfN_%d" % int(bx), "res://assets/objects/interior/prop_bookshelf_tall.png", Vector2(bx, 112.0), Vector2(34.0, 14.0), -4.0)
-	_add_solid_furniture(props, root, "StudyTableW", "res://assets/objects/interior/prop_study_table.png", Vector2(92.0, 196.0), Vector2(40.0, 16.0), -4.0)
-	_add_solid_furniture(props, root, "StudyTableE", "res://assets/objects/interior/prop_study_table.png", Vector2(324.0, 196.0), Vector2(40.0, 16.0), -4.0)
+		_add_solid_furniture(props, root, "BookshelfN_%d" % int(bx), "res://assets/objects/interior/prop_bookshelf_tall.png", Vector2(bx, 112.0), Vector2(36.0, 22.0), 5.0)
+	_add_solid_furniture(props, root, "StudyTableW", "res://assets/objects/interior/prop_study_table.png", Vector2(92.0, 196.0), Vector2(42.0, 18.0), 5.0)
+	_add_solid_furniture(props, root, "StudyTableE", "res://assets/objects/interior/prop_study_table.png", Vector2(324.0, 196.0), Vector2(42.0, 18.0), 5.0)
 	for pp in [Vector2(42.0, 248.0), Vector2(374.0, 248.0)]:
-		_add_solid_furniture(props, root, "PerpusPlant_%d" % int(pp.x), "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(14.0, 10.0), -3.0)
+		_add_solid_furniture(props, root, "PerpusPlant_%d" % int(pp.x), "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(16.0, 14.0), 5.0)
 
 	# Interactive Bestiary Archive Lectern in center of emerald study rug!
 	_add_dynamic_station(
 		inter, root, "BestiaryLectern", "res://assets/objects/interior/prop_bestiary_lectern.png",
-		Vector2(208.0, 104.0), Vector2(22.0, 14.0), &"bestiary", "Baca Arsip Bestiary Monster"
+		Vector2(208.0, 104.0), Vector2(26.0, 20.0), &"bestiary", "Baca Arsip Bestiary Monster", 6.0
 	)
 
 	_add_npc(

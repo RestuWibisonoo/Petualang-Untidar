@@ -25,6 +25,9 @@ func _ready() -> void:
 	super._ready()
 	_setup_boss_health_bar()
 	_bind_boss_encounter()
+	if zone_label and boss_hp_panel and boss_hp_panel.visible:
+		zone_label.offset_top = 42.0
+		zone_label.offset_bottom = 58.0
 	_cache_brazier_glows()
 	_sync_campus_return_portal()
 

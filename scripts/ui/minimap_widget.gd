@@ -182,6 +182,33 @@ func _cache_ground_schematic() -> void:
 			if b > 0:
 				_append_bucket_cell(buckets, b, cell)
 
+	elif ts_path.contains("untidar_wilds_tileset"):
+		_map_theme = &"wilds"
+		_base_floor_color = Color(0.32, 0.62, 0.28, 1.0) # Sunlit meadow grass
+		palette = {
+			1: Color(0.70, 0.56, 0.38, 1.0), # Branching explorer dirt trail & camp
+			2: Color(0.64, 0.44, 0.24, 1.0), # Wooden river bridges
+			3: Color(0.50, 0.53, 0.58, 1.0), # Ancient mossy stone ruins
+			4: Color(0.18, 0.56, 0.84, 1.0), # Sparkling clear river water
+			5: Color(0.14, 0.34, 0.20, 1.0), # Dense forest border & cliffs
+		}
+		draw_order = [1, 3, 4, 2, 5]
+		for cell in ground.get_used_cells():
+			var a: Vector2i = ground.get_cell_atlas_coords(cell)
+			var b: int = 0
+			if a.y == 0 and a.x in [3, 4, 7]:
+				b = 1
+			elif a.y == 0 and a.x == 5:
+				b = 2
+			elif a.y == 0 and a.x == 6:
+				b = 3
+			elif a.y == 1 and a.x in [0, 1]:
+				b = 4
+			elif a.y == 1 and a.x >= 2:
+				b = 5
+			if b > 0:
+				_append_bucket_cell(buckets, b, cell)
+
 	elif ts_path.contains("campus_interior_tileset"):
 		_map_theme = &"indoor"
 		_base_floor_color = Color(0.84, 0.80, 0.72, 1.0) # Warm marble interior floor
@@ -433,6 +460,8 @@ func _cache_world_accents() -> void:
 	if not props:
 		props = target_world.get_node_or_null("YSortEntities/FrontierProps")
 	if not props:
+		props = target_world.get_node_or_null("YSortEntities/WildsProps")
+	if not props:
 		return
 	for ch in props.get_children():
 		if not (ch is Node2D):
@@ -662,6 +691,8 @@ func _draw_landmark_labels(mrect: Rect2) -> void:
 		var dp: Vector2 = world_to_minimap((door_node as Node2D).global_position)
 		if dn.contains("dungeonfrontier") or dn.contains("dungeonexit"):
 			_draw_pill_label(dp + Vector2(-28.0, -10.0), "Zona Dungeon", mrect, Color(0.86, 0.64, 1.0))
+		elif dn.contains("wilds") and not dn.contains("return"):
+			_draw_pill_label(dp + Vector2(-30.0, -10.0), "Lembah Tidar", mrect, Color(0.62, 1.0, 0.64))
 		elif dn.contains("dojo") or dn.contains("training"):
 			_draw_pill_label(dp + Vector2(0.0, -10.0), "Dojo", mrect, Color(1.0, 0.88, 0.44))
 		elif dn.contains("combatarena"):

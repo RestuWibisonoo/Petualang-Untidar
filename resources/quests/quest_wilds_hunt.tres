@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://resources/items/health_potion.tres" id="3_hp"]
+[ext_resource type="Resource" path="res://resources/items/stamina_tonic.tres" id="4_sta"]
+
+[sub_resource type="Resource" id="Resource_obj_boars"]
+script = ExtResource("2_obj")
+objective_id = &"hunt_wild_chargers"
+objective_type = 0
+target_id = &"wild_charger"
+required_amount = 3
+description = "Kalahkan 3 Babi Hutan Tidar di Lembah Tidar."
+
+[sub_resource type="Resource" id="Resource_obj_spitters"]
+script = ExtResource("2_obj")
+objective_id = &"hunt_wild_spitters"
+objective_type = 0
+target_id = &"spitter_slime"
+required_amount = 2
+description = "Kalahkan 2 Slime Peludah di seberang sungai."
+
+[sub_resource type="Resource" id="Resource_obj_report_bima"]
+script = ExtResource("2_obj")
+objective_id = &"report_bima"
+objective_type = 2
+target_id = &"npc_nomad_merchant"
+required_amount = 1
+description = "Lapor kembali ke Bima di Perkemahan Selatan."
+
+[resource]
+script = ExtResource("1_quest")
+quest_id = &"quest_wilds_hunt"
+title = "Perburuan Lembah Tidar"
+description = "Monster liar mulai mengganggu jalur Lembah & Hutan Pinggiran Tidar. Buru Babi Hutan Tidar & Slime Peludah untuk menjaga jalur tetap aman!"
+quest_giver_id = &"npc_nomad_merchant"
+objectives = [SubResource("Resource_obj_boars"), SubResource("Resource_obj_spitters"), SubResource("Resource_obj_report_bima")]
+reward_exp = 260
+reward_gold = 130
+reward_guild_points = 100
+min_rank_after_claim = &"D"
+required_guild_rank = &"E"
+reward_items = [{
+"item": ExtResource("3_hp"),
+"quantity": 2
+}, {
+"item": ExtResource("4_sta"),
+"quantity": 1
+}]
+prerequisite_quest_ids = []

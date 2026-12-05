@@ -1,0 +1,21 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://scenes/world/building_test.tscn" id="1_base"]
+
+[node name="GKUInterior" instance=ExtResource("1_base")]
+level_name = "GKU dr. H. R. Suparsono — Aula Utama"
+
+[node name="BuildingInfoBoard" parent="YSortEntities/Interactables" index="0"]
+board_title = "GKU dr. H. R. Suparsono"
+board_content = "Gedung Kuliah Umum utama Universitas Tidar Kampus Tuguran. Digunakan untuk kuliah umum, seminar akademik, dan kegiatan mahasiswa."
+
+[node name="ExitDoor" parent="YSortEntities/Interactables" index="1"]
+target_scene_path = "res://scenes/world/campus_tuguran.tscn"
+target_spawn_id = &"from_building"
+door_label = "Keluar ke Kampus Tuguran"
+
+[node name="TitleLabel" parent="HUD/MarginContainer/HBoxContainer/VBoxLeft" index="0"]
+text = "GKU dr. H. R. SUPARSONO"
+
+[node name="ZoneLabel" parent="HUD" index="2"]
+text = "GKU dr. H. R. Suparsono — Aula Utama"

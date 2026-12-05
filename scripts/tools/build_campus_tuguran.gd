@@ -3,7 +3,7 @@ extends SceneTree
 ## build_campus_tuguran.gd
 ## Builds the unified 1-map playable Kampus Tuguran UNTIDAR scene (scenes/world/campus_tuguran.tscn)
 ## faithfully following Blueprint v4 (1-21, unified parking yards, Taman Utara & Taman Tengah,
-## connected pedestrian paths, and 12 custom Untidar pixel-art front-facing buildings).
+## monumental 3/4 top-down Untidar buildings, and clean grass/plaza spacing with no green paths).
 
 const OUT_PATH := "res://scenes/world/campus_tuguran.tscn"
 const TILESET_PATH := "res://resources/tilesets/campus_tileset.tres"
@@ -26,7 +26,6 @@ const T_CURB := Vector2i(5, 0)
 const T_PAVING := Vector2i(6, 0)
 const T_PAVING_LINE := Vector2i(7, 0)
 
-const T_PEDESTRIAN := Vector2i(0, 1)
 const T_PARK_TURF := Vector2i(1, 1)
 const T_PLAZA := Vector2i(2, 1)
 const T_FLOWERBED := Vector2i(3, 1)
@@ -35,10 +34,10 @@ const T_ROUNDABOUT := Vector2i(5, 1)
 const T_FENCE := Vector2i(6, 1)
 const T_EMBLEM := Vector2i(7, 1)
 
-const MAP_W_TILES := 90
-const MAP_H_TILES := 76
-const MAP_W_PX := MAP_W_TILES * 16.0  # 1440
-const MAP_H_PX := MAP_H_TILES * 16.0  # 1216
+const MAP_W_TILES := 98
+const MAP_H_TILES := 82
+const MAP_W_PX := MAP_W_TILES * 16.0  # 1568
+const MAP_H_PX := MAP_H_TILES * 16.0  # 1312
 
 
 func _init() -> void:
@@ -70,7 +69,7 @@ func _add_building(
 	base_pos: Vector2,
 	label_text: String,
 	col_w: float = -1.0,
-	col_h: float = 44.0
+	col_h: float = 58.0
 ) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.name = node_name
@@ -87,8 +86,8 @@ func _add_building(
 	spr.name = "Sprite2D"
 	spr.texture = tex
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var tw: float = float(tex.get_width()) if tex else 128.0
-	var th: float = float(tex.get_height()) if tex else 96.0
+	var tw: float = float(tex.get_width()) if tex else 192.0
+	var th: float = float(tex.get_height()) if tex else 144.0
 	# Anchor bottom of building facade cleanly at local y = 0 for authentic 2.5D Y-Sort
 	spr.offset = Vector2(0.0, -th * 0.5 + 4.0)
 	body.add_child(spr)
@@ -98,24 +97,24 @@ func _add_building(
 	var col := CollisionShape2D.new()
 	col.name = "CollisionShape2D"
 	var shape := RectangleShape2D.new()
-	var cw: float = col_w if col_w > 0.0 else maxf(48.0, tw - 22.0)
+	var cw: float = col_w if col_w > 0.0 else maxf(64.0, tw - 28.0)
 	shape.size = Vector2(cw, col_h)
 	col.shape = shape
 	col.position = Vector2(0.0, -col_h * 0.5 - 4.0)
 	body.add_child(col)
 	col.owner = root
 
-	# Subtle crisp campus nameplate floating neatly at building eaves
+	# Crisp campus nameplate floating cleanly above roof ridge
 	var lbl := Label.new()
 	lbl.name = "Nameplate"
 	lbl.text = label_text
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.size = Vector2(160.0, 14.0)
-	lbl.position = Vector2(-80.0, -th - 10.0)
+	lbl.size = Vector2(220.0, 14.0)
+	lbl.position = Vector2(-110.0, -th - 8.0)
 	lbl.z_index = 9
 	lbl.add_theme_font_size_override("font_size", 8)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.65, 0.95))
-	lbl.add_theme_color_override("font_shadow_color", Color(0.05, 0.07, 0.14, 0.95))
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.65, 0.96))
+	lbl.add_theme_color_override("font_shadow_color", Color(0.05, 0.07, 0.14, 0.96))
 	lbl.add_theme_constant_override("shadow_offset_x", 1)
 	lbl.add_theme_constant_override("shadow_offset_y", 1)
 	body.add_child(lbl)
@@ -174,74 +173,76 @@ func _build_scene() -> void:
 			var is_flw: bool = ((x * 7 + y * 13) % 11 == 0)
 			ground.set_cell(Vector2i(x, y), 0, T_FLOWER if is_flw else T_GRASS)
 
-	# --- UNIFIED PARKING & COURTYARDS (Blueprint v4 final!) ---
+	# --- UNIFIED PARKING & COURTYARDS (Blueprint v4 final, denser grand scale) ---
 	# 1: Unified Parkiran Utara & Halaman FKIP 1 (L-shape!)
-	_fill_parking(ground, 22, 3, 36, 13, false)
-	_fill_parking(ground, 37, 9, 55, 13, false)
+	_fill_parking(ground, 28, 3, 42, 14, false)
+	_fill_parking(ground, 43, 11, 63, 14, false)
 
 	# 2-3: Unified Parkiran GKU + Halaman Barat + Parkir Perpus
-	_fill_parking(ground, 3, 20, 14, 36, false)
-	_fill_parking(ground, 3, 37, 22, 42, false)
-	_fill_parking(ground, 3, 43, 10, 52, false)
+	_fill_parking(ground, 2, 20, 14, 36, false)
+	_fill_parking(ground, 2, 37, 29, 43, false)
+	_fill_parking(ground, 2, 44, 12, 56, false)
 
 	# 4: Unified Parkir Teknik + Halaman antara Teknik 1 & 2 (L-shape!)
-	_fill_parking(ground, 63, 19, 71, 34, false)
-	_fill_parking(ground, 63, 35, 85, 40, false)
+	_fill_parking(ground, 66, 20, 78, 36, false)
+	_fill_parking(ground, 66, 37, 95, 43, false)
 
 	# 5: Parkiran / Halaman Tenggara
-	_fill_parking(ground, 63, 54, 85, 59, false)
+	_fill_parking(ground, 66, 58, 95, 63, false)
 
 	# 19: Parkiran Utama (Menaruh Kendaraan — warm plaza)
-	_fill_parking(ground, 42, 35, 56, 40, true)
+	_fill_parking(ground, 47, 39, 60, 44, true)
 
 	# 20: Unified Parkir Depan FKIP 2 + Halaman Selatan (L-shape warm plaza!)
-	_fill_parking(ground, 24, 59, 53, 62, true)
-	_fill_parking(ground, 39, 63, 53, 71, true)
+	_fill_parking(ground, 26, 63, 58, 66, true)
+	_fill_parking(ground, 43, 67, 58, 78, true)
 
-	# Warm stone welcome plaza in front of Rektorat (16) & GKU (15) & Masjid (21)
-	_fill_rect(ground, 34, 31, 43, 33, T_PLAZA)
-	_fill_rect(ground, 38, 32, 39, 32, T_EMBLEM)
-	_fill_rect(ground, 18, 35, 24, 36, T_PLAZA)
-	_fill_rect(ground, 56, 70, 63, 72, T_PLAZA)
+	# --- CLEAN WARM STONE ENTRANCE PLAZAS (No green pedestrian strips!) ---
+	# Pos Masuk (6) & Ekonomi (7) front apron
+	_fill_rect(ground, 3, 13, 26, 14, T_PLAZA)
+	# GKU Suparsono (15) grand front apron seamlessly meeting Parking 2-3
+	_fill_rect(ground, 18, 35, 30, 37, T_PLAZA)
+	# Rektorat / Guild (16) grand welcome plaza + Untidar Emblem
+	_fill_rect(ground, 38, 35, 50, 38, T_PLAZA)
+	_fill_rect(ground, 44, 37, 45, 37, T_EMBLEM)
+	# Perpustakaan (14) & Teknik 3 (13) front entrance aprons connecting to South Road
+	_fill_rect(ground, 17, 56, 25, 58, T_PLAZA)
+	_fill_rect(ground, 39, 56, 49, 58, T_PLAZA)
+	# Teknik 1 (11) & Teknik 2 (12) front entrance aprons connecting to Parking 4 & 5
+	_fill_rect(ground, 81, 35, 92, 36, T_PLAZA)
+	_fill_rect(ground, 76, 56, 89, 57, T_PLAZA)
+	# Bank (18) & Kantin (17) front promenade
+	_fill_rect(ground, 3, 76, 24, 78, T_PLAZA)
+	# FKIP 2 (10), Tempat Doa / Masjid (21), and FKIP 3 (9) front plazas
+	_fill_rect(ground, 28, 77, 40, 78, T_PLAZA)
+	_fill_rect(ground, 61, 76, 72, 79, T_PLAZA)
+	_fill_rect(ground, 79, 77, 91, 78, T_PLAZA)
 
 	# --- TAMAN UTARA & TAMAN TENGAH ---
 	# Taman Utara roundabout drive (cobble loop) + inner manicured park turf
-	_fill_rect(ground, 27, 17, 45, 22, T_ROUNDABOUT)
-	_fill_rect(ground, 29, 18, 43, 20, T_PARK_TURF)
+	_fill_rect(ground, 34, 18, 54, 22, T_ROUNDABOUT)
+	_fill_rect(ground, 36, 19, 52, 21, T_PARK_TURF)
 	# Taman Tengah manicured green courtyard
-	_fill_rect(ground, 31, 35, 40, 41, T_PARK_TURF)
-
-	# --- CONNECTED GREEN PEDESTRIAN PATHS (Jalur Hijau Pedestrian) ---
-	# Down from Taman Utara beside GKU -> around Taman Tengah -> behind Teknik 3 -> East Main Road
-	_fill_rect(ground, 29, 22, 30, 42, T_PEDESTRIAN)
-	_fill_rect(ground, 30, 33, 43, 34, T_PEDESTRIAN)
-	_fill_rect(ground, 23, 42, 58, 43, T_PEDESTRIAN)
-	# Connected beside Perpustakaan (14) down to South Main Road
-	_fill_rect(ground, 23, 43, 24, 54, T_PEDESTRIAN)
-	# Between Bank (18) and Kantin (17)
-	_fill_rect(ground, 11, 58, 12, 73, T_PEDESTRIAN)
-	# Southeast pedestrian from road bend to Parkiran 5 & Tempat Doa 21
-	_fill_rect(ground, 58, 58, 62, 60, T_PEDESTRIAN)
-	_fill_rect(ground, 59, 60, 60, 69, T_PEDESTRIAN)
+	_fill_rect(ground, 34, 39, 45, 44, T_PARK_TURF)
 
 	# --- JALAN RAYA / BESAR (Asphalt + Untidar Black-White Kanstin Curb) ---
-	# North Main Road (y = 14..16, x = 1..88)
-	_fill_rect(ground, 1, 14, 88, 14, T_CURB)
-	_fill_rect(ground, 1, 15, 88, 15, T_ROAD_H)
-	_fill_rect(ground, 1, 16, 88, 16, T_ASPHALT)
+	# North Main Road (y = 15..17, x = 1..96)
+	_fill_rect(ground, 1, 15, 96, 15, T_CURB)
+	_fill_rect(ground, 1, 16, 96, 16, T_ROAD_H)
+	_fill_rect(ground, 1, 17, 96, 17, T_ASPHALT)
 
-	# East Vertical Spine (x = 59..61, y = 16..56)
-	_fill_rect(ground, 59, 16, 61, 56, T_ASPHALT)
-	_fill_rect(ground, 60, 17, 60, 55, T_ROAD_V)
+	# East Vertical Spine (x = 62..64, y = 17..61)
+	_fill_rect(ground, 62, 17, 64, 61, T_ASPHALT)
+	_fill_rect(ground, 63, 18, 63, 59, T_ROAD_V)
 
-	# South Horizontal Main Road (y = 55..57, x = 1..60)
-	_fill_rect(ground, 1, 55, 59, 55, T_CURB)
-	_fill_rect(ground, 1, 56, 60, 56, T_ROAD_H)
-	_fill_rect(ground, 1, 57, 60, 57, T_ASPHALT)
-	# Clean asphalt corner join at (59..61, 55..57)
-	_fill_rect(ground, 59, 55, 61, 57, T_ASPHALT)
+	# South Horizontal Main Road (y = 59..61, x = 1..64)
+	_fill_rect(ground, 1, 59, 61, 59, T_CURB)
+	_fill_rect(ground, 1, 60, 62, 60, T_ROAD_H)
+	_fill_rect(ground, 1, 61, 64, 61, T_ASPHALT)
+	# Clean asphalt corner join at (62..64, 59..61)
+	_fill_rect(ground, 62, 59, 64, 61, T_ASPHALT)
 
-	# 2. WallDecorationLayer (Flowerbeds in Taman Utara, Taman Tengah, & plazas)
+	# 2. WallDecorationLayer (Flowerbeds in Taman Utara, Taman Tengah, & South Plaza)
 	var wall_deco := TileMapLayer.new()
 	wall_deco.name = "WallDecorationLayer"
 	wall_deco.tile_set = tileset
@@ -249,12 +250,12 @@ func _build_scene() -> void:
 	root.add_child(wall_deco)
 	wall_deco.owner = root
 
-	for x in [31, 32, 40, 41]:
-		wall_deco.set_cell(Vector2i(x, 19), 0, T_FLOWERBED)
-	for x in [33, 34, 37, 38]:
-		wall_deco.set_cell(Vector2i(x, 36), 0, T_FLOWERBED)
-	for x in [44, 45, 48, 49]:
-		wall_deco.set_cell(Vector2i(x, 65), 0, T_FLOWERBED)
+	for x in [38, 39, 49, 50]:
+		wall_deco.set_cell(Vector2i(x, 20), 0, T_FLOWERBED)
+	for x in [36, 37, 42, 43]:
+		wall_deco.set_cell(Vector2i(x, 40), 0, T_FLOWERBED)
+	for x in [48, 49, 53, 54]:
+		wall_deco.set_cell(Vector2i(x, 70), 0, T_FLOWERBED)
 
 	# 3. YSortEntities
 	var y_sort := Node2D.new()
@@ -276,9 +277,9 @@ func _build_scene() -> void:
 		solid.set_cell(Vector2i(x, 0), 0, T_HEDGE)
 		solid.set_cell(Vector2i(x, MAP_H_TILES - 1), 0, T_HEDGE)
 	for y in range(1, MAP_H_TILES - 1):
-		if y >= 14 and y <= 16:
+		if y >= 15 and y <= 17:
 			continue # Road entry gap (protected by WorldBoundaries)
-		if y >= 55 and y <= 57:
+		if y >= 59 and y <= 61:
 			continue
 		solid.set_cell(Vector2i(0, y), 0, T_HEDGE)
 		solid.set_cell(Vector2i(MAP_W_TILES - 1, y), 0, T_HEDGE)
@@ -287,11 +288,11 @@ func _build_scene() -> void:
 	var player_scene: PackedScene = load(PLAYER_SCENE)
 	var player := player_scene.instantiate() as CharacterBody2D
 	player.name = "Player"
-	player.position = Vector2(112.0, 232.0)
+	player.position = Vector2(104.0, 244.0)
 	y_sort.add_child(player)
 	player.owner = root
 
-	# Buildings container (All 14 Untidar buildings facing South!)
+	# Buildings container (All 14 monumental Untidar buildings facing South!)
 	var buildings := Node2D.new()
 	buildings.name = "Buildings"
 	buildings.y_sort_enabled = true
@@ -299,26 +300,26 @@ func _build_scene() -> void:
 	buildings.owner = root
 
 	# North Row
-	_add_building(buildings, root, "PosMasuk_6", "res://assets/buildings/bldg_pos_masuk.png", Vector2(96, 208), "Pos Masuk (6)", 76.0, 32.0)
-	_add_building(buildings, root, "GedungEkonomi_7", "res://assets/buildings/bldg_ekonomi.png", Vector2(248, 208), "Fakultas Ekonomi (7)", 140.0, 48.0)
-	_add_building(buildings, root, "GedungFKIP1_8", "res://assets/buildings/bldg_fkip.png", Vector2(736, 144), "Gedung FKIP 1 (8)", 140.0, 44.0)
+	_add_building(buildings, root, "PosMasuk_6", "res://assets/buildings/bldg_pos_masuk.png", Vector2(96, 224), "Pos Masuk (6)", 96.0, 44.0)
+	_add_building(buildings, root, "GedungEkonomi_7", "res://assets/buildings/bldg_ekonomi.png", Vector2(304, 224), "Fakultas Ekonomi (7)", 212.0, 64.0)
+	_add_building(buildings, root, "GedungFKIP1_8", "res://assets/buildings/bldg_fkip.png", Vector2(856, 186), "Gedung FKIP 1 (8)", 208.0, 58.0)
 
 	# Center-West & Center
-	_add_building(buildings, root, "GKU_Suparsono_15", "res://assets/buildings/bldg_gku_suparsono.png", Vector2(344, 576), "GKU dr. H. R. Suparsono (15)", 156.0, 64.0)
-	_add_building(buildings, root, "Rektorat_16", "res://assets/buildings/bldg_rektorat.png", Vector2(624, 516), "Rektorat — Ruang Guild (16)", 152.0, 56.0)
-	_add_building(buildings, root, "Perpustakaan_14", "res://assets/buildings/bldg_perpus.png", Vector2(268, 836), "Perpustakaan (14)", 124.0, 44.0)
-	_add_building(buildings, root, "GedungTeknik3_13", "res://assets/buildings/bldg_teknik_3.png", Vector2(584, 844), "Gedung Teknik 3 (13)", 172.0, 56.0)
+	_add_building(buildings, root, "GKU_Suparsono_15", "res://assets/buildings/bldg_gku_suparsono.png", Vector2(384, 576), "GKU dr. H. R. Suparsono (15)", 224.0, 84.0)
+	_add_building(buildings, root, "Rektorat_16", "res://assets/buildings/bldg_rektorat.png", Vector2(712, 572), "Rektorat — Ruang Guild (16)", 220.0, 74.0)
+	_add_building(buildings, root, "Perpustakaan_14", "res://assets/buildings/bldg_perpus.png", Vector2(336, 912), "Perpustakaan (14)", 184.0, 58.0)
+	_add_building(buildings, root, "GedungTeknik3_13", "res://assets/buildings/bldg_teknik_3.png", Vector2(712, 916), "Gedung Teknik 3 (13)", 256.0, 68.0)
 
 	# East Column
-	_add_building(buildings, root, "GedungTeknik1_11", "res://assets/buildings/bldg_teknik_1.png", Vector2(1264, 552), "Gedung Teknik 1 (11)", 108.0, 56.0)
-	_add_building(buildings, root, "GedungTeknik2_12", "res://assets/buildings/bldg_teknik_2.png", Vector2(1192, 824), "Gedung Teknik 2 (12)", 156.0, 52.0)
+	_add_building(buildings, root, "GedungTeknik1_11", "res://assets/buildings/bldg_teknik_1.png", Vector2(1392, 576), "Gedung Teknik 1 (11)", 166.0, 74.0)
+	_add_building(buildings, root, "GedungTeknik2_12", "res://assets/buildings/bldg_teknik_2.png", Vector2(1328, 904), "Gedung Teknik 2 (12)", 232.0, 64.0)
 
 	# South Row
-	_add_building(buildings, root, "Bank_18", "res://assets/buildings/bldg_bank.png", Vector2(104, 1128), "Bank Kampus (18)", 76.0, 40.0)
-	_add_building(buildings, root, "Kantin_17", "res://assets/buildings/bldg_kantin.png", Vector2(280, 1128), "Kantin — Shop (17)", 108.0, 40.0)
-	_add_building(buildings, root, "GedungFKIP2_10", "res://assets/buildings/bldg_fkip.png", Vector2(488, 1136), "Gedung FKIP 2 (10)", 140.0, 46.0)
-	_add_building(buildings, root, "TempatDoa_21", "res://assets/buildings/bldg_masjid.png", Vector2(960, 1136), "Tempat Doa / Masjid (21)", 104.0, 44.0)
-	_add_building(buildings, root, "GedungFKIP3_9", "res://assets/buildings/bldg_fkip.png", Vector2(1200, 1136), "Gedung FKIP 3 (9)", 140.0, 46.0)
+	_add_building(buildings, root, "Bank_18", "res://assets/buildings/bldg_bank.png", Vector2(104, 1224), "Bank Kampus (18)", 106.0, 52.0)
+	_add_building(buildings, root, "Kantin_17", "res://assets/buildings/bldg_kantin.png", Vector2(292, 1224), "Kantin — Shop (17)", 152.0, 54.0)
+	_add_building(buildings, root, "GedungFKIP2_10", "res://assets/buildings/bldg_fkip.png", Vector2(544, 1236), "Gedung FKIP 2 (10)", 208.0, 58.0)
+	_add_building(buildings, root, "TempatDoa_21", "res://assets/buildings/bldg_masjid.png", Vector2(1064, 1236), "Tempat Doa / Masjid (21)", 166.0, 58.0)
+	_add_building(buildings, root, "GedungFKIP3_9", "res://assets/buildings/bldg_fkip.png", Vector2(1356, 1236), "Gedung FKIP 3 (9)", 208.0, 58.0)
 
 	# Interactables container
 	var interactables := Node2D.new()
@@ -331,7 +332,7 @@ func _build_scene() -> void:
 	var npc_scene: PackedScene = load(NPC_SCENE)
 	var guide_npc := npc_scene.instantiate() as CharacterBody2D
 	guide_npc.name = "GuideNPC"
-	guide_npc.position = Vector2(624.0, 534.0)
+	guide_npc.position = Vector2(712.0, 594.0)
 	guide_npc.set("npc_id", &"npc_guide")
 	guide_npc.set("npc_name", "Prof. Untidar")
 	guide_npc.set("quest_to_offer", load(QUEST1_RES))
@@ -342,16 +343,16 @@ func _build_scene() -> void:
 	var shrine := Node2D.new()
 	shrine.name = "TempatDoaRecover"
 	shrine.set_script(load("res://scripts/objects/recover_shrine.gd"))
-	shrine.position = Vector2(960.0, 1148.0)
+	shrine.position = Vector2(1064.0, 1246.0)
 	interactables.add_child(shrine)
 	shrine.owner = root
 
-	# Interactive Door at GKU Suparsono -> existing GKB indoor hall (hide duplicate wooden sprite so GKU's glass lobby shows cleanly!)
+	# Interactive Door at GKU Suparsono -> dedicated GKU indoor hall returning cleanly to Kampus Tuguran!
 	var door_scene: PackedScene = load(DOOR_SCENE)
 	var gku_door := door_scene.instantiate() as Node2D
 	gku_door.name = "GKUDoor"
-	gku_door.position = Vector2(344.0, 584.0)
-	gku_door.set("target_scene_path", "res://scenes/world/building_test.tscn")
+	gku_door.position = Vector2(384.0, 582.0)
+	gku_door.set("target_scene_path", "res://scenes/world/gku_interior.tscn")
 	gku_door.set("target_spawn_id", &"from_outdoor")
 	gku_door.set("door_label", "Masuk GKU dr. H. R. Suparsono")
 	gku_door.set("hide_visual_sprite", true)
@@ -360,22 +361,22 @@ func _build_scene() -> void:
 
 	# Campus Information Boards at key hubs!
 	_add_info_board(
-		interactables, root, "BoardPosMasuk", Vector2(154.0, 214.0),
+		interactables, root, "BoardPosMasuk", Vector2(170.0, 226.0),
 		"Selamat Datang di Kampus Tuguran UNTIDAR!",
 		"Peta Kampus Utama:\n• Utara: Fakultas Ekonomi (7), Parkir Utara (1), FKIP 1 (8)\n• Tengah: GKU Suparsono (15), Rektorat / Guild (16), Parkir Utama (19), Perpustakaan (14)\n• Timur: Kompleks Fakultas Teknik (11, 12, 13)\n• Selatan: Bank (18), Kantin/Shop (17), FKIP 2 & 3 (10, 9), Tempat Doa / Recover (21)"
 	)
 	_add_info_board(
-		interactables, root, "BoardRektorat", Vector2(544.0, 532.0),
+		interactables, root, "BoardRektorat", Vector2(624.0, 592.0),
 		"Gedung Rektorat — Ruang Guild (16)",
 		"Pusat pendaftaran misi petualang dan informasi akademik Universitas Tidar. Bicaralah dengan Prof. Untidar di depan lobi untuk menerima misi!"
 	)
 	_add_info_board(
-		interactables, root, "BoardKantin", Vector2(214.0, 1134.0),
+		interactables, root, "BoardKantin", Vector2(186.0, 1228.0),
 		"Kantin Kampus (17) & Bank (18)",
 		"Area peristirahatan mahasiswa! Segera hadir layanan Shop makanan/ramuan di Kantin dan penyimpanan Gold di Bank Kampus."
 	)
 	_add_info_board(
-		interactables, root, "BoardParkirUtama", Vector2(784.0, 654.0),
+		interactables, root, "BoardParkirUtama", Vector2(864.0, 708.0),
 		"Parkiran Utama Kendaraan (19)",
 		"Area khusus menaruh kendaraan mahasiswa & petualang di tengah taman kampus."
 	)
@@ -384,7 +385,7 @@ func _build_scene() -> void:
 	var chest_scene: PackedScene = load(CHEST_SCENE)
 	var chest := chest_scene.instantiate() as StaticBody2D
 	chest.name = "CampusWelcomeChest"
-	chest.position = Vector2(576.0, 620.0)
+	chest.position = Vector2(640.0, 672.0)
 	chest.y_sort_enabled = true
 	chest.collision_mask = 0
 	chest.set("chest_id", &"campus_tuguran_welcome_chest")
@@ -399,40 +400,43 @@ func _build_scene() -> void:
 	y_sort.add_child(props)
 	props.owner = root
 
-	# Untidar welcome monument near Taman Utara
-	_add_prop(props, root, "UntidarMonument", "res://assets/objects/campus_gate_sign.png", Vector2(584.0, 316.0), -12.0)
+	# Untidar welcome monument centered inside Taman Utara
+	_add_prop(props, root, "UntidarMonument", "res://assets/objects/campus_gate_sign.png", Vector2(712.0, 332.0), -12.0)
 
-	# Campus street lamps lining main avenues & Taman
+	# Campus street lamps lining main avenues & plazas (clear of all building facades)
 	var lamp_positions := [
-		Vector2(176, 222), Vector2(368, 222), Vector2(504, 222), Vector2(736, 222), Vector2(920, 222),
-		Vector2(928, 420), Vector2(928, 660), Vector2(928, 860),
-		Vector2(368, 874), Vector2(584, 874), Vector2(760, 874),
-		Vector2(504, 660), Vector2(720, 660), Vector2(888, 1138), Vector2(1032, 1138),
+		Vector2(188, 238), Vector2(436, 238), Vector2(704, 238), Vector2(1012, 238),
+		Vector2(980, 420), Vector2(980, 660), Vector2(980, 880),
+		Vector2(212, 938), Vector2(504, 938), Vector2(900, 938),
+		Vector2(548, 664), Vector2(744, 664), Vector2(964, 1244), Vector2(1168, 1244),
 	]
 	for i in range(lamp_positions.size()):
 		_add_prop(props, root, "Lamp_%d" % i, "res://assets/objects/lamp_post.png", lamp_positions[i], -16.0)
 
 	# Campus benches in Taman Utara, Taman Tengah & Halaman Selatan
 	var bench_positions := [
-		Vector2(536, 312), Vector2(632, 312),
-		Vector2(544, 600), Vector2(616, 600),
-		Vector2(704, 1080), Vector2(784, 1080),
+		Vector2(656, 330), Vector2(768, 330),
+		Vector2(604, 700), Vector2(676, 700),
+		Vector2(768, 1148), Vector2(856, 1148),
 	]
 	for i in range(bench_positions.size()):
 		_add_prop(props, root, "Bench_%d" % i, "res://assets/objects/campus_bench.png", bench_positions[i], -4.0)
 
-	# Lush campus shade trees (NE grove, Taman Utara, Taman Tengah, campus fringes)
+	# Lush campus shade trees (NE grove, Taman Utara, Taman Tengah, campus accents — zero building overlaps!)
 	var tree_scene: PackedScene = load(TREE_SCENE)
 	var tree_positions := [
-		# NE Green Grove
-		Vector2(960, 128), Vector2(1040, 116), Vector2(1124, 144), Vector2(1216, 112), Vector2(1308, 152), Vector2(1364, 108),
-		# Taman Utara
-		Vector2(486, 312), Vector2(680, 312),
-		# Taman Tengah
-		Vector2(524, 646), Vector2(632, 648),
-		# Lawn accents (safely clear of roads & building entrances!)
-		Vector2(440, 760), Vector2(752, 760), Vector2(1360, 340), Vector2(1360, 760),
-		Vector2(660, 1136), Vector2(832, 1136), Vector2(1344, 1120),
+		# NE Green Grove (lush campus forest corner)
+		Vector2(1048, 124), Vector2(1136, 96), Vector2(1224, 148), Vector2(1312, 108),
+		Vector2(1408, 152), Vector2(1480, 104), Vector2(1172, 206), Vector2(1352, 208),
+		# Taman Utara flanking trees
+		Vector2(596, 330), Vector2(824, 330),
+		# Taman Tengah shade trees (flanking top corners, well clear of benches & chest!)
+		Vector2(564, 650), Vector2(716, 650),
+		# Scenic lawn accents (well clear of all building roofs/entrances & roads)
+		Vector2(544, 480), Vector2(912, 480),
+		Vector2(504, 824), Vector2(912, 824),
+		Vector2(1112, 824), Vector2(1504, 824),
+		Vector2(404, 1148), Vector2(944, 1148), Vector2(1200, 1148), Vector2(1512, 1148),
 	]
 	for i in range(tree_positions.size()):
 		var t := tree_scene.instantiate() as StaticBody2D
@@ -451,7 +455,7 @@ func _build_scene() -> void:
 	root.add_child(overhead)
 	overhead.owner = root
 
-	# 5. WorldBoundaries (clean rectangular enclosure matching 1440 x 1216)
+	# 5. WorldBoundaries (clean rectangular enclosure matching 1568 x 1312)
 	var bounds := StaticBody2D.new()
 	bounds.name = "WorldBoundaries"
 	bounds.collision_layer = 1
@@ -482,10 +486,10 @@ func _build_scene() -> void:
 	spawns.owner = root
 
 	var spawn_specs := [
-		["default", Vector2(112.0, 232.0)],          # Depan Pos Masuk (6)
-		["from_building", Vector2(344.0, 608.0)],    # Depan GKU Suparsono (15)
-		["from_rektorat", Vector2(624.0, 548.0)],    # Depan Rektorat / Guild (16)
-		["from_masjid", Vector2(960.0, 1160.0)],     # Depan Tempat Doa (21)
+		["default", Vector2(104.0, 244.0)],          # Depan Pos Masuk (6)
+		["from_building", Vector2(384.0, 608.0)],    # Depan GKU Suparsono (15)
+		["from_rektorat", Vector2(712.0, 616.0)],    # Depan Rektorat / Guild (16)
+		["from_masjid", Vector2(1064.0, 1264.0)],    # Depan Tempat Doa (21)
 	]
 	for sp in spawn_specs:
 		var m := Marker2D.new()

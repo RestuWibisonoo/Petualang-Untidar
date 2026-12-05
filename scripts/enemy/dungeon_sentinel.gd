@@ -417,6 +417,9 @@ func _on_died() -> void:
 			var eb := get_node_or_null("/root/EventBus")
 			if eb and eb.has_signal("show_floating_text"):
 				eb.show_floating_text.emit("Dapat %s!" % item_res.item_name, global_position + Vector2(0.0, -30.0), Color(0.46, 0.94, 1.0))
+		var core_res: ItemData = dm.resolve_item_resource(&"crystal_core")
+		if core_res and inv:
+			inv.add_item(core_res, 2)
 
 	# Grant Guild Points bonus for conquering the Floor 2 Mini-Boss!
 	var pl_stats := find_target_player() as Player

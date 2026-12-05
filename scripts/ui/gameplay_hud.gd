@@ -174,6 +174,13 @@ func _setup_compact_skill_hotbar() -> void:
 			"ready_col": Color(0.76, 0.50, 1.0, 0.90),
 			"active_col": Color(0.54, 0.96, 1.0, 1.0),
 		},
+		{
+			"id": &"aoe",
+			"key": "V",
+			"icon": "res://assets/ui/icon_whirlwind_hud.png",
+			"ready_col": Color(0.36, 0.92, 1.0, 0.92),
+			"active_col": Color(1.0, 0.90, 0.36, 1.0),
+		},
 	]
 
 	for spec in slot_specs:
@@ -329,8 +336,16 @@ func _refresh_combat_cooldowns() -> void:
 	var r_cost: float = pl.combat_config.ranged_stamina_cost if pl.combat_config else 18.0
 	_update_skill_slot(&"ranged", pl.ranged_cooldown_timer, pl.current_stamina < r_cost, false)
 
+	# Whirlwind Slash 360° [V]
+	var aoe_unlocked: bool = pl.is_whirlwind_unlocked()
+	if not aoe_unlocked:
+		_update_skill_slot(&"aoe", 0.0, true, false, "L2")
+	else:
+		var a_cost: float = pl.combat_config.aoe_stamina_cost if pl.combat_config else 28.0
+		_update_skill_slot(&"aoe", pl.aoe_cooldown_timer, pl.current_stamina < a_cost, false)
 
-func _update_skill_slot(slot_id: StringName, cd_remaining: float, low_stamina: bool, is_active: bool) -> void:
+
+func _update_skill_slot(slot_id: StringName, cd_remaining: float, low_stamina: bool, is_active: bool, locked_badge: String = "") -> void:
 	if not _skill_slots.has(slot_id):
 		return
 	var s: Dictionary = _skill_slots[slot_id]
@@ -338,7 +353,12 @@ func _update_skill_slot(slot_id: StringName, cd_remaining: float, low_stamina: b
 	var dim: ColorRect = s["dim"]
 	var cd_lbl: Label = s["cd_label"]
 
-	if cd_remaining > 0.04:
+	if not locked_badge.is_empty():
+		dim.visible = true
+		cd_lbl.visible = true
+		cd_lbl.text = locked_badge
+		sb.border_color = Color(0.34, 0.38, 0.48, 0.72)
+	elif cd_remaining > 0.04:
 		dim.visible = true
 		cd_lbl.visible = true
 		cd_lbl.text = "%.1f" % cd_remaining

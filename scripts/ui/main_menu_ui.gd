@@ -242,6 +242,7 @@ func _build_controls_modal() -> void:
 		["L / Klik Kanan", "Heavy Cleave (Area Luas)"],
 		["F (Tahan/Tap)", "Guard & Perfect Parry (Stun!)"],
 		["R", "Arcane Bolt (Jarak Jauh)"],
+		["V", "Whirlwind Slash 360 (Lv.2 / Rank D)"],
 	]:
 		_add_control_row(left_col, entry[0], entry[1], font_cmp)
 
@@ -461,13 +462,21 @@ func _on_new_game_button_clicked() -> void:
 		if _confirm_no_btn:
 			_confirm_no_btn.grab_focus()
 		return
-	_on_new_game_pressed()
+	_open_customizer_or_start_new_game()
 
 
 func _on_confirm_new_game_yes() -> void:
 	_play_ui_click(false)
 	if _confirm_modal:
 		_confirm_modal.visible = false
+	_open_customizer_or_start_new_game()
+
+
+func _open_customizer_or_start_new_game() -> void:
+	var cust := CharacterCustomizerUI.get_default()
+	if cust and cust.has_method("open_for_new_game"):
+		cust.open_for_new_game(Callable(self, "_on_new_game_pressed"))
+		return
 	_on_new_game_pressed()
 
 
@@ -539,14 +548,20 @@ func _trigger_new_game_intro_dialogue() -> void:
 
 	dm.mark_intro_seen(true)
 	var pl := _resolve_player()
+	var hero_name: String = "Mahasiswa Baru"
+	if dm.has_method("get_character_appearance"):
+		var app: Dictionary = dm.get_character_appearance()
+		var pn: String = str(app.get("player_name", "")).strip_edges()
+		if not pn.is_empty() and pn != "Petualang":
+			hero_name = pn
 	var intro := DialogueData.new()
 	intro.dialogue_id = &"new_game_onboarding_intro"
 	intro.speaker_name = "Pak Budi (Satpam Gerbang UNTIDAR)"
 	intro.lines = [
-		"Selamat datang di Kampus Tuguran Universitas Tidar, Mahasiswa Baru! Aku titipkan bekal awalmu: 2x Ramuan Pemulih [K] & 30 Koin!",
+		"Selamat datang di Kampus Tuguran Universitas Tidar, %s! Aku titipkan bekal awalmu: 2x Ramuan Pemulih [K] & 30 Koin!" % hero_name,
 		"Coba dulu latihan kontrol di Arena Training seberang jalan (Combo [J], Heavy [L], Arcane Bolt [R], Guard/Parry [F], Dash [Spasi], Sprint [Shift]).",
-		"Setelah itu temui Prof. Untidar di depan Rektorat — Ruang Guild untuk mengambil Quest pertama & menaikkan Guild Rank, lalu belanja atau jual loot di Kantin Mbak Sari.",
-		"Saat sudah siap berpetualang lebih jauh, ikuti Jalan Utama Utara ke ujung paling timur (kanan-atas) menuju Zona Gerbang Dungeon! Tekan [M] kapan saja untuk membuka Peta Penuh."
+		"Setelah itu temui Prof. Untidar di depan Rektorat — Ruang Guild untuk mengambil Quest pertama & menaikkan Guild Rank, lalu belanja di Kantin Mbak Sari atau tempa gear di Bengkel FT.",
+		"Saat sudah siap berpetualang lebih jauh, jelajahi Zona Gerbang Dungeon (kanan-atas) dan Lembah Tidar (kanan-bawah)! Tekan [M] kapan saja untuk Peta Penuh."
 	]
 	diag_ui.open_dialogue(intro, pl)
 
@@ -570,6 +585,9 @@ func _on_settings_pressed() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not visible:
+		return
+	var cust := CharacterCustomizerUI.get_default()
+	if cust and cust.is_open():
 		return
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		if _confirm_modal and _confirm_modal.visible:

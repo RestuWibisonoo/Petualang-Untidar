@@ -93,3 +93,11 @@ extends Resource
 @export var ranged_projectile_speed: float = 240.0
 @export var ranged_projectile_lifetime: float = 1.15
 @export var ranged_knockback: float = 130.0
+
+@export_group("AoE 360° Active Skill (Whirlwind Slash — V)")
+@export var aoe_damage_multiplier: float = 1.45
+@export var aoe_base_damage_fallback: int = 24
+@export var aoe_stamina_cost: float = 28.0
+@export var aoe_cooldown: float = 3.2
+@export var aoe_radius: float = 54.0
+@export var aoe_knockback: float = 240.0

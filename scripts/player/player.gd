@@ -9,6 +9,7 @@ extends CharacterBody2D
 signal perfect_parry_landed(attacker: Node)
 signal guard_blocked(reduced_damage: int)
 signal ranged_skill_cast(projectile: Node2D)
+signal whirlwind_cast(origin: Vector2, radius: float, hit_count: int)
 
 @export var combat_config: CombatConfig
 @export var walk_speed: float = 120.0
@@ -45,12 +46,14 @@ var parry_window_timer: float = 0.0
 var _touch_guard_held: bool = false
 var _guard_pressed_prev: bool = false
 var _sprint_dust_timer: float = 0.0
+var _footstep_sfx_timer: float = 0.0
 var _guard_shield_poly: Polygon2D = null
 var _guard_shield_ring: Line2D = null
 var current_stamina: float = 100.0
 var dash_cooldown_timer: float = 0.0
 var heavy_cooldown_timer: float = 0.0
 var ranged_cooldown_timer: float = 0.0
+var aoe_cooldown_timer: float = 0.0
 var stamina_boost_timer: float = 0.0
 var combo_hit_count: int = 0
 var combo_total_damage: int = 0
@@ -123,6 +126,8 @@ func _physics_process(delta: float) -> void:
 		heavy_cooldown_timer = maxf(0.0, heavy_cooldown_timer - delta)
 	if ranged_cooldown_timer > 0.0:
 		ranged_cooldown_timer = maxf(0.0, ranged_cooldown_timer - delta)
+	if aoe_cooldown_timer > 0.0:
+		aoe_cooldown_timer = maxf(0.0, aoe_cooldown_timer - delta)
 	if stamina_boost_timer > 0.0:
 		stamina_boost_timer = maxf(0.0, stamina_boost_timer - delta)
 	if parry_window_timer > 0.0:
@@ -155,7 +160,7 @@ func is_gameplay_input_blocked() -> bool:
 	if InventoryUI.is_any_open() or QuestUI.is_any_open():
 		return true
 	if is_inside_tree():
-		for grp in [&"shop_ui", &"full_map_ui"]:
+		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui"]:
 			var modal_nodes := get_tree().get_nodes_in_group(grp)
 			for mn in modal_nodes:
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
@@ -388,6 +393,7 @@ func revive_full(reset_pos: Vector2 = Vector2.INF) -> void:
 	dash_cooldown_timer = 0.0
 	heavy_cooldown_timer = 0.0
 	ranged_cooldown_timer = 0.0
+	aoe_cooldown_timer = 0.0
 	_stamina_regen_delay_timer = 0.0
 	if reset_pos.is_finite():
 		global_position = reset_pos
@@ -486,6 +492,179 @@ func can_ranged_skill() -> bool:
 	return current_stamina >= cost
 
 
+func is_whirlwind_unlocked() -> bool:
+	if training_no_gameover:
+		return true
+	if character_stats:
+		if character_stats.level >= 2:
+			return true
+		if character_stats.guild_rank != &"E" and character_stats.guild_rank != &"":
+			return true
+	return false
+
+
+func can_whirlwind_skill() -> bool:
+	if is_action_input_blocked() or not is_whirlwind_unlocked() or aoe_cooldown_timer > 0.0:
+		return false
+	var cost: float = combat_config.aoe_stamina_cost if combat_config else 28.0
+	return current_stamina >= cost
+
+
+func trigger_whirlwind_skill() -> bool:
+	if is_action_input_blocked() or not state_machine:
+		return false
+	var cur := state_machine.get_current_state_name()
+	if cur != &"idle" and cur != &"move":
+		return false
+	if not is_whirlwind_unlocked():
+		if is_inside_tree():
+			var eb_l := get_node_or_null("/root/EventBus")
+			if eb_l and eb_l.has_signal("show_floating_text"):
+				eb_l.show_floating_text.emit("Whirlwind: Lv.2 / Rank D", global_position + Vector2(0, -20), Color(1.0, 0.82, 0.44))
+		return false
+	if aoe_cooldown_timer > 0.0:
+		return false
+
+	var cost: float = combat_config.aoe_stamina_cost if combat_config else 28.0
+	if not consume_stamina(cost):
+		if is_inside_tree():
+			var eb_s := get_node_or_null("/root/EventBus")
+			if eb_s and eb_s.has_signal("show_floating_text"):
+				eb_s.show_floating_text.emit("STA kurang!", global_position + Vector2(0, -18), Color(0.68, 0.88, 1.0))
+		return false
+
+	stop_guard()
+	is_sprinting = false
+	aoe_cooldown_timer = combat_config.aoe_cooldown if combat_config else 3.2
+
+	var radius: float = combat_config.aoe_radius if combat_config else 54.0
+	var kb_force: float = combat_config.aoe_knockback if combat_config else 240.0
+	var atk_val: int = character_stats.attack if character_stats else (combat_config.aoe_base_damage_fallback if combat_config else 24)
+	var mult: float = combat_config.aoe_damage_multiplier if combat_config else 1.45
+	var dmg: int = maxi(14, int(round(float(atk_val) * mult)))
+
+	# 360-degree radial damage sweep against all enemies, training dummies, breakables, and crystal switches
+	var hit_count: int = 0
+	if is_inside_tree():
+		var whirl_hb := HitboxComponent.new()
+		whirl_hb.name = "WhirlwindPulseHitbox"
+		whirl_hb.faction = HitboxComponent.Faction.PLAYER
+		whirl_hb.damage = dmg
+		whirl_hb.knockback_force = kb_force
+		whirl_hb.is_critical = true
+		whirl_hb.is_active = true
+		add_child(whirl_hb)
+		whirl_hb.global_position = global_position
+
+		var tree := get_tree()
+		var visited: Dictionary = {}
+		for grp in [&"enemy", &"training_dummy", &"breakable_prop", &"dungeon_switch"]:
+			for node in tree.get_nodes_in_group(grp):
+				if not (node is Node2D) or not is_instance_valid(node):
+					continue
+				var nid: int = node.get_instance_id()
+				if visited.has(nid):
+					continue
+				visited[nid] = true
+				var dist: float = global_position.distance_to((node as Node2D).global_position)
+				if dist > radius + 10.0:
+					continue
+				if node is DungeonSwitch:
+					var sw := node as DungeonSwitch
+					if not sw.is_activated:
+						sw.activate()
+						hit_count += 1
+					continue
+				if node is BaseEnemy and (node as BaseEnemy).is_dead:
+					continue
+				var hb_target: HurtboxComponent = node.get_node_or_null("HurtboxComponent") as HurtboxComponent
+				if not hb_target and "hurtbox_component" in node:
+					hb_target = node.hurtbox_component as HurtboxComponent
+				if hb_target and is_instance_valid(hb_target):
+					hb_target.receive_hit(whirl_hb)
+					hit_count += 1
+
+		whirl_hb.is_active = false
+		whirl_hb.queue_free()
+
+	_spawn_whirlwind_vfx(radius)
+	if modular_visuals:
+		modular_visuals.play_animation(&"attack", get_facing_direction_name())
+
+	var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+		audio_mgr.play_sfx_by_id(&"whirlwind", 0.06)
+
+	apply_camera_shake(4.4 if hit_count > 0 else 2.6, 0.18)
+	if hit_count > 0:
+		trigger_hitstop(combat_config.hitstop_light_duration if combat_config else 0.042)
+		register_combat_hit(dmg * hit_count, "WHIRLWIND!")
+
+	whirlwind_cast.emit(global_position, radius, hit_count)
+	return true
+
+
+func _spawn_whirlwind_vfx(radius: float) -> void:
+	if not is_inside_tree() or not get_parent():
+		return
+	var host := get_parent()
+	var fx_root := Node2D.new()
+	fx_root.name = "WhirlwindSlashVFX"
+	fx_root.global_position = global_position + Vector2(0.0, -2.0)
+	fx_root.z_index = 12
+	host.add_child(fx_root)
+
+	# Translucent azure-gold shock fill disk
+	var segs: int = 24
+	var disk_pts := PackedVector2Array()
+	disk_pts.resize(segs)
+	for i in range(segs):
+		var a: float = TAU * float(i) / float(segs)
+		disk_pts[i] = Vector2(cos(a), sin(a) * 0.84) * radius
+
+	var fill := Polygon2D.new()
+	fill.polygon = disk_pts
+	fill.color = Color(0.32, 0.84, 1.0, 0.24)
+	fx_root.add_child(fill)
+
+	# Dual bright spinning crescent blade arcs (Cyan + Gold!)
+	var arc_a := Line2D.new()
+	arc_a.width = 3.2
+	arc_a.default_color = Color(0.46, 0.94, 1.0, 0.96)
+	var pts_a := PackedVector2Array()
+	for i in range(13):
+		var a: float = float(i) * (PI * 0.82 / 12.0)
+		pts_a.append(Vector2(cos(a), sin(a) * 0.84) * (radius * 0.92))
+	arc_a.points = pts_a
+	fx_root.add_child(arc_a)
+
+	var arc_b := Line2D.new()
+	arc_b.width = 3.0
+	arc_b.default_color = Color(1.0, 0.86, 0.34, 0.96)
+	var pts_b := PackedVector2Array()
+	for i in range(13):
+		var a: float = PI + float(i) * (PI * 0.82 / 12.0)
+		pts_b.append(Vector2(cos(a), sin(a) * 0.84) * (radius * 0.86))
+	arc_b.points = pts_b
+	fx_root.add_child(arc_b)
+
+	# Outer crisp gold ring outline
+	var ring := Line2D.new()
+	ring.points = disk_pts
+	ring.closed = true
+	ring.width = 1.6
+	ring.default_color = Color(1.0, 0.94, 0.56, 0.88)
+	fx_root.add_child(ring)
+
+	fx_root.scale = Vector2(0.35, 0.35)
+	var tw := fx_root.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(fx_root, "scale", Vector2(1.06, 1.06), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fx_root, "rotation", TAU * 1.15, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fx_root, "modulate:a", 0.0, 0.30).set_delay(0.06)
+	tw.chain().tween_callback(fx_root.queue_free)
+
+
 func trigger_ranged_skill() -> bool:
 	if is_action_input_blocked() or ranged_cooldown_timer > 0.0 or not state_machine:
 		return false
@@ -530,7 +709,7 @@ func trigger_ranged_skill() -> bool:
 	apply_camera_shake(1.8, 0.08)
 	var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
 	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-		audio_mgr.play_sfx_by_id(&"sword_swing", 0.14)
+		audio_mgr.play_sfx_by_id(&"arcane_bolt", 0.08)
 	ranged_skill_cast.emit(bolt)
 	return true
 
@@ -776,8 +955,7 @@ func try_defend_hit(hitbox: HitboxComponent) -> Dictionary:
 		trigger_hitstop(combat_config.parry_hitstop_duration if combat_config else 0.075)
 		apply_camera_shake(combat_config.parry_shake_strength if combat_config else 4.2, 0.16)
 		if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-			audio_mgr.play_sfx_by_id(&"equip_item", 0.04)
-			audio_mgr.play_sfx_by_id(&"hit_enemy", 0.10)
+			audio_mgr.play_sfx_by_id(&"parry_clang", 0.05)
 		if eb and eb.has_signal("show_floating_text"):
 			eb.show_floating_text.emit("PARRY!", global_position + Vector2(0.0, -24.0), Color(1.0, 0.90, 0.26))
 		_spawn_guard_spark_vfx(Color(1.0, 0.92, 0.36, 1.0), 10)
@@ -873,6 +1051,16 @@ func spawn_sprint_dust(delta: float) -> void:
 	tw.tween_property(puff, "position", puff.position + Vector2(0.0, -5.0), 0.22)
 	tw.tween_property(puff, "modulate:a", 0.0, 0.22)
 	tw.chain().tween_callback(puff.queue_free)
+
+
+func tick_footstep_sfx(delta: float, sprinting: bool) -> void:
+	_footstep_sfx_timer -= delta
+	if _footstep_sfx_timer > 0.0 or not is_inside_tree():
+		return
+	_footstep_sfx_timer = 0.23 if sprinting else 0.34
+	var audio_mgr := get_node_or_null("/root/AudioManager")
+	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+		audio_mgr.play_sfx_by_id(&"footstep", 0.14, 0.50 if sprinting else 0.36)
 
 
 func spawn_dash_dust_burst(dash_dir: Vector2) -> void:

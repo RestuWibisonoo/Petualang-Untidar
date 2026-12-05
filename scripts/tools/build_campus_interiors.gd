@@ -516,6 +516,32 @@ func _build_rektorat_guild_interior(ts: TileSet) -> void:
 		inter, root, "GuildMissionBoard", "res://assets/objects/interior/prop_guild_board.png",
 		Vector2(96.0, 62.0), Vector2(44.0, 32.0), &"guild_board", "Cek Papan Misi & Peringkat Guild", 6.0
 	)
+	# Standing Wardrobe Mirror for anytime in-game character customization!
+	var mirror := StaticBody2D.new()
+	mirror.name = "WardrobeMirror"
+	mirror.position = Vector2(52.0, 128.0)
+	mirror.y_sort_enabled = true
+	mirror.collision_layer = 1
+	mirror.collision_mask = 0
+	mirror.set_script(load("res://scripts/objects/wardrobe_mirror.gd"))
+	var mspr := Sprite2D.new()
+	mspr.name = "Sprite2D"
+	var mtex := load("res://assets/objects/interior/prop_wardrobe_mirror.png") as Texture2D
+	mspr.texture = mtex
+	mspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mspr.offset = Vector2(0.0, -(float(mtex.get_height()) * 0.5) + 3.0 if mtex else -18.0)
+	mirror.add_child(mspr)
+	var mcol := CollisionShape2D.new()
+	mcol.name = "CollisionShape2D"
+	var mrect := RectangleShape2D.new()
+	mrect.size = Vector2(24.0, 16.0)
+	mcol.shape = mrect
+	mcol.position = Vector2(0.0, 5.0 - 8.0)
+	mirror.add_child(mcol)
+	inter.add_child(mirror)
+	mirror.owner = root
+	mspr.owner = root
+	mcol.owner = root
 	_add_solid_furniture(props, root, "GuildTrophy1", "res://assets/objects/interior/prop_trophy_pedestal.png", Vector2(316.0, 66.0), Vector2(20.0, 22.0), 5.0)
 	_add_solid_furniture(props, root, "GuildTrophy2", "res://assets/objects/interior/prop_trophy_pedestal.png", Vector2(352.0, 66.0), Vector2(20.0, 22.0), 5.0)
 	_add_solid_furniture(props, root, "GuildDeskWest", "res://assets/objects/interior/prop_study_table.png", Vector2(88.0, 184.0), Vector2(42.0, 18.0), 5.0)

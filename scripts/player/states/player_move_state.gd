@@ -48,6 +48,10 @@ func physics_update(delta: float) -> void:
 			if player.trigger_ranged_skill():
 				return
 
+		if InputMap.has_action("skill_aoe") and Input.is_action_just_pressed("skill_aoe"):
+			if player.trigger_whirlwind_skill():
+				return
+
 	if player.current_input_direction == Vector2.ZERO:
 		player.is_sprinting = false
 		state_machine.transition_to(&"idle")
@@ -87,6 +91,8 @@ func physics_update(delta: float) -> void:
 		player.velocity_component.max_speed = target_speed
 		player.velocity_component.accelerate_in_direction(player.current_input_direction, delta)
 		player.velocity_component.apply_to_body(player, delta)
+
+	player.tick_footstep_sfx(delta, player.is_sprinting)
 
 	if player.modular_visuals:
 		player.modular_visuals.play_animation(&"walk", player.get_facing_direction_name())

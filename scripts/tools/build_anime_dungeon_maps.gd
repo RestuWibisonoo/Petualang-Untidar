@@ -401,6 +401,39 @@ func _build_dungeon_frontier(ts: TileSet) -> void:
 	if rglow_node:
 		rglow_node.owner = root
 
+	# Fast Travel Signpost at Guild Expedition Camp (return to Campus / Untidar Wilds!)
+	var ft_frontier := StaticBody2D.new()
+	ft_frontier.name = "FrontierTravelSign"
+	ft_frontier.position = Vector2(124.0, 392.0)
+	ft_frontier.y_sort_enabled = true
+	ft_frontier.collision_layer = 1
+	ft_frontier.collision_mask = 0
+	var fts_spr := Sprite2D.new()
+	fts_spr.name = "Sprite2D"
+	fts_spr.texture = load("res://assets/objects/campus/prop_signpost_rpg.png") as Texture2D
+	fts_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fts_spr.offset = Vector2(0.0, -14.0)
+	ft_frontier.add_child(fts_spr)
+	var fts_col := CollisionShape2D.new()
+	fts_col.name = "CollisionShape2D"
+	var fts_rect := RectangleShape2D.new()
+	fts_rect.size = Vector2(16.0, 10.0)
+	fts_col.shape = fts_rect
+	fts_col.position = Vector2(0.0, -2.0)
+	ft_frontier.add_child(fts_col)
+	var fts_stop := Node2D.new()
+	fts_stop.name = "FastTravelStop"
+	fts_stop.set_script(load("res://scripts/objects/fast_travel_stop.gd"))
+	fts_stop.set("waypoint_id", &"dungeon_frontier")
+	fts_stop.set("stop_label", "Fast Travel — Bus Kampus / Peta Zona")
+	fts_stop.set("interact_radius", 36.0)
+	ft_frontier.add_child(fts_stop)
+	interactables.add_child(ft_frontier)
+	ft_frontier.owner = root
+	fts_spr.owner = root
+	fts_col.owner = root
+	fts_stop.owner = root
+
 	# Guild Campfire Recover Shrine (HP/STA full + auto-save)
 	var camp := Node2D.new()
 	camp.name = "CampfireRecover"

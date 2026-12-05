@@ -1,83 +1,88 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://scripts/world/world_base.gd" id="1_1mhtt"]
-[ext_resource type="TileSet" path="res://resources/tilesets/campus_interior_tileset.tres" id="2_2ov80"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_ihicv"]
-[ext_resource type="Script" path="res://scripts/player/player.gd" id="4_8k6ev"]
-[ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="5_8et7l"]
-[ext_resource type="Script" path="res://scripts/objects/door.gd" id="6_0b3sa"]
-[ext_resource type="Script" path="res://scripts/objects/dynamic_info_object.gd" id="7_ajk84"]
-[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_guild_board.png" id="8_gvp1p"]
-[ext_resource type="PackedScene" path="res://scenes/entities/npc.tscn" id="9_witdg"]
-[ext_resource type="Script" path="res://scripts/entities/npc.gd" id="10_d20ud"]
-[ext_resource type="Texture2D" path="res://assets/characters/npc/npc_student_female.png" id="11_aue5q"]
-[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="12_amy4p"]
-[ext_resource type="PackedScene" path="res://scenes/objects/treasure_chest.tscn" id="13_bvv1p"]
-[ext_resource type="Script" path="res://scripts/objects/treasure_chest.gd" id="14_4oo4x"]
-[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_guild_counter.png" id="15_8cykl"]
-[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_trophy_pedestal.png" id="16_iow24"]
-[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_study_table.png" id="17_y5sv4"]
-[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_indoor_plant.png" id="18_hgnnj"]
-[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="19_6jpo0"]
-[ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="20_x451v"]
-[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="21_coiyx"]
+[ext_resource type="Script" path="res://scripts/world/world_base.gd" id="1_ihicv"]
+[ext_resource type="TileSet" path="res://resources/tilesets/campus_interior_tileset.tres" id="2_8k6ev"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_8et7l"]
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="4_0b3sa"]
+[ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="5_ajk84"]
+[ext_resource type="Script" path="res://scripts/objects/door.gd" id="6_gvp1p"]
+[ext_resource type="Script" path="res://scripts/objects/dynamic_info_object.gd" id="7_witdg"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_guild_board.png" id="8_d20ud"]
+[ext_resource type="Script" path="res://scripts/objects/wardrobe_mirror.gd" id="9_aue5q"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_wardrobe_mirror.png" id="10_amy4p"]
+[ext_resource type="PackedScene" path="res://scenes/entities/npc.tscn" id="11_bvv1p"]
+[ext_resource type="Script" path="res://scripts/entities/npc.gd" id="12_4oo4x"]
+[ext_resource type="Texture2D" path="res://assets/characters/npc/npc_student_female.png" id="13_8cykl"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="14_iow24"]
+[ext_resource type="PackedScene" path="res://scenes/objects/treasure_chest.tscn" id="15_y5sv4"]
+[ext_resource type="Script" path="res://scripts/objects/treasure_chest.gd" id="16_hgnnj"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_guild_counter.png" id="17_6jpo0"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_trophy_pedestal.png" id="18_x451v"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_study_table.png" id="19_coiyx"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_indoor_plant.png" id="20_2ichp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="21_726k2"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="22_u886d"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="23_b8qcv"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_2ichp"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_61djv"]
 size = Vector2(44, 32)
 
-[sub_resource type="Resource" id="Resource_726k2"]
-script = ExtResource("12_amy4p")
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bcut3"]
+size = Vector2(24, 16)
+
+[sub_resource type="Resource" id="Resource_ig0k5"]
+script = ExtResource("14_iow24")
 dialogue_id = &"npc_guild_mentor_talk"
 speaker_name = "Luna (Resepsionis Guild)"
 lines = Array[String](["Selamat datang di Aula Guild Petualang UNTIDAR! Kamu bisa mengecek peringkat Guild & daftar misi aktif di Papan Misi sebelah kiri.", "Tips tempur Guild: Tekan [F] tepat sebelum musuh menghantam untuk PERFECT PARRY (0 damage + stun musuh!), dan gunakan [R] Arcane Bolt untuk menembak saklar kristal dari kejauhan!", "Setiap kenaikan Guild Rank (E -> D -> C -> B) akan membuka perlengkapan tempur elit di Kantin Mbak Sari!"])
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_u886d"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_li0iw"]
 size = Vector2(80, 22)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_b8qcv"]
-size = Vector2(20, 22)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_61djv"]
-size = Vector2(20, 22)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bcut3"]
-size = Vector2(42, 18)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ig0k5"]
-size = Vector2(42, 18)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_li0iw"]
-size = Vector2(16, 14)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nv83u"]
-size = Vector2(16, 14)
+size = Vector2(20, 22)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kv5bt"]
-size = Vector2(16, 14)
+size = Vector2(20, 22)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pa2rq"]
-size = Vector2(16, 14)
+size = Vector2(42, 18)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ynhf6"]
-size = Vector2(416, 16)
+size = Vector2(42, 18)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tpns1"]
-size = Vector2(416, 8)
+size = Vector2(16, 14)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mmna3"]
-size = Vector2(16, 288)
+size = Vector2(16, 14)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y7dx8"]
+size = Vector2(16, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ty2sj"]
+size = Vector2(16, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fahtb"]
+size = Vector2(416, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ygvqy"]
+size = Vector2(416, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ja6vi"]
 size = Vector2(16, 288)
 
-[node name="RektoratGuildInterior" type="Node2D" unique_id=1744826987]
-script = ExtResource("1_1mhtt")
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_737sa"]
+size = Vector2(16, 288)
+
+[node name="RektoratGuildInterior" type="Node2D" unique_id=209467314]
+script = ExtResource("1_ihicv")
 level_name = "Rektorat — Ruang Guild Petualang"
 bgm_track_id = &"campus"
 map_bounds = Rect2(0, 0, 416, 288)
 clamp_camera_to_bounds = true
 
-[node name="Backdrop" type="ColorRect" parent="." unique_id=1488345292]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=902399945]
 z_index = -20
 offset_left = -360.0
 offset_top = -240.0
@@ -86,234 +91,249 @@ offset_bottom = 528.0
 mouse_filter = 2
 color = Color(0.06, 0.07, 0.11, 1)
 
-[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=1480509292]
+[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=593018293]
 texture_filter = 1
 tile_map_data = PackedByteArray("AAAAAAAAAAAGAAEAAAABAAAAAAAGAAEAAAACAAAAAAAGAAEAAAADAAAAAAAGAAEAAAAEAAAAAAAGAAEAAAAFAAAAAAAGAAEAAAAGAAAAAAAGAAEAAAAHAAAAAAAGAAEAAAAIAAAAAAAGAAEAAAAJAAAAAAAGAAEAAAAKAAAAAAAGAAEAAAALAAAAAAAGAAEAAAAMAAAAAAAGAAEAAAANAAAAAAAGAAEAAAAOAAAAAAAGAAEAAAAPAAAAAAAGAAEAAAAQAAAAAAAGAAEAAAARAAAAAAAGAAEAAAASAAAAAAAGAAEAAAATAAAAAAAGAAEAAAAUAAAAAAAGAAEAAAAVAAAAAAAGAAEAAAAWAAAAAAAGAAEAAAAXAAAAAAAGAAEAAAAYAAAAAAAGAAEAAAAZAAAAAAAGAAEAAAAAAAEAAAAGAAEAAAABAAEAAAADAAEAAAACAAEAAAADAAEAAAADAAEAAAADAAEAAAAEAAEAAAABAAEAAAAFAAEAAAABAAEAAAAGAAEAAAADAAEAAAAHAAEAAAADAAEAAAAIAAEAAAAFAAEAAAAJAAEAAAADAAEAAAAKAAEAAAADAAEAAAALAAEAAAACAAEAAAAMAAEAAAACAAEAAAANAAEAAAACAAEAAAAOAAEAAAACAAEAAAAPAAEAAAADAAEAAAAQAAEAAAADAAEAAAARAAEAAAAFAAEAAAASAAEAAAADAAEAAAATAAEAAAADAAEAAAAUAAEAAAABAAEAAAAVAAEAAAABAAEAAAAWAAEAAAADAAEAAAAXAAEAAAADAAEAAAAYAAEAAAADAAEAAAAZAAEAAAAGAAEAAAAAAAIAAAAGAAEAAAABAAIAAAABAAAAAAACAAIAAAAAAAAAAAADAAIAAAABAAAAAAAEAAIAAAAAAAIAAAAFAAIAAAAAAAIAAAAGAAIAAAAAAAAAAAAHAAIAAAABAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAABAAAAAAAKAAIAAAAAAAAAAAALAAIAAAABAAAAAAAMAAIAAAAAAAAAAAANAAIAAAABAAAAAAAOAAIAAAAAAAAAAAAPAAIAAAABAAAAAAAQAAIAAAAAAAAAAAARAAIAAAABAAAAAAASAAIAAAAAAAAAAAATAAIAAAABAAAAAAAUAAIAAAAAAAIAAAAVAAIAAAAAAAIAAAAWAAIAAAAAAAAAAAAXAAIAAAABAAAAAAAYAAIAAAAAAAAAAAAZAAIAAAAGAAEAAAAAAAMAAAAGAAEAAAABAAMAAAAAAAAAAAACAAMAAAABAAAAAAADAAMAAAAAAAAAAAAEAAMAAAABAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAABAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAABAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAABAAAAAAALAAMAAAAAAAAAAAAMAAMAAAABAAAAAAANAAMAAAAAAAAAAAAOAAMAAAABAAAAAAAPAAMAAAAAAAAAAAAQAAMAAAABAAAAAAARAAMAAAAAAAAAAAASAAMAAAABAAAAAAATAAMAAAAAAAAAAAAUAAMAAAABAAAAAAAVAAMAAAAAAAAAAAAWAAMAAAABAAAAAAAXAAMAAAAAAAAAAAAYAAMAAAABAAAAAAAZAAMAAAAGAAEAAAAAAAQAAAAGAAEAAAABAAQAAAABAAAAAAACAAQAAAAAAAAAAAADAAQAAAABAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAABAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAABAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAABAAAAAAAKAAQAAAAAAAAAAAALAAQAAAABAAAAAAAMAAQAAAAAAAAAAAANAAQAAAABAAAAAAAOAAQAAAAAAAAAAAAPAAQAAAABAAAAAAAQAAQAAAAAAAAAAAARAAQAAAABAAAAAAASAAQAAAAAAAAAAAATAAQAAAABAAAAAAAUAAQAAAAAAAAAAAAVAAQAAAABAAAAAAAWAAQAAAAAAAAAAAAXAAQAAAABAAAAAAAYAAQAAAAAAAAAAAAZAAQAAAAGAAEAAAAAAAUAAAAGAAEAAAABAAUAAAAAAAAAAAACAAUAAAABAAAAAAADAAUAAAAAAAAAAAAEAAUAAAABAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAABAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAABAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAABAAAAAAALAAUAAAAAAAAAAAAMAAUAAAABAAAAAAANAAUAAAAAAAAAAAAOAAUAAAABAAAAAAAPAAUAAAAAAAAAAAAQAAUAAAABAAAAAAARAAUAAAAAAAAAAAASAAUAAAABAAAAAAATAAUAAAAAAAAAAAAUAAUAAAABAAAAAAAVAAUAAAAAAAAAAAAWAAUAAAABAAAAAAAXAAUAAAAAAAAAAAAYAAUAAAABAAAAAAAZAAUAAAAGAAEAAAAAAAYAAAAGAAEAAAABAAYAAAABAAAAAAACAAYAAAAAAAAAAAADAAYAAAABAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAABAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAABAAAAAAAIAAYAAAAAAAAAAAAJAAYAAAABAAAAAAAKAAYAAAAAAAAAAAALAAYAAAABAAAAAAAMAAYAAAAAAAAAAAANAAYAAAABAAAAAAAOAAYAAAAAAAAAAAAPAAYAAAABAAAAAAAQAAYAAAAAAAAAAAARAAYAAAABAAAAAAASAAYAAAAAAAAAAAATAAYAAAABAAAAAAAUAAYAAAAAAAAAAAAVAAYAAAABAAAAAAAWAAYAAAAAAAAAAAAXAAYAAAABAAAAAAAYAAYAAAAAAAAAAAAZAAYAAAAGAAEAAAAAAAcAAAAGAAEAAAABAAcAAAAAAAAAAAACAAcAAAABAAAAAAADAAcAAAAAAAAAAAAEAAcAAAABAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAABAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAABAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAABAAAAAAALAAcAAAAAAAAAAAAMAAcAAAAEAAAAAAANAAcAAAAEAAAAAAAOAAcAAAABAAAAAAAPAAcAAAAAAAAAAAAQAAcAAAABAAAAAAARAAcAAAAAAAAAAAASAAcAAAABAAAAAAATAAcAAAAAAAAAAAAUAAcAAAABAAAAAAAVAAcAAAAAAAAAAAAWAAcAAAABAAAAAAAXAAcAAAAAAAAAAAAYAAcAAAABAAAAAAAZAAcAAAAGAAEAAAAAAAgAAAAGAAEAAAABAAgAAAABAAAAAAACAAgAAAAAAAAAAAADAAgAAAABAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAABAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAABAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAAEAAAAAAAKAAgAAAAEAAAAAAALAAgAAAAEAAAAAAAMAAgAAAAEAAAAAAANAAgAAAAEAAAAAAAOAAgAAAAEAAAAAAAPAAgAAAAEAAAAAAAQAAgAAAAEAAAAAAARAAgAAAABAAAAAAASAAgAAAAAAAAAAAATAAgAAAABAAAAAAAUAAgAAAAAAAAAAAAVAAgAAAABAAAAAAAWAAgAAAAAAAAAAAAXAAgAAAABAAAAAAAYAAgAAAAAAAAAAAAZAAgAAAAGAAEAAAAAAAkAAAAGAAEAAAABAAkAAAAAAAAAAAACAAkAAAABAAAAAAADAAkAAAAAAAAAAAAEAAkAAAABAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAABAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAABAAAAAAAJAAkAAAAEAAAAAAAKAAkAAAAEAAAAAAALAAkAAAAEAAAAAAAMAAkAAAAEAAAAAAANAAkAAAAEAAAAAAAOAAkAAAAEAAAAAAAPAAkAAAAEAAAAAAAQAAkAAAAEAAAAAAARAAkAAAAAAAAAAAASAAkAAAABAAAAAAATAAkAAAAAAAAAAAAUAAkAAAABAAAAAAAVAAkAAAAAAAAAAAAWAAkAAAABAAAAAAAXAAkAAAAAAAAAAAAYAAkAAAABAAAAAAAZAAkAAAAGAAEAAAAAAAoAAAAGAAEAAAABAAoAAAABAAAAAAACAAoAAAAAAAAAAAADAAoAAAABAAAAAAAEAAoAAAAAAAAAAAAFAAoAAAABAAAAAAAGAAoAAAAAAAAAAAAHAAoAAAABAAAAAAAIAAoAAAAAAAAAAAAJAAoAAAAEAAAAAAAKAAoAAAAEAAAAAAALAAoAAAAEAAAAAAAMAAoAAAAEAAAAAAANAAoAAAAEAAAAAAAOAAoAAAAEAAAAAAAPAAoAAAAEAAAAAAAQAAoAAAAEAAAAAAARAAoAAAABAAAAAAASAAoAAAAAAAAAAAATAAoAAAABAAAAAAAUAAoAAAAAAAAAAAAVAAoAAAABAAAAAAAWAAoAAAAAAAAAAAAXAAoAAAABAAAAAAAYAAoAAAAAAAAAAAAZAAoAAAAGAAEAAAAAAAsAAAAGAAEAAAABAAsAAAAAAAAAAAACAAsAAAABAAAAAAADAAsAAAAAAAAAAAAEAAsAAAABAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAABAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAABAAAAAAAJAAsAAAAEAAAAAAAKAAsAAAAEAAAAAAALAAsAAAAEAAAAAAAMAAsAAAAEAAAAAAANAAsAAAAEAAAAAAAOAAsAAAAEAAAAAAAPAAsAAAAEAAAAAAAQAAsAAAAEAAAAAAARAAsAAAAAAAAAAAASAAsAAAABAAAAAAATAAsAAAAAAAAAAAAUAAsAAAABAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAABAAAAAAAXAAsAAAAAAAAAAAAYAAsAAAABAAAAAAAZAAsAAAAGAAEAAAAAAAwAAAAGAAEAAAABAAwAAAABAAAAAAACAAwAAAAAAAAAAAADAAwAAAABAAAAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAAAAAAAAAAHAAwAAAABAAAAAAAIAAwAAAAAAAAAAAAJAAwAAAABAAAAAAAKAAwAAAAAAAAAAAALAAwAAAABAAAAAAAMAAwAAAAEAAAAAAANAAwAAAAEAAAAAAAOAAwAAAAAAAAAAAAPAAwAAAABAAAAAAAQAAwAAAAAAAAAAAARAAwAAAABAAAAAAASAAwAAAAAAAAAAAATAAwAAAABAAAAAAAUAAwAAAAAAAAAAAAVAAwAAAABAAAAAAAWAAwAAAAAAAAAAAAXAAwAAAABAAAAAAAYAAwAAAAAAAAAAAAZAAwAAAAGAAEAAAAAAA0AAAAGAAEAAAABAA0AAAAAAAAAAAACAA0AAAABAAAAAAADAA0AAAAAAAAAAAAEAA0AAAABAAAAAAAFAA0AAAAAAAAAAAAGAA0AAAABAAAAAAAHAA0AAAAAAAAAAAAIAA0AAAABAAAAAAAJAA0AAAAAAAAAAAAKAA0AAAABAAAAAAALAA0AAAAAAAAAAAAMAA0AAAAEAAAAAAANAA0AAAAEAAAAAAAOAA0AAAABAAAAAAAPAA0AAAAAAAAAAAAQAA0AAAABAAAAAAARAA0AAAAAAAAAAAASAA0AAAABAAAAAAATAA0AAAAAAAAAAAAUAA0AAAABAAAAAAAVAA0AAAAAAAAAAAAWAA0AAAABAAAAAAAXAA0AAAAAAAAAAAAYAA0AAAABAAAAAAAZAA0AAAAGAAEAAAAAAA4AAAAGAAEAAAABAA4AAAABAAAAAAACAA4AAAAAAAAAAAADAA4AAAABAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAABAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAABAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAABAAAAAAAKAA4AAAAAAAAAAAALAA4AAAABAAAAAAAMAA4AAAAEAAAAAAANAA4AAAAEAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAABAAAAAAAQAA4AAAAAAAAAAAARAA4AAAABAAAAAAASAA4AAAAAAAAAAAATAA4AAAABAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAABAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAABAAAAAAAYAA4AAAAAAAAAAAAZAA4AAAAGAAEAAAAAAA8AAAAGAAEAAAABAA8AAAAAAAAAAAACAA8AAAABAAAAAAADAA8AAAAAAAAAAAAEAA8AAAABAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAABAAAAAAAHAA8AAAAAAAAAAAAIAA8AAAABAAAAAAAJAA8AAAAAAAAAAAAKAA8AAAABAAAAAAALAA8AAAAAAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAEAAAAAAAOAA8AAAABAAAAAAAPAA8AAAAAAAAAAAAQAA8AAAABAAAAAAARAA8AAAAAAAAAAAASAA8AAAABAAAAAAATAA8AAAAAAAAAAAAUAA8AAAABAAAAAAAVAA8AAAAAAAAAAAAWAA8AAAABAAAAAAAXAA8AAAAAAAAAAAAYAA8AAAABAAAAAAAZAA8AAAAGAAEAAAAAABAAAAAGAAEAAAABABAAAAABAAAAAAACABAAAAAAAAAAAAADABAAAAABAAAAAAAEABAAAAAAAAAAAAAFABAAAAABAAAAAAAGABAAAAAAAAAAAAAHABAAAAABAAAAAAAIABAAAAAAAAAAAAAJABAAAAABAAAAAAAKABAAAAAAAAAAAAALABAAAAABAAAAAAAMABAAAAAEAAAAAAANABAAAAAEAAAAAAAOABAAAAAAAAAAAAAPABAAAAABAAAAAAAQABAAAAAAAAAAAAARABAAAAABAAAAAAASABAAAAAAAAAAAAATABAAAAABAAAAAAAUABAAAAAAAAAAAAAVABAAAAABAAAAAAAWABAAAAAAAAAAAAAXABAAAAABAAAAAAAYABAAAAAAAAAAAAAZABAAAAAGAAEAAAAAABEAAAAHAAEAAAABABEAAAAHAAEAAAACABEAAAAHAAEAAAADABEAAAAHAAEAAAAEABEAAAAHAAEAAAAFABEAAAAHAAEAAAAGABEAAAAHAAEAAAAHABEAAAAHAAEAAAAIABEAAAAHAAEAAAAJABEAAAAHAAEAAAAKABEAAAAHAAEAAAALABEAAAAHAAEAAAAMABEAAAAEAAAAAAANABEAAAAEAAAAAAAOABEAAAAHAAEAAAAPABEAAAAHAAEAAAAQABEAAAAHAAEAAAARABEAAAAHAAEAAAASABEAAAAHAAEAAAATABEAAAAHAAEAAAAUABEAAAAHAAEAAAAVABEAAAAHAAEAAAAWABEAAAAHAAEAAAAXABEAAAAHAAEAAAAYABEAAAAHAAEAAAAZABEAAAAHAAEAAAA=")
-tile_set = ExtResource("2_2ov80")
+tile_set = ExtResource("2_8k6ev")
 
-[node name="YSortEntities" type="Node2D" parent="." unique_id=1454944492]
+[node name="YSortEntities" type="Node2D" parent="." unique_id=1541194491]
 y_sort_enabled = true
 
-[node name="Player" type="CharacterBody2D" parent="YSortEntities" unique_id=108551166 instance=ExtResource("3_ihicv")]
+[node name="Player" type="CharacterBody2D" parent="YSortEntities" unique_id=108551166 instance=ExtResource("3_8et7l")]
 position = Vector2(208, 234)
 collision_layer = 2
 collision_mask = 17
-script = ExtResource("4_8k6ev")
+script = ExtResource("4_0b3sa")
 
-[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=357451531]
+[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=170921078]
 y_sort_enabled = true
 
-[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=1453294237 instance=ExtResource("5_8et7l")]
+[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=1002556974 instance=ExtResource("5_ajk84")]
 y_sort_enabled = true
 position = Vector2(208, 272)
-script = ExtResource("6_0b3sa")
+script = ExtResource("6_gvp1p")
 target_scene_path = "res://scenes/world/campus_tuguran.tscn"
 target_spawn_id = &"from_rektorat"
 door_label = "Keluar ke Halaman Rektorat"
 is_interior_exit = true
 
-[node name="GuildMissionBoard" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1080446363]
+[node name="GuildMissionBoard" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1185605517]
 position = Vector2(96, 62)
-script = ExtResource("7_ajk84")
+script = ExtResource("7_witdg")
 prompt_label = "Cek Papan Misi & Peringkat Guild"
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/Interactables/GuildMissionBoard" unique_id=192688325]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/Interactables/GuildMissionBoard" unique_id=1328841366]
 texture_filter = 1
-texture = ExtResource("8_gvp1p")
+texture = ExtResource("8_d20ud")
 offset = Vector2(0, -16)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/Interactables/GuildMissionBoard" unique_id=210491852]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/Interactables/GuildMissionBoard" unique_id=996085477]
 position = Vector2(0, -10)
-shape = SubResource("RectangleShape2D_2ichp")
+shape = SubResource("RectangleShape2D_61djv")
 
-[node name="GuildMentorNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1990644202 instance=ExtResource("9_witdg")]
+[node name="WardrobeMirror" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=749721680]
+y_sort_enabled = true
+position = Vector2(52, 128)
+collision_mask = 0
+script = ExtResource("9_aue5q")
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/Interactables/WardrobeMirror" unique_id=1462859044]
+texture_filter = 1
+texture = ExtResource("10_amy4p")
+offset = Vector2(0, -18)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/Interactables/WardrobeMirror" unique_id=2143606269]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_bcut3")
+
+[node name="GuildMentorNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=151526437 instance=ExtResource("11_bvv1p")]
 position = Vector2(208, 66)
 collision_layer = 16
 collision_mask = 3
-script = ExtResource("10_d20ud")
+script = ExtResource("12_4oo4x")
 npc_id = &"npc_guild_mentor"
 npc_name = "Luna (Resepsionis Guild)"
-sprite_texture = ExtResource("11_aue5q")
-default_dialogue = SubResource("Resource_726k2")
+sprite_texture = ExtResource("13_8cykl")
+default_dialogue = SubResource("Resource_ig0k5")
 
-[node name="GuildHallChest" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1903407003 instance=ExtResource("13_bvv1p")]
+[node name="GuildHallChest" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1194827060 instance=ExtResource("15_y5sv4")]
 y_sort_enabled = true
 position = Vector2(368, 128)
 collision_mask = 0
-script = ExtResource("14_4oo4x")
+script = ExtResource("16_hgnnj")
 chest_id = &"rektorat_guild_chest"
 reward_text = "Mendapatkan 2x Ramuan Pemulih (Tunjangan Guild)!"
 reward_item_id = &"health_potion"
 reward_quantity = 2
 reward_gold = 35
 
-[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=1833597676]
+[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=1653426328]
 y_sort_enabled = true
 
-[node name="GuildReceptionCounter" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1921159361]
+[node name="GuildReceptionCounter" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=282351820]
 y_sort_enabled = true
 position = Vector2(208, 92)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildReceptionCounter" unique_id=391400573]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildReceptionCounter" unique_id=906356112]
 texture_filter = 1
-texture = ExtResource("15_8cykl")
+texture = ExtResource("17_6jpo0")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildReceptionCounter" unique_id=1281874422]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildReceptionCounter" unique_id=549310899]
 position = Vector2(0, -6)
-shape = SubResource("RectangleShape2D_u886d")
+shape = SubResource("RectangleShape2D_li0iw")
 
-[node name="GuildTrophy1" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1343254555]
+[node name="GuildTrophy1" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1950429734]
 y_sort_enabled = true
 position = Vector2(316, 66)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildTrophy1" unique_id=1974741531]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildTrophy1" unique_id=661878681]
 texture_filter = 1
-texture = ExtResource("16_iow24")
+texture = ExtResource("18_x451v")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildTrophy1" unique_id=390764883]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildTrophy1" unique_id=372348968]
 position = Vector2(0, -6)
-shape = SubResource("RectangleShape2D_b8qcv")
+shape = SubResource("RectangleShape2D_nv83u")
 
-[node name="GuildTrophy2" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=699274697]
+[node name="GuildTrophy2" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=559332913]
 y_sort_enabled = true
 position = Vector2(352, 66)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildTrophy2" unique_id=743223364]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildTrophy2" unique_id=1582450120]
 texture_filter = 1
-texture = ExtResource("16_iow24")
+texture = ExtResource("18_x451v")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildTrophy2" unique_id=924646780]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildTrophy2" unique_id=998849812]
 position = Vector2(0, -6)
-shape = SubResource("RectangleShape2D_61djv")
+shape = SubResource("RectangleShape2D_kv5bt")
 
-[node name="GuildDeskWest" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=28319267]
+[node name="GuildDeskWest" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=890937963]
 y_sort_enabled = true
 position = Vector2(88, 184)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildDeskWest" unique_id=2016002350]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildDeskWest" unique_id=783245436]
 texture_filter = 1
-texture = ExtResource("17_y5sv4")
+texture = ExtResource("19_coiyx")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildDeskWest" unique_id=1829641413]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildDeskWest" unique_id=1638230871]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_bcut3")
+shape = SubResource("RectangleShape2D_pa2rq")
 
-[node name="GuildDeskEast" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=967915923]
+[node name="GuildDeskEast" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=820911613]
 y_sort_enabled = true
 position = Vector2(328, 184)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildDeskEast" unique_id=138612275]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildDeskEast" unique_id=605266177]
 texture_filter = 1
-texture = ExtResource("17_y5sv4")
+texture = ExtResource("19_coiyx")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildDeskEast" unique_id=1892334305]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildDeskEast" unique_id=457122830]
 position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_ig0k5")
+shape = SubResource("RectangleShape2D_ynhf6")
 
-[node name="GuildPlant_42_62" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1976129207]
+[node name="GuildPlant_42_62" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=632719831]
 y_sort_enabled = true
 position = Vector2(42, 62)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildPlant_42_62" unique_id=1919770809]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildPlant_42_62" unique_id=856454443]
 texture_filter = 1
-texture = ExtResource("18_hgnnj")
+texture = ExtResource("20_2ichp")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildPlant_42_62" unique_id=969771116]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildPlant_42_62" unique_id=18298173]
 position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_li0iw")
+shape = SubResource("RectangleShape2D_tpns1")
 
-[node name="GuildPlant_374_62" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=509487223]
+[node name="GuildPlant_374_62" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1712847596]
 y_sort_enabled = true
 position = Vector2(374, 62)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildPlant_374_62" unique_id=92231090]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildPlant_374_62" unique_id=1868898177]
 texture_filter = 1
-texture = ExtResource("18_hgnnj")
+texture = ExtResource("20_2ichp")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildPlant_374_62" unique_id=1872605036]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildPlant_374_62" unique_id=1891330650]
 position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_nv83u")
+shape = SubResource("RectangleShape2D_mmna3")
 
-[node name="GuildPlant_42_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1411283717]
+[node name="GuildPlant_42_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1938501669]
 y_sort_enabled = true
 position = Vector2(42, 250)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildPlant_42_250" unique_id=1650985412]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildPlant_42_250" unique_id=1058999682]
 texture_filter = 1
-texture = ExtResource("18_hgnnj")
+texture = ExtResource("20_2ichp")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildPlant_42_250" unique_id=248263800]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildPlant_42_250" unique_id=598341227]
 position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_kv5bt")
+shape = SubResource("RectangleShape2D_y7dx8")
 
-[node name="GuildPlant_374_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=552961924]
+[node name="GuildPlant_374_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1260818759]
 y_sort_enabled = true
 position = Vector2(374, 250)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildPlant_374_250" unique_id=1093802178]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/GuildPlant_374_250" unique_id=2041016982]
 texture_filter = 1
-texture = ExtResource("18_hgnnj")
+texture = ExtResource("20_2ichp")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildPlant_374_250" unique_id=2092762959]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/GuildPlant_374_250" unique_id=974308219]
 position = Vector2(0, -2)
-shape = SubResource("RectangleShape2D_pa2rq")
+shape = SubResource("RectangleShape2D_ty2sj")
 
-[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1285203723]
+[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1424045466]
 collision_mask = 0
 
-[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=904588153]
+[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1913376360]
 position = Vector2(208, 8)
-shape = SubResource("RectangleShape2D_ynhf6")
+shape = SubResource("RectangleShape2D_fahtb")
 
-[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=864850538]
+[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=437297245]
 position = Vector2(208, 284)
-shape = SubResource("RectangleShape2D_tpns1")
+shape = SubResource("RectangleShape2D_ygvqy")
 
-[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1537645443]
+[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1893156922]
 position = Vector2(8, 144)
-shape = SubResource("RectangleShape2D_mmna3")
+shape = SubResource("RectangleShape2D_ja6vi")
 
-[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1515298337]
+[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=440001715]
 position = Vector2(408, 144)
-shape = SubResource("RectangleShape2D_y7dx8")
+shape = SubResource("RectangleShape2D_737sa")
 
-[node name="SpawnPoints" type="Node2D" parent="." unique_id=737837948]
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=58257601]
 
-[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=1837290680]
+[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=360383669]
 position = Vector2(208, 234)
 
-[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=467576649]
+[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=993407200]
 position = Vector2(208, 234)
 
-[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=1748468186]
+[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=1347902612]
 position = Vector2(208, 234)
 
-[node name="TouchControls" type="CanvasLayer" parent="." unique_id=1784823465 instance=ExtResource("19_6jpo0")]
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=2053951980 instance=ExtResource("21_726k2")]
 layer = 10
-script = ExtResource("20_x451v")
+script = ExtResource("22_u886d")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1239926434]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=324256221]
 layer = 5
 
-[node name="PromptLabel" type="Label" parent="HUD" unique_id=1344408848]
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=644415275]
 visible = false
 texture_filter = 1
 anchors_preset = 5
@@ -326,13 +346,13 @@ theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.92, 0.38, 1)
 horizontal_alignment = 1
 
-[node name="ZoneLabel" type="Label" parent="HUD" unique_id=1372027611]
+[node name="ZoneLabel" type="Label" parent="HUD" unique_id=184416050]
 texture_filter = 1
 offset_left = 8.0
 offset_top = 70.0
 offset_right = 8.0
 offset_bottom = 70.0
-theme_override_fonts/font = ExtResource("21_coiyx")
+theme_override_fonts/font = ExtResource("23_b8qcv")
 theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.94, 0.66, 1)
 text = "Rektorat — Ruang Guild Petualang"

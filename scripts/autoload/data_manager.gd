@@ -10,26 +10,73 @@ signal save_failed(reason: String)
 signal load_completed(save_path: String)
 signal load_failed(reason: String)
 signal settings_changed(settings: Dictionary)
+signal appearance_changed(profile: Dictionary)
+signal waypoint_discovered(waypoint_id: StringName, title: String)
 
 const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH: String = "user://savegame.json"
 const SETTINGS_SAVE_PATH: String = "user://settings.json"
 const DEFAULT_START_SCENE: String = "res://scenes/world/campus_tuguran.tscn"
+const DEFAULT_APPEARANCE: Dictionary = {
+	"player_name": "Petualang",
+	"skin_preset": 0,
+	"hair_color_preset": 0,
+	"outfit_color_preset": 0,
+}
+
+const WAYPOINT_REGISTRY: Array[Dictionary] = [
+	{
+		"id": &"campus_gate",
+		"title": "Gerbang Utama & Dojo Training",
+		"subtitle": "Pintu Masuk Kampus Tuguran UNTIDAR & Arena Latihan",
+		"scene_path": "res://scenes/world/campus_tuguran.tscn",
+		"spawn_id": &"default",
+		"default_unlocked": true,
+	},
+	{
+		"id": &"campus_rektorat",
+		"title": "Rektorat — Ruang Guild & Kantin",
+		"subtitle": "Prof. Untidar, Aula Guild, Cermin Gaya, Kantin & Bengkel FT",
+		"scene_path": "res://scenes/world/campus_tuguran.tscn",
+		"spawn_id": &"from_rektorat",
+		"default_unlocked": true,
+	},
+	{
+		"id": &"dungeon_frontier",
+		"title": "Zona Gerbang Dungeon",
+		"subtitle": "Pos Ekspedisi Guild, Api Unggun & Gerbang Rift Labirin",
+		"scene_path": "res://scenes/world/dungeon_frontier.tscn",
+		"spawn_id": &"from_campus",
+		"default_unlocked": false,
+	},
+	{
+		"id": &"untidar_wilds",
+		"title": "Lembah & Hutan Tidar (Open World)",
+		"subtitle": "Padang Perburuan Liar, Sungai Berjembatan & Kemah Pengembara",
+		"scene_path": "res://scenes/world/untidar_wilds.tscn",
+		"spawn_id": &"from_campus",
+		"default_unlocked": false,
+	},
+]
 
 # Registry mapping stable StringName item_id -> Resource path (.tres)
 var _item_registry: Dictionary = {
 	&"health_potion": "res://resources/items/health_potion.tres",
 	&"stamina_tonic": "res://resources/items/stamina_tonic.tres",
 	&"slime_jelly": "res://resources/items/slime_jelly.tres",
+	&"wild_fang": "res://resources/items/wild_fang.tres",
+	&"crystal_core": "res://resources/items/crystal_core.tres",
 	&"dungeon_key": "res://resources/items/dungeon_key.tres",
 	&"wooden_sword": "res://resources/equipment/wooden_sword.tres",
 	&"iron_sword": "res://resources/equipment/iron_sword.tres",
 	&"steel_blade": "res://resources/equipment/steel_blade.tres",
+	&"crystal_tidar_blade": "res://resources/equipment/crystal_tidar_blade.tres",
 	&"cloth_armor": "res://resources/equipment/cloth_armor.tres",
 	&"leather_armor": "res://resources/equipment/leather_armor.tres",
 	&"knight_vest": "res://resources/equipment/knight_vest.tres",
 	&"bandana_petualang": "res://resources/equipment/bandana_petualang.tres",
 	&"jimat_untidar": "res://resources/equipment/jimat_untidar.tres",
+	&"hunter_ring": "res://resources/equipment/hunter_ring.tres",
 }
 
 # Persistent world state across scenes and saves
@@ -38,6 +85,8 @@ var _unlocked_doors: Dictionary = {}  # StringName -> bool
 var _defeated_bosses: Dictionary = {} # StringName -> bool
 var _intro_seen: bool = false
 var _bestiary_kills: Dictionary = {}  # String -> int (enemy_type_id -> count)
+var _character_appearance: Dictionary = DEFAULT_APPEARANCE.duplicate()
+var _discovered_waypoints: Dictionary = {&"campus_gate": true, &"campus_rektorat": true}
 
 # Pending state payloads applied when the next WorldBase enters the tree
 var _pending_load_data: Dictionary = {}
@@ -138,6 +187,90 @@ func get_all_bestiary_kills() -> Dictionary:
 	return _bestiary_kills.duplicate()
 
 
+# --- Character Appearance Profile (Persistent & Backwards-Compatible) ---
+
+func get_character_appearance() -> Dictionary:
+	return _character_appearance.duplicate()
+
+
+func set_character_appearance(profile: Dictionary, apply_live: bool = true) -> void:
+	var pname: String = str(profile.get("player_name", "Petualang")).strip_edges()
+	if pname.is_empty():
+		pname = "Petualang"
+	if pname.length() > 14:
+		pname = pname.substr(0, 14)
+	_character_appearance = {
+		"player_name": pname,
+		"skin_preset": clampi(int(profile.get("skin_preset", 0)), 0, ModularVisuals.SKIN_PRESETS.size() - 1),
+		"hair_color_preset": clampi(int(profile.get("hair_color_preset", 0)), 0, ModularVisuals.HAIR_PRESETS.size() - 1),
+		"outfit_color_preset": clampi(int(profile.get("outfit_color_preset", 0)), 0, ModularVisuals.OUTFIT_PRESETS.size() - 1),
+	}
+	if apply_live and is_inside_tree():
+		for p in get_tree().get_nodes_in_group(&"player"):
+			if p is Player:
+				apply_appearance_to_player(p as Player)
+	appearance_changed.emit(_character_appearance.duplicate())
+
+
+func reset_character_appearance(apply_live: bool = true) -> void:
+	set_character_appearance(DEFAULT_APPEARANCE, apply_live)
+
+
+func apply_appearance_to_player(player: Player) -> void:
+	if not player or not is_instance_valid(player):
+		return
+	var vis := player.modular_visuals if player.modular_visuals else (player.get_node_or_null("ModularVisuals") as ModularVisuals)
+	if vis and vis.has_method("apply_appearance_profile"):
+		vis.apply_appearance_profile(_character_appearance)
+
+
+# --- Fast Travel Waypoints (Persistent & Backwards-Compatible) ---
+
+func get_waypoint_info(wp_id: StringName) -> Dictionary:
+	for wp in WAYPOINT_REGISTRY:
+		if wp["id"] == wp_id:
+			return wp
+	return {}
+
+
+func is_waypoint_discovered(wp_id: StringName) -> bool:
+	return _discovered_waypoints.has(wp_id) and bool(_discovered_waypoints[wp_id])
+
+
+func get_discovered_waypoints() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for wp in WAYPOINT_REGISTRY:
+		var wid: StringName = wp["id"] as StringName
+		if is_waypoint_discovered(wid):
+			out.append(wid)
+	return out
+
+
+func discover_waypoint(wp_id: StringName, notify_toast: bool = true) -> bool:
+	var info := get_waypoint_info(wp_id)
+	if info.is_empty():
+		return false
+	if is_waypoint_discovered(wp_id):
+		return false
+	_discovered_waypoints[wp_id] = true
+	var wp_title: String = String(info["title"])
+	waypoint_discovered.emit(wp_id, wp_title)
+	if notify_toast and is_inside_tree():
+		var eb := get_node_or_null("/root/EventBus")
+		var players := get_tree().get_nodes_in_group(&"player")
+		if eb and eb.has_signal("show_floating_text") and not players.is_empty() and players[0] is Node2D:
+			var ppos: Vector2 = (players[0] as Node2D).global_position
+			eb.show_floating_text.emit("Waypoint Baru Terbuka: %s!" % wp_title, ppos + Vector2(0.0, -28.0), Color(0.46, 0.96, 1.0))
+	return true
+
+
+func _reset_default_waypoints() -> void:
+	_discovered_waypoints.clear()
+	for wp in WAYPOINT_REGISTRY:
+		if bool(wp.get("default_unlocked", false)):
+			_discovered_waypoints[wp["id"] as StringName] = true
+
+
 func grant_new_game_starter_pack(player: Player) -> void:
 	if not player or not is_instance_valid(player):
 		return
@@ -155,6 +288,7 @@ func reset_world_flags() -> void:
 	_defeated_bosses.clear()
 	_intro_seen = false
 	_bestiary_kills.clear()
+	_reset_default_waypoints()
 
 
 func export_world_state() -> Dictionary:
@@ -176,12 +310,18 @@ func export_world_state() -> Dictionary:
 			bosses.append(String(k))
 	bosses.sort()
 
+	var wps: Array[String] = []
+	for wid in get_discovered_waypoints():
+		wps.append(String(wid))
+
 	return {
 		"opened_chests": chests,
 		"unlocked_doors": doors,
 		"defeated_bosses": bosses,
 		"intro_seen": _intro_seen,
 		"bestiary_kills": _bestiary_kills.duplicate(),
+		"appearance": _character_appearance.duplicate(),
+		"discovered_waypoints": wps,
 	}
 
 
@@ -211,6 +351,20 @@ func import_world_state(world_state: Dictionary) -> void:
 			var cnt: int = int((bk as Dictionary)[ek])
 			if cnt > 0:
 				_bestiary_kills[str(ek)] = cnt
+
+	var app: Variant = world_state.get("appearance", null)
+	if app is Dictionary and not (app as Dictionary).is_empty():
+		set_character_appearance(app as Dictionary, false)
+	else:
+		_character_appearance = DEFAULT_APPEARANCE.duplicate()
+
+	_reset_default_waypoints()
+	var wps_raw: Variant = world_state.get("discovered_waypoints", [])
+	if wps_raw is Array:
+		for wid in wps_raw:
+			var sn := StringName(str(wid))
+			if not get_waypoint_info(sn).is_empty():
+				_discovered_waypoints[sn] = true
 
 
 # --- Save Data Collection & Application ---
@@ -305,6 +459,7 @@ func apply_save_data(data: Dictionary, world: WorldBase, restore_position: bool 
 	var equip_data: Variant = data.get("equipment", {})
 	if player.equipment_manager and equip_data is Dictionary:
 		player.equipment_manager.import_save_data(equip_data, Callable(self, "resolve_item_resource"))
+	apply_appearance_to_player(player)
 
 	# 4. Restore Inventory slots
 	var inv_data: Variant = data.get("inventory", {})

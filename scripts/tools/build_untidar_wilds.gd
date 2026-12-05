@@ -19,6 +19,7 @@ const BOARD_SCENE := "res://scenes/objects/information_board.tscn"
 const TOUCH_SCENE := "res://scenes/ui/touch_controls.tscn"
 const BASE_ENEMY_SCENE := "res://scenes/enemy/base_enemy.tscn"
 const LOOT_SLIME := "res://resources/enemies/dummy_slime_loot.tres"
+const LOOT_BOAR := "res://resources/enemies/wild_charger_loot.tres"
 const QUEST_WILDS := "res://resources/quests/quest_wilds_hunt.tres"
 
 # Atlas coords in untidar_wilds_tileset.png (8x2)
@@ -167,7 +168,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 	root.name = "UntidarWilds"
 	root.set_script(load("res://scripts/world/untidar_wilds.gd"))
 	root.set("level_name", "Lembah & Hutan Pinggiran Tidar")
-	root.set("bgm_track_id", &"campus_outdoor")
+	root.set("bgm_track_id", &"wilds")
 	root.set("map_bounds", Rect2(0.0, 0.0, w_px, h_px))
 	root.set("clamp_camera_to_bounds", true)
 
@@ -368,6 +369,39 @@ func _build_wilds_scene(ts: TileSet) -> void:
 	inter.add_child(board)
 	board.owner = root
 
+	# Fast Travel Signpost at Nomad Camp (jump straight back to Kampus / Dungeon Frontier!)
+	var ft_wilds := StaticBody2D.new()
+	ft_wilds.name = "WildsTravelSign"
+	ft_wilds.position = Vector2(474.0, 642.0)
+	ft_wilds.y_sort_enabled = true
+	ft_wilds.collision_layer = 1
+	ft_wilds.collision_mask = 0
+	var wts_spr := Sprite2D.new()
+	wts_spr.name = "Sprite2D"
+	wts_spr.texture = load("res://assets/objects/campus/prop_signpost_rpg.png") as Texture2D
+	wts_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	wts_spr.offset = Vector2(0.0, -14.0)
+	ft_wilds.add_child(wts_spr)
+	var wts_col := CollisionShape2D.new()
+	wts_col.name = "CollisionShape2D"
+	var wts_rect := RectangleShape2D.new()
+	wts_rect.size = Vector2(16.0, 10.0)
+	wts_col.shape = wts_rect
+	wts_col.position = Vector2(0.0, -2.0)
+	ft_wilds.add_child(wts_col)
+	var wts_stop := Node2D.new()
+	wts_stop.name = "FastTravelStop"
+	wts_stop.set_script(load("res://scripts/objects/fast_travel_stop.gd"))
+	wts_stop.set("waypoint_id", &"untidar_wilds")
+	wts_stop.set("stop_label", "Fast Travel — Bus Kampus / Peta Zona")
+	wts_stop.set("interact_radius", 36.0)
+	ft_wilds.add_child(wts_stop)
+	inter.add_child(ft_wilds)
+	ft_wilds.owner = root
+	wts_spr.owner = root
+	wts_col.owner = root
+	wts_stop.owner = root
+
 	# 3 Hidden Open-World Treasure Chests!
 	for ch_spec in [
 		["WildsForestChest", &"wilds_forest_chest", Vector2(176.0, 144.0), &"stamina_tonic", 2, 45, "Mendapatkan 2x Tonik Stamina (Harta Hutan Utara)!"],
@@ -406,7 +440,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 		wc.set_script(load("res://scripts/enemy/wild_charger.gd"))
 		wc.set("enemy_id", wc_spec[1])
 		wc.set("enemy_type_id", &"wild_charger")
-		wc.set("loot_table", load(LOOT_SLIME))
+		wc.set("loot_table", load(LOOT_BOAR))
 		enemies.add_child(wc)
 		wc.owner = root
 

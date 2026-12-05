@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/crystal_core.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+icon = ExtResource("2_icon")
+item_id = &"crystal_core"
+item_name = "Inti Kristal"
+description = "Inti energi kristal murni dari Dungeon dan kristal sihir. Diperlukan untuk tempa +3 dan crafting Pedang Kristal Tidar."
+item_type = 1
+rarity = 2
+max_stack = 99
+sell_value = 35
+is_stackable = true

@@ -9,6 +9,7 @@ extends WorldBase
 
 const BASE_ENEMY_SCENE := "res://scenes/enemy/base_enemy.tscn"
 const LOOT_SLIME := "res://resources/enemies/dummy_slime_loot.tres"
+const LOOT_BOAR := "res://resources/enemies/wild_charger_loot.tres"
 
 @export var respawn_delay_seconds: float = 24.0
 @export var min_respawn_player_distance: float = 210.0
@@ -24,7 +25,7 @@ var _spawners: Array[Dictionary] = []
 
 func _ready() -> void:
 	level_name = "Lembah & Hutan Pinggiran Tidar"
-	bgm_track_id = &"campus_outdoor"
+	bgm_track_id = &"wilds"
 	super._ready()
 	_cache_campfire_glow()
 	_register_initial_wild_enemies()
@@ -119,7 +120,7 @@ func _spawn_wild_enemy(kind: StringName, pos: Vector2, eid: StringName, ename: S
 			en.enemy_id = eid
 			en.enemy_type_id = &"wild_charger"
 			en.enemy_name = ename
-			en.loot_table = load(LOOT_SLIME) as LootTable
+			en.loot_table = load(LOOT_BOAR) as LootTable
 		&"spitter_slime":
 			en = SpitterSlime.new()
 			en.enemy_id = eid

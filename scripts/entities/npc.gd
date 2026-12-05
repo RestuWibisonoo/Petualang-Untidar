@@ -16,6 +16,7 @@ signal talked(player: Player)
 @export var quest_to_offer: QuestData
 @export var additional_quests: Array[QuestData] = []
 @export var opens_shop_after_dialogue: bool = false
+@export var opens_forge_after_dialogue: bool = false
 
 @onready var interactable: Interactable = get_node_or_null("Interactable") as Interactable
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
@@ -236,9 +237,16 @@ func _on_interacted(actor: Node) -> void:
 			var cb := func(_did: StringName) -> void:
 				ShopUI.open_default(pl_ref)
 			diag_ui.closed.connect(cb, CONNECT_ONE_SHOT)
+		elif opens_forge_after_dialogue:
+			var pl_ref_f: Player = player
+			var cb_f := func(_did: StringName) -> void:
+				ForgeUI.open_default(pl_ref_f)
+			diag_ui.closed.connect(cb_f, CONNECT_ONE_SHOT)
 		diag_ui.open_dialogue(selected_dialogue, player, runtime_quest_to_give, selected_dialogue.quest_to_complete)
 	elif opens_shop_after_dialogue:
 		ShopUI.open_default(player)
+	elif opens_forge_after_dialogue:
+		ForgeUI.open_default(player)
 
 	# Emit events
 	talked.emit(player)

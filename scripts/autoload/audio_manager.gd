@@ -10,9 +10,12 @@ signal bgm_changed(bgm_id: StringName)
 
 const SFX_POOL_SIZE: int = 8
 
+const DEFAULT_BGM_ID: StringName = &"campus"
+
 const BGM_REGISTRY: Dictionary = {
 	&"main_menu": "res://assets/audio/bgm/bgm_main_menu.ogg",
 	&"campus": "res://assets/audio/bgm/bgm_campus.ogg",
+	&"wilds": "res://assets/audio/bgm/bgm_wilds.ogg",
 	&"combat_arena": "res://assets/audio/bgm/bgm_combat_arena.ogg",
 	&"dungeon_boss": "res://assets/audio/bgm/bgm_dungeon_boss.ogg",
 }
@@ -33,6 +36,11 @@ const SFX_REGISTRY: Dictionary = {
 	&"level_up": "res://assets/audio/sfx/sfx_level_up.wav",
 	&"quest_complete": "res://assets/audio/sfx/sfx_quest_complete.wav",
 	&"ui_click": "res://assets/audio/sfx/sfx_ui_click.wav",
+	&"parry_clang": "res://assets/audio/sfx/sfx_parry_clang.wav",
+	&"arcane_bolt": "res://assets/audio/sfx/sfx_arcane_bolt.wav",
+	&"crate_break": "res://assets/audio/sfx/sfx_crate_break.wav",
+	&"whirlwind": "res://assets/audio/sfx/sfx_whirlwind.wav",
+	&"footstep": "res://assets/audio/sfx/sfx_footstep.wav",
 }
 
 var _bgm_player: AudioStreamPlayer
@@ -165,13 +173,15 @@ func _on_game_state_changed(_previous_state: int, new_state: int) -> void:
 
 
 func set_level_bgm(bgm_id: StringName, fade_duration: float = 0.45) -> void:
-	if not BGM_REGISTRY.has(bgm_id):
-		return
-	_active_level_bgm_id = bgm_id
+	var resolved_id: StringName = bgm_id
+	if not BGM_REGISTRY.has(resolved_id):
+		push_warning("[AudioManager] Unknown level BGM '%s' — falling back to '%s'." % [String(bgm_id), String(DEFAULT_BGM_ID)])
+		resolved_id = DEFAULT_BGM_ID
+	_active_level_bgm_id = resolved_id
 	var gm := get_node_or_null("/root/GameManager")
 	if gm and "current_state" in gm and gm.current_state == 1: # Keep Main Menu BGM while on title screen
 		return
-	play_bgm_by_id(bgm_id, fade_duration)
+	play_bgm_by_id(resolved_id, fade_duration)
 
 
 func get_bgm_stream(bgm_id: StringName) -> AudioStream:
@@ -199,22 +209,27 @@ func get_sfx_stream(sfx_id: StringName) -> AudioStream:
 
 
 func play_bgm_by_id(bgm_id: StringName, fade_duration: float = 0.5) -> bool:
-	var stream := get_bgm_stream(bgm_id)
+	var resolved_id: StringName = bgm_id
+	var stream := get_bgm_stream(resolved_id)
+	if not stream and resolved_id != DEFAULT_BGM_ID:
+		push_warning("[AudioManager] BGM '%s' missing or unregistered — falling back to '%s'." % [String(bgm_id), String(DEFAULT_BGM_ID)])
+		resolved_id = DEFAULT_BGM_ID
+		stream = get_bgm_stream(resolved_id)
 	if not stream:
 		return false
-	if _current_bgm_id == bgm_id and _bgm_player and _bgm_player.playing:
+	if _current_bgm_id == resolved_id and _bgm_player and _bgm_player.playing:
 		return true
-	_current_bgm_id = bgm_id
+	_current_bgm_id = resolved_id
 	play_bgm(stream, fade_duration)
-	bgm_changed.emit(bgm_id)
+	bgm_changed.emit(resolved_id)
 	return true
 
 
-func play_sfx_by_id(sfx_id: StringName, pitch_variance: float = 0.0) -> bool:
+func play_sfx_by_id(sfx_id: StringName, pitch_variance: float = 0.0, volume_scale: float = 1.0) -> bool:
 	var stream := get_sfx_stream(sfx_id)
 	if not stream:
 		return false
-	play_sfx(stream, pitch_variance)
+	play_sfx(stream, pitch_variance, volume_scale)
 	return true
 
 
@@ -270,7 +285,7 @@ func stop_bgm(fade_duration: float = 0.5) -> void:
 		_bgm_player.stop()
 
 
-func play_sfx(stream: AudioStream, pitch_variance: float = 0.0) -> void:
+func play_sfx(stream: AudioStream, pitch_variance: float = 0.0, volume_scale: float = 1.0) -> void:
 	if not stream:
 		push_warning("[AudioManager] Attempted to play null SFX stream.")
 		return
@@ -279,7 +294,8 @@ func play_sfx(stream: AudioStream, pitch_variance: float = 0.0) -> void:
 	_sfx_pool_index = (_sfx_pool_index + 1) % SFX_POOL_SIZE
 
 	player.stream = stream
-	player.volume_db = _get_sfx_db()
+	var effective_linear: float = clampf(sfx_volume * volume_scale, 0.0, 1.5)
+	player.volume_db = -80.0 if effective_linear <= 0.001 else linear_to_db(effective_linear)
 	if pitch_variance > 0.0:
 		player.pitch_scale = randf_range(1.0 - pitch_variance, 1.0 + pitch_variance)
 	else:

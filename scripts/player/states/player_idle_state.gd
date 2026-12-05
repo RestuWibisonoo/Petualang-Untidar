@@ -53,6 +53,10 @@ func physics_update(delta: float) -> void:
 			if player.trigger_ranged_skill():
 				return
 
+		if InputMap.has_action("skill_aoe") and Input.is_action_just_pressed("skill_aoe"):
+			if player.trigger_whirlwind_skill():
+				return
+
 	if player.current_input_direction != Vector2.ZERO:
 		state_machine.transition_to(&"move")
 		return

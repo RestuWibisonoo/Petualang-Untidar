@@ -107,7 +107,7 @@ func _on_died() -> void:
 
 	var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
 	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-		audio_mgr.play_sfx_by_id(&"hit_enemy", 0.14)
+		audio_mgr.play_sfx_by_id(&"crate_break", 0.12)
 
 	_spawn_break_debris()
 	_grant_drop_reward()
@@ -172,11 +172,19 @@ func _grant_drop_reward() -> void:
 			if eb and eb.has_signal("show_floating_text"):
 				eb.show_floating_text.emit("+%d Koin" % gold_drop_amount, global_position + Vector2(12.0, -24.0), Color(1.0, 0.86, 0.24))
 
-	if drop_item_id != &"" and drop_quantity > 0:
+	var effective_drop_id: StringName = drop_item_id
+	var effective_drop_qty: int = drop_quantity
+	if effective_drop_id == &"" and prop_kind == &"crystal":
+		effective_drop_id = &"crystal_core"
+		effective_drop_qty = 1
+
+	if effective_drop_id != &"" and effective_drop_qty > 0:
 		var data_mgr := get_node_or_null("/root/DataManager")
-		var item_data: ItemData = data_mgr.resolve_item_resource(drop_item_id) as ItemData if (data_mgr and data_mgr.has_method("resolve_item_resource")) else null
+		var item_data: ItemData = data_mgr.resolve_item_resource(effective_drop_id) as ItemData if (data_mgr and data_mgr.has_method("resolve_item_resource")) else null
 		var inv: InventoryManager = player.inventory_manager if (player and player.inventory_manager) else InventoryManager.get_default()
-		if item_data and inv and inv.add_item(item_data, drop_quantity):
+		if item_data and inv and inv.add_item(item_data, effective_drop_qty):
+			if eb and eb.has_signal("show_floating_text"):
+				eb.show_floating_text.emit("+%d %s" % [effective_drop_qty, item_data.item_name], global_position + Vector2(-8.0, -34.0), Color(0.56, 0.92, 1.0))
 			var audio_mgr := get_node_or_null("/root/AudioManager")
 			if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
 				audio_mgr.play_sfx_by_id(&"item_pickup", 0.06)

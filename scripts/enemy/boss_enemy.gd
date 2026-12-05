@@ -280,4 +280,10 @@ func _on_died() -> void:
 		var data_mgr := get_node_or_null("/root/DataManager")
 		if data_mgr and data_mgr.has_method("mark_boss_defeated"):
 			data_mgr.mark_boss_defeated(enemy_id)
+		if data_mgr and data_mgr.has_method("resolve_item_resource"):
+			var core_res: ItemData = data_mgr.resolve_item_resource(&"crystal_core")
+			var pl := find_target_player() as Player
+			var inv: InventoryManager = pl.inventory_manager if (pl and pl.inventory_manager) else InventoryManager.get_default()
+			if core_res and inv:
+				inv.add_item(core_res, 3)
 	super._on_died()

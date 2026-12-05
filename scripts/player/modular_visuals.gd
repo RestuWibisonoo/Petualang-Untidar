@@ -42,6 +42,31 @@ const LAYER_Z_ORDER: Dictionary = {
 	LAYER_EFFECTS: 8
 }
 
+const RECOLOR_SHADER_PATH: String = "res://resources/shaders/modular_recolor.gdshader"
+
+const SKIN_PRESETS: Array[Dictionary] = [
+	{"name": "Cerah", "swatch": Color(0.96, 0.78, 0.62), "tint": Color(0.96, 0.78, 0.62)},
+	{"name": "Langsat", "swatch": Color(0.93, 0.74, 0.51), "tint": Color(0.93, 0.74, 0.51)},
+	{"name": "Sawo", "swatch": Color(0.75, 0.51, 0.34), "tint": Color(0.75, 0.51, 0.34)},
+	{"name": "Eksotis", "swatch": Color(0.55, 0.35, 0.24), "tint": Color(0.55, 0.35, 0.24)},
+]
+
+const HAIR_PRESETS: Array[Dictionary] = [
+	{"name": "Cokelat", "swatch": Color(0.45, 0.26, 0.18), "tint": Color(0.45, 0.26, 0.18)},
+	{"name": "Hitam", "swatch": Color(0.18, 0.20, 0.28), "tint": Color(0.18, 0.20, 0.28)},
+	{"name": "Biru", "swatch": Color(0.28, 0.62, 1.0), "tint": Color(0.28, 0.62, 1.0)},
+	{"name": "Merah", "swatch": Color(0.92, 0.24, 0.28), "tint": Color(0.90, 0.24, 0.28)},
+	{"name": "Emas", "swatch": Color(1.0, 0.84, 0.28), "tint": Color(0.98, 0.80, 0.26)},
+	{"name": "Perak", "swatch": Color(0.88, 0.92, 1.0), "tint": Color(0.86, 0.90, 0.98)},
+]
+
+const OUTFIT_PRESETS: Array[Dictionary] = [
+	{"name": "UNTIDAR", "swatch": Color(0.94, 0.70, 0.14), "tint": Color(0.94, 0.70, 0.14)},
+	{"name": "Navy", "swatch": Color(0.22, 0.38, 0.72), "tint": Color(0.24, 0.40, 0.74)},
+	{"name": "Maroon", "swatch": Color(0.72, 0.18, 0.24), "tint": Color(0.72, 0.19, 0.25)},
+	{"name": "Zamrud", "swatch": Color(0.18, 0.62, 0.38), "tint": Color(0.18, 0.62, 0.38)},
+]
+
 @export var animation_player: AnimationPlayer
 
 var _layers: Dictionary = {} # StringName -> Sprite2D
@@ -49,6 +74,13 @@ var _default_layer_textures: Dictionary = {} # StringName -> Texture2D
 var _default_layer_visibility: Dictionary = {} # StringName -> bool
 var _facing_direction: StringName = &"down"
 var _current_action: StringName = &"idle"
+var _appearance_profile: Dictionary = {
+	"player_name": "Petualang",
+	"skin_preset": 0,
+	"hair_color_preset": 0,
+	"outfit_color_preset": 0,
+}
+var _recolor_shader: Shader = null
 
 
 func _ready() -> void:
@@ -195,6 +227,8 @@ func set_layer_texture(layer_name: StringName, texture: Texture2D) -> void:
 	var sprite: Sprite2D = get_layer_node(layer_name)
 	if sprite:
 		sprite.texture = texture
+		if layer_name == LAYER_ARMOR:
+			_refresh_armor_recolor()
 
 
 func get_layer_texture(layer_name: StringName) -> Texture2D:
@@ -216,6 +250,64 @@ func restore_default_layer(layer_name: StringName) -> void:
 	else:
 		sprite.texture = null
 		sprite.visible = false
+	if layer_name == LAYER_ARMOR:
+		_refresh_armor_recolor()
+
+
+func apply_appearance_profile(profile: Dictionary) -> void:
+	var skin_idx: int = clampi(int(profile.get("skin_preset", 0)), 0, SKIN_PRESETS.size() - 1)
+	var hair_idx: int = clampi(int(profile.get("hair_color_preset", 0)), 0, HAIR_PRESETS.size() - 1)
+	var outfit_idx: int = clampi(int(profile.get("outfit_color_preset", 0)), 0, OUTFIT_PRESETS.size() - 1)
+	var pname: String = str(profile.get("player_name", "Petualang")).strip_edges()
+	if pname.is_empty():
+		pname = "Petualang"
+
+	_appearance_profile = {
+		"player_name": pname,
+		"skin_preset": skin_idx,
+		"hair_color_preset": hair_idx,
+		"outfit_color_preset": outfit_idx,
+	}
+
+	_apply_layer_recolor(LAYER_BODY, 1, SKIN_PRESETS[skin_idx]["tint"] as Color, skin_idx > 0)
+	_apply_layer_recolor(LAYER_HAIR, 2, HAIR_PRESETS[hair_idx]["tint"] as Color, hair_idx > 0)
+	_refresh_armor_recolor()
+
+
+func get_appearance_profile() -> Dictionary:
+	return _appearance_profile.duplicate()
+
+
+func _refresh_armor_recolor() -> void:
+	var outfit_idx: int = clampi(int(_appearance_profile.get("outfit_color_preset", 0)), 0, OUTFIT_PRESETS.size() - 1)
+	var armor_sp: Sprite2D = get_layer_node(LAYER_ARMOR)
+	if not armor_sp:
+		return
+	var default_tex: Texture2D = _default_layer_textures.get(LAYER_ARMOR, null) as Texture2D
+	var using_default_jacket: bool = (default_tex != null and armor_sp.texture == default_tex)
+	var should_tint: bool = outfit_idx > 0 and using_default_jacket
+	_apply_layer_recolor(LAYER_ARMOR, 3, OUTFIT_PRESETS[outfit_idx]["tint"] as Color, should_tint)
+
+
+func _apply_layer_recolor(layer_name: StringName, mode: int, target_col: Color, enabled: bool) -> void:
+	var sprite: Sprite2D = get_layer_node(layer_name)
+	if not sprite:
+		return
+	if not enabled:
+		sprite.material = null
+		return
+	if not _recolor_shader and ResourceLoader.exists(RECOLOR_SHADER_PATH):
+		_recolor_shader = load(RECOLOR_SHADER_PATH) as Shader
+	if not _recolor_shader:
+		return
+	var mat := sprite.material as ShaderMaterial
+	if not mat or mat.shader != _recolor_shader:
+		mat = ShaderMaterial.new()
+		mat.shader = _recolor_shader
+		sprite.material = mat
+	mat.set_shader_parameter("recolor_mode", mode)
+	mat.set_shader_parameter("target_color", target_col)
+	mat.set_shader_parameter("intensity", 1.0)
 
 
 func set_facing_direction(dir: StringName) -> void:

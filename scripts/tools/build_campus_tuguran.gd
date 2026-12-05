@@ -746,6 +746,43 @@ func _build_scene() -> void:
 		]
 	)
 	kantin_npc.set("opens_shop_after_dialogue", true)
+
+	# Bengkel Fakultas Teknik — Senior Pandai Besi ("Mas Bima — Bengkel FT") + Meja Tempa!
+	var blacksmith_npc := _add_campus_npc(
+		interactables, root, "BlacksmithFTNPC", &"npc_blacksmith_ft", "Mas Bima — Bengkel FT",
+		Vector2(1432.0, 668.0), "res://assets/characters/npc/npc_blacksmith_ft.png",
+		[
+			"Halo, Bro! Selamat datang di Bengkel Tempa Fakultas Teknik UNTIDAR! Punya Lendir Slime, Taring Liar dari Lembah Tidar, atau Inti Kristal Dungeon?",
+			"Serahkan ke mejaku — bisa kutempa senjata & armormu sampai +3, atau kita racik Pedang Kristal Tidar & Cincin Pemburu Tidar!"
+		]
+	)
+	blacksmith_npc.set("opens_forge_after_dialogue", true)
+
+	var anvil := StaticBody2D.new()
+	anvil.name = "ForgeWorkbench"
+	anvil.position = Vector2(1476.0, 668.0)
+	anvil.y_sort_enabled = true
+	anvil.collision_layer = 1
+	anvil.collision_mask = 0
+	anvil.set_script(load("res://scripts/objects/forge_station.gd"))
+	var a_spr := Sprite2D.new()
+	a_spr.name = "Sprite2D"
+	var a_tex := load("res://assets/objects/campus/prop_anvil.png") as Texture2D
+	a_spr.texture = a_tex
+	a_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	a_spr.offset = Vector2(0.0, -(float(a_tex.get_height()) * 0.5) + 3.0 if a_tex else -11.0)
+	anvil.add_child(a_spr)
+	var a_col := CollisionShape2D.new()
+	a_col.name = "CollisionShape2D"
+	var a_rect := RectangleShape2D.new()
+	a_rect.size = Vector2(36.0, 16.0)
+	a_col.shape = a_rect
+	a_col.position = Vector2(0.0, 4.0 - 8.0)
+	anvil.add_child(a_col)
+	interactables.add_child(anvil)
+	anvil.owner = root
+	a_spr.owner = root
+	a_col.owner = root
 	_add_campus_npc(
 		interactables, root, "PustakawanNPC", &"npc_perpus", "Nadia (Mahasiswa FKIP)",
 		Vector2(332.0, 982.0), "res://assets/characters/npc/npc_student_female.png",
@@ -904,8 +941,25 @@ func _build_scene() -> void:
 	_add_solid_prop(props, root, "GazeboSelatan", "res://assets/objects/campus/prop_gazebo.png", Vector2(954, 1276), Vector2(70, 28), -10.0)
 	_add_solid_prop(props, root, "GazeboTimurLaut", "res://assets/objects/campus/prop_gazebo.png", Vector2(1344, 152), Vector2(70, 28), -10.0)
 	_add_solid_prop(props, root, "GazeboMasjid", "res://assets/objects/campus/prop_gazebo.png", Vector2(1218, 1116), Vector2(70, 28), -10.0)
-	_add_solid_prop(props, root, "BusShelterUtama", "res://assets/objects/campus/prop_bus_shelter.png", Vector2(1040, 718), Vector2(70, 22), -8.0)
-	_add_solid_prop(props, root, "BusShelterUtara", "res://assets/objects/campus/prop_bus_shelter.png", Vector2(1248, 246), Vector2(70, 22), -8.0)
+	var bus_utama := _add_solid_prop(props, root, "BusShelterUtama", "res://assets/objects/campus/prop_bus_shelter.png", Vector2(1040, 718), Vector2(70, 22), -8.0)
+	var ft_utama := Node2D.new()
+	ft_utama.name = "FastTravelStop"
+	ft_utama.set_script(load("res://scripts/objects/fast_travel_stop.gd"))
+	ft_utama.set("waypoint_id", &"campus_rektorat")
+	ft_utama.set("stop_label", "Naik Bus Kampus / Fast Travel (Halte Utama)")
+	ft_utama.set("interact_radius", 48.0)
+	bus_utama.add_child(ft_utama)
+	ft_utama.owner = root
+
+	var bus_utara := _add_solid_prop(props, root, "BusShelterUtara", "res://assets/objects/campus/prop_bus_shelter.png", Vector2(1248, 246), Vector2(70, 22), -8.0)
+	var ft_utara := Node2D.new()
+	ft_utara.name = "FastTravelStop"
+	ft_utara.set_script(load("res://scripts/objects/fast_travel_stop.gd"))
+	ft_utara.set("waypoint_id", &"campus_gate")
+	ft_utara.set("stop_label", "Naik Bus Kampus / Fast Travel (Halte Utara)")
+	ft_utara.set("interact_radius", 48.0)
+	bus_utara.add_child(ft_utara)
+	ft_utara.owner = root
 	_add_solid_prop(props, root, "ATMBoothBank", "res://assets/objects/campus/prop_atm_booth.png", Vector2(216, 1330), Vector2(34, 20), -7.0)
 
 	# Iconic Gerbang Utama UNTIDAR flanking West main campus road entry (pillars Y-sorted, arch on OverheadLayer!)
@@ -1000,6 +1054,23 @@ func _build_scene() -> void:
 	wilds_gate_lbl.add_theme_constant_override("outline_size", 2)
 	props.add_child(wilds_gate_lbl)
 	wilds_gate_lbl.owner = root
+
+	var forge_lbl := Label.new()
+	forge_lbl.name = "ForgeFTLabel"
+	forge_lbl.text = "Bengkel Tempa FT"
+	forge_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	forge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	forge_lbl.position = Vector2(1402.0, 634.0)
+	forge_lbl.custom_minimum_size = Vector2(108.0, 0.0)
+	forge_lbl.z_index = 9
+	if dojo_font:
+		forge_lbl.add_theme_font_override("font", dojo_font)
+	forge_lbl.add_theme_font_size_override("font_size", 8)
+	forge_lbl.add_theme_color_override("font_color", Color(1.0, 0.80, 0.36))
+	forge_lbl.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.04, 1.0))
+	forge_lbl.add_theme_constant_override("outline_size", 2)
+	props.add_child(forge_lbl)
+	forge_lbl.owner = root
 
 	# Outdoor Umbrella Dining & Study Tables (Kantin Patio + Teras Santai FKIP 3!)
 	var kantin_tables := [
@@ -1122,15 +1193,13 @@ func _build_scene() -> void:
 	_add_solid_prop(props, root, "CarT_1", "res://assets/objects/campus/veh_car_navy.png", Vector2(1332, 468), Vector2(46, 18), -6.0)
 	_add_solid_prop(props, root, "CarT_2", "res://assets/objects/campus/veh_car_silver.png", Vector2(1332, 532), Vector2(46, 18), -6.0)
 	_add_solid_prop(props, root, "MotorT_R3", mv_l, Vector2(1336, 600), Vector2(26, 52), -14.0)
-	# Courtyard between Teknik 1 & Teknik 2 (2 rows at y=680 & y=732 with generous clear space around Dimas FT at (1392, 718)!)
+	# Courtyard between Teknik 1 & Teknik 2 (open front bay for Bengkel FT at 1432..1476, 668!)
 	var th_n_specs := [
 		[1200, mh_b, Vector2(66, 18)],
 		[1280, mh_a, Vector2(66, 18)],
 		[1360, mh_w, Vector2(66, 18)],
-		[1458, mh_a, Vector2(66, 18)],
-		[1538, mh_b, Vector2(66, 18)],
-		[1618, mh_w, Vector2(66, 18)],
-		[1672, mh_p, Vector2(34, 18)],
+		[1556, mh_b, Vector2(66, 18)],
+		[1636, mh_w, Vector2(66, 18)],
 	]
 	for i in range(th_n_specs.size()):
 		_add_solid_prop(props, root, "MotorTH_N%d" % i, str(th_n_specs[i][1]), Vector2(float(th_n_specs[i][0]), 680), th_n_specs[i][2], -6.0)

@@ -7,12 +7,16 @@ extends Node
 
 signal equipment_changed(slot: EquipmentData.EquipmentSlot, item_data: EquipmentData)
 signal stats_recalculated(bonuses: Dictionary)
+signal equipment_upgraded(item_id: StringName, new_level: int)
+
+const MAX_UPGRADE_LEVEL: int = 3
 
 @export var inventory_manager: InventoryManager
 @export var character_stats: CharacterStats
 @export var modular_visuals: ModularVisuals
 
 var _equipped_items: Dictionary = {} # EquipmentData.EquipmentSlot -> EquipmentData
+var _upgrade_levels: Dictionary = {} # StringName (item_id) -> int (1..3)
 
 static var instance: EquipmentManager = null
 
@@ -50,6 +54,46 @@ func get_all_equipped() -> Dictionary:
 	return _equipped_items.duplicate()
 
 
+func get_item_upgrade_level(item_id: StringName) -> int:
+	if item_id == &"":
+		return 0
+	return clampi(int(_upgrade_levels.get(item_id, 0)), 0, MAX_UPGRADE_LEVEL)
+
+
+func get_slot_upgrade_level(slot: EquipmentData.EquipmentSlot) -> int:
+	var item := get_equipped_item(slot)
+	if not item:
+		return 0
+	return get_item_upgrade_level(item.item_id)
+
+
+func set_item_upgrade_level(item_id: StringName, level: int) -> void:
+	if item_id == &"":
+		return
+	var clamped: int = clampi(level, 0, MAX_UPGRADE_LEVEL)
+	if clamped <= 0:
+		_upgrade_levels.erase(item_id)
+	else:
+		_upgrade_levels[item_id] = clamped
+	recalculate_stats()
+	equipment_upgraded.emit(item_id, clamped)
+
+
+func get_upgrade_stat_bonus(item: EquipmentData, level: int) -> Dictionary:
+	var lv: int = clampi(level, 0, MAX_UPGRADE_LEVEL)
+	if item == null or lv <= 0:
+		return {"attack": 0, "defense": 0, "health": 0, "movement_speed": 0.0}
+	match item.equipment_slot:
+		EquipmentData.EquipmentSlot.WEAPON:
+			return {"attack": lv * 3, "defense": 0, "health": 0, "movement_speed": float(lv) * 2.0}
+		EquipmentData.EquipmentSlot.BODY, EquipmentData.EquipmentSlot.HEAD:
+			return {"attack": 0, "defense": lv * 2, "health": lv * 15, "movement_speed": 0.0}
+		EquipmentData.EquipmentSlot.ACCESSORY:
+			return {"attack": lv * 2, "defense": lv, "health": lv * 10, "movement_speed": float(lv) * 2.0}
+		_:
+			return {"attack": 0, "defense": 0, "health": 0, "movement_speed": 0.0}
+
+
 func get_total_bonuses() -> Dictionary:
 	var total_atk: int = 0
 	var total_def: int = 0
@@ -63,6 +107,13 @@ func get_total_bonuses() -> Dictionary:
 			total_def += item.defense_bonus
 			total_hp += item.health_bonus
 			total_spd += item.movement_speed_bonus
+			var up_lv: int = get_item_upgrade_level(item.item_id)
+			if up_lv > 0:
+				var up_b := get_upgrade_stat_bonus(item, up_lv)
+				total_atk += int(up_b["attack"])
+				total_def += int(up_b["defense"])
+				total_hp += int(up_b["health"])
+				total_spd += float(up_b["movement_speed"])
 
 	return {
 		"attack": total_atk,
@@ -304,11 +355,27 @@ func export_save_data() -> Dictionary:
 		var item: EquipmentData = _equipped_items[slot] as EquipmentData
 		if item and item.item_id != &"":
 			result[String(get_slot_string_name(slot))] = String(item.item_id)
+	if not _upgrade_levels.is_empty():
+		var up_dict: Dictionary = {}
+		for k in _upgrade_levels.keys():
+			var lv: int = clampi(int(_upgrade_levels[k]), 0, MAX_UPGRADE_LEVEL)
+			if lv > 0:
+				up_dict[String(k)] = lv
+		if not up_dict.is_empty():
+			result["upgrades"] = up_dict
 	return result
 
 
 func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
 	_equipped_items.clear()
+	_upgrade_levels.clear()
+
+	var up_raw: Variant = data.get("upgrades", null)
+	if up_raw is Dictionary:
+		for uk in (up_raw as Dictionary).keys():
+			var lv: int = clampi(int((up_raw as Dictionary)[uk]), 0, MAX_UPGRADE_LEVEL)
+			if lv > 0:
+				_upgrade_levels[StringName(str(uk))] = lv
 
 	var slot_map: Dictionary = {
 		"weapon": EquipmentData.EquipmentSlot.WEAPON,

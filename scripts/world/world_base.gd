@@ -89,6 +89,27 @@ func _ready() -> void:
 			var shop_ui := shop_scene.instantiate()
 			$HUD.add_child(shop_ui)
 
+	# Ensure CharacterCustomizerUI exists in HUD
+	if not get_node_or_null("HUD/CharacterCustomizerUI") and has_node("HUD"):
+		var cust_scene: PackedScene = load("res://scenes/ui/character_customizer_ui.tscn")
+		if cust_scene:
+			var cust_ui := cust_scene.instantiate()
+			$HUD.add_child(cust_ui)
+
+	# Ensure ForgeUI exists in HUD
+	if not get_node_or_null("HUD/ForgeUI") and has_node("HUD"):
+		var forge_scene: PackedScene = load("res://scenes/ui/forge_ui.tscn")
+		if forge_scene:
+			var forge_ui := forge_scene.instantiate()
+			$HUD.add_child(forge_ui)
+
+	# Ensure FastTravelUI exists in HUD
+	if not get_node_or_null("HUD/FastTravelUI") and has_node("HUD"):
+		var ft_scene: PackedScene = load("res://scenes/ui/fast_travel_ui.tscn")
+		if ft_scene:
+			var ft_ui := ft_scene.instantiate()
+			$HUD.add_child(ft_ui)
+
 	# Ensure FullMapOverlay exists in HUD
 	if has_node("HUD"):
 		full_map_overlay = get_node_or_null("HUD/FullMapOverlay") as FullMapOverlay
@@ -119,13 +140,20 @@ func _ready() -> void:
 	var data_mgr := get_node_or_null("/root/DataManager")
 	if data_mgr and data_mgr.has_method("consume_pending_state_for_world"):
 		data_mgr.consume_pending_state_for_world(self)
+	if data_mgr and data_mgr.has_method("apply_appearance_to_player") and player:
+		data_mgr.apply_appearance_to_player(player)
 
-	# Announce area entry for exploration & labyrinth trial quest objectives
+	# Announce area entry for exploration & labyrinth trial quest objectives + auto-discover Fast Travel waypoints
 	var eb_area := get_node_or_null("/root/EventBus")
+	var area_key: String = scene_file_path.get_file().get_basename() if not scene_file_path.is_empty() else name.to_snake_case()
 	if eb_area and eb_area.has_signal("area_entered"):
-		var area_key: String = scene_file_path.get_file().get_basename() if not scene_file_path.is_empty() else name.to_snake_case()
 		if not area_key.is_empty():
 			eb_area.area_entered.emit(StringName(area_key))
+	if data_mgr and data_mgr.has_method("discover_waypoint"):
+		if area_key == "dungeon_frontier":
+			data_mgr.discover_waypoint(&"dungeon_frontier", true)
+		elif area_key == "untidar_wilds":
+			data_mgr.discover_waypoint(&"untidar_wilds", true)
 
 	if gameplay_hud and player:
 		gameplay_hud.bind_player(player, self)

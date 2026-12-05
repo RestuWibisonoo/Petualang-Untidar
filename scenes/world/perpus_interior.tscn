@@ -66,14 +66,14 @@ size = Vector2(16, 288)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mh24o"]
 size = Vector2(16, 288)
 
-[node name="PerpusInterior" type="Node2D" unique_id=735098841]
+[node name="PerpusInterior" type="Node2D" unique_id=1373900298]
 script = ExtResource("1_fdq1j")
 level_name = "Perpustakaan UNTIDAR — Arsip & Bestiary"
 bgm_track_id = &"campus"
 map_bounds = Rect2(0, 0, 416, 288)
 clamp_camera_to_bounds = true
 
-[node name="Backdrop" type="ColorRect" parent="." unique_id=822456937]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1391088841]
 z_index = -20
 offset_left = -360.0
 offset_top = -240.0
@@ -82,12 +82,12 @@ offset_bottom = 528.0
 mouse_filter = 2
 color = Color(0.06, 0.07, 0.11, 1)
 
-[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=879419817]
+[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=1114173911]
 texture_filter = 1
 tile_map_data = PackedByteArray("AAAAAAAAAAAGAAEAAAABAAAAAAAGAAEAAAACAAAAAAAGAAEAAAADAAAAAAAGAAEAAAAEAAAAAAAGAAEAAAAFAAAAAAAGAAEAAAAGAAAAAAAGAAEAAAAHAAAAAAAGAAEAAAAIAAAAAAAGAAEAAAAJAAAAAAAGAAEAAAAKAAAAAAAGAAEAAAALAAAAAAAGAAEAAAAMAAAAAAAGAAEAAAANAAAAAAAGAAEAAAAOAAAAAAAGAAEAAAAPAAAAAAAGAAEAAAAQAAAAAAAGAAEAAAARAAAAAAAGAAEAAAASAAAAAAAGAAEAAAATAAAAAAAGAAEAAAAUAAAAAAAGAAEAAAAVAAAAAAAGAAEAAAAWAAAAAAAGAAEAAAAXAAAAAAAGAAEAAAAYAAAAAAAGAAEAAAAZAAAAAAAGAAEAAAAAAAEAAAAGAAEAAAABAAEAAAAEAAEAAAACAAEAAAAEAAEAAAADAAEAAAAEAAEAAAAEAAEAAAAEAAEAAAAFAAEAAAAEAAEAAAAGAAEAAAABAAEAAAAHAAEAAAABAAEAAAAIAAEAAAAEAAEAAAAJAAEAAAAEAAEAAAAKAAEAAAAEAAEAAAALAAEAAAAEAAEAAAAMAAEAAAACAAEAAAANAAEAAAACAAEAAAAOAAEAAAAEAAEAAAAPAAEAAAAEAAEAAAAQAAEAAAAEAAEAAAARAAEAAAAEAAEAAAASAAEAAAABAAEAAAATAAEAAAABAAEAAAAUAAEAAAAEAAEAAAAVAAEAAAAEAAEAAAAWAAEAAAAEAAEAAAAXAAEAAAAEAAEAAAAYAAEAAAAEAAEAAAAZAAEAAAAGAAEAAAAAAAIAAAAGAAEAAAABAAIAAAADAAAAAAACAAIAAAACAAAAAAADAAIAAAADAAAAAAAEAAIAAAACAAAAAAAFAAIAAAADAAAAAAAGAAIAAAABAAIAAAAHAAIAAAABAAIAAAAIAAIAAAACAAAAAAAJAAIAAAADAAAAAAAKAAIAAAACAAAAAAALAAIAAAADAAAAAAAMAAIAAAACAAAAAAANAAIAAAADAAAAAAAOAAIAAAACAAAAAAAPAAIAAAADAAAAAAAQAAIAAAACAAAAAAARAAIAAAADAAAAAAASAAIAAAABAAIAAAATAAIAAAABAAIAAAAUAAIAAAACAAAAAAAVAAIAAAADAAAAAAAWAAIAAAACAAAAAAAXAAIAAAADAAAAAAAYAAIAAAACAAAAAAAZAAIAAAAGAAEAAAAAAAMAAAAGAAEAAAABAAMAAAACAAAAAAACAAMAAAADAAAAAAADAAMAAAACAAAAAAAEAAMAAAADAAAAAAAFAAMAAAACAAAAAAAGAAMAAAADAAAAAAAHAAMAAAACAAAAAAAIAAMAAAADAAAAAAAJAAMAAAACAAAAAAAKAAMAAAADAAAAAAALAAMAAAACAAAAAAAMAAMAAAADAAAAAAANAAMAAAACAAAAAAAOAAMAAAADAAAAAAAPAAMAAAACAAAAAAAQAAMAAAADAAAAAAARAAMAAAACAAAAAAASAAMAAAADAAAAAAATAAMAAAACAAAAAAAUAAMAAAADAAAAAAAVAAMAAAACAAAAAAAWAAMAAAADAAAAAAAXAAMAAAACAAAAAAAYAAMAAAADAAAAAAAZAAMAAAAGAAEAAAAAAAQAAAAGAAEAAAABAAQAAAADAAAAAAACAAQAAAACAAAAAAADAAQAAAADAAAAAAAEAAQAAAACAAAAAAAFAAQAAAADAAAAAAAGAAQAAAACAAAAAAAHAAQAAAADAAAAAAAIAAQAAAACAAAAAAAJAAQAAAADAAAAAAAKAAQAAAACAAAAAAALAAQAAAADAAAAAAAMAAQAAAACAAAAAAANAAQAAAADAAAAAAAOAAQAAAACAAAAAAAPAAQAAAADAAAAAAAQAAQAAAACAAAAAAARAAQAAAADAAAAAAASAAQAAAACAAAAAAATAAQAAAADAAAAAAAUAAQAAAACAAAAAAAVAAQAAAADAAAAAAAWAAQAAAACAAAAAAAXAAQAAAADAAAAAAAYAAQAAAACAAAAAAAZAAQAAAAGAAEAAAAAAAUAAAAGAAEAAAABAAUAAAACAAAAAAACAAUAAAADAAAAAAADAAUAAAACAAAAAAAEAAUAAAADAAAAAAAFAAUAAAACAAAAAAAGAAUAAAADAAAAAAAHAAUAAAACAAAAAAAIAAUAAAADAAAAAAAJAAUAAAACAAAAAAAKAAUAAAACAAIAAAALAAUAAAACAAIAAAAMAAUAAAACAAIAAAANAAUAAAACAAIAAAAOAAUAAAACAAIAAAAPAAUAAAACAAIAAAAQAAUAAAADAAAAAAARAAUAAAACAAAAAAASAAUAAAADAAAAAAATAAUAAAACAAAAAAAUAAUAAAADAAAAAAAVAAUAAAACAAAAAAAWAAUAAAADAAAAAAAXAAUAAAACAAAAAAAYAAUAAAADAAAAAAAZAAUAAAAGAAEAAAAAAAYAAAAGAAEAAAABAAYAAAADAAAAAAACAAYAAAACAAAAAAADAAYAAAADAAAAAAAEAAYAAAACAAAAAAAFAAYAAAADAAAAAAAGAAYAAAACAAAAAAAHAAYAAAADAAAAAAAIAAYAAAACAAAAAAAJAAYAAAADAAAAAAAKAAYAAAACAAIAAAALAAYAAAACAAIAAAAMAAYAAAACAAIAAAANAAYAAAACAAIAAAAOAAYAAAACAAIAAAAPAAYAAAACAAIAAAAQAAYAAAACAAAAAAARAAYAAAADAAAAAAASAAYAAAACAAAAAAATAAYAAAADAAAAAAAUAAYAAAACAAAAAAAVAAYAAAADAAAAAAAWAAYAAAACAAAAAAAXAAYAAAADAAAAAAAYAAYAAAACAAAAAAAZAAYAAAAGAAEAAAAAAAcAAAAGAAEAAAABAAcAAAACAAAAAAACAAcAAAADAAAAAAADAAcAAAACAAAAAAAEAAcAAAADAAAAAAAFAAcAAAACAAAAAAAGAAcAAAADAAAAAAAHAAcAAAACAAAAAAAIAAcAAAADAAAAAAAJAAcAAAACAAAAAAAKAAcAAAACAAIAAAALAAcAAAACAAIAAAAMAAcAAAACAAIAAAANAAcAAAACAAIAAAAOAAcAAAACAAIAAAAPAAcAAAACAAIAAAAQAAcAAAADAAAAAAARAAcAAAACAAAAAAASAAcAAAADAAAAAAATAAcAAAACAAAAAAAUAAcAAAADAAAAAAAVAAcAAAACAAAAAAAWAAcAAAADAAAAAAAXAAcAAAACAAAAAAAYAAcAAAADAAAAAAAZAAcAAAAGAAEAAAAAAAgAAAAGAAEAAAABAAgAAAADAAAAAAACAAgAAAACAAAAAAADAAgAAAADAAAAAAAEAAgAAAACAAAAAAAFAAgAAAADAAAAAAAGAAgAAAACAAAAAAAHAAgAAAADAAAAAAAIAAgAAAACAAAAAAAJAAgAAAADAAAAAAAKAAgAAAACAAIAAAALAAgAAAACAAIAAAAMAAgAAAACAAIAAAANAAgAAAACAAIAAAAOAAgAAAACAAIAAAAPAAgAAAACAAIAAAAQAAgAAAACAAAAAAARAAgAAAADAAAAAAASAAgAAAACAAAAAAATAAgAAAADAAAAAAAUAAgAAAACAAAAAAAVAAgAAAADAAAAAAAWAAgAAAACAAAAAAAXAAgAAAADAAAAAAAYAAgAAAACAAAAAAAZAAgAAAAGAAEAAAAAAAkAAAAGAAEAAAABAAkAAAACAAAAAAACAAkAAAADAAAAAAADAAkAAAACAAAAAAAEAAkAAAADAAAAAAAFAAkAAAACAAAAAAAGAAkAAAADAAAAAAAHAAkAAAACAAAAAAAIAAkAAAADAAAAAAAJAAkAAAACAAAAAAAKAAkAAAACAAIAAAALAAkAAAACAAIAAAAMAAkAAAACAAIAAAANAAkAAAACAAIAAAAOAAkAAAACAAIAAAAPAAkAAAACAAIAAAAQAAkAAAADAAAAAAARAAkAAAACAAAAAAASAAkAAAADAAAAAAATAAkAAAACAAAAAAAUAAkAAAADAAAAAAAVAAkAAAACAAAAAAAWAAkAAAADAAAAAAAXAAkAAAACAAAAAAAYAAkAAAADAAAAAAAZAAkAAAAGAAEAAAAAAAoAAAAGAAEAAAABAAoAAAADAAAAAAACAAoAAAACAAAAAAADAAoAAAADAAAAAAAEAAoAAAACAAAAAAAFAAoAAAADAAAAAAAGAAoAAAACAAAAAAAHAAoAAAADAAAAAAAIAAoAAAACAAAAAAAJAAoAAAADAAAAAAAKAAoAAAACAAIAAAALAAoAAAACAAIAAAAMAAoAAAACAAIAAAANAAoAAAACAAIAAAAOAAoAAAACAAIAAAAPAAoAAAACAAIAAAAQAAoAAAACAAAAAAARAAoAAAADAAAAAAASAAoAAAACAAAAAAATAAoAAAADAAAAAAAUAAoAAAACAAAAAAAVAAoAAAADAAAAAAAWAAoAAAACAAAAAAAXAAoAAAADAAAAAAAYAAoAAAACAAAAAAAZAAoAAAAGAAEAAAAAAAsAAAAGAAEAAAABAAsAAAACAAAAAAACAAsAAAADAAAAAAADAAsAAAACAAAAAAAEAAsAAAADAAAAAAAFAAsAAAACAAAAAAAGAAsAAAADAAAAAAAHAAsAAAACAAAAAAAIAAsAAAADAAAAAAAJAAsAAAACAAAAAAAKAAsAAAACAAIAAAALAAsAAAACAAIAAAAMAAsAAAACAAIAAAANAAsAAAACAAIAAAAOAAsAAAACAAIAAAAPAAsAAAACAAIAAAAQAAsAAAADAAAAAAARAAsAAAACAAAAAAASAAsAAAADAAAAAAATAAsAAAACAAAAAAAUAAsAAAADAAAAAAAVAAsAAAACAAAAAAAWAAsAAAADAAAAAAAXAAsAAAACAAAAAAAYAAsAAAADAAAAAAAZAAsAAAAGAAEAAAAAAAwAAAAGAAEAAAABAAwAAAADAAAAAAACAAwAAAACAAAAAAADAAwAAAADAAAAAAAEAAwAAAACAAAAAAAFAAwAAAADAAAAAAAGAAwAAAACAAAAAAAHAAwAAAADAAAAAAAIAAwAAAACAAAAAAAJAAwAAAADAAAAAAAKAAwAAAACAAIAAAALAAwAAAACAAIAAAAMAAwAAAACAAIAAAANAAwAAAACAAIAAAAOAAwAAAACAAIAAAAPAAwAAAACAAIAAAAQAAwAAAACAAAAAAARAAwAAAADAAAAAAASAAwAAAACAAAAAAATAAwAAAADAAAAAAAUAAwAAAACAAAAAAAVAAwAAAADAAAAAAAWAAwAAAACAAAAAAAXAAwAAAADAAAAAAAYAAwAAAACAAAAAAAZAAwAAAAGAAEAAAAAAA0AAAAGAAEAAAABAA0AAAACAAAAAAACAA0AAAADAAAAAAADAA0AAAACAAAAAAAEAA0AAAADAAAAAAAFAA0AAAACAAAAAAAGAA0AAAADAAAAAAAHAA0AAAACAAAAAAAIAA0AAAADAAAAAAAJAA0AAAACAAAAAAAKAA0AAAADAAAAAAALAA0AAAACAAAAAAAMAA0AAAACAAIAAAANAA0AAAACAAIAAAAOAA0AAAADAAAAAAAPAA0AAAACAAAAAAAQAA0AAAADAAAAAAARAA0AAAACAAAAAAASAA0AAAADAAAAAAATAA0AAAACAAAAAAAUAA0AAAADAAAAAAAVAA0AAAACAAAAAAAWAA0AAAADAAAAAAAXAA0AAAACAAAAAAAYAA0AAAADAAAAAAAZAA0AAAAGAAEAAAAAAA4AAAAGAAEAAAABAA4AAAADAAAAAAACAA4AAAACAAAAAAADAA4AAAADAAAAAAAEAA4AAAACAAAAAAAFAA4AAAADAAAAAAAGAA4AAAACAAAAAAAHAA4AAAADAAAAAAAIAA4AAAACAAAAAAAJAA4AAAADAAAAAAAKAA4AAAACAAAAAAALAA4AAAADAAAAAAAMAA4AAAACAAIAAAANAA4AAAACAAIAAAAOAA4AAAACAAAAAAAPAA4AAAADAAAAAAAQAA4AAAACAAAAAAARAA4AAAADAAAAAAASAA4AAAACAAAAAAATAA4AAAADAAAAAAAUAA4AAAACAAAAAAAVAA4AAAADAAAAAAAWAA4AAAACAAAAAAAXAA4AAAADAAAAAAAYAA4AAAACAAAAAAAZAA4AAAAGAAEAAAAAAA8AAAAGAAEAAAABAA8AAAACAAAAAAACAA8AAAADAAAAAAADAA8AAAACAAAAAAAEAA8AAAADAAAAAAAFAA8AAAACAAAAAAAGAA8AAAADAAAAAAAHAA8AAAACAAAAAAAIAA8AAAADAAAAAAAJAA8AAAACAAAAAAAKAA8AAAADAAAAAAALAA8AAAACAAAAAAAMAA8AAAACAAIAAAANAA8AAAACAAIAAAAOAA8AAAADAAAAAAAPAA8AAAACAAAAAAAQAA8AAAADAAAAAAARAA8AAAACAAAAAAASAA8AAAADAAAAAAATAA8AAAACAAAAAAAUAA8AAAADAAAAAAAVAA8AAAACAAAAAAAWAA8AAAADAAAAAAAXAA8AAAACAAAAAAAYAA8AAAADAAAAAAAZAA8AAAAGAAEAAAAAABAAAAAGAAEAAAABABAAAAADAAAAAAACABAAAAACAAAAAAADABAAAAADAAAAAAAEABAAAAACAAAAAAAFABAAAAADAAAAAAAGABAAAAACAAAAAAAHABAAAAADAAAAAAAIABAAAAACAAAAAAAJABAAAAADAAAAAAAKABAAAAACAAAAAAALABAAAAADAAAAAAAMABAAAAACAAIAAAANABAAAAACAAIAAAAOABAAAAACAAAAAAAPABAAAAADAAAAAAAQABAAAAACAAAAAAARABAAAAADAAAAAAASABAAAAACAAAAAAATABAAAAADAAAAAAAUABAAAAACAAAAAAAVABAAAAADAAAAAAAWABAAAAACAAAAAAAXABAAAAADAAAAAAAYABAAAAACAAAAAAAZABAAAAAGAAEAAAAAABEAAAAHAAEAAAABABEAAAAHAAEAAAACABEAAAAHAAEAAAADABEAAAAHAAEAAAAEABEAAAAHAAEAAAAFABEAAAAHAAEAAAAGABEAAAAHAAEAAAAHABEAAAAHAAEAAAAIABEAAAAHAAEAAAAJABEAAAAHAAEAAAAKABEAAAAHAAEAAAALABEAAAAHAAEAAAAMABEAAAACAAIAAAANABEAAAACAAIAAAAOABEAAAAHAAEAAAAPABEAAAAHAAEAAAAQABEAAAAHAAEAAAARABEAAAAHAAEAAAASABEAAAAHAAEAAAATABEAAAAHAAEAAAAUABEAAAAHAAEAAAAVABEAAAAHAAEAAAAWABEAAAAHAAEAAAAXABEAAAAHAAEAAAAYABEAAAAHAAEAAAAZABEAAAAHAAEAAAA=")
 tile_set = ExtResource("2_3g6ul")
 
-[node name="YSortEntities" type="Node2D" parent="." unique_id=1688834659]
+[node name="YSortEntities" type="Node2D" parent="." unique_id=332567796]
 y_sort_enabled = true
 
 [node name="Player" type="CharacterBody2D" parent="YSortEntities" unique_id=108551166 instance=ExtResource("3_gyl8u")]
@@ -96,10 +96,10 @@ collision_layer = 2
 collision_mask = 17
 script = ExtResource("4_04vro")
 
-[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=384308419]
+[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=483383595]
 y_sort_enabled = true
 
-[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=714678434 instance=ExtResource("5_v8gux")]
+[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=237366923 instance=ExtResource("5_v8gux")]
 y_sort_enabled = true
 position = Vector2(208, 272)
 script = ExtResource("6_5xdti")
@@ -108,22 +108,22 @@ target_spawn_id = &"from_perpus"
 door_label = "Keluar ke Depan Perpustakaan"
 is_interior_exit = true
 
-[node name="BestiaryLectern" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=321252782]
+[node name="BestiaryLectern" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=27522710]
 position = Vector2(208, 104)
 script = ExtResource("7_e3th4")
 info_mode = &"bestiary"
 prompt_label = "Baca Arsip Bestiary Monster"
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/Interactables/BestiaryLectern" unique_id=1459965726]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/Interactables/BestiaryLectern" unique_id=184992273]
 texture_filter = 1
 texture = ExtResource("8_gctbh")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/Interactables/BestiaryLectern" unique_id=913251908]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/Interactables/BestiaryLectern" unique_id=2020125276]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_2s0p2")
 
-[node name="KepalaPerpusNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=921019203 instance=ExtResource("9_fwmx2")]
+[node name="KepalaPerpusNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=629768420 instance=ExtResource("9_fwmx2")]
 position = Vector2(256, 96)
 collision_layer = 16
 collision_mask = 3
@@ -133,7 +133,7 @@ npc_name = "Bu Ratna (Kepala Arsip)"
 sprite_texture = ExtResource("11_wjo7l")
 default_dialogue = SubResource("Resource_0ws7o")
 
-[node name="PerpusArchiveChest" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1665075064 instance=ExtResource("13_5vwgh")]
+[node name="PerpusArchiveChest" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=989067536 instance=ExtResource("13_5vwgh")]
 y_sort_enabled = true
 position = Vector2(368, 148)
 collision_mask = 0
@@ -143,159 +143,159 @@ reward_text = "Mendapatkan Tonik Stamina (Arsip Perpustakaan)!"
 reward_item_id = &"stamina_tonic"
 reward_gold = 30
 
-[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=1967930805]
+[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=296306141]
 y_sort_enabled = true
 
-[node name="BookshelfN_66" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=2105962056]
+[node name="BookshelfN_66" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1856911097]
 y_sort_enabled = true
 position = Vector2(66, 112)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BookshelfN_66" unique_id=232798719]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BookshelfN_66" unique_id=475536668]
 texture_filter = 1
 texture = ExtResource("15_qt3p5")
 offset = Vector2(0, -20)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BookshelfN_66" unique_id=1028686396]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BookshelfN_66" unique_id=2147418990]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_0akra")
 
-[node name="BookshelfN_118" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1847472555]
+[node name="BookshelfN_118" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1299347384]
 y_sort_enabled = true
 position = Vector2(118, 112)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BookshelfN_118" unique_id=519857712]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BookshelfN_118" unique_id=524628671]
 texture_filter = 1
 texture = ExtResource("15_qt3p5")
 offset = Vector2(0, -20)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BookshelfN_118" unique_id=2128950152]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BookshelfN_118" unique_id=1887879446]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_3rulo")
 
-[node name="BookshelfN_298" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1333626078]
+[node name="BookshelfN_298" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=369579200]
 y_sort_enabled = true
 position = Vector2(298, 112)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BookshelfN_298" unique_id=141636687]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BookshelfN_298" unique_id=1468209581]
 texture_filter = 1
 texture = ExtResource("15_qt3p5")
 offset = Vector2(0, -20)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BookshelfN_298" unique_id=1276789616]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BookshelfN_298" unique_id=1551255321]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_cl3hc")
 
-[node name="BookshelfN_350" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1718941961]
+[node name="BookshelfN_350" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1166222998]
 y_sort_enabled = true
 position = Vector2(350, 112)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BookshelfN_350" unique_id=1393629735]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BookshelfN_350" unique_id=1875876626]
 texture_filter = 1
 texture = ExtResource("15_qt3p5")
 offset = Vector2(0, -20)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BookshelfN_350" unique_id=1673815510]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BookshelfN_350" unique_id=564999615]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_unli3")
 
-[node name="StudyTableW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=154965167]
+[node name="StudyTableW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1939514343]
 y_sort_enabled = true
 position = Vector2(92, 196)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/StudyTableW" unique_id=1836514532]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/StudyTableW" unique_id=646696718]
 texture_filter = 1
 texture = ExtResource("16_bbv42")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/StudyTableW" unique_id=284299856]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/StudyTableW" unique_id=1551866513]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_0rart")
 
-[node name="StudyTableE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1474632080]
+[node name="StudyTableE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=105426045]
 y_sort_enabled = true
 position = Vector2(324, 196)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/StudyTableE" unique_id=1830405144]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/StudyTableE" unique_id=2008962021]
 texture_filter = 1
 texture = ExtResource("16_bbv42")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/StudyTableE" unique_id=367682526]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/StudyTableE" unique_id=1621794834]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_wgivh")
 
-[node name="PerpusPlant_42" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=128442130]
+[node name="PerpusPlant_42" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1554191953]
 y_sort_enabled = true
 position = Vector2(42, 248)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/PerpusPlant_42" unique_id=1212115861]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/PerpusPlant_42" unique_id=1119800797]
 texture_filter = 1
 texture = ExtResource("17_28ysf")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/PerpusPlant_42" unique_id=83931302]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/PerpusPlant_42" unique_id=1901968527]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_64hhf")
 
-[node name="PerpusPlant_374" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=145798225]
+[node name="PerpusPlant_374" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=422341218]
 y_sort_enabled = true
 position = Vector2(374, 248)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/PerpusPlant_374" unique_id=227228286]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/PerpusPlant_374" unique_id=688277762]
 texture_filter = 1
 texture = ExtResource("17_28ysf")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/PerpusPlant_374" unique_id=862737615]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/PerpusPlant_374" unique_id=623743603]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_op7bq")
 
-[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=181341397]
+[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1089060139]
 collision_mask = 0
 
-[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=274033763]
+[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=41270090]
 position = Vector2(208, 8)
 shape = SubResource("RectangleShape2D_a7i7e")
 
-[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1262666943]
+[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1879097633]
 position = Vector2(208, 284)
 shape = SubResource("RectangleShape2D_romb5")
 
-[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=368218228]
+[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1622281566]
 position = Vector2(8, 144)
 shape = SubResource("RectangleShape2D_5h7d0")
 
-[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=385391908]
+[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=859813297]
 position = Vector2(408, 144)
 shape = SubResource("RectangleShape2D_mh24o")
 
-[node name="SpawnPoints" type="Node2D" parent="." unique_id=139758484]
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=715089536]
 
-[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=751824754]
+[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=1611880843]
 position = Vector2(208, 234)
 
-[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=149163953]
+[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=558852793]
 position = Vector2(208, 234)
 
-[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=1257597716]
+[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=1055115961]
 position = Vector2(208, 234)
 
-[node name="TouchControls" type="CanvasLayer" parent="." unique_id=251258411 instance=ExtResource("18_ppc8v")]
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=1870698985 instance=ExtResource("18_ppc8v")]
 layer = 10
 script = ExtResource("19_f16rs")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=955915492]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1932902833]
 layer = 5
 
-[node name="PromptLabel" type="Label" parent="HUD" unique_id=1129774492]
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=1792779283]
 visible = false
 texture_filter = 1
 anchors_preset = 5
@@ -308,7 +308,7 @@ theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.92, 0.38, 1)
 horizontal_alignment = 1
 
-[node name="ZoneLabel" type="Label" parent="HUD" unique_id=1127259349]
+[node name="ZoneLabel" type="Label" parent="HUD" unique_id=1415633158]
 texture_filter = 1
 offset_left = 8.0
 offset_top = 70.0

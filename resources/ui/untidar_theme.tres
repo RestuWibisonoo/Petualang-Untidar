@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="5_panel_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/bar_frame.png" id="6_bar_bg"]
 [ext_resource type="Texture2D" path="res://assets/ui/bar_fill_exp.png" id="7_bar_fill"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel.ttf" id="8_font_reg"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_norm"]
 texture = ExtResource("1_btn_norm")
@@ -15,7 +16,7 @@ texture_margin_top = 5.0
 texture_margin_right = 6.0
 texture_margin_bottom = 5.0
 content_margin_left = 6.0
-content_margin_top = 2.0
+content_margin_top = 3.0
 content_margin_right = 6.0
 content_margin_bottom = 3.0
 
@@ -26,7 +27,7 @@ texture_margin_top = 5.0
 texture_margin_right = 6.0
 texture_margin_bottom = 5.0
 content_margin_left = 6.0
-content_margin_top = 2.0
+content_margin_top = 3.0
 content_margin_right = 6.0
 content_margin_bottom = 3.0
 
@@ -37,7 +38,7 @@ texture_margin_top = 5.0
 texture_margin_right = 6.0
 texture_margin_bottom = 5.0
 content_margin_left = 6.0
-content_margin_top = 3.0
+content_margin_top = 4.0
 content_margin_right = 6.0
 content_margin_bottom = 2.0
 
@@ -48,7 +49,7 @@ texture_margin_top = 5.0
 texture_margin_right = 6.0
 texture_margin_bottom = 5.0
 content_margin_left = 6.0
-content_margin_top = 2.0
+content_margin_top = 3.0
 content_margin_right = 6.0
 content_margin_bottom = 3.0
 
@@ -74,16 +75,35 @@ texture_margin_right = 2.0
 texture_margin_bottom = 2.0
 
 [resource]
-Button/colors/font_color = Color(0.96, 0.96, 0.99, 1)
-Button/colors/font_disabled_color = Color(0.55, 0.58, 0.65, 0.85)
+default_font = ExtResource("8_font_reg")
+default_font_size = 8
+Button/colors/font_color = Color(0.96, 0.97, 1, 1)
+Button/colors/font_disabled_color = Color(0.7, 0.75, 0.84, 0.92)
 Button/colors/font_focus_color = Color(1, 0.92, 0.55, 1)
 Button/colors/font_hover_color = Color(1, 0.92, 0.55, 1)
+Button/colors/font_outline_color = Color(0.05, 0.07, 0.14, 0.95)
 Button/colors/font_pressed_color = Color(1, 0.85, 0.35, 1)
+Button/constants/outline_size = 0
+Button/font_sizes/font_size = 8
+Button/fonts/font = ExtResource("8_font_reg")
 Button/styles/disabled = SubResource("StyleBoxTexture_btn_dis")
 Button/styles/focus = SubResource("StyleBoxTexture_btn_hov")
 Button/styles/hover = SubResource("StyleBoxTexture_btn_hov")
 Button/styles/normal = SubResource("StyleBoxTexture_btn_norm")
 Button/styles/pressed = SubResource("StyleBoxTexture_btn_prs")
+Label/colors/font_color = Color(0.95, 0.96, 1, 1)
+Label/colors/font_outline_color = Color(0.05, 0.07, 0.14, 0.96)
+Label/colors/font_shadow_color = Color(0.04, 0.06, 0.12, 0.92)
+Label/constants/line_spacing = 3
+Label/constants/outline_size = 0
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+Label/font_sizes/font_size = 8
+Label/fonts/font = ExtResource("8_font_reg")
 PanelContainer/styles/panel = SubResource("StyleBoxTexture_panel")
 ProgressBar/styles/background = SubResource("StyleBoxTexture_bar_bg")
 ProgressBar/styles/fill = SubResource("StyleBoxTexture_bar_fill")
+RichTextLabel/font_sizes/normal_font_size = 8
+RichTextLabel/fonts/normal_font = ExtResource("8_font_reg")
+TextEdit/font_sizes/font_size = 8
+TextEdit/fonts/font = ExtResource("8_font_reg")

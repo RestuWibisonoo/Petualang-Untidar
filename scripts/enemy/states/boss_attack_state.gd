@@ -7,11 +7,12 @@ extends EnemyAttackState
 ## - Phase 2 (ENRAGE_LUNGE_SLAM): Two-stage enrage pattern consisting of a physics-safe
 ##   dash-lunge strike followed by an expanded 360-degree radial slam shockwave.
 
-@export var p2_windup_duration: float = 0.12
-@export var p2_lunge_duration: float = 0.16
-@export var p2_pause_duration: float = 0.10
-@export var p2_slam_duration: float = 0.16
-@export var p2_recovery_duration: float = 0.18
+@export var p1_windup_duration: float = 0.26
+@export var p2_windup_duration: float = 0.20
+@export var p2_lunge_duration: float = 0.15
+@export var p2_pause_duration: float = 0.14
+@export var p2_slam_duration: float = 0.15
+@export var p2_recovery_duration: float = 0.14
 
 var _boss: BossEnemy = null
 var _pattern: BossEnemy.AttackPattern = BossEnemy.AttackPattern.SINGLE_STRIKE
@@ -74,19 +75,34 @@ func enter(_msg: Dictionary = {}) -> void:
 		_pattern = BossEnemy.AttackPattern.SINGLE_STRIKE
 
 	super.enter(_msg)
+	if _pattern == BossEnemy.AttackPattern.SINGLE_STRIKE:
+		startup_duration = p1_windup_duration
+		recovery_duration = 0.16
+		if _boss:
+			_boss.show_line_telegraph(_attack_direction, attack_reach + 16.0, 13.0, "! SERANG !", 0.0, false)
+	elif _boss:
+		_boss.show_line_telegraph(_attack_direction, 48.0, 14.0, "! TERJANG !", 0.0, true)
 
 
 func physics_update(delta: float) -> void:
 	if not enemy or enemy.is_dead:
+		if _boss:
+			_boss.hide_telegraph()
 		_restore_hitbox_defaults()
 		return
 
-	# Phase 1 delegates directly to standard single melee strike
+	# Phase 1 delegates to standard single melee strike WITH crisp ground telegraph during windup!
 	if _pattern == BossEnemy.AttackPattern.SINGLE_STRIKE or not _boss:
+		if _boss:
+			if _attack_elapsed < startup_duration:
+				var p1_prog: float = clampf(_attack_elapsed / maxf(0.01, startup_duration), 0.0, 1.0)
+				_boss.show_line_telegraph(_attack_direction, attack_reach + 16.0, 13.0, "! SERANG !", p1_prog, false)
+			else:
+				_boss.hide_telegraph()
 		super.physics_update(delta)
 		return
 
-	# Phase 2: Two-stage Enrage Lunge + 360° Radial Slam
+	# Phase 2: Two-stage Enrage Lunge + 360° Radial Slam with readable ground telegraphs!
 	_attack_elapsed += delta
 
 	var t_windup: float = p2_windup_duration
@@ -97,8 +113,10 @@ func physics_update(delta: float) -> void:
 
 	var hitbox := _boss.hitbox_component
 
-	# Stage 0: Windup Telegraph
+	# Stage 0: Windup Telegraph (Red-Orange Lunge Lane)
 	if _attack_elapsed < t_windup:
+		var prog: float = clampf(_attack_elapsed / maxf(0.01, t_windup), 0.0, 1.0)
+		_boss.show_line_telegraph(_attack_direction, 48.0, 14.0, "! TERJANG !", prog, true)
 		if _boss.velocity_component:
 			_boss.velocity_component.decelerate(delta)
 			_boss.velocity_component.apply_to_body(_boss, delta)
@@ -107,6 +125,7 @@ func physics_update(delta: float) -> void:
 
 	# Stage 1: Forward Dash-Lunge Strike (physics-safe via VelocityComponent + move_and_slide)
 	elif _attack_elapsed < t_lunge_end:
+		_boss.hide_telegraph()
 		if _boss.velocity_component:
 			_boss.velocity_component.velocity = _attack_direction * _boss.phase_2_lunge_speed
 			_boss.velocity_component.apply_to_body(_boss, delta)
@@ -117,8 +136,10 @@ func physics_update(delta: float) -> void:
 			if not hitbox.is_active:
 				hitbox.is_active = true
 
-	# Mid-Combo Pause & Hit Reset
+	# Mid-Combo Pause & Radial Slam Telegraph Preview (360° Red Ring on Floor!)
 	elif _attack_elapsed < t_pause_end:
+		var slam_prog: float = clampf((_attack_elapsed - t_lunge_end) / maxf(0.01, p2_pause_duration), 0.0, 1.0)
+		_boss.show_circle_telegraph(_boss.phase_2_slam_radius, "! SLAM !", slam_prog)
 		if _boss.velocity_component:
 			_boss.velocity_component.decelerate(delta)
 			_boss.velocity_component.apply_to_body(_boss, delta)
@@ -130,6 +151,7 @@ func physics_update(delta: float) -> void:
 
 	# Stage 2: Expanded 360° Radial Enrage Slam
 	elif _attack_elapsed < t_slam_end:
+		_boss.hide_telegraph()
 		if _boss.velocity_component:
 			_boss.velocity_component.decelerate(delta)
 			_boss.velocity_component.apply_to_body(_boss, delta)
@@ -167,5 +189,7 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
+	if _boss:
+		_boss.hide_telegraph()
 	_restore_hitbox_defaults()
 	super.exit()

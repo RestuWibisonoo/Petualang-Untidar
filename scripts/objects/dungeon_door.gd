@@ -20,6 +20,9 @@ signal door_entered(actor: Node, target_scene: String)
 @export var door_label: String = "Pintu Labirin"
 @export var transition_with_fade: bool = true
 @export var transition_duration: float = 0.3
+@export var custom_texture: Texture2D = null
+@export var custom_hframes: int = 2
+@export var custom_sprite_offset: Vector2 = Vector2.ZERO
 
 @onready var interactable: Interactable = get_node_or_null("Interactable") as Interactable
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
@@ -28,9 +31,15 @@ var _is_transition_pending: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"minimap_door")
 	var data_mgr := get_node_or_null("/root/DataManager") if is_inside_tree() else null
 	if data_mgr and data_mgr.has_method("is_door_unlocked") and data_mgr.is_door_unlocked(get_persistence_id()):
 		is_locked = false
+	if sprite and custom_texture:
+		sprite.texture = custom_texture
+		sprite.hframes = maxi(1, custom_hframes)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.offset = custom_sprite_offset
 	_setup_interactable()
 
 

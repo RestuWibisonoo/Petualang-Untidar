@@ -10,6 +10,15 @@ signal stats_changed
 signal exp_changed(current_exp: int, exp_to_next_level: int)
 signal level_up(new_level: int, available_stat_points: int)
 signal health_changed(current: int, max_val: int)
+signal gold_changed(new_gold: int)
+signal guild_rank_changed(new_rank: StringName, guild_points: int)
+
+const GUILD_RANK_THRESHOLDS: Array[Dictionary] = [
+	{"rank": &"E", "points": 0},
+	{"rank": &"D", "points": 100},
+	{"rank": &"C", "points": 250},
+	{"rank": &"B", "points": 450},
+]
 
 @export var base_max_health: int = 100
 @export var base_attack: int = 15
@@ -28,6 +37,9 @@ var level: int = 1
 var current_exp: int = 0
 var exp_to_next_level: int = 100
 var available_stat_points: int = 0
+var gold: int = 0
+var guild_points: int = 0
+var guild_rank: StringName = &"E"
 
 var allocated_health_points: int = 0
 var allocated_attack_points: int = 0
@@ -216,6 +228,110 @@ func _get_event_bus() -> Node:
 	return null
 
 
+func add_gold(amount: int) -> void:
+	if amount <= 0:
+		return
+	gold += amount
+	gold_changed.emit(gold)
+	var eb := _get_event_bus()
+	if eb and eb.has_signal("gold_changed"):
+		eb.gold_changed.emit(gold)
+
+
+func spend_gold(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if gold < amount:
+		return false
+	gold -= amount
+	gold_changed.emit(gold)
+	var eb := _get_event_bus()
+	if eb and eb.has_signal("gold_changed"):
+		eb.gold_changed.emit(gold)
+	return true
+
+
+static func rank_to_tier(rank: StringName) -> int:
+	match rank:
+		&"D": return 1
+		&"C": return 2
+		&"B": return 3
+		&"A": return 4
+		&"S": return 5
+		_: return 0
+
+
+static func get_rank_color(rank: StringName) -> Color:
+	match rank:
+		&"D": return Color(0.42, 0.88, 0.56, 1.0)  # Emerald Adventurer
+		&"C": return Color(0.36, 0.78, 1.0, 1.0)   # Sapphire Vanguard
+		&"B": return Color(0.84, 0.52, 1.0, 1.0)   # Royal Violet Elite
+		&"A", &"S": return Color(1.0, 0.84, 0.28, 1.0)
+		_: return Color(0.82, 0.86, 0.94, 1.0)     # Novice Rank E
+
+
+func get_guild_rank_tier() -> int:
+	return rank_to_tier(guild_rank)
+
+
+func get_next_rank_points() -> int:
+	for entry in GUILD_RANK_THRESHOLDS:
+		var req: int = int(entry["points"])
+		if guild_points < req:
+			return req
+	return int(GUILD_RANK_THRESHOLDS[GUILD_RANK_THRESHOLDS.size() - 1]["points"])
+
+
+func add_guild_points(amount: int, announce: bool = true) -> void:
+	if amount <= 0:
+		return
+	var prev_rank: StringName = guild_rank
+	guild_points += amount
+	_recompute_guild_rank(prev_rank, announce)
+
+
+func promote_guild_rank_to(min_rank: StringName, announce: bool = true) -> void:
+	if min_rank == &"":
+		return
+	var target_tier: int = rank_to_tier(min_rank)
+	if get_guild_rank_tier() >= target_tier:
+		return
+	var prev_rank: StringName = guild_rank
+	for entry in GUILD_RANK_THRESHOLDS:
+		if entry["rank"] == min_rank:
+			guild_points = maxi(guild_points, int(entry["points"]))
+			break
+	guild_rank = min_rank
+	_emit_rank_update(prev_rank, announce)
+
+
+func _recompute_guild_rank(prev_rank: StringName, announce: bool) -> void:
+	var best_rank: StringName = &"E"
+	for entry in GUILD_RANK_THRESHOLDS:
+		if guild_points >= int(entry["points"]):
+			best_rank = entry["rank"] as StringName
+	if rank_to_tier(best_rank) > rank_to_tier(guild_rank):
+		guild_rank = best_rank
+	_emit_rank_update(prev_rank, announce)
+
+
+func _emit_rank_update(prev_rank: StringName, announce: bool) -> void:
+	guild_rank_changed.emit(guild_rank, guild_points)
+	var eb := _get_event_bus()
+	if eb and eb.has_signal("guild_rank_changed"):
+		eb.guild_rank_changed.emit(guild_rank, guild_points)
+	if announce and guild_rank != prev_rank and is_inside_tree():
+		var audio_mgr := get_node_or_null("/root/AudioManager")
+		if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+			audio_mgr.play_sfx_by_id(&"level_up", 0.04)
+		if eb and eb.has_signal("show_floating_text"):
+			var pos: Vector2 = Vector2(320.0, 110.0)
+			var players := get_tree().get_nodes_in_group(&"player")
+			if not players.is_empty() and players[0] is Node2D:
+				pos = (players[0] as Node2D).global_position + Vector2(0.0, -30.0)
+			eb.show_floating_text.emit("NAIK GUILD RANK %s!" % String(guild_rank), pos, get_rank_color(guild_rank))
+
+
 func reset_allocated_stats() -> void:
 	var total_points: int = allocated_health_points + allocated_attack_points + allocated_defense_points
 	available_stat_points += total_points
@@ -233,9 +349,14 @@ func reset_all() -> void:
 	allocated_health_points = 0
 	allocated_attack_points = 0
 	allocated_defense_points = 0
+	gold = 0
+	guild_points = 0
+	guild_rank = &"E"
 	_last_equipment_bonuses.clear()
 	current_health = base_max_health
 	recalculate()
+	gold_changed.emit(gold)
+	guild_rank_changed.emit(guild_rank, guild_points)
 
 
 func export_save_data() -> Dictionary:
@@ -245,7 +366,10 @@ func export_save_data() -> Dictionary:
 		"available_stat_points": available_stat_points,
 		"allocated_health_points": allocated_health_points,
 		"allocated_attack_points": allocated_attack_points,
-		"allocated_defense_points": allocated_defense_points
+		"allocated_defense_points": allocated_defense_points,
+		"gold": gold,
+		"guild_points": guild_points,
+		"guild_rank": String(guild_rank),
 	}
 
 
@@ -257,5 +381,17 @@ func import_save_data(data: Dictionary) -> void:
 	allocated_health_points = maxi(0, int(data.get("allocated_health_points", 0)))
 	allocated_attack_points = maxi(0, int(data.get("allocated_attack_points", 0)))
 	allocated_defense_points = maxi(0, int(data.get("allocated_defense_points", 0)))
+	gold = maxi(0, int(data.get("gold", 0)))
+	guild_points = maxi(0, int(data.get("guild_points", 0)))
+	var saved_rank_str: String = str(data.get("guild_rank", "E"))
+	guild_rank = StringName(saved_rank_str) if not saved_rank_str.is_empty() else &"E"
 	recalculate()
+	gold_changed.emit(gold)
+	guild_rank_changed.emit(guild_rank, guild_points)
+	var eb := _get_event_bus()
+	if eb:
+		if eb.has_signal("gold_changed"):
+			eb.gold_changed.emit(gold)
+		if eb.has_signal("guild_rank_changed"):
+			eb.guild_rank_changed.emit(guild_rank, guild_points)
 	exp_changed.emit(current_exp, exp_to_next_level)

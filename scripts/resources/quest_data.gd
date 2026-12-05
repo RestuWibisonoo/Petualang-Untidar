@@ -11,6 +11,10 @@ extends Resource
 @export var quest_giver_id: StringName = &""
 @export var objectives: Array[QuestObjectiveData] = []
 @export var reward_exp: int = 0
+@export var reward_gold: int = 0
+@export var reward_guild_points: int = 0
+@export var min_rank_after_claim: StringName = &""
+@export var required_guild_rank: StringName = &""
 @export var reward_items: Array[Dictionary] = [] # [ { "item": ItemData, "quantity": int } ]
 @export var prerequisite_quest_ids: Array[StringName] = []
 

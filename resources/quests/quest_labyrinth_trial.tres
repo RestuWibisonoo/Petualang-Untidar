@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://resources/equipment/bandana_petualang.tres" id="3_bandana"]
+
+[sub_resource type="Resource" id="Resource_obj_f1"]
+script = ExtResource("2_obj")
+objective_id = &"enter_floor_1"
+objective_type = 3
+target_id = &"dungeon_floor_1"
+required_amount = 1
+description = "Masuki Dungeon Lantai 1 lewat Gerbang Rift."
+
+[sub_resource type="Resource" id="Resource_obj_boss_room"]
+script = ExtResource("2_obj")
+objective_id = &"reach_boss_room"
+objective_type = 3
+target_id = &"dungeon_room"
+required_amount = 1
+description = "Aktifkan Kristal Saklar & tembus hingga Ruang Boss Gorgon."
+
+[resource]
+script = ExtResource("1_quest")
+quest_id = &"quest_labyrinth_trial"
+title = "Ujian Koridor Kristal"
+description = "Gunakan Kunci Labirin pada Gerbang Rift di Zona Dungeon, pecahkan teka-teki Kristal di Lantai 1 & Lantai 2 (Ruang Ujian Ksatria), lalu capai Ruang Boss Gorgon!"
+quest_giver_id = &"npc_guild_scout"
+objectives = [SubResource("Resource_obj_f1"), SubResource("Resource_obj_boss_room")]
+reward_exp = 300
+reward_gold = 150
+reward_guild_points = 120
+min_rank_after_claim = &"C"
+required_guild_rank = &"D"
+reward_items = [{
+"item": ExtResource("3_bandana"),
+"quantity": 1
+}]
+prerequisite_quest_ids = [&"quest_frontier_patrol"]

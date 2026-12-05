@@ -36,6 +36,10 @@ func _setup_collision_shape() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
+		return
+	if owner is Player and (owner as Player).is_action_input_blocked():
+		return
 	if event.is_action_pressed("interact"):
 		if current_target and current_target.can_interact(owner):
 			interact_with_current_target()

@@ -37,6 +37,9 @@ description = "Buktikan kemampuanmu kepada Pengawas Kampus dengan mengalahkan 2 
 quest_giver_id = &"npc_guide"
 objectives = [SubResource("Resource_obj1"), SubResource("Resource_obj2"), SubResource("Resource_obj3")]
 reward_exp = 150
+reward_gold = 50
+reward_guild_points = 100
+min_rank_after_claim = &"D"
 reward_items = [{
 "item": ExtResource("3_potion"),
 "quantity": 1
@@ -45,3 +48,4 @@ reward_items = [{
 "quantity": 1
 }]
 prerequisite_quest_ids = []
+

@@ -4,6 +4,8 @@
 [ext_resource type="Theme" path="res://resources/ui/untidar_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="3_panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel_header_bar.png" id="4_header"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="5_font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_compact.ttf" id="6_font_cmp"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxFlat_panel"]
 texture = ExtResource("3_panel")
@@ -76,7 +78,8 @@ layout_mode = 2
 [node name="TitleLabel" type="Label" parent="MainPanel/PanelContainer/VBox/HeaderPanel/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 12
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "TAS & STATUS PETUALANG"
 vertical_alignment = 1
 
@@ -84,7 +87,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 20)
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 8
 text = "X"
 
 [node name="ContentHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox"]
@@ -102,7 +105,8 @@ layout_mode = 2
 
 [node name="InvTitle" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/InventorySection"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Inventaris (20 Slot)"
 
 [node name="GridScroll" type="ScrollContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/InventorySection"]
@@ -139,14 +143,16 @@ size_flags_horizontal = 3
 [node name="ItemNameLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/DetailHeader/NamesVBox" unique_id=234059]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Pilih Barang"
 
 [node name="ItemTypeLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/DetailHeader/NamesVBox" unique_id=345069]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
 text = "Pilih slot untuk detail"
 
 [node name="HSeparator" type="HSeparator" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
@@ -156,14 +162,15 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_constants/line_spacing = 3
+theme_override_font_sizes/font_size = 8
 autowrap_mode = 3
 
 [node name="ItemStatsLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection" unique_id=567089]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.85, 0.45, 1)
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 
 [node name="Spacer" type="Control" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
 layout_mode = 2
@@ -175,16 +182,16 @@ alignment = 1
 
 [node name="EquipButton" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/ActionButtons" unique_id=678099]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(70, 24)
+custom_minimum_size = Vector2(70, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Gunakan"
 
 [node name="DropButton" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/ActionButtons" unique_id=789109]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 24)
+custom_minimum_size = Vector2(60, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Buang"
 
 [node name="StatsSection" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
@@ -193,14 +200,15 @@ layout_mode = 2
 
 [node name="EquipTitle" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Perlengkapan"
 
 [node name="WeaponSlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection" unique_id=890119]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Senjata: Kosong"
 alignment = 0
 
@@ -208,7 +216,7 @@ alignment = 0
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Zirah: Kosong"
 alignment = 0
 
@@ -216,7 +224,7 @@ alignment = 0
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Kepala: Kosong"
 alignment = 0
 
@@ -224,7 +232,7 @@ alignment = 0
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Aksesoris: Kosong"
 alignment = 0
 
@@ -238,7 +246,8 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 10
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Level 1"
 
 [node name="ExpLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/ProgressionHBox" unique_id=451169]
@@ -246,7 +255,8 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
 text = "0 / 100 EXP"
 horizontal_alignment = 2
 
@@ -264,35 +274,35 @@ columns = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "HP: 100/100"
 
 [node name="AtkLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/StatsGrid" unique_id=781199]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "ATK: 15"
 
 [node name="DefLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/StatsGrid" unique_id=891209]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "DEF: 0"
 
 [node name="SpdLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/StatsGrid" unique_id=901219]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "SPD: 120"
 
 [node name="StatPointsLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection" unique_id=112239]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Poin Stat: 0"
 
 [node name="AllocHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection"]

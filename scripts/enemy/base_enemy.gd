@@ -8,6 +8,7 @@ extends CharacterBody2D
 signal defeated(enemy_id: StringName, position: Vector2)
 
 @export var enemy_id: StringName = &"dummy_slime"
+@export var enemy_type_id: StringName = &""
 @export var enemy_name: String = "Dummy Slime"
 @export var max_health: int = 50
 @export var defense: int = 2
@@ -19,6 +20,7 @@ signal defeated(enemy_id: StringName, position: Vector2)
 @export var base_damage: int = 10
 @export var knockback_force: float = 100.0
 @export var exp_reward: int = 0
+@export var gold_reward: int = 12
 @export var loot_table: LootTable = null
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
@@ -31,7 +33,9 @@ signal defeated(enemy_id: StringName, position: Vector2)
 
 var target_player: CharacterBody2D = null
 var attack_cooldown_timer: float = 0.0
+var parry_stun_timer: float = 0.0
 var is_dead: bool = false
+var _pre_stun_modulate: Color = Color.WHITE
 
 
 func _ready() -> void:
@@ -64,6 +68,14 @@ func _physics_process(delta: float) -> void:
 
 	if attack_cooldown_timer > 0.0:
 		attack_cooldown_timer = maxf(0.0, attack_cooldown_timer - delta)
+
+	if parry_stun_timer > 0.0:
+		parry_stun_timer = maxf(0.0, parry_stun_timer - delta)
+		if velocity_component:
+			velocity_component.decelerate(delta)
+			velocity_component.apply_to_body(self, delta)
+		if parry_stun_timer <= 0.0:
+			_on_parry_stun_ended()
 
 
 func _setup_components() -> void:
@@ -165,12 +177,50 @@ func find_target_player() -> CharacterBody2D:
 	return null
 
 
+func get_quest_target_id() -> StringName:
+	return enemy_type_id if enemy_type_id != &"" else enemy_id
+
+
 func can_attack() -> bool:
 	return attack_cooldown_timer <= 0.0
 
 
 func start_attack_cooldown() -> void:
 	attack_cooldown_timer = attack_cooldown
+
+
+func is_parry_stunned() -> bool:
+	return parry_stun_timer > 0.0
+
+
+func apply_parry_stun(duration: float = 0.95) -> void:
+	if is_dead or duration <= 0.0:
+		return
+	var was_stunned: bool = parry_stun_timer > 0.0
+	parry_stun_timer = maxf(parry_stun_timer, duration)
+	if hitbox_component:
+		hitbox_component.is_active = false
+	if velocity_component:
+		velocity_component.stop()
+	if state_machine and state_machine.is_physics_processing():
+		state_machine.transition_to(&"idle")
+		state_machine.set_physics_process(false)
+	if sprite and not was_stunned:
+		_pre_stun_modulate = sprite.modulate
+		sprite.modulate = Color(1.25, 1.08, 0.56, 1.0)
+	if is_inside_tree():
+		var eb := get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("show_floating_text"):
+			eb.show_floating_text.emit("STUNNED!", global_position + Vector2(0.0, -24.0), Color(1.0, 0.88, 0.28))
+
+
+func _on_parry_stun_ended() -> void:
+	if is_dead:
+		return
+	if sprite:
+		sprite.modulate = _pre_stun_modulate
+	if state_machine and not (self is SparringEnemy):
+		state_machine.set_physics_process(true)
 
 
 func _on_hit_received(_hitbox: HitboxComponent) -> void:
@@ -219,6 +269,14 @@ func _on_died() -> void:
 			event_bus.enemy_defeated_at.emit(enemy_id, pos, exp_reward, loot_table, inst_id)
 		if event_bus.has_signal("enemy_defeated"):
 			event_bus.enemy_defeated.emit(enemy_id)
+
+	# Grant gold reward to Player CharacterStats if configured
+	if gold_reward > 0 and is_inside_tree():
+		var stats: CharacterStats = CharacterStats.get_default()
+		if stats:
+			stats.add_gold(gold_reward)
+		if event_bus and event_bus.has_signal("show_floating_text"):
+			event_bus.show_floating_text.emit("+%d Koin" % gold_reward, pos + Vector2(10.0, -24.0), Color(1.0, 0.86, 0.24))
 
 	# Visual death feedback
 	if is_inside_tree():

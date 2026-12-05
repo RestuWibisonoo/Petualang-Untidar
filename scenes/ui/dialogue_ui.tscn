@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://resources/ui/untidar_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="3_panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/portrait_npc_guide.png" id="4_portrait"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="5_font_bold"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_box"]
 texture = ExtResource("3_panel")
@@ -66,14 +67,15 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Nama NPC"
 
 [node name="CloseButton" type="Button" parent="PanelContainer/MarginContainer/RootHBox/VBoxContainer/HeaderHBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "X"
 
 [node name="ContentLabel" type="Label" parent="PanelContainer/MarginContainer/RootHBox/VBoxContainer"]
@@ -81,8 +83,8 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/line_spacing = 2
-theme_override_font_sizes/font_size = 10
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 8
 text = "Teks percakapan NPC..."
 autowrap_mode = 3
 
@@ -94,5 +96,5 @@ alignment = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(86, 20)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Lanjut [E]"

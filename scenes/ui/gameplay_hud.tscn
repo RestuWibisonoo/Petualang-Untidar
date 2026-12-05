@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icon_exp.png" id="12_exp"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_pause.png" id="13_pause"]
 [ext_resource type="Texture2D" path="res://assets/items/health_potion.png" id="14_potion"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="15_font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_compact.ttf" id="16_font_cmp"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
 texture = ExtResource("4_panel")
@@ -54,6 +56,17 @@ texture_margin_top = 2.0
 texture_margin_right = 2.0
 texture_margin_bottom = 2.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_quickslot"]
+texture = ExtResource("4_panel")
+texture_margin_left = 7.0
+texture_margin_top = 7.0
+texture_margin_right = 7.0
+texture_margin_bottom = 7.0
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+
 [node name="GameplayHUD" type="CanvasLayer"]
 layer = 12
 script = ExtResource("1_hud")
@@ -77,8 +90,8 @@ mouse_filter = 2
 
 [node name="StatusPanel" type="PanelContainer" parent="RootMargin/LayoutRoot"]
 layout_mode = 0
-offset_right = 214.0
-offset_bottom = 60.0
+offset_right = 204.0
+offset_bottom = 58.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="StatusHBox" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel"]
@@ -107,7 +120,8 @@ theme_override_constants/separation = 4
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_fonts/font = ExtResource("15_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Lv.1"
 
 [node name="HpValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/TopRow"]
@@ -169,7 +183,8 @@ show_percentage = false
 [node name="StaminaValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/StaminaRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 7
+theme_override_fonts/font = ExtResource("16_font_cmp")
+theme_override_font_sizes/font_size = 8
 text = "STA 100/100"
 
 [node name="ExpRow" type="HBoxContainer" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox"]
@@ -199,7 +214,8 @@ show_percentage = false
 [node name="ExpValueLabel" type="Label" parent="RootMargin/LayoutRoot/StatusPanel/StatusHBox/StatusVBox/ExpRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 7
+theme_override_fonts/font = ExtResource("16_font_cmp")
+theme_override_font_sizes/font_size = 8
 text = "EXP 0/100"
 
 [node name="TopRightBox" type="VBoxContainer" parent="RootMargin/LayoutRoot"]
@@ -207,9 +223,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -100.0
-offset_bottom = 100.0
+offset_left = -142.0
+offset_bottom = 190.0
 grow_horizontal = 0
+mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="PauseButton" type="Button" parent="RootMargin/LayoutRoot/TopRightBox"]
@@ -217,6 +234,7 @@ unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(96, 22)
 layout_mode = 2
+size_flags_horizontal = 8
 theme_override_font_sizes/font_size = 8
 text = "Pause [ESC]"
 icon = ExtResource("13_pause")
@@ -225,6 +243,7 @@ expand_icon = true
 [node name="MinimapPanel" type="PanelContainer" parent="RootMargin/LayoutRoot/TopRightBox"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 8
 theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="MinimapWidget" type="Control" parent="RootMargin/LayoutRoot/TopRightBox/MinimapPanel"]
@@ -233,37 +252,68 @@ custom_minimum_size = Vector2(84, 62)
 layout_mode = 2
 script = ExtResource("2_minimap")
 
-[node name="QuickslotPanel" type="PanelContainer" parent="RootMargin/LayoutRoot"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -64.0
-offset_top = -34.0
-offset_right = 64.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
-
-[node name="QuickslotHBox" type="HBoxContainer" parent="RootMargin/LayoutRoot/QuickslotPanel"]
+[node name="QuestTrackerPanel" type="PanelContainer" parent="RootMargin/LayoutRoot/TopRightBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(126, 0)
 layout_mode = 2
-theme_override_constants/separation = 6
+size_flags_horizontal = 8
+mouse_filter = 2
 
-[node name="QuickPotionButton" type="Button" parent="RootMargin/LayoutRoot/QuickslotPanel/QuickslotHBox"]
+[node name="QuestTrackerVBox" type="VBoxContainer" parent="RootMargin/LayoutRoot/TopRightBox/QuestTrackerPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="QuestTrackerTitle" type="Label" parent="RootMargin/LayoutRoot/TopRightBox/QuestTrackerPanel/QuestTrackerVBox"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(88, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.34, 1)
+theme_override_fonts/font = ExtResource("15_font_bold")
+theme_override_font_sizes/font_size = 8
+text = "QUEST AKTIF"
+autowrap_mode = 3
+
+[node name="QuestTrackerObjectives" type="VBoxContainer" parent="RootMargin/LayoutRoot/TopRightBox/QuestTrackerPanel/QuestTrackerVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="LeftActionDock" type="VBoxContainer" parent="RootMargin/LayoutRoot"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 80.0
+offset_right = 120.0
+offset_bottom = 216.0
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="QuickslotPanel" type="PanelContainer" parent="RootMargin/LayoutRoot/LeftActionDock"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxTexture_quickslot")
+
+[node name="QuickslotHBox" type="HBoxContainer" parent="RootMargin/LayoutRoot/LeftActionDock/QuickslotPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="QuickPotionButton" type="Button" parent="RootMargin/LayoutRoot/LeftActionDock/QuickslotPanel/QuickslotHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(76, 18)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "[K] Potion"
 icon = ExtResource("14_potion")
 expand_icon = true
 
-[node name="PotionCountLabel" type="Label" parent="RootMargin/LayoutRoot/QuickslotPanel/QuickslotHBox"]
+[node name="PotionCountLabel" type="Label" parent="RootMargin/LayoutRoot/LeftActionDock/QuickslotPanel/QuickslotHBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 1, 0.65, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_fonts/font = ExtResource("15_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "x0"

@@ -14,6 +14,7 @@ signal recovered(player: Player)
 
 
 func _ready() -> void:
+	add_to_group(&"minimap_shrine")
 	if not interactable:
 		interactable = Interactable.new()
 		interactable.name = "Interactable"

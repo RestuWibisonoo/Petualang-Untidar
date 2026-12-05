@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/steel_blade.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/characters/equipment/iron_sword_sheet.png" id="3_visual"]
+
+[resource]
+script = ExtResource("1_script")
+icon = ExtResource("2_icon")
+item_id = &"steel_blade"
+item_name = "Pedang Baja Ksatria"
+description = "Pedang baja tempa milik Ksatria Penjaga Labirin. Sangat tajam dan ringan (+18 ATK, +5 SPD)."
+item_type = 2
+rarity = 2
+max_stack = 1
+sell_value = 140
+is_stackable = false
+equipment_slot = 0
+attack_bonus = 18
+defense_bonus = 0
+health_bonus = 0
+movement_speed_bonus = 5.0
+visual_layer = &"Weapon"
+visual_texture = ExtResource("3_visual")

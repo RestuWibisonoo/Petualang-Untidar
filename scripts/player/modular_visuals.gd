@@ -45,6 +45,8 @@ const LAYER_Z_ORDER: Dictionary = {
 @export var animation_player: AnimationPlayer
 
 var _layers: Dictionary = {} # StringName -> Sprite2D
+var _default_layer_textures: Dictionary = {} # StringName -> Texture2D
+var _default_layer_visibility: Dictionary = {} # StringName -> bool
 var _facing_direction: StringName = &"down"
 var _current_action: StringName = &"idle"
 
@@ -61,13 +63,19 @@ func _ready() -> void:
 
 func _init_layers() -> void:
 	_layers.clear()
+	_default_layer_textures.clear()
+	_default_layer_visibility.clear()
 	for child in get_children():
 		if child is Sprite2D:
 			var key: StringName = StringName(child.name)
-			_layers[key] = child
-			# Keep all modular character sprites at z_index = 0 so Y-Sort against buildings/trees/props
-			# applies uniformly to body, clothing, hair, and weapon; internal layer stacking uses tree order.
-			(child as Sprite2D).z_index = 0
+			var sp := child as Sprite2D
+			_layers[key] = sp
+			_default_layer_textures[key] = sp.texture
+			_default_layer_visibility[key] = sp.visible
+			# Keep all modular character sprites pixel-crisp and at z_index = 0 so Y-Sort against
+			# buildings/trees/props applies uniformly; internal layer stacking uses tree order.
+			sp.z_index = 0
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_update_directional_layer_order(_facing_direction)
 
 
@@ -192,6 +200,22 @@ func set_layer_texture(layer_name: StringName, texture: Texture2D) -> void:
 func get_layer_texture(layer_name: StringName) -> Texture2D:
 	var sprite: Sprite2D = get_layer_node(layer_name)
 	return sprite.texture if sprite else null
+
+
+## Restores a layer to its scene-authored default texture & visibility (e.g., UNTIDAR alma mater
+## jacket, backpack, scarf, starter weapon). If the scene had no default texture (null), clears
+## the layer cleanly so programmatic unit tests remain unaffected.
+func restore_default_layer(layer_name: StringName) -> void:
+	var sprite: Sprite2D = get_layer_node(layer_name)
+	if not sprite:
+		return
+	var default_tex: Texture2D = _default_layer_textures.get(layer_name, null) as Texture2D
+	if default_tex != null:
+		sprite.texture = default_tex
+		sprite.visible = bool(_default_layer_visibility.get(layer_name, true))
+	else:
+		sprite.texture = null
+		sprite.visible = false
 
 
 func set_facing_direction(dir: StringName) -> void:

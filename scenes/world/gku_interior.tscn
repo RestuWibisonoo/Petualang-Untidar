@@ -1,21 +1,363 @@
 [gd_scene format=4]
 
-[ext_resource type="PackedScene" path="res://scenes/world/building_test.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/world/world_base.gd" id="1_mjpfp"]
+[ext_resource type="TileSet" path="res://resources/tilesets/campus_interior_tileset.tres" id="2_vpwjb"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_c8nc8"]
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="4_urfv5"]
+[ext_resource type="PackedScene" path="res://scenes/objects/door.tscn" id="5_iwloq"]
+[ext_resource type="Script" path="res://scripts/objects/door.gd" id="6_kq8ty"]
+[ext_resource type="PackedScene" path="res://scenes/objects/information_board.tscn" id="7_5e588"]
+[ext_resource type="Script" path="res://scripts/objects/information_board.gd" id="8_nq20m"]
+[ext_resource type="PackedScene" path="res://scenes/entities/npc.tscn" id="9_u6now"]
+[ext_resource type="Script" path="res://scripts/entities/npc.gd" id="10_ok6xg"]
+[ext_resource type="Texture2D" path="res://assets/characters/npc/npc_student_casual.png" id="11_5h7og"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="12_ns7sw"]
+[ext_resource type="PackedScene" path="res://scenes/objects/treasure_chest.tscn" id="13_8vwe0"]
+[ext_resource type="Script" path="res://scripts/objects/treasure_chest.gd" id="14_3rmpj"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_podium.png" id="15_pe4as"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_lecture_desk.png" id="16_77syo"]
+[ext_resource type="Texture2D" path="res://assets/objects/interior/prop_indoor_plant.png" id="17_ikqup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="18_us8bs"]
+[ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="19_jwr7a"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="20_ydyf8"]
 
-[node name="GKUInterior" instance=ExtResource("1_base")]
+[sub_resource type="Resource" id="Resource_5yd8e"]
+script = ExtResource("12_ns7sw")
+dialogue_id = &"npc_dosen_gku_talk"
+speaker_name = "Dr. Hendra (Dosen GKU)"
+lines = Array[String](["Halo, Mahasiswa! Aula GKU Suparsono selalu jadi saksi dimulainya perjalanan besar mahasiswa UNTIDAR.", "Tips akademis untuk ekspedisi dungeon: jangan lupa cek Arsip Bestiary di Perpustakaan untuk mempelajari kelemahan monster yang pernah kamu kalahkan!"])
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_umf0y"]
+size = Vector2(26, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6c6ea"]
+size = Vector2(34, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nbup8"]
+size = Vector2(34, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0x5bv"]
+size = Vector2(34, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j63il"]
+size = Vector2(34, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_86gds"]
+size = Vector2(34, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1hi6n"]
+size = Vector2(34, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mqwq6"]
+size = Vector2(14, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8choc"]
+size = Vector2(14, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1cypv"]
+size = Vector2(14, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rpsl1"]
+size = Vector2(14, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8hggh"]
+size = Vector2(384, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ak5f4"]
+size = Vector2(384, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_muemn"]
+size = Vector2(16, 288)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k7bww"]
+size = Vector2(16, 288)
+
+[node name="GKUInterior" type="Node2D" unique_id=375843211]
+script = ExtResource("1_mjpfp")
 level_name = "GKU dr. H. R. Suparsono — Aula Utama"
+bgm_track_id = &"campus"
+map_bounds = Rect2(0, 0, 384, 288)
+clamp_camera_to_bounds = true
 
-[node name="BuildingInfoBoard" parent="YSortEntities/Interactables" index="0"]
-board_title = "GKU dr. H. R. Suparsono"
-board_content = "Gedung Kuliah Umum utama Universitas Tidar Kampus Tuguran. Digunakan untuk kuliah umum, seminar akademik, dan kegiatan mahasiswa."
+[node name="Backdrop" type="ColorRect" parent="." unique_id=144336270]
+z_index = -20
+offset_left = -360.0
+offset_top = -240.0
+offset_right = 744.0
+offset_bottom = 528.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.11, 1)
 
-[node name="ExitDoor" parent="YSortEntities/Interactables" index="1"]
+[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=1979326754]
+texture_filter = 1
+tile_map_data = PackedByteArray("AAAAAAAAAAAGAAEAAAABAAAAAAAGAAEAAAACAAAAAAAGAAEAAAADAAAAAAAGAAEAAAAEAAAAAAAGAAEAAAAFAAAAAAAGAAEAAAAGAAAAAAAGAAEAAAAHAAAAAAAGAAEAAAAIAAAAAAAGAAEAAAAJAAAAAAAGAAEAAAAKAAAAAAAGAAEAAAALAAAAAAAGAAEAAAAMAAAAAAAGAAEAAAANAAAAAAAGAAEAAAAOAAAAAAAGAAEAAAAPAAAAAAAGAAEAAAAQAAAAAAAGAAEAAAARAAAAAAAGAAEAAAASAAAAAAAGAAEAAAATAAAAAAAGAAEAAAAUAAAAAAAGAAEAAAAVAAAAAAAGAAEAAAAWAAAAAAAGAAEAAAAXAAAAAAAGAAEAAAAAAAEAAAAGAAEAAAABAAEAAAAAAAEAAAACAAEAAAAAAAEAAAADAAEAAAAAAAEAAAAEAAEAAAABAAEAAAAFAAEAAAABAAEAAAAGAAEAAAAAAAEAAAAHAAEAAAAAAAEAAAAIAAEAAAAFAAEAAAAJAAEAAAAAAAEAAAAKAAEAAAAAAAEAAAALAAEAAAACAAEAAAAMAAEAAAACAAEAAAANAAEAAAAAAAEAAAAOAAEAAAAAAAEAAAAPAAEAAAAFAAEAAAAQAAEAAAAAAAEAAAARAAEAAAAAAAEAAAASAAEAAAABAAEAAAATAAEAAAABAAEAAAAUAAEAAAAAAAEAAAAVAAEAAAAAAAEAAAAWAAEAAAAAAAEAAAAXAAEAAAAGAAEAAAAAAAIAAAAGAAEAAAABAAIAAAABAAAAAAACAAIAAAAAAAAAAAADAAIAAAABAAAAAAAEAAIAAAAAAAIAAAAFAAIAAAAAAAIAAAAGAAIAAAADAAIAAAAHAAIAAAADAAIAAAAIAAIAAAADAAIAAAAJAAIAAAADAAIAAAAKAAIAAAADAAIAAAALAAIAAAADAAIAAAAMAAIAAAADAAIAAAANAAIAAAADAAIAAAAOAAIAAAADAAIAAAAPAAIAAAADAAIAAAAQAAIAAAADAAIAAAARAAIAAAADAAIAAAASAAIAAAAAAAIAAAATAAIAAAAAAAIAAAAUAAIAAAAAAAAAAAAVAAIAAAABAAAAAAAWAAIAAAAAAAAAAAAXAAIAAAAGAAEAAAAAAAMAAAAGAAEAAAABAAMAAAAAAAAAAAACAAMAAAABAAAAAAADAAMAAAAAAAAAAAAEAAMAAAABAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAADAAIAAAAHAAMAAAADAAIAAAAIAAMAAAADAAIAAAAJAAMAAAADAAIAAAAKAAMAAAADAAIAAAALAAMAAAADAAIAAAAMAAMAAAADAAIAAAANAAMAAAADAAIAAAAOAAMAAAADAAIAAAAPAAMAAAADAAIAAAAQAAMAAAADAAIAAAARAAMAAAADAAIAAAASAAMAAAABAAAAAAATAAMAAAAAAAAAAAAUAAMAAAABAAAAAAAVAAMAAAAAAAAAAAAWAAMAAAABAAAAAAAXAAMAAAAGAAEAAAAAAAQAAAAGAAEAAAABAAQAAAABAAAAAAACAAQAAAAAAAAAAAADAAQAAAABAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAABAAAAAAAGAAQAAAADAAIAAAAHAAQAAAADAAIAAAAIAAQAAAADAAIAAAAJAAQAAAADAAIAAAAKAAQAAAADAAIAAAALAAQAAAADAAIAAAAMAAQAAAADAAIAAAANAAQAAAADAAIAAAAOAAQAAAADAAIAAAAPAAQAAAADAAIAAAAQAAQAAAADAAIAAAARAAQAAAADAAIAAAASAAQAAAAAAAAAAAATAAQAAAABAAAAAAAUAAQAAAAAAAAAAAAVAAQAAAABAAAAAAAWAAQAAAAAAAAAAAAXAAQAAAAGAAEAAAAAAAUAAAAGAAEAAAABAAUAAAAAAAAAAAACAAUAAAABAAAAAAADAAUAAAAAAAAAAAAEAAUAAAABAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAABAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAABAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAABAAAAAAALAAUAAAAFAAAAAAAMAAUAAAAFAAAAAAANAAUAAAAAAAAAAAAOAAUAAAABAAAAAAAPAAUAAAAAAAAAAAAQAAUAAAABAAAAAAARAAUAAAAAAAAAAAASAAUAAAABAAAAAAATAAUAAAAAAAAAAAAUAAUAAAABAAAAAAAVAAUAAAAAAAAAAAAWAAUAAAABAAAAAAAXAAUAAAAGAAEAAAAAAAYAAAAGAAEAAAABAAYAAAABAAAAAAACAAYAAAAAAAAAAAADAAYAAAABAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAABAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAABAAAAAAAIAAYAAAAAAAAAAAAJAAYAAAABAAAAAAAKAAYAAAAAAAAAAAALAAYAAAAFAAAAAAAMAAYAAAAFAAAAAAANAAYAAAABAAAAAAAOAAYAAAAAAAAAAAAPAAYAAAABAAAAAAAQAAYAAAAAAAAAAAARAAYAAAABAAAAAAASAAYAAAAAAAAAAAATAAYAAAABAAAAAAAUAAYAAAAAAAAAAAAVAAYAAAABAAAAAAAWAAYAAAAAAAAAAAAXAAYAAAAGAAEAAAAAAAcAAAAGAAEAAAABAAcAAAAAAAAAAAACAAcAAAABAAAAAAADAAcAAAAAAAAAAAAEAAcAAAABAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAABAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAABAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAABAAAAAAALAAcAAAAFAAAAAAAMAAcAAAAFAAAAAAANAAcAAAAAAAAAAAAOAAcAAAABAAAAAAAPAAcAAAAAAAAAAAAQAAcAAAABAAAAAAARAAcAAAAAAAAAAAASAAcAAAABAAAAAAATAAcAAAAAAAAAAAAUAAcAAAABAAAAAAAVAAcAAAAAAAAAAAAWAAcAAAABAAAAAAAXAAcAAAAGAAEAAAAAAAgAAAAGAAEAAAABAAgAAAABAAAAAAACAAgAAAAAAAAAAAADAAgAAAABAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAABAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAABAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAABAAAAAAAKAAgAAAAAAAAAAAALAAgAAAAFAAAAAAAMAAgAAAAFAAAAAAANAAgAAAABAAAAAAAOAAgAAAAAAAAAAAAPAAgAAAABAAAAAAAQAAgAAAAAAAAAAAARAAgAAAABAAAAAAASAAgAAAAAAAAAAAATAAgAAAABAAAAAAAUAAgAAAAAAAAAAAAVAAgAAAABAAAAAAAWAAgAAAAAAAAAAAAXAAgAAAAGAAEAAAAAAAkAAAAGAAEAAAABAAkAAAAAAAAAAAACAAkAAAABAAAAAAADAAkAAAAAAAAAAAAEAAkAAAABAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAABAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAABAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAABAAAAAAALAAkAAAAFAAAAAAAMAAkAAAAFAAAAAAANAAkAAAAAAAAAAAAOAAkAAAABAAAAAAAPAAkAAAAAAAAAAAAQAAkAAAABAAAAAAARAAkAAAAAAAAAAAASAAkAAAABAAAAAAATAAkAAAAAAAAAAAAUAAkAAAABAAAAAAAVAAkAAAAAAAAAAAAWAAkAAAABAAAAAAAXAAkAAAAGAAEAAAAAAAoAAAAGAAEAAAABAAoAAAABAAAAAAACAAoAAAAAAAAAAAADAAoAAAABAAAAAAAEAAoAAAAAAAAAAAAFAAoAAAABAAAAAAAGAAoAAAAAAAAAAAAHAAoAAAABAAAAAAAIAAoAAAAAAAAAAAAJAAoAAAABAAAAAAAKAAoAAAAAAAAAAAALAAoAAAAFAAAAAAAMAAoAAAAFAAAAAAANAAoAAAABAAAAAAAOAAoAAAAAAAAAAAAPAAoAAAABAAAAAAAQAAoAAAAAAAAAAAARAAoAAAABAAAAAAASAAoAAAAAAAAAAAATAAoAAAABAAAAAAAUAAoAAAAAAAAAAAAVAAoAAAABAAAAAAAWAAoAAAAAAAAAAAAXAAoAAAAGAAEAAAAAAAsAAAAGAAEAAAABAAsAAAAAAAAAAAACAAsAAAABAAAAAAADAAsAAAAAAAAAAAAEAAsAAAABAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAABAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAABAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAABAAAAAAALAAsAAAAFAAAAAAAMAAsAAAAFAAAAAAANAAsAAAAAAAAAAAAOAAsAAAABAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAABAAAAAAARAAsAAAAAAAAAAAASAAsAAAABAAAAAAATAAsAAAAAAAAAAAAUAAsAAAABAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAABAAAAAAAXAAsAAAAGAAEAAAAAAAwAAAAGAAEAAAABAAwAAAABAAAAAAACAAwAAAAAAAAAAAADAAwAAAABAAAAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAAAAAAAAAAHAAwAAAABAAAAAAAIAAwAAAAAAAAAAAAJAAwAAAABAAAAAAAKAAwAAAAAAAAAAAALAAwAAAAFAAAAAAAMAAwAAAAFAAAAAAANAAwAAAABAAAAAAAOAAwAAAAAAAAAAAAPAAwAAAABAAAAAAAQAAwAAAAAAAAAAAARAAwAAAABAAAAAAASAAwAAAAAAAAAAAATAAwAAAABAAAAAAAUAAwAAAAAAAAAAAAVAAwAAAABAAAAAAAWAAwAAAAAAAAAAAAXAAwAAAAGAAEAAAAAAA0AAAAGAAEAAAABAA0AAAAAAAAAAAACAA0AAAABAAAAAAADAA0AAAAAAAAAAAAEAA0AAAABAAAAAAAFAA0AAAAAAAAAAAAGAA0AAAABAAAAAAAHAA0AAAAAAAAAAAAIAA0AAAABAAAAAAAJAA0AAAAAAAAAAAAKAA0AAAABAAAAAAALAA0AAAAFAAAAAAAMAA0AAAAFAAAAAAANAA0AAAAAAAAAAAAOAA0AAAABAAAAAAAPAA0AAAAAAAAAAAAQAA0AAAABAAAAAAARAA0AAAAAAAAAAAASAA0AAAABAAAAAAATAA0AAAAAAAAAAAAUAA0AAAABAAAAAAAVAA0AAAAAAAAAAAAWAA0AAAABAAAAAAAXAA0AAAAGAAEAAAAAAA4AAAAGAAEAAAABAA4AAAABAAAAAAACAA4AAAAAAAAAAAADAA4AAAABAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAABAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAABAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAABAAAAAAAKAA4AAAAAAAAAAAALAA4AAAAFAAAAAAAMAA4AAAAFAAAAAAANAA4AAAABAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAABAAAAAAAQAA4AAAAAAAAAAAARAA4AAAABAAAAAAASAA4AAAAAAAAAAAATAA4AAAABAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAABAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAGAAEAAAAAAA8AAAAGAAEAAAABAA8AAAAAAAAAAAACAA8AAAABAAAAAAADAA8AAAAAAAAAAAAEAA8AAAABAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAABAAAAAAAHAA8AAAAAAAAAAAAIAA8AAAABAAAAAAAJAA8AAAAAAAAAAAAKAA8AAAABAAAAAAALAA8AAAAFAAAAAAAMAA8AAAAFAAAAAAANAA8AAAAAAAAAAAAOAA8AAAABAAAAAAAPAA8AAAAAAAAAAAAQAA8AAAABAAAAAAARAA8AAAAAAAAAAAASAA8AAAABAAAAAAATAA8AAAAAAAAAAAAUAA8AAAABAAAAAAAVAA8AAAAAAAAAAAAWAA8AAAABAAAAAAAXAA8AAAAGAAEAAAAAABAAAAAGAAEAAAABABAAAAABAAAAAAACABAAAAAAAAAAAAADABAAAAABAAAAAAAEABAAAAAAAAAAAAAFABAAAAABAAAAAAAGABAAAAAAAAAAAAAHABAAAAABAAAAAAAIABAAAAAAAAAAAAAJABAAAAABAAAAAAAKABAAAAAAAAAAAAALABAAAAAFAAAAAAAMABAAAAAFAAAAAAANABAAAAABAAAAAAAOABAAAAAAAAAAAAAPABAAAAABAAAAAAAQABAAAAAAAAAAAAARABAAAAABAAAAAAASABAAAAAAAAAAAAATABAAAAABAAAAAAAUABAAAAAAAAAAAAAVABAAAAABAAAAAAAWABAAAAAAAAAAAAAXABAAAAAGAAEAAAAAABEAAAAHAAEAAAABABEAAAAHAAEAAAACABEAAAAHAAEAAAADABEAAAAHAAEAAAAEABEAAAAHAAEAAAAFABEAAAAHAAEAAAAGABEAAAAHAAEAAAAHABEAAAAHAAEAAAAIABEAAAAHAAEAAAAJABEAAAAHAAEAAAAKABEAAAAHAAEAAAALABEAAAAFAAAAAAAMABEAAAAFAAAAAAANABEAAAAHAAEAAAAOABEAAAAHAAEAAAAPABEAAAAHAAEAAAAQABEAAAAHAAEAAAARABEAAAAHAAEAAAASABEAAAAHAAEAAAATABEAAAAHAAEAAAAUABEAAAAHAAEAAAAVABEAAAAHAAEAAAAWABEAAAAHAAEAAAAXABEAAAAHAAEAAAA=")
+tile_set = ExtResource("2_vpwjb")
+
+[node name="YSortEntities" type="Node2D" parent="." unique_id=806805256]
+y_sort_enabled = true
+
+[node name="Player" type="CharacterBody2D" parent="YSortEntities" unique_id=108551166 instance=ExtResource("3_c8nc8")]
+position = Vector2(192, 234)
+collision_layer = 2
+collision_mask = 17
+script = ExtResource("4_urfv5")
+
+[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=1520599435]
+y_sort_enabled = true
+
+[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=210637433 instance=ExtResource("5_iwloq")]
+y_sort_enabled = true
+position = Vector2(192, 272)
+script = ExtResource("6_kq8ty")
 target_scene_path = "res://scenes/world/campus_tuguran.tscn"
 target_spawn_id = &"from_building"
 door_label = "Keluar ke Kampus Tuguran"
+is_interior_exit = true
 
-[node name="TitleLabel" parent="HUD/MarginContainer/HBoxContainer/VBoxLeft" index="0"]
-text = "GKU dr. H. R. SUPARSONO"
+[node name="GKUAulaBoard" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1689363669 instance=ExtResource("7_5e588")]
+y_sort_enabled = true
+position = Vector2(268, 68)
+collision_mask = 0
+script = ExtResource("8_nq20m")
+board_title = "Papan Kuliah Umum — GKU Suparsono"
+board_content = "Selamat datang di Gedung Kuliah Umum dr. H. R. Suparsono!
+• Tempat seminar mahasiswa baru & pembekalan ekspedisi ilmiah UNTIDAR.
+• Kabar akademis: Reruntuhan di timur kampus menyimpan Labirin Kristal 2 lantai yang dijaga Ksatria Penjaga & Gorgon!"
 
-[node name="ZoneLabel" parent="HUD" index="2"]
+[node name="DosenGKUNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1805817120 instance=ExtResource("9_u6now")]
+position = Vector2(148, 78)
+collision_layer = 16
+collision_mask = 3
+script = ExtResource("10_ok6xg")
+npc_id = &"npc_dosen_gku"
+npc_name = "Dr. Hendra (Dosen GKU)"
+sprite_texture = ExtResource("11_5h7og")
+default_dialogue = SubResource("Resource_5yd8e")
+
+[node name="GKUAulaChest" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=489347946 instance=ExtResource("13_8vwe0")]
+y_sort_enabled = true
+position = Vector2(344, 92)
+collision_mask = 0
+script = ExtResource("14_3rmpj")
+chest_id = &"gku_aula_hidden_chest"
+reward_text = "Mendapatkan Tonik Stamina (Arsip GKU)!"
+reward_item_id = &"stamina_tonic"
+reward_gold = 25
+
+[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=1461321856]
+y_sort_enabled = true
+
+[node name="PodiumGKU" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=479673345]
+y_sort_enabled = true
+position = Vector2(192, 68)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/PodiumGKU" unique_id=1423176914]
+texture_filter = 1
+texture = ExtResource("15_pe4as")
+offset = Vector2(0, -13)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/PodiumGKU" unique_id=421398525]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_umf0y")
+
+[node name="DeskW_122" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=971434041]
+y_sort_enabled = true
+position = Vector2(96, 122)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DeskW_122" unique_id=232323925]
+texture_filter = 1
+texture = ExtResource("16_77syo")
+offset = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DeskW_122" unique_id=857707823]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_6c6ea")
+
+[node name="DeskE_122" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1994717345]
+y_sort_enabled = true
+position = Vector2(288, 122)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DeskE_122" unique_id=674503097]
+texture_filter = 1
+texture = ExtResource("16_77syo")
+offset = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DeskE_122" unique_id=682355775]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_nbup8")
+
+[node name="DeskW_166" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1352327237]
+y_sort_enabled = true
+position = Vector2(96, 166)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DeskW_166" unique_id=967207416]
+texture_filter = 1
+texture = ExtResource("16_77syo")
+offset = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DeskW_166" unique_id=721949363]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_0x5bv")
+
+[node name="DeskE_166" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=554414963]
+y_sort_enabled = true
+position = Vector2(288, 166)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DeskE_166" unique_id=151605485]
+texture_filter = 1
+texture = ExtResource("16_77syo")
+offset = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DeskE_166" unique_id=333919595]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_j63il")
+
+[node name="DeskW_210" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=740355418]
+y_sort_enabled = true
+position = Vector2(96, 210)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DeskW_210" unique_id=595727160]
+texture_filter = 1
+texture = ExtResource("16_77syo")
+offset = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DeskW_210" unique_id=1815740794]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_86gds")
+
+[node name="DeskE_210" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1746566791]
+y_sort_enabled = true
+position = Vector2(288, 210)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DeskE_210" unique_id=1123637686]
+texture_filter = 1
+texture = ExtResource("16_77syo")
+offset = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DeskE_210" unique_id=725200185]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_1hi6n")
+
+[node name="Plant_42_56" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=224484914]
+y_sort_enabled = true
+position = Vector2(42, 56)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/Plant_42_56" unique_id=110313123]
+texture_filter = 1
+texture = ExtResource("17_ikqup")
+offset = Vector2(0, -12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/Plant_42_56" unique_id=1936123488]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_mqwq6")
+
+[node name="Plant_342_56" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1008111763]
+y_sort_enabled = true
+position = Vector2(342, 56)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/Plant_342_56" unique_id=336030539]
+texture_filter = 1
+texture = ExtResource("17_ikqup")
+offset = Vector2(0, -12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/Plant_342_56" unique_id=90597001]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_8choc")
+
+[node name="Plant_42_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1776418712]
+y_sort_enabled = true
+position = Vector2(42, 250)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/Plant_42_250" unique_id=1809181755]
+texture_filter = 1
+texture = ExtResource("17_ikqup")
+offset = Vector2(0, -12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/Plant_42_250" unique_id=1165575176]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_1cypv")
+
+[node name="Plant_342_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1665558586]
+y_sort_enabled = true
+position = Vector2(342, 250)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/Plant_342_250" unique_id=990571419]
+texture_filter = 1
+texture = ExtResource("17_ikqup")
+offset = Vector2(0, -12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/Plant_342_250" unique_id=767376707]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_rpsl1")
+
+[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1762112047]
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1187659418]
+position = Vector2(192, 8)
+shape = SubResource("RectangleShape2D_8hggh")
+
+[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1326741784]
+position = Vector2(192, 284)
+shape = SubResource("RectangleShape2D_ak5f4")
+
+[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=2053861487]
+position = Vector2(8, 144)
+shape = SubResource("RectangleShape2D_muemn")
+
+[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=2136718778]
+position = Vector2(376, 144)
+shape = SubResource("RectangleShape2D_k7bww")
+
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=1649629116]
+
+[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=152686159]
+position = Vector2(192, 234)
+
+[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=349288921]
+position = Vector2(192, 234)
+
+[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=1073725237]
+position = Vector2(192, 234)
+
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=1297533132 instance=ExtResource("18_us8bs")]
+layer = 10
+script = ExtResource("19_jwr7a")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=175847203]
+layer = 5
+
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=935016004]
+visible = false
+texture_filter = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 8.0
+offset_bottom = 24.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.92, 0.38, 1)
+horizontal_alignment = 1
+
+[node name="ZoneLabel" type="Label" parent="HUD" unique_id=502620495]
+texture_filter = 1
+offset_left = 8.0
+offset_top = 70.0
+offset_right = 8.0
+offset_bottom = 70.0
+theme_override_fonts/font = ExtResource("20_ydyf8")
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.94, 0.66, 1)
 text = "GKU dr. H. R. Suparsono — Aula Utama"

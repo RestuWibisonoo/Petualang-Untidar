@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/touch_btn_attack.png" id="6_atk"]
 [ext_resource type="Texture2D" path="res://assets/ui/touch_btn_interact.png" id="7_int"]
 [ext_resource type="Texture2D" path="res://assets/ui/touch_btn_dodge.png" id="8_ddg"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_btn_heavy.png" id="11_heavy"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_btn_guard.png" id="12_guard"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_btn_skill.png" id="13_skill"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_quest.png" id="9_quest"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_bag.png" id="10_bag"]
 
@@ -19,6 +22,15 @@ texture = ExtResource("7_int")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ddg"]
 texture = ExtResource("8_ddg")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_heavy"]
+texture = ExtResource("11_heavy")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_guard"]
+texture = ExtResource("12_guard")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_skill"]
+texture = ExtResource("13_skill")
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 10
@@ -62,21 +74,69 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -200.0
-offset_top = -76.0
+offset_left = -196.0
+offset_top = -124.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+mouse_filter = 2
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Root/ActionMargin"]
+[node name="ActionVBox" type="VBoxContainer" parent="Root/ActionMargin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
 
-[node name="AttackButton" type="Button" parent="Root/ActionMargin/HBoxContainer"]
+[node name="TopActionRow" type="HBoxContainer" parent="Root/ActionMargin/ActionVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="SkillButton" type="Button" parent="Root/ActionMargin/ActionVBox/TopActionRow"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_skill")
+theme_override_styles/hover = SubResource("StyleBoxTexture_skill")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_skill")
+theme_override_styles/focus = SubResource("StyleBoxTexture_skill")
+text = ""
+
+[node name="GuardButton" type="Button" parent="Root/ActionMargin/ActionVBox/TopActionRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_guard")
+theme_override_styles/hover = SubResource("StyleBoxTexture_guard")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_guard")
+theme_override_styles/focus = SubResource("StyleBoxTexture_guard")
+text = ""
+
+[node name="HeavyButton" type="Button" parent="Root/ActionMargin/ActionVBox/TopActionRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_heavy")
+theme_override_styles/hover = SubResource("StyleBoxTexture_heavy")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_heavy")
+theme_override_styles/focus = SubResource("StyleBoxTexture_heavy")
+text = ""
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Root/ActionMargin/ActionVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="AttackButton" type="Button" parent="Root/ActionMargin/ActionVBox/HBoxContainer"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_atk")
 theme_override_styles/hover = SubResource("StyleBoxTexture_atk")
@@ -84,10 +144,10 @@ theme_override_styles/pressed = SubResource("StyleBoxTexture_atk")
 theme_override_styles/focus = SubResource("StyleBoxTexture_atk")
 text = ""
 
-[node name="InteractButton" type="Button" parent="Root/ActionMargin/HBoxContainer"]
+[node name="InteractButton" type="Button" parent="Root/ActionMargin/ActionVBox/HBoxContainer"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_int")
 theme_override_styles/hover = SubResource("StyleBoxTexture_int")
@@ -95,10 +155,10 @@ theme_override_styles/pressed = SubResource("StyleBoxTexture_int")
 theme_override_styles/focus = SubResource("StyleBoxTexture_int")
 text = ""
 
-[node name="DodgeButton" type="Button" parent="Root/ActionMargin/HBoxContainer"]
+[node name="DodgeButton" type="Button" parent="Root/ActionMargin/ActionVBox/HBoxContainer"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(50, 50)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_ddg")
 theme_override_styles/hover = SubResource("StyleBoxTexture_ddg")

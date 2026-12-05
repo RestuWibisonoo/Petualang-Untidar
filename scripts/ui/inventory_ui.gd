@@ -45,6 +45,22 @@ var _selected_slot_index: int = -1
 var _slot_buttons: Array[Button] = []
 var _slot_style_normal: StyleBoxTexture = null
 var _slot_style_selected: StyleBoxTexture = null
+var _gold_rank_label: Label = null
+
+static var instance: InventoryUI = null
+
+
+static func is_any_open() -> bool:
+	return instance != null and is_instance_valid(instance) and instance.visible
+
+
+func _enter_tree() -> void:
+	instance = self
+
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
 
 
 func _ready() -> void:
@@ -76,10 +92,29 @@ func _ready() -> void:
 		add_def_btn.pressed.connect(func(): _on_allocate_point(&"defense"))
 
 	_build_slot_grid()
+	_setup_gold_rank_label()
 	_connect_managers()
 
 
+func _setup_gold_rank_label() -> void:
+	if not level_label or not level_label.get_parent():
+		return
+	_gold_rank_label = Label.new()
+	_gold_rank_label.name = "GoldRankLabel"
+	_gold_rank_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var fbold := load("res://assets/fonts/untidar_pixel_bold.ttf") as Font
+	if fbold:
+		_gold_rank_label.add_theme_font_override("font", fbold)
+	_gold_rank_label.add_theme_font_size_override("font_size", 8)
+	_gold_rank_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
+	_gold_rank_label.text = "Rank E  |  0 Koin"
+	level_label.get_parent().add_child(_gold_rank_label)
+	level_label.get_parent().move_child(_gold_rank_label, level_label.get_index() + 1)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
+		return
 	if event.is_action_pressed("inventory") or event.is_action_pressed("character"):
 		toggle_ui()
 		get_viewport().set_input_as_handled()
@@ -107,6 +142,10 @@ func _connect_managers() -> void:
 			stats.health_changed.connect(_on_manager_health_changed)
 		if not stats.exp_changed.is_connected(_on_manager_exp_changed):
 			stats.exp_changed.connect(_on_manager_exp_changed)
+		if not stats.gold_changed.is_connected(_on_manager_gold_changed):
+			stats.gold_changed.connect(_on_manager_gold_changed)
+		if not stats.guild_rank_changed.is_connected(_on_manager_rank_changed):
+			stats.guild_rank_changed.connect(_on_manager_rank_changed)
 
 
 func _on_manager_equipment_changed(_slot: EquipmentData.EquipmentSlot, _item: EquipmentData) -> void:
@@ -121,6 +160,14 @@ func _on_manager_exp_changed(_cur_exp: int, _req_exp: int) -> void:
 	refresh_stats()
 
 
+func _on_manager_gold_changed(_new_gold: int) -> void:
+	refresh_stats()
+
+
+func _on_manager_rank_changed(_new_rank: StringName, _gp: int) -> void:
+	refresh_stats()
+
+
 func toggle_ui() -> void:
 	if visible:
 		close_ui()
@@ -129,15 +176,36 @@ func toggle_ui() -> void:
 
 
 func open_ui() -> void:
+	if QuestUI.is_any_open() and QuestUI.instance and is_instance_valid(QuestUI.instance):
+		QuestUI.instance.close_ui()
 	visible = true
 	_connect_managers()
 	refresh_all()
+	_set_player_input_locked(true)
 	opened.emit()
 
 
 func close_ui() -> void:
+	var was_open: bool = visible
 	visible = false
+	if was_open:
+		_set_player_input_locked(false)
 	closed.emit()
+
+
+func _set_player_input_locked(locked: bool) -> void:
+	if not is_inside_tree():
+		return
+	var players := get_tree().get_nodes_in_group(&"player")
+	if players.is_empty():
+		return
+	var pl := players[0] as Player
+	if not pl or not is_instance_valid(pl):
+		return
+	if locked:
+		pl.lock_gameplay_input(true)
+	elif not QuestUI.is_any_open() and not (DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active()):
+		pl.unlock_gameplay_input(0.14)
 
 
 func _build_slot_grid() -> void:
@@ -200,7 +268,12 @@ func _build_slot_grid() -> void:
 		qty_lbl.position = Vector2(-24, -17)
 		qty_lbl.size = Vector2(20, 12)
 		qty_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		qty_lbl.add_theme_font_size_override("font_size", 9)
+		var font_cmp: Font = load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
+		if font_cmp:
+			qty_lbl.add_theme_font_override("font", font_cmp)
+		qty_lbl.add_theme_font_size_override("font_size", 8)
+		qty_lbl.add_theme_constant_override("outline_size", 2)
+		qty_lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.14, 1.0))
 		qty_lbl.add_theme_color_override("font_shadow_color", Color.BLACK)
 		qty_lbl.add_theme_constant_override("shadow_offset_x", 1)
 		qty_lbl.add_theme_constant_override("shadow_offset_y", 1)
@@ -280,6 +353,8 @@ func refresh_stats() -> void:
 
 	if level_label:
 		level_label.text = "Level %d" % stats.level
+	if _gold_rank_label:
+		_gold_rank_label.text = "Rank %s  |  %d Koin" % [String(stats.guild_rank), stats.gold]
 	if exp_bar:
 		exp_bar.max_value = stats.exp_to_next_level
 		exp_bar.value = stats.current_exp
@@ -347,7 +422,10 @@ func _update_detail_panel() -> void:
 			if eq.movement_speed_bonus > 0.0: stat_txt += "+%.0f SPD  " % eq.movement_speed_bonus
 			item_stats_label.text = stat_txt
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
-			item_stats_label.text = "Memulihkan 30 HP saat digunakan."
+			if item.item_id == &"stamina_tonic":
+				item_stats_label.text = "Pulihkan 100% Stamina + Regen Cepat 6d."
+			else:
+				item_stats_label.text = "Memulihkan 30 HP saat digunakan."
 		else:
 			item_stats_label.text = "Nilai Jual: %d Koin" % item.sell_value
 
@@ -404,19 +482,28 @@ func _on_equip_pressed() -> void:
 		if equip:
 			equip.equip_from_inventory(_selected_slot_index)
 	elif item.item_type == ItemData.ItemType.CONSUMABLE:
-		# Use potion (do not consume if HP is already full)
-		var stats := _get_stats()
-		if stats and stats.current_health >= stats.max_health:
-			var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
-			if eb and eb.has_signal("show_floating_text"):
-				eb.show_floating_text.emit("HP sudah penuh!", Vector2(320, 120), Color(0.8, 0.9, 1.0))
-			return
-		if stats:
-			stats.heal(30)
-		inv.remove_item_from_slot(_selected_slot_index, 1)
 		var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
-		if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-			audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
+		if item.item_id == &"stamina_tonic":
+			var players := get_tree().get_nodes_in_group(&"player") if is_inside_tree() else []
+			var pl := players[0] as Player if not players.is_empty() else null
+			if pl:
+				pl.apply_stamina_boost(6.0)
+			inv.remove_item_from_slot(_selected_slot_index, 1)
+			if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+				audio_mgr.play_sfx_by_id(&"potion_heal", 0.08)
+		else:
+			# Use health potion (do not consume if HP is already full)
+			var stats := _get_stats()
+			if stats and stats.current_health >= stats.max_health:
+				var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+				if eb and eb.has_signal("show_floating_text"):
+					eb.show_floating_text.emit("HP sudah penuh!", Vector2(320, 120), Color(0.8, 0.9, 1.0))
+				return
+			if stats:
+				stats.heal(30)
+			inv.remove_item_from_slot(_selected_slot_index, 1)
+			if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+				audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
 
 	refresh_all()
 

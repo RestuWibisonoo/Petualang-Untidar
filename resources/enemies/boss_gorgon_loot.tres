@@ -36,3 +36,4 @@ table_id = &"boss_gorgon_loot"
 entries = [SubResource("SubResource_sword"), SubResource("SubResource_potion"), SubResource("SubResource_jelly")]
 use_weighted_selection = false
 weighted_roll_count = 1
+

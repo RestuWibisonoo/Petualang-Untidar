@@ -1,0 +1,127 @@
+class_name DynamicInfoObject
+extends StaticBody2D
+
+## DynamicInfoObject.gd
+## Interactive campus interior station that builds dynamic RPG content on demand:
+## - &"guild_board": Live Adventurer Guild Rank status, GP progress, Gold & Mission summary.
+## - &"bestiary": Live Library Monster Archive showing defeated creatures, lore, & combat tips.
+
+@export var info_mode: StringName = &"guild_board" # &"guild_board" or &"bestiary"
+@export var prompt_label: String = "Baca Papan Misi Guild"
+
+@onready var interactable: Interactable = get_node_or_null("Interactable") as Interactable
+
+
+func _ready() -> void:
+	y_sort_enabled = true
+	collision_layer = 1
+	collision_mask = 0
+
+	if not interactable:
+		interactable = Interactable.new()
+		interactable.name = "Interactable"
+		interactable.collision_layer = 128
+		interactable.collision_mask = 0
+		var col := CollisionShape2D.new()
+		var shape := CircleShape2D.new()
+		shape.radius = 28.0
+		col.shape = shape
+		interactable.add_child(col)
+		add_child(interactable)
+
+	interactable.interaction_text = prompt_label
+	if not interactable.interacted.is_connected(_on_interacted):
+		interactable.interacted.connect(_on_interacted)
+
+
+func _on_interacted(_actor: Node) -> void:
+	var title: String = ""
+	var content: String = ""
+	if info_mode == &"bestiary":
+		title = "Arsip Bestiary UNTIDAR"
+		content = _build_bestiary_text()
+	else:
+		title = "Papan Misi & Peringkat Guild UNTIDAR"
+		content = _build_guild_board_text()
+
+	var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+	if eb and eb.has_signal("info_panel_requested"):
+		eb.info_panel_requested.emit(title, content)
+
+
+func _build_guild_board_text() -> String:
+	var stats := CharacterStats.get_default()
+	var qm := QuestManager.get_default()
+
+	var rank_str: String = String(stats.guild_rank) if stats else "E"
+	var gp: int = stats.guild_points if stats else 0
+	var next_gp: int = stats.get_next_rank_points() if stats else 100
+	var gold: int = stats.gold if stats else 0
+	var lvl: int = stats.level if stats else 1
+
+	var lines: Array[String] = []
+	lines.append("Status Petualang: Lv.%d  |  Guild Rank %s (%d/%d GP)  |  %d Koin" % [lvl, rank_str, gp, next_gp, gold])
+	lines.append("Jalur Promosi: Rank E -> Rank D (100 GP) -> Rank C (250 GP) -> Rank B (450 GP)")
+	lines.append("")
+	lines.append("Daftar Misi Guild:")
+
+	if qm:
+		for q in qm.get_all_quests():
+			var st := qm.get_quest_state(q.quest_id)
+			var tag := "[Tersedia]"
+			if st:
+				match st.status:
+					QuestRuntimeState.QuestStatus.ACTIVE:
+						tag = "[Aktif]"
+					QuestRuntimeState.QuestStatus.COMPLETED:
+						tag = "[Selesai - Siap Klaim!]"
+					QuestRuntimeState.QuestStatus.REWARD_CLAIMED:
+						tag = "[Tuntas]"
+					_:
+						tag = "[Tersedia]" if qm.can_accept_quest(q.quest_id) else "[Terkunci]"
+			lines.append("• %s %s (+%d EXP, +%d Koin)" % [tag, q.title, q.reward_exp, q.reward_gold])
+	else:
+		lines.append("• Bicara dengan Prof. Untidar di lobi Rektorat atau Kael di Zona Dungeon!")
+
+	return "\n".join(lines)
+
+
+func _build_bestiary_text() -> String:
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var kills: Dictionary = dm.get_all_bestiary_kills() if (dm and dm.has_method("get_all_bestiary_kills")) else {}
+	var boss_done: bool = dm != null and dm.has_method("is_boss_defeated") and dm.is_boss_defeated(&"boss_gorgon")
+
+	var entries := [
+		{
+			"id": "dummy_slime",
+			"name": "Slime Kampus / Perbatasan",
+			"tip": "Lambat tapi bergerombol. Mudah dilibas dengan Combo 3-Hit [J] atau Heavy Cleave [L]. Drop: Slime Jelly (jual di Kantin!)."
+		},
+		{
+			"id": "spitter_slime",
+			"name": "Slime Peludah (Ranged)",
+			"tip": "Menembakkan bola asam jarak jauh setelah garis bidik hijau. Dash [Spasi] menembus proyektil atau balas dari jauh dengan Arcane Bolt [R]!"
+		},
+		{
+			"id": "dungeon_sentinel",
+			"name": "Ksatria Penjaga Labirin (Mini-Boss Lt. 2)",
+			"tip": "Meluncur cepat mengikuti garis merah! Tekan [F] tepat sebelum tabrakan untuk PERFECT PARRY -> langsung STUNNED & terbuka untuk combo!"
+		},
+		{
+			"id": "boss_gorgon",
+			"name": "Boss Gorgon Penjaga Labirin",
+			"tip": "Di bawah 50% HP masuk fase ENRAGED dengan Lunge + Slam 360 derajat. Dash keluar dari lingkaran merah & parry serangan garisnya!"
+		},
+	]
+
+	var lines: Array[String] = ["Catatan Ekspedisi Monster Universitas Tidar:"]
+	for e in entries:
+		var cid: String = str(e["id"])
+		var cnt: int = int(kills.get(cid, 0))
+		if cid == "boss_gorgon" and boss_done and cnt == 0:
+			cnt = 1
+		if cnt > 0:
+			lines.append("• %s [Dikalahkan: %dx]\n  Tips: %s" % [str(e["name"]), cnt, str(e["tip"])])
+		else:
+			lines.append("• %s [Belum Ditemukan — Kalahkan di medan tempur untuk membuka arsip!]" % str(e["name"]))
+	return "\n".join(lines)

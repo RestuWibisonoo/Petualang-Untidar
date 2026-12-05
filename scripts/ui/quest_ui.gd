@@ -12,6 +12,22 @@ signal closed
 var _current_tab: int = 0 # 0: Active, 1: Completed
 var _selected_quest_id: StringName = &""
 var _toast_tween: Tween = null
+var _guild_rank_label: Label = null
+
+static var instance: QuestUI = null
+
+
+static func is_any_open() -> bool:
+	return instance != null and is_instance_valid(instance) and instance.is_open()
+
+
+func _enter_tree() -> void:
+	instance = self
+
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
 
 @onready var main_panel: Control = $MainPanel
 @onready var close_button: Button = %CloseButton
@@ -48,10 +64,43 @@ func _ready() -> void:
 	if claim_button:
 		claim_button.pressed.connect(_on_claim_button_pressed)
 
+	_setup_guild_rank_badge()
 	_connect_event_bus()
 
 
+func _setup_guild_rank_badge() -> void:
+	if not close_button or not close_button.get_parent():
+		return
+	var header := close_button.get_parent()
+	_guild_rank_label = Label.new()
+	_guild_rank_label.name = "GuildRankHeaderLabel"
+	_guild_rank_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var fbold := load("res://assets/fonts/untidar_pixel_bold.ttf") as Font
+	if fbold:
+		_guild_rank_label.add_theme_font_override("font", fbold)
+	_guild_rank_label.add_theme_font_size_override("font_size", 8)
+	_guild_rank_label.text = "Guild Rank E (0/100 GP)"
+	header.add_child(_guild_rank_label)
+	header.move_child(_guild_rank_label, maxi(0, close_button.get_index()))
+
+
+func _refresh_guild_rank_badge() -> void:
+	if not _guild_rank_label:
+		return
+	var stats := CharacterStats.get_default()
+	var rank: StringName = stats.guild_rank if stats else &"E"
+	var gp: int = stats.guild_points if stats else 0
+	var next_gp: int = stats.get_next_rank_points() if stats else 100
+	if rank == &"B":
+		_guild_rank_label.text = "Guild Rank %s (%d GP MAX)" % [String(rank), gp]
+	else:
+		_guild_rank_label.text = "Guild Rank %s (%d/%d GP)" % [String(rank), gp, next_gp]
+	_guild_rank_label.add_theme_color_override("font_color", CharacterStats.get_rank_color(rank))
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
+		return
 	if event.is_action_pressed("quest_log"):
 		toggle_ui()
 		get_viewport().set_input_as_handled()
@@ -75,6 +124,12 @@ func _connect_event_bus() -> void:
 		event_bus.quest_reward_claimed.connect(_on_quest_reward_claimed)
 	if event_bus.has_signal("quest_progress_updated") and not event_bus.quest_progress_updated.is_connected(_on_quest_progress_updated):
 		event_bus.quest_progress_updated.connect(_on_quest_progress_updated)
+	if event_bus.has_signal("guild_rank_changed") and not event_bus.guild_rank_changed.is_connected(_on_guild_rank_changed):
+		event_bus.guild_rank_changed.connect(_on_guild_rank_changed)
+
+
+func _on_guild_rank_changed(_new_rank: StringName, _gp: int) -> void:
+	_refresh_guild_rank_badge()
 
 
 func is_open() -> bool:
@@ -82,16 +137,37 @@ func is_open() -> bool:
 
 
 func open_ui() -> void:
+	if InventoryUI.is_any_open() and InventoryUI.instance and is_instance_valid(InventoryUI.instance):
+		InventoryUI.instance.close_ui()
 	if main_panel:
 		main_panel.visible = true
 	_refresh_all()
+	_set_player_input_locked(true)
 	opened.emit()
 
 
 func close_ui() -> void:
+	var was_open: bool = is_open()
 	if main_panel:
 		main_panel.visible = false
+	if was_open:
+		_set_player_input_locked(false)
 	closed.emit()
+
+
+func _set_player_input_locked(locked: bool) -> void:
+	if not is_inside_tree():
+		return
+	var players := get_tree().get_nodes_in_group(&"player")
+	if players.is_empty():
+		return
+	var pl := players[0] as Player
+	if not pl or not is_instance_valid(pl):
+		return
+	if locked:
+		pl.lock_gameplay_input(true)
+	elif not InventoryUI.is_any_open() and not (DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active()):
+		pl.unlock_gameplay_input(0.14)
 
 
 func toggle_ui() -> void:
@@ -111,6 +187,7 @@ func _switch_tab(tab_idx: int) -> void:
 
 
 func _refresh_all() -> void:
+	_refresh_guild_rank_badge()
 	var qm := QuestManager.get_instance()
 	if not qm:
 		return
@@ -152,8 +229,8 @@ func _refresh_all() -> void:
 			elif state.status == QuestRuntimeState.QuestStatus.REWARD_CLAIMED:
 				status_str = " [KLAIM]"
 		btn.text = "%s%s" % [q.title, status_str]
-		btn.custom_minimum_size = Vector2(160, 28)
-		btn.add_theme_font_size_override("font_size", 9)
+		btn.custom_minimum_size = Vector2(160, 26)
+		btn.add_theme_font_size_override("font_size", 8)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var q_id := q.quest_id
 		btn.pressed.connect(func(): _select_quest(q_id))
@@ -183,7 +260,14 @@ func _select_quest(quest_id: StringName) -> void:
 	if quest_title_label:
 		quest_title_label.text = q.title
 	if quest_giver_label:
-		quest_giver_label.text = "Pemberi: %s" % (q.quest_giver_id if q.quest_giver_id != &"" else "Misterius")
+		var giver_display: String = "Misterius"
+		match q.quest_giver_id:
+			&"npc_guide": giver_display = "Prof. Untidar (Rektorat)"
+			&"npc_guild_scout": giver_display = "Kael (Pengintai Guild)"
+			_:
+				if q.quest_giver_id != &"":
+					giver_display = String(q.quest_giver_id)
+		quest_giver_label.text = "Pemberi: %s" % giver_display
 	if quest_desc_label:
 		quest_desc_label.text = q.description
 
@@ -200,7 +284,7 @@ func _select_quest(quest_id: StringName) -> void:
 
 			var lbl := Label.new()
 			lbl.text = "%s %s (%d/%d)" % [mark, obj.description, cur_amt, req_amt]
-			lbl.add_theme_font_size_override("font_size", 9)
+			lbl.add_theme_font_size_override("font_size", 8)
 			if is_done:
 				lbl.add_theme_color_override("font_color", Color(0.4, 0.9, 0.4))
 			else:
@@ -215,9 +299,24 @@ func _select_quest(quest_id: StringName) -> void:
 		if q.reward_exp > 0:
 			var exp_lbl := Label.new()
 			exp_lbl.text = "+ %d EXP" % q.reward_exp
-			exp_lbl.add_theme_font_size_override("font_size", 9)
+			exp_lbl.add_theme_font_size_override("font_size", 8)
 			exp_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 			rewards_container.add_child(exp_lbl)
+
+		if q.reward_gold > 0:
+			var gold_lbl := Label.new()
+			gold_lbl.text = "+ %d Koin" % q.reward_gold
+			gold_lbl.add_theme_font_size_override("font_size", 8)
+			gold_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.28))
+			rewards_container.add_child(gold_lbl)
+
+		if q.reward_guild_points > 0:
+			var gp_lbl := Label.new()
+			var rank_note: String = " (-> Rank %s)" % String(q.min_rank_after_claim) if q.min_rank_after_claim != &"" else ""
+			gp_lbl.text = "+ %d Guild Points%s" % [q.reward_guild_points, rank_note]
+			gp_lbl.add_theme_font_size_override("font_size", 8)
+			gp_lbl.add_theme_color_override("font_color", Color(0.54, 0.94, 0.72))
+			rewards_container.add_child(gp_lbl)
 
 		for item_rew in q.reward_items:
 			if item_rew is Dictionary:
@@ -226,7 +325,7 @@ func _select_quest(quest_id: StringName) -> void:
 				if rew_item:
 					var item_lbl := Label.new()
 					item_lbl.text = "+ %dx %s" % [rew_qty, rew_item.item_name]
-					item_lbl.add_theme_font_size_override("font_size", 9)
+					item_lbl.add_theme_font_size_override("font_size", 8)
 					item_lbl.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0))
 					rewards_container.add_child(item_lbl)
 

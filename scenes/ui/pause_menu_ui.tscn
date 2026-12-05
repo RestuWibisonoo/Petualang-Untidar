@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/ui/pause_menu_ui.gd" id="1_pause"]
 [ext_resource type="Theme" path="res://resources/ui/untidar_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="3_panel"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="4_font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_compact.ttf" id="5_font_cmp"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxFlat_panel"]
 texture = ExtResource("3_panel")
@@ -52,57 +54,59 @@ theme_override_constants/separation = 5
 [node name="Title" type="Label" parent="CenterContainer/PausePanel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_fonts/font = ExtResource("4_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "GAME DIJEDA"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="CenterContainer/PausePanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Lanjutkan"
 
 [node name="SaveButton" type="Button" parent="CenterContainer/PausePanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Simpan Game"
 
 [node name="LoadButton" type="Button" parent="CenterContainer/PausePanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Muat Save Terakhir"
 
 [node name="BackupButton" type="Button" parent="CenterContainer/PausePanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Cadangan Web (Base64)"
 
 [node name="SettingsButton" type="Button" parent="CenterContainer/PausePanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Pengaturan Audio"
 
 [node name="MainMenuButton" type="Button" parent="CenterContainer/PausePanel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Menu Utama"
 
 [node name="StatusLabel" type="Label" parent="CenterContainer/PausePanel/Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.95, 0.55, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_fonts/font = ExtResource("5_font_cmp")
+theme_override_font_sizes/font_size = 8
 text = ""
 horizontal_alignment = 1
 
@@ -127,7 +131,8 @@ theme_override_constants/separation = 6
 [node name="Title" type="Label" parent="CenterContainer/BackupPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_fonts/font = ExtResource("4_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "CADANGAN SAVE WEB (BASE64)"
 horizontal_alignment = 1
 
@@ -148,26 +153,27 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Ekspor & Salin"
 
 [node name="ImportBase64Button" type="Button" parent="CenterContainer/BackupPanel/Margin/VBox/ButtonsRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Impor & Muat"
 
 [node name="BackFromBackupButton" type="Button" parent="CenterContainer/BackupPanel/Margin/VBox/ButtonsRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Kembali"
 
 [node name="BackupStatusLabel" type="Label" parent="CenterContainer/BackupPanel/Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("5_font_cmp")
 theme_override_font_sizes/font_size = 8
 text = ""
 horizontal_alignment = 1

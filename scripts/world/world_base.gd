@@ -32,6 +32,7 @@ var pause_menu_ui: PauseMenuUI = null
 var settings_menu_ui: SettingsMenuUI = null
 var game_over_ui: GameOverUI = null
 var main_menu_ui: MainMenuUI = null
+var full_map_overlay: FullMapOverlay = null
 
 
 func _ready() -> void:
@@ -80,28 +81,57 @@ func _ready() -> void:
 			var quest_ui := quest_scene.instantiate()
 			$HUD.add_child(quest_ui)
 
+	# Ensure ShopUI exists in HUD
+	if not get_node_or_null("HUD/ShopUI") and has_node("HUD"):
+		var shop_scene: PackedScene = load("res://scenes/ui/shop_ui.tscn")
+		if shop_scene:
+			var shop_ui := shop_scene.instantiate()
+			$HUD.add_child(shop_ui)
+
+	# Ensure FullMapOverlay exists in HUD
+	if has_node("HUD"):
+		full_map_overlay = get_node_or_null("HUD/FullMapOverlay") as FullMapOverlay
+		if not full_map_overlay:
+			full_map_overlay = FullMapOverlay.new()
+			full_map_overlay.name = "FullMapOverlay"
+			$HUD.add_child(full_map_overlay)
+
 	# Ensure Phase 7 UI systems exist in HUD (GameplayHUD, PauseMenuUI, SettingsMenuUI, GameOverUI, MainMenuUI)
 	_setup_phase_7_ui()
 
-	# Register default quests into QuestManager if empty
+	# Register all core & expansion quests into QuestManager (idempotent for older saves!)
 	var qm := QuestManager.get_instance()
-	if qm and qm.get_all_quests().is_empty():
-		var q1: QuestData = load("res://resources/quests/quest_first_steps.tres")
-		if q1:
-			qm.register_quest(q1)
-		var q2: QuestData = load("res://resources/quests/quest_dungeon_boss.tres")
-		if q2:
-			qm.register_quest(q2)
+	if qm:
+		for q_path in [
+			"res://resources/quests/quest_first_steps.tres",
+			"res://resources/quests/quest_frontier_patrol.tres",
+			"res://resources/quests/quest_labyrinth_trial.tres",
+			"res://resources/quests/quest_dungeon_boss.tres",
+		]:
+			if ResourceLoader.exists(q_path):
+				var q_res := load(q_path) as QuestData
+				if q_res and not qm.get_quest_data(q_res.quest_id):
+					qm.register_quest(q_res)
 
 	# Apply any pending save-load or cross-scene session persistence from DataManager
 	var data_mgr := get_node_or_null("/root/DataManager")
 	if data_mgr and data_mgr.has_method("consume_pending_state_for_world"):
 		data_mgr.consume_pending_state_for_world(self)
 
+	# Announce area entry for exploration & labyrinth trial quest objectives
+	var eb_area := get_node_or_null("/root/EventBus")
+	if eb_area and eb_area.has_signal("area_entered"):
+		var area_key: String = scene_file_path.get_file().get_basename() if not scene_file_path.is_empty() else name.to_snake_case()
+		if not area_key.is_empty():
+			eb_area.area_entered.emit(StringName(area_key))
+
 	if gameplay_hud and player:
 		gameplay_hud.bind_player(player, self)
 		if gameplay_hud.minimap_widget:
 			gameplay_hud.minimap_widget.world_bounds = map_bounds
+			gameplay_hud.minimap_widget.invalidate_static_cache()
+	if full_map_overlay and player:
+		full_map_overlay.bind_world(self, player, map_bounds, level_name)
 		if clamp_camera_to_bounds:
 			var cam := player.get_node_or_null("Camera2D") as Camera2D
 			if cam:
@@ -112,16 +142,57 @@ func _ready() -> void:
 		var legacy_debug := get_node_or_null("HUD/MarginContainer") as Control
 		if legacy_debug:
 			legacy_debug.visible = false
+		var font_bold: Font = load("res://assets/fonts/untidar_pixel_bold.ttf") as Font
+		var font_reg: Font = load("res://assets/fonts/untidar_pixel.ttf") as Font
 		if zone_label:
-			zone_label.position = Vector2(10.0, 70.0)
-			zone_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55, 0.95))
-			zone_label.add_theme_color_override("font_shadow_color", Color(0.04, 0.06, 0.12, 0.9))
+			zone_label.position = Vector2(8.0, 70.0)
+			zone_label.size = Vector2.ZERO
+			zone_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			if font_bold:
+				zone_label.add_theme_font_override("font", font_bold)
+			zone_label.add_theme_font_size_override("font_size", 8)
+			zone_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.66, 1.0))
+			zone_label.add_theme_color_override("font_shadow_color", Color(0.04, 0.06, 0.12, 0.95))
 			zone_label.add_theme_constant_override("shadow_offset_x", 1)
 			zone_label.add_theme_constant_override("shadow_offset_y", 1)
+			var zone_pill := StyleBoxFlat.new()
+			zone_pill.bg_color = Color(0.06, 0.09, 0.17, 0.80)
+			zone_pill.border_color = Color(0.84, 0.70, 0.34, 0.72)
+			zone_pill.set_border_width_all(1)
+			zone_pill.content_margin_left = 6.0
+			zone_pill.content_margin_right = 6.0
+			zone_pill.content_margin_top = 2.0
+			zone_pill.content_margin_bottom = 2.0
+			zone_label.add_theme_stylebox_override("normal", zone_pill)
 		if prompt_label:
+			# Top-center interaction prompt pill so the bottom-center play area remains 100% unobstructed
+			prompt_label.anchor_left = 0.5
+			prompt_label.anchor_right = 0.5
+			prompt_label.anchor_top = 0.0
+			prompt_label.anchor_bottom = 0.0
+			prompt_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			prompt_label.grow_vertical = Control.GROW_DIRECTION_END
+			prompt_label.offset_left = 0.0
+			prompt_label.offset_right = 0.0
+			prompt_label.offset_top = 8.0
+			prompt_label.offset_bottom = 24.0
+			prompt_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			if font_reg:
+				prompt_label.add_theme_font_override("font", font_reg)
+			prompt_label.add_theme_font_size_override("font_size", 8)
+			prompt_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.38, 1.0))
 			prompt_label.add_theme_color_override("font_shadow_color", Color(0.04, 0.06, 0.12, 0.95))
 			prompt_label.add_theme_constant_override("shadow_offset_x", 1)
 			prompt_label.add_theme_constant_override("shadow_offset_y", 1)
+			var prompt_pill := StyleBoxFlat.new()
+			prompt_pill.bg_color = Color(0.06, 0.09, 0.18, 0.86)
+			prompt_pill.border_color = Color(0.95, 0.82, 0.35, 0.88)
+			prompt_pill.set_border_width_all(1)
+			prompt_pill.content_margin_left = 8.0
+			prompt_pill.content_margin_right = 8.0
+			prompt_pill.content_margin_top = 3.0
+			prompt_pill.content_margin_bottom = 3.0
+			prompt_label.add_theme_stylebox_override("normal", prompt_pill)
 
 	# Ensure LootSpawner exists in level
 	if not get_node_or_null("LootSpawner"):
@@ -223,6 +294,10 @@ func _setup_phase_7_ui() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if info_dialog and info_dialog.is_open():
 		return
+	if FullMapOverlay.is_any_open():
+		return
+	if ShopUI.is_any_open():
+		return
 	if settings_menu_ui and settings_menu_ui.is_open():
 		return
 	if main_menu_ui and main_menu_ui.is_open():
@@ -243,13 +318,14 @@ func _on_info_panel_requested(title: String, content: String) -> void:
 		if prompt_label:
 			prompt_label.visible = false
 		if player:
-			player.velocity = Vector2.ZERO
+			player.lock_gameplay_input(true)
 			player.set_physics_process(false)
 
 
 func _on_info_panel_closed() -> void:
 	if player:
 		player.set_physics_process(true)
+		player.unlock_gameplay_input(0.14)
 
 
 func _handle_spawn_point() -> void:
@@ -282,6 +358,12 @@ func _on_interaction_target_changed(target: Interactable) -> void:
 	if prompt_label:
 		if target:
 			prompt_label.text = "[E] %s" % target.get_interaction_text()
+			var min_sz := prompt_label.get_combined_minimum_size()
+			var half_w := ceilf(min_sz.x * 0.5)
+			prompt_label.offset_left = -half_w
+			prompt_label.offset_right = half_w
+			prompt_label.offset_top = 8.0
+			prompt_label.offset_bottom = 8.0 + ceilf(min_sz.y)
 			prompt_label.visible = true
 		else:
 			prompt_label.visible = false
@@ -291,14 +373,24 @@ func _on_show_floating_text(text: String, world_pos: Vector2, color: Color) -> v
 	var label := Label.new()
 	label.text = text
 	label.top_level = true
-	label.global_position = world_pos + Vector2(-40, -10)
+	label.z_index = 20
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(80, 0)
+	var jitter_x: float = roundf(randf_range(-7.0, 7.0))
+	label.global_position = (world_pos + Vector2(-40.0 + jitter_x, -12.0)).round()
+	var font_bold: Font = load("res://assets/fonts/untidar_pixel_bold.ttf") as Font
+	if font_bold:
+		label.add_theme_font_override("font", font_bold)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12, 1.0))
+	label.add_theme_constant_override("outline_size", 2)
+	label.add_theme_font_size_override("font_size", 8)
 	add_child(label)
 
 	var tween := create_tween()
-	tween.tween_property(label, "position:y", label.position.y - 18.0, 0.8)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.8)
+	tween.tween_property(label, "position:y", label.position.y - 22.0, 0.72).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.45).set_delay(0.27)
 	tween.tween_callback(label.queue_free)
 
 
@@ -308,15 +400,19 @@ func _resolve_level_bgm_id() -> StringName:
 	var key := (level_name + " " + scene_file_path).to_lower()
 	if key.contains("dungeon") or key.contains("labirin"):
 		return &"dungeon_boss"
-	if key.contains("arena") or key.contains("tempur"):
+	if key.contains("arena") or key.contains("tempur") or key.contains("training") or key.contains("latihan"):
 		return &"combat_arena"
 	return &"campus"
 
 
-func _on_damage_dealt_vfx(target: Node2D, _amount: int, _is_critical: bool) -> void:
+func _on_damage_dealt_vfx(target: Node2D, _amount: int, is_critical: bool) -> void:
 	if not target or not is_instance_valid(target) or not is_inside_tree():
 		return
-	_spawn_4frame_vfx("res://assets/effects/hit_spark.png", target.global_position + Vector2(0, -6), 0.22, Vector2(1.15, 1.15))
+	var fx_pos: Vector2 = target.global_position + Vector2(0, -6)
+	var spark_scale := Vector2(1.6, 1.6) if is_critical else Vector2(1.2, 1.2)
+	var spark_tint := Color(1.0, 0.88, 0.32, 1.0) if is_critical else Color(1.0, 0.98, 0.92, 1.0)
+	_spawn_4frame_vfx("res://assets/effects/hit_spark.png", fx_pos, 0.24 if is_critical else 0.20, spark_scale, spark_tint)
+	_spawn_pixel_spark_burst(fx_pos, 7 if is_critical else 4, spark_tint)
 
 
 func _on_player_leveled_up_vfx(_new_level: int, _stat_points: int) -> void:
@@ -325,7 +421,7 @@ func _on_player_leveled_up_vfx(_new_level: int, _stat_points: int) -> void:
 	_spawn_4frame_vfx("res://assets/effects/level_up_sparkle.png", player.global_position + Vector2(0, -10), 0.55, Vector2(1.5, 1.5))
 
 
-func _spawn_4frame_vfx(tex_path: String, world_pos: Vector2, duration: float, fx_scale: Vector2) -> void:
+func _spawn_4frame_vfx(tex_path: String, world_pos: Vector2, duration: float, fx_scale: Vector2, tint: Color = Color.WHITE) -> void:
 	if not ResourceLoader.exists(tex_path):
 		return
 	var tex := load(tex_path) as Texture2D
@@ -338,6 +434,7 @@ func _spawn_4frame_vfx(tex_path: String, world_pos: Vector2, duration: float, fx
 	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	fx.global_position = world_pos
 	fx.scale = fx_scale
+	fx.modulate = tint
 	fx.z_index = 12
 	add_child(fx)
 
@@ -345,3 +442,21 @@ func _spawn_4frame_vfx(tex_path: String, world_pos: Vector2, duration: float, fx
 	tw.tween_property(fx, "frame", 3, duration * 0.75)
 	tw.parallel().tween_property(fx, "modulate:a", 0.0, duration)
 	tw.tween_callback(fx.queue_free)
+
+
+func _spawn_pixel_spark_burst(world_pos: Vector2, count: int, tint: Color) -> void:
+	for i in range(count):
+		var dot := ColorRect.new()
+		dot.size = Vector2(2, 2)
+		dot.color = tint if (i % 2 == 0) else Color.WHITE
+		dot.top_level = true
+		dot.z_index = 13
+		dot.global_position = world_pos.round()
+		add_child(dot)
+		var angle: float = (TAU / float(count)) * float(i) + randf_range(-0.35, 0.35)
+		var dist: float = randf_range(10.0, 22.0)
+		var dest: Vector2 = (world_pos + Vector2(cos(angle), sin(angle)) * dist).round()
+		var tw := dot.create_tween()
+		tw.tween_property(dot, "global_position", dest, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.parallel().tween_property(dot, "modulate:a", 0.0, 0.18)
+		tw.tween_callback(dot.queue_free)

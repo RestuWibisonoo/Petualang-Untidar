@@ -20,9 +20,13 @@ enum Faction {
 @export var velocity_component: VelocityComponent
 @export var defense: int = 0
 @export var invulnerability_duration: float = 0.5
+@export var flash_duration: float = 0.11
+@export var show_damage_numbers: bool = true
 
 var is_invulnerable: bool = false
 var _invulnerability_timer: Timer
+var _flash_tween: Tween = null
+var _blink_tween: Tween = null
 
 
 func _ready() -> void:
@@ -62,6 +66,20 @@ func receive_hit(hitbox: HitboxComponent) -> void:
 	if health_component and not health_component.is_alive():
 		return
 
+	# Allow entity-level defensive mechanics (e.g. Player Guard / Perfect Parry) to intercept hits cleanly!
+	var defender: Node = owner if (owner and owner.has_method("try_defend_hit")) else (get_parent() if (get_parent() and get_parent().has_method("try_defend_hit")) else null)
+	var dmg_mult: float = 1.0
+	var kb_mult: float = 1.0
+	var suppress_hurt_signal: bool = false
+	if defender:
+		var def_res: Dictionary = defender.try_defend_hit(hitbox)
+		if bool(def_res.get("handled", false)):
+			hitbox.notify_hit(self)
+			return
+		dmg_mult = float(def_res.get("damage_multiplier", 1.0))
+		kb_mult = float(def_res.get("knockback_multiplier", 1.0))
+		suppress_hurt_signal = bool(def_res.get("suppress_hurt", false))
+
 	var raw_damage: int = hitbox.get_damage()
 	var effective_defense: int = defense
 	if owner and "defense" in owner:
@@ -70,6 +88,8 @@ func receive_hit(hitbox: HitboxComponent) -> void:
 		effective_defense = int(get_parent().defense)
 
 	var final_damage: int = raw_damage - effective_defense
+	if dmg_mult < 0.999 and final_damage > 0:
+		final_damage = maxi(1, int(round(float(final_damage) * dmg_mult)))
 	if final_damage <= 0:
 		# Zero or negative damage is ignored
 		return
@@ -91,51 +111,102 @@ func receive_hit(hitbox: HitboxComponent) -> void:
 		knockback_dir = Vector2.DOWN
 
 	if velocity_component and hitbox.knockback_force > 0.0:
-		velocity_component.apply_knockback(knockback_dir * hitbox.knockback_force)
+		velocity_component.apply_knockback(knockback_dir * hitbox.knockback_force * kb_mult)
 
 	# Visual hit flash
-	_play_hit_flash()
+	if not suppress_hurt_signal:
+		_play_hit_flash()
 
 	# Emit global combat events
 	var event_bus: Node = null
 	if is_inside_tree():
 		event_bus = get_node_or_null("/root/EventBus")
-	if event_bus:
+	if event_bus and show_damage_numbers:
 		var target_node: Node2D = owner as Node2D if owner is Node2D else self
+		var is_crit: bool = hitbox.is_critical
 		if event_bus.has_signal("damage_dealt"):
-			event_bus.damage_dealt.emit(target_node, final_damage, false)
+			event_bus.damage_dealt.emit(target_node, final_damage, is_crit)
 		if event_bus.has_signal("show_floating_text"):
-			event_bus.show_floating_text.emit(str(final_damage), global_position + Vector2(0, -16), Color(1.0, 0.25, 0.25))
+			var dmg_text: String = "%d!" % final_damage if is_crit else str(final_damage)
+			var dmg_color: Color = Color(0.56, 0.88, 1.0) if suppress_hurt_signal else (Color(1.0, 0.86, 0.24) if is_crit else (Color(1.0, 0.35, 0.35) if faction == Faction.PLAYER else Color(1.0, 0.96, 0.86)))
+			event_bus.show_floating_text.emit(dmg_text, global_position + Vector2(0, -16), dmg_color)
 
 	hitbox.notify_hit(self)
-	hit_received.emit(hitbox)
+	if not suppress_hurt_signal:
+		hit_received.emit(hitbox)
 
 	if invulnerability_duration > 0.0:
-		start_invulnerability(invulnerability_duration)
+		start_invulnerability(invulnerability_duration * (0.45 if suppress_hurt_signal else 1.0), faction == Faction.PLAYER and not suppress_hurt_signal)
 
 
-func start_invulnerability(duration: float) -> void:
+func start_invulnerability(duration: float, show_blink: bool = false) -> void:
+	if duration <= 0.0:
+		return
 	is_invulnerable = true
 	if health_component:
 		health_component.is_invulnerable = true
 	invulnerability_started.emit()
 	if _invulnerability_timer:
-		_invulnerability_timer.start(duration)
+		# Never shorten an already-longer active i-frame window
+		var remaining: float = _invulnerability_timer.time_left if not _invulnerability_timer.is_stopped() else 0.0
+		_invulnerability_timer.start(maxf(duration, remaining))
+	if show_blink:
+		_start_invuln_blink(duration)
 
 
 func _on_invulnerability_timeout() -> void:
 	is_invulnerable = false
 	if health_component:
 		health_component.is_invulnerable = false
+	_stop_invuln_blink()
 	invulnerability_ended.emit()
 
 
+func _resolve_visual_item() -> CanvasItem:
+	var parent_node := get_parent()
+	if parent_node and parent_node.has_node("ModularVisuals"):
+		return parent_node.get_node("ModularVisuals") as CanvasItem
+	if owner and owner.has_node("ModularVisuals"):
+		return owner.get_node("ModularVisuals") as CanvasItem
+	if owner is CanvasItem:
+		return owner as CanvasItem
+	if parent_node is CanvasItem:
+		return parent_node as CanvasItem
+	return self
+
+
 func _play_hit_flash() -> void:
-	var target_item: CanvasItem = owner as CanvasItem if owner is CanvasItem else (get_parent() as CanvasItem if get_parent() is CanvasItem else self)
+	var target_item: CanvasItem = _resolve_visual_item()
 	if not target_item or not is_inside_tree():
 		return
-	var orig_color: Color = target_item.modulate
-	target_item.modulate = Color(1.0, 0.35, 0.35)
-	var tween := create_tween()
-	if tween:
-		tween.tween_property(target_item, "modulate", orig_color, 0.15)
+	if _flash_tween and is_instance_valid(_flash_tween):
+		_flash_tween.kill()
+	# Bright crisp pixel-art white flash (restores cleanly to Color.WHITE even under rapid combos!)
+	target_item.modulate = Color(2.6, 2.6, 2.6, 1.0)
+	_flash_tween = create_tween()
+	if _flash_tween:
+		_flash_tween.tween_property(target_item, "modulate", Color.WHITE, maxf(0.05, flash_duration))
+
+
+func _start_invuln_blink(duration: float) -> void:
+	var target_item: CanvasItem = _resolve_visual_item()
+	if not target_item or not is_inside_tree():
+		return
+	_stop_invuln_blink()
+	var steps: int = maxi(2, int(round(duration / 0.08)))
+	_blink_tween = create_tween()
+	if not _blink_tween:
+		return
+	for i in range(steps):
+		var alpha: float = 0.45 if (i % 2 == 0) else 1.0
+		_blink_tween.tween_property(target_item, "modulate:a", alpha, 0.04)
+	_blink_tween.tween_property(target_item, "modulate:a", 1.0, 0.04)
+
+
+func _stop_invuln_blink() -> void:
+	if _blink_tween and is_instance_valid(_blink_tween):
+		_blink_tween.kill()
+	_blink_tween = null
+	var target_item: CanvasItem = _resolve_visual_item()
+	if target_item and is_instance_valid(target_item):
+		target_item.modulate.a = 1.0

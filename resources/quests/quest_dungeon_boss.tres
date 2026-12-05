@@ -20,8 +20,12 @@ description = "Gunakan Kunci Labirin untuk memasuki dungeon dan taklukkan Boss G
 quest_giver_id = &"npc_guide"
 objectives = [SubResource("Resource_boss_obj")]
 reward_exp = 500
+reward_gold = 200
+reward_guild_points = 250
+min_rank_after_claim = &"B"
 reward_items = [{
 "item": ExtResource("3_sword"),
 "quantity": 1
 }]
 prerequisite_quest_ids = [&"quest_first_steps"]
+

@@ -16,6 +16,9 @@ enum Faction {
 @export var faction: Faction = Faction.PLAYER
 @export var damage: int = 10
 @export var knockback_force: float = 150.0
+@export var is_critical: bool = false
+@export var hitstop_duration: float = 0.0
+@export var screen_shake_strength: float = 0.0
 @export var is_active: bool = true:
 	set(val):
 		is_active = val

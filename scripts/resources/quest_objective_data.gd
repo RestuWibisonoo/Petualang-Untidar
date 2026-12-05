@@ -8,7 +8,9 @@ extends Resource
 enum ObjectiveType {
 	KILL_ENEMY = 0,
 	COLLECT_ITEM = 1,
-	TALK_TO_NPC = 2
+	TALK_TO_NPC = 2,
+	EXPLORE_AREA = 3,
+	BREAK_PROP = 4
 }
 
 @export var objective_id: StringName = &""
@@ -34,3 +36,4 @@ func _init(
 
 func is_valid() -> bool:
 	return objective_id != &"" and target_id != &"" and required_amount > 0
+

@@ -173,7 +173,8 @@ func sync_modular_visuals(vis: ModularVisuals) -> void:
 	if not vis:
 		return
 
-	# Clear all standard equipment layers first to remove any leftover textures from unequipped items
+	# Restore all standard equipment layers to their scene defaults (e.g., UNTIDAR alma mater outfit)
+	# before reapplying currently equipped items, clearing any leftover textures from unequipped gear.
 	var equipment_layers: Array[StringName] = [
 		ModularVisuals.LAYER_WEAPON,
 		ModularVisuals.LAYER_HEADGEAR,
@@ -183,8 +184,11 @@ func sync_modular_visuals(vis: ModularVisuals) -> void:
 	]
 	for layer_name in equipment_layers:
 		if vis.has_layer(layer_name):
-			vis.set_layer_texture(layer_name, null)
-			vis.set_layer_visible(layer_name, false)
+			if vis.has_method("restore_default_layer"):
+				vis.restore_default_layer(layer_name)
+			else:
+				vis.set_layer_texture(layer_name, null)
+				vis.set_layer_visible(layer_name, false)
 
 	# Apply all currently equipped items
 	for slot in _equipped_items.keys():
@@ -220,11 +224,14 @@ func _apply_visual_layer(vis: ModularVisuals, slot: EquipmentData.EquipmentSlot,
 
 	var default_layer := _get_default_layer_for_slot(slot)
 
-	# If there was a previous item with a distinct custom visual layer, clean it up
+	# If there was a previous item with a distinct custom visual layer, restore its default
 	if previous_item and previous_item.visual_layer != &"" and previous_item.visual_layer != default_layer:
 		if vis.has_layer(previous_item.visual_layer):
-			vis.set_layer_texture(previous_item.visual_layer, null)
-			vis.set_layer_visible(previous_item.visual_layer, false)
+			if vis.has_method("restore_default_layer"):
+				vis.restore_default_layer(previous_item.visual_layer)
+			else:
+				vis.set_layer_texture(previous_item.visual_layer, null)
+				vis.set_layer_visible(previous_item.visual_layer, false)
 
 	var target_layer := default_layer
 	if item_data and item_data.visual_layer != &"":
@@ -236,13 +243,19 @@ func _apply_visual_layer(vis: ModularVisuals, slot: EquipmentData.EquipmentSlot,
 				vis.set_layer_texture(target_layer, item_data.visual_texture)
 			vis.set_layer_visible(target_layer, true)
 		else:
-			vis.set_layer_texture(target_layer, null)
-			vis.set_layer_visible(target_layer, false)
+			if vis.has_method("restore_default_layer"):
+				vis.restore_default_layer(target_layer)
+			else:
+				vis.set_layer_texture(target_layer, null)
+				vis.set_layer_visible(target_layer, false)
 
-	# If the new item data used a custom layer different from default, also clear default layer
+	# If the new item data used a custom layer different from default, restore default layer cleanly
 	if target_layer != default_layer and vis.has_layer(default_layer):
-		vis.set_layer_texture(default_layer, null)
-		vis.set_layer_visible(default_layer, false)
+		if vis.has_method("restore_default_layer"):
+			vis.restore_default_layer(default_layer)
+		else:
+			vis.set_layer_texture(default_layer, null)
+			vis.set_layer_visible(default_layer, false)
 
 
 func _get_default_layer_for_slot(slot: EquipmentData.EquipmentSlot) -> StringName:

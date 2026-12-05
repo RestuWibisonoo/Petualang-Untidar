@@ -13,6 +13,9 @@ extends CanvasLayer
 @onready var dodge_button: Button = %DodgeButton
 @onready var interact_button: Button = %InteractButton
 @onready var attack_button: Button = get_node_or_null("%AttackButton") as Button
+@onready var heavy_button: Button = get_node_or_null("%HeavyButton") as Button
+@onready var guard_button: Button = get_node_or_null("%GuardButton") as Button
+@onready var skill_button: Button = get_node_or_null("%SkillButton") as Button
 @onready var inventory_button: Button = get_node_or_null("%InventoryButton") as Button
 @onready var quest_button: Button = get_node_or_null("%QuestButton") as Button
 
@@ -35,6 +38,18 @@ func _ready() -> void:
 	if attack_button:
 		attack_button.button_down.connect(_on_attack_button_down)
 		attack_button.button_up.connect(_on_attack_button_up)
+
+	if heavy_button:
+		heavy_button.button_down.connect(_on_heavy_button_down)
+		heavy_button.button_up.connect(_on_heavy_button_up)
+
+	if guard_button:
+		guard_button.button_down.connect(_on_guard_button_down)
+		guard_button.button_up.connect(_on_guard_button_up)
+
+	if skill_button:
+		skill_button.button_down.connect(_on_skill_button_down)
+		skill_button.button_up.connect(_on_skill_button_up)
 
 	if inventory_button:
 		inventory_button.pressed.connect(_on_inventory_button_pressed)
@@ -92,6 +107,38 @@ func _on_attack_button_down() -> void:
 
 func _on_attack_button_up() -> void:
 	Input.action_release("attack")
+
+
+func _on_heavy_button_down() -> void:
+	Input.action_press("skill_secondary")
+	if target_player:
+		target_player.trigger_heavy_attack()
+
+
+func _on_heavy_button_up() -> void:
+	Input.action_release("skill_secondary")
+
+
+func _on_guard_button_down() -> void:
+	Input.action_press("guard")
+	if target_player:
+		target_player.set_touch_guard(true)
+
+
+func _on_guard_button_up() -> void:
+	Input.action_release("guard")
+	if target_player:
+		target_player.set_touch_guard(false)
+
+
+func _on_skill_button_down() -> void:
+	Input.action_press("skill_ranged")
+	if target_player:
+		target_player.trigger_ranged_skill()
+
+
+func _on_skill_button_up() -> void:
+	Input.action_release("skill_ranged")
 
 
 func _on_inventory_button_pressed() -> void:

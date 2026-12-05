@@ -43,10 +43,10 @@ func physics_update(delta: float) -> void:
 
 	_elapsed += delta
 
-	# Responsive dodge cancel: player can roll out of danger during stagger
-	if Input.is_action_just_pressed("dodge"):
-		state_machine.transition_to(&"roll")
-		return
+	# Responsive dodge cancel: player can roll out of danger during stagger (enforces stamina/cooldown!)
+	if not player.is_action_input_blocked() and Input.is_action_just_pressed("dodge"):
+		if player.trigger_dodge():
+			return
 
 	# Maintain deceleration and process knockback physics with delta
 	if player.velocity_component:

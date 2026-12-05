@@ -14,23 +14,30 @@ signal settings_changed(settings: Dictionary)
 const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH: String = "user://savegame.json"
 const SETTINGS_SAVE_PATH: String = "user://settings.json"
-const DEFAULT_START_SCENE: String = "res://scenes/world/outdoor_test.tscn"
+const DEFAULT_START_SCENE: String = "res://scenes/world/campus_tuguran.tscn"
 
 # Registry mapping stable StringName item_id -> Resource path (.tres)
 var _item_registry: Dictionary = {
 	&"health_potion": "res://resources/items/health_potion.tres",
+	&"stamina_tonic": "res://resources/items/stamina_tonic.tres",
 	&"slime_jelly": "res://resources/items/slime_jelly.tres",
 	&"dungeon_key": "res://resources/items/dungeon_key.tres",
 	&"wooden_sword": "res://resources/equipment/wooden_sword.tres",
 	&"iron_sword": "res://resources/equipment/iron_sword.tres",
+	&"steel_blade": "res://resources/equipment/steel_blade.tres",
 	&"cloth_armor": "res://resources/equipment/cloth_armor.tres",
-	&"leather_armor": "res://resources/equipment/leather_armor.tres"
+	&"leather_armor": "res://resources/equipment/leather_armor.tres",
+	&"knight_vest": "res://resources/equipment/knight_vest.tres",
+	&"bandana_petualang": "res://resources/equipment/bandana_petualang.tres",
+	&"jimat_untidar": "res://resources/equipment/jimat_untidar.tres",
 }
 
 # Persistent world state across scenes and saves
 var _opened_chests: Dictionary = {}   # StringName -> bool
 var _unlocked_doors: Dictionary = {}  # StringName -> bool
 var _defeated_bosses: Dictionary = {} # StringName -> bool
+var _intro_seen: bool = false
+var _bestiary_kills: Dictionary = {}  # String -> int (enemy_type_id -> count)
 
 # Pending state payloads applied when the next WorldBase enters the tree
 var _pending_load_data: Dictionary = {}
@@ -40,7 +47,25 @@ var _pending_session_data: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_settings()
+	var eb := get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("enemy_defeated_at") and not eb.enemy_defeated_at.is_connected(_on_enemy_defeated_for_bestiary):
+		eb.enemy_defeated_at.connect(_on_enemy_defeated_for_bestiary)
 	print("[DataManager] Initialized (Save Schema v%d)." % SAVE_VERSION)
+
+
+func _on_enemy_defeated_for_bestiary(
+	enemy_id: StringName,
+	_pos: Vector2,
+	_exp_reward: int,
+	_loot_table: LootTable,
+	enemy_instance_id: int
+) -> void:
+	var key_id: StringName = enemy_id
+	if enemy_instance_id != 0 and is_instance_id_valid(enemy_instance_id):
+		var obj: Object = instance_from_id(enemy_instance_id)
+		if obj is BaseEnemy:
+			key_id = (obj as BaseEnemy).get_quest_target_id()
+	record_enemy_kill(key_id)
 
 
 # --- Item Resource Registry ---
@@ -90,10 +115,46 @@ func is_boss_defeated(boss_id: StringName) -> bool:
 	return _defeated_bosses.has(boss_id) and bool(_defeated_bosses[boss_id])
 
 
+func mark_intro_seen(seen: bool = true) -> void:
+	_intro_seen = seen
+
+
+func is_intro_seen() -> bool:
+	return _intro_seen
+
+
+func record_enemy_kill(enemy_type_id: StringName) -> void:
+	if enemy_type_id == &"":
+		return
+	var k: String = String(enemy_type_id)
+	_bestiary_kills[k] = int(_bestiary_kills.get(k, 0)) + 1
+
+
+func get_enemy_kill_count(enemy_type_id: StringName) -> int:
+	return int(_bestiary_kills.get(String(enemy_type_id), 0))
+
+
+func get_all_bestiary_kills() -> Dictionary:
+	return _bestiary_kills.duplicate()
+
+
+func grant_new_game_starter_pack(player: Player) -> void:
+	if not player or not is_instance_valid(player):
+		return
+	if player.character_stats:
+		player.character_stats.add_gold(30)
+	if player.inventory_manager:
+		var potion: ItemData = resolve_item_resource(&"health_potion")
+		if potion:
+			player.inventory_manager.add_item(potion, 2)
+
+
 func reset_world_flags() -> void:
 	_opened_chests.clear()
 	_unlocked_doors.clear()
 	_defeated_bosses.clear()
+	_intro_seen = false
+	_bestiary_kills.clear()
 
 
 func export_world_state() -> Dictionary:
@@ -118,7 +179,9 @@ func export_world_state() -> Dictionary:
 	return {
 		"opened_chests": chests,
 		"unlocked_doors": doors,
-		"defeated_bosses": bosses
+		"defeated_bosses": bosses,
+		"intro_seen": _intro_seen,
+		"bestiary_kills": _bestiary_kills.duplicate(),
 	}
 
 
@@ -139,6 +202,16 @@ func import_world_state(world_state: Dictionary) -> void:
 		for bid in bosses:
 			mark_boss_defeated(StringName(str(bid)))
 
+	# Older saves without intro_seen default to true so resumed saves never replay intro
+	_intro_seen = bool(world_state.get("intro_seen", true))
+
+	var bk: Variant = world_state.get("bestiary_kills", {})
+	if bk is Dictionary:
+		for ek in (bk as Dictionary).keys():
+			var cnt: int = int((bk as Dictionary)[ek])
+			if cnt > 0:
+				_bestiary_kills[str(ek)] = cnt
+
 
 # --- Save Data Collection & Application ---
 
@@ -158,7 +231,7 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 		scene_path = target_world.scene_file_path
 
 	var player_dict: Dictionary = {
-		"position": [0.0, 40.0],
+		"position": [114.0, 276.0],
 		"facing": [0.0, 1.0],
 		"current_health": 100,
 		"current_stamina": 100.0

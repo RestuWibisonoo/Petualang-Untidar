@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="2_obj"]
+[ext_resource type="Resource" path="res://resources/items/stamina_tonic.tres" id="3_tonic"]
+
+[sub_resource type="Resource" id="Resource_obj_area"]
+script = ExtResource("2_obj")
+objective_id = &"visit_frontier"
+objective_type = 3
+target_id = &"dungeon_frontier"
+required_amount = 1
+description = "Kunjungi Zona Gerbang Dungeon di timur kampus."
+
+[sub_resource type="Resource" id="Resource_obj_spitter"]
+script = ExtResource("2_obj")
+objective_id = &"kill_spitter"
+objective_type = 0
+target_id = &"spitter_slime"
+required_amount = 1
+description = "Kalahkan 1 Slime Peludah di Zona Perbatasan atau Labirin."
+
+[sub_resource type="Resource" id="Resource_obj_break"]
+script = ExtResource("2_obj")
+objective_id = &"smash_crates"
+objective_type = 4
+target_id = &"breakable_any"
+required_amount = 2
+description = "Hancurkan 2 peti kayu atau kristal kuno."
+
+[resource]
+script = ExtResource("1_quest")
+quest_id = &"quest_frontier_patrol"
+title = "Patroli Perbatasan Dungeon"
+description = "Bantu Pengintai Guild Kael mengamankan Zona Gerbang Dungeon di timur kampus, kalahkan Slime Peludah, dan pecahkan peti perbekalan kuno."
+quest_giver_id = &"npc_guild_scout"
+objectives = [SubResource("Resource_obj_area"), SubResource("Resource_obj_spitter"), SubResource("Resource_obj_break")]
+reward_exp = 220
+reward_gold = 120
+reward_guild_points = 150
+min_rank_after_claim = &"C"
+required_guild_rank = &"D"
+reward_items = [{
+"item": ExtResource("3_tonic"),
+"quantity": 2
+}]
+prerequisite_quest_ids = [&"quest_first_steps"]

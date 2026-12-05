@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="3_panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel_header_bar.png" id="4_header"]
 [ext_resource type="Texture2D" path="res://assets/ui/panel_frame_slate.png" id="5_toast"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="6_font_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_compact.ttf" id="7_font_cmp"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxFlat_panel"]
 texture = ExtResource("3_panel")
@@ -84,7 +86,8 @@ layout_mode = 2
 [node name="TitleLabel" type="Label" parent="MainPanel/PanelContainer/VBox/HeaderPanel/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("6_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "CATATAN QUEST (QUEST LOG)"
 vertical_alignment = 1
 
@@ -92,7 +95,7 @@ vertical_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(22, 18)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "X"
 
 [node name="TabHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox"]
@@ -103,14 +106,14 @@ theme_override_constants/separation = 4
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Quest Aktif"
 
 [node name="TabCompletedButton" type="Button" parent="MainPanel/PanelContainer/VBox/TabHBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Quest Selesai"
 
 [node name="ContentHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox"]
@@ -150,20 +153,23 @@ theme_override_constants/separation = 4
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("6_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Pilih Quest"
 
 [node name="QuestGiverLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_fonts/font = ExtResource("7_font_cmp")
 theme_override_font_sizes/font_size = 8
 
 [node name="QuestDescLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_constants/line_spacing = 3
+theme_override_font_sizes/font_size = 8
 autowrap_mode = 3
 
 [node name="HSeparator1" type="HSeparator" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
@@ -171,7 +177,8 @@ layout_mode = 2
 
 [node name="ObjectivesTitle" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_fonts/font = ExtResource("6_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Tujuan Quest:"
 
 [node name="ObjectivesContainer" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
@@ -184,7 +191,8 @@ layout_mode = 2
 
 [node name="RewardsTitle" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_fonts/font = ExtResource("6_font_bold")
+theme_override_font_sizes/font_size = 8
 text = "Hadiah Quest:"
 
 [node name="RewardsContainer" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
@@ -199,9 +207,9 @@ size_flags_vertical = 3
 [node name="ClaimRewardButton" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 8
 text = "Klaim Hadiah"
 
 [node name="RightMargin" type="Control" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
@@ -234,7 +242,7 @@ theme_override_constants/margin_right = 8
 [node name="NotificationLabel" type="Label" parent="NotificationPanel/MarginContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Notifikasi Quest"
 horizontal_alignment = 1
 vertical_alignment = 1

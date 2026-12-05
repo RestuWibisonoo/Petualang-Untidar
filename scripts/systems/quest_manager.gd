@@ -64,6 +64,14 @@ func _connect_event_bus() -> void:
 		if not event_bus.npc_interacted.is_connected(_on_event_bus_npc_interacted):
 			event_bus.npc_interacted.connect(_on_event_bus_npc_interacted)
 
+	if event_bus.has_signal("breakable_broken"):
+		if not event_bus.breakable_broken.is_connected(_on_event_bus_breakable_broken):
+			event_bus.breakable_broken.connect(_on_event_bus_breakable_broken)
+
+	if event_bus.has_signal("area_entered"):
+		if not event_bus.area_entered.is_connected(_on_event_bus_area_entered):
+			event_bus.area_entered.connect(_on_event_bus_area_entered)
+
 
 func _get_event_bus() -> Node:
 	if is_inside_tree():
@@ -249,9 +257,15 @@ func claim_reward(
 				event_bus.show_floating_text.emit("Gagal menerima hadiah item! Transaksi dibatalkan.", Vector2(320, 100), Color(1.0, 0.3, 0.3))
 			return false
 
-	# 3. Distribute experience only after all item rewards succeeded
+	# 3. Distribute experience, gold, and guild rank progression only after all item rewards succeeded
 	if has_exp_reward and target_stats:
 		target_stats.add_experience(quest.reward_exp)
+	if quest.reward_gold > 0 and target_stats:
+		target_stats.add_gold(quest.reward_gold)
+	if quest.reward_guild_points > 0 and target_stats:
+		target_stats.add_guild_points(quest.reward_guild_points, true)
+	if quest.min_rank_after_claim != &"" and target_stats:
+		target_stats.promote_guild_rank_to(quest.min_rank_after_claim, true)
 
 	# 4. Finalize state
 	state.is_reward_claimed = true
@@ -359,7 +373,15 @@ func _on_event_bus_enemy_defeated_at(
 		_clean_cache_if_needed(_processed_enemy_instances, MAX_PROCESSED_ENEMY_CACHE)
 		_processed_enemy_instances[enemy_instance_id] = true
 
-	update_objective_progress(QuestObjectiveData.ObjectiveType.KILL_ENEMY, enemy_id, 1)
+	var target_id: StringName = enemy_id
+	if enemy_instance_id != 0 and is_instance_id_valid(enemy_instance_id):
+		var inst_obj: Object = instance_from_id(enemy_instance_id)
+		if inst_obj is BaseEnemy:
+			target_id = (inst_obj as BaseEnemy).get_quest_target_id()
+
+	var updated: bool = update_objective_progress(QuestObjectiveData.ObjectiveType.KILL_ENEMY, target_id, 1)
+	if not updated and target_id != enemy_id:
+		update_objective_progress(QuestObjectiveData.ObjectiveType.KILL_ENEMY, enemy_id, 1)
 
 
 func _on_event_bus_item_collected(item_id: StringName, amount: int) -> void:
@@ -368,6 +390,15 @@ func _on_event_bus_item_collected(item_id: StringName, amount: int) -> void:
 
 func _on_event_bus_npc_interacted(npc_id: StringName) -> void:
 	update_objective_progress(QuestObjectiveData.ObjectiveType.TALK_TO_NPC, npc_id, 1)
+
+
+func _on_event_bus_breakable_broken(prop_kind: StringName, _pos: Vector2) -> void:
+	update_objective_progress(QuestObjectiveData.ObjectiveType.BREAK_PROP, prop_kind, 1)
+	update_objective_progress(QuestObjectiveData.ObjectiveType.BREAK_PROP, &"breakable_any", 1)
+
+
+func _on_event_bus_area_entered(area_id: StringName) -> void:
+	update_objective_progress(QuestObjectiveData.ObjectiveType.EXPLORE_AREA, area_id, 1)
 
 
 func _clean_cache_if_needed(cache: Dictionary, max_size: int = MAX_PROCESSED_ENEMY_CACHE) -> void:

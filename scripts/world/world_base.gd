@@ -7,6 +7,8 @@ extends Node2D
 
 @export var level_name: String = "Campus Zone"
 @export var bgm_track_id: StringName = &""
+@export var map_bounds: Rect2 = Rect2(-330.0, -250.0, 660.0, 500.0)
+@export var clamp_camera_to_bounds: bool = false
 
 @onready var ground_layer: TileMapLayer = get_node_or_null("GroundLayer") as TileMapLayer
 @onready var wall_deco_layer: TileMapLayer = get_node_or_null("WallDecorationLayer") as TileMapLayer
@@ -98,6 +100,15 @@ func _ready() -> void:
 
 	if gameplay_hud and player:
 		gameplay_hud.bind_player(player, self)
+		if gameplay_hud.minimap_widget:
+			gameplay_hud.minimap_widget.world_bounds = map_bounds
+		if clamp_camera_to_bounds:
+			var cam := player.get_node_or_null("Camera2D") as Camera2D
+			if cam:
+				cam.limit_left = int(map_bounds.position.x)
+				cam.limit_top = int(map_bounds.position.y)
+				cam.limit_right = int(map_bounds.position.x + map_bounds.size.x)
+				cam.limit_bottom = int(map_bounds.position.y + map_bounds.size.y)
 		var legacy_debug := get_node_or_null("HUD/MarginContainer") as Control
 		if legacy_debug:
 			legacy_debug.visible = false

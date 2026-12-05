@@ -10,11 +10,16 @@ signal door_entered(actor: Node, target_scene: String)
 @export_file("*.tscn") var target_scene_path: String = ""
 @export var target_spawn_id: StringName = &"default"
 @export var door_label: String = "Masuk Gedung"
+@export var hide_visual_sprite: bool = false
 
 @onready var interactable: Interactable = $Interactable
 
 
 func _ready() -> void:
+	if hide_visual_sprite:
+		var spr := get_node_or_null("Sprite2D") as Sprite2D
+		if spr:
+			spr.visible = false
 	if interactable:
 		interactable.interaction_text = door_label
 		interactable.interacted.connect(_on_interacted)

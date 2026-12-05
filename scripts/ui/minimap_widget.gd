@@ -40,6 +40,12 @@ func _draw() -> void:
 	if not is_inside_tree():
 		return
 
+	# Plot Campus Buildings / Landmarks (subtle slate-gold blocks)
+	for lm in get_tree().get_nodes_in_group(&"landmark"):
+		if lm is Node2D and is_instance_valid(lm):
+			var p := world_to_minimap((lm as Node2D).global_position)
+			draw_rect(Rect2(p - Vector2(2.5, 1.5), Vector2(5, 3)), Color(0.72, 0.78, 0.88, 0.55))
+
 	# Plot NPCs (green)
 	for npc in get_tree().get_nodes_in_group(&"npc"):
 		if npc is Node2D and is_instance_valid(npc):

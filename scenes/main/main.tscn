@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c6xk4yp8qvq01"]
 
-[ext_resource type="PackedScene" path="res://scenes/world/outdoor_test.tscn" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/world/campus_tuguran.tscn" id="1_world"]
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="2_main"]
 
 [node name="Main" instance=ExtResource("1_world")]

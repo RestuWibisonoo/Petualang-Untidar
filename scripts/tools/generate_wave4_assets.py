@@ -150,6 +150,24 @@ def build_touch_btn_skill() -> Image.Image:
     return im
 
 
+def build_touch_btn_aoe() -> Image.Image:
+    """48x48 crisp pixel-art Whirlwind Slash 360° touch button."""
+    im = Image.new("RGBA", (48, 48), T)
+    oval(im, 2, 2, 45, 45, (18, 64, 86, 222), outline=(92, 234, 255, 248))
+    oval(im, 5, 5, 42, 42, (24, 88, 114, 228), outline=(254, 220, 102, 230))
+    # Outer swirling slash arcs (upper-right & lower-left whirlwind blades)
+    d = ImageDraw.Draw(im)
+    d.arc((10, 10, 37, 37), start=205, end=355, fill=(138, 246, 255, 255), width=3)
+    d.arc((10, 10, 37, 37), start=25, end=175, fill=(255, 224, 106, 255), width=3)
+    d.arc((14, 14, 33, 33), start=220, end=340, fill=(238, 252, 255, 255), width=2)
+    d.arc((14, 14, 33, 33), start=40, end=160, fill=(255, 248, 200, 255), width=2)
+    # Center wind-vortex core + twin blade tips
+    oval(im, 20, 20, 27, 27, (238, 252, 255, 255), outline=(44, 168, 214, 255))
+    poly(im, [(35, 16), (40, 24), (33, 23)], (238, 252, 255, 255))
+    poly(im, [(12, 31), (7, 23), (14, 24)], (255, 234, 134, 255))
+    return im
+
+
 def main() -> None:
     os.makedirs(ITEMS_DIR, exist_ok=True)
     os.makedirs(UI_DIR, exist_ok=True)
@@ -162,6 +180,7 @@ def main() -> None:
         (os.path.join(UI_DIR, "icon_coin.png"), build_icon_coin()),
         (os.path.join(FX_DIR, "arcane_bolt.png"), build_arcane_bolt()),
         (os.path.join(UI_DIR, "touch_btn_skill.png"), build_touch_btn_skill()),
+        (os.path.join(UI_DIR, "touch_btn_aoe.png"), build_touch_btn_aoe()),
     ]
     for path, img in outputs:
         img.save(path)

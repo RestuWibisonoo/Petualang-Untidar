@@ -11,6 +11,7 @@ var _campfire_sprite: Sprite2D = null
 var _campfire_glow: Sprite2D = null
 var _rift_glow: Sprite2D = null
 var _brazier_glows: Array[Sprite2D] = []
+var _outdoor_modulate: CanvasModulate = null
 var _anim_time: float = 0.0
 var _campfire_accum: float = 0.0
 
@@ -20,6 +21,10 @@ func _ready() -> void:
 	bgm_track_id = &"combat_arena"
 	super._ready()
 	_cache_animated_props()
+	_outdoor_modulate = CanvasModulate.new()
+	_outdoor_modulate.name = "FrontierOutdoorLight"
+	add_child(_outdoor_modulate)
+	_apply_frontier_time_of_day(1.0)
 
 
 func _cache_animated_props() -> void:
@@ -46,17 +51,36 @@ func _process(delta: float) -> void:
 		_campfire_accum = 0.0
 		if _campfire_sprite and is_instance_valid(_campfire_sprite) and _campfire_sprite.hframes >= 2:
 			_campfire_sprite.frame = (_campfire_sprite.frame + 1) % _campfire_sprite.hframes
+	_apply_frontier_time_of_day(clampf(delta * 4.0, 0.0, 1.0))
+
+
+func _apply_frontier_time_of_day(blend: float) -> void:
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var tint: Color = Color(1.0, 0.99, 0.955, 1.0)
+	var lamp_alpha: float = 0.54
+	var lamp_scale: float = 1.0
+	if dm and dm.has_method("get_outdoor_lighting_state"):
+		var st: Dictionary = dm.get_outdoor_lighting_state()
+		tint = st["tint"] as Color
+		lamp_alpha = maxf(0.46, float(st["lamp_alpha"]))
+		lamp_scale = maxf(0.95, float(st["lamp_scale"]))
+
+	if _outdoor_modulate and is_instance_valid(_outdoor_modulate):
+		_outdoor_modulate.color = _outdoor_modulate.color.lerp(tint, blend)
 	if _campfire_glow and is_instance_valid(_campfire_glow):
 		var cwave: float = sin(_anim_time * 1.4) * 0.12
-		_campfire_glow.scale = Vector2(1.65 + cwave, 1.65 + cwave)
-		_campfire_glow.modulate.a = 0.56 + cwave * 0.85
+		var sc: float = 1.65 * lamp_scale + cwave
+		_campfire_glow.scale = Vector2(sc, sc)
+		_campfire_glow.modulate.a = clampf(lamp_alpha * 0.95 + cwave * 0.7, 0.40, 1.0)
 	if _rift_glow and is_instance_valid(_rift_glow):
 		var rwave: float = sin(_anim_time * 0.9) * 0.16
-		_rift_glow.scale = Vector2(2.35 + rwave, 2.35 + rwave)
-		_rift_glow.modulate.a = 0.52 + rwave * 0.7
+		var rsc: float = 2.35 * lamp_scale + rwave
+		_rift_glow.scale = Vector2(rsc, rsc)
+		_rift_glow.modulate.a = clampf(lamp_alpha * 0.92 + rwave * 0.6, 0.42, 1.0)
 	for i in range(_brazier_glows.size()):
 		var g := _brazier_glows[i]
 		if g and is_instance_valid(g):
 			var wave: float = sin(_anim_time + float(i) * 1.5) * 0.10
-			g.scale = Vector2(1.42 + wave, 1.42 + wave)
-			g.modulate.a = 0.54 + wave * 0.85
+			var bsc: float = 1.42 * lamp_scale + wave
+			g.scale = Vector2(bsc, bsc)
+			g.modulate.a = clampf(lamp_alpha * 0.92 + wave * 0.7, 0.40, 1.0)

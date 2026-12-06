@@ -20,6 +20,8 @@ const GLOW_TEX_PATH := "res://assets/effects/warm_lamp_glow.png"
 
 var _anim_sprites: Array[Sprite2D] = []
 var _glow_sprites: Array[Sprite2D] = []
+var _firefly_emitters: Array[CPUParticles2D] = []
+var _canvas_modulate: CanvasModulate = null
 var _time_accum: float = 0.0
 var _frame_accum: float = 0.0
 var _current_frame: int = 0
@@ -30,6 +32,8 @@ func _ready() -> void:
 	_bind_animated_sprites()
 	_setup_additive_glows()
 	_setup_drifting_petals()
+	_setup_night_fireflies()
+	_apply_time_of_day(1.0)
 
 
 func _process(delta: float) -> void:
@@ -43,19 +47,46 @@ func _process(delta: float) -> void:
 			if is_instance_valid(spr) and spr.hframes >= 4:
 				spr.frame = _current_frame
 
-	# Subtle warm breathing pulse on street lamp & gazebo lantern glows
+	_apply_time_of_day(clampf(delta * 4.0, 0.0, 1.0))
+
+
+func _apply_time_of_day(blend: float) -> void:
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var target_tint: Color = daylight_tint
+	var lamp_alpha: float = 0.14
+	var lamp_scale: float = 0.85
+	var fireflies_on: bool = false
+	if dm and dm.has_method("get_outdoor_lighting_state"):
+		var st: Dictionary = dm.get_outdoor_lighting_state()
+		target_tint = st["tint"] as Color
+		lamp_alpha = float(st["lamp_alpha"])
+		lamp_scale = float(st["lamp_scale"])
+		fireflies_on = bool(st["fireflies"])
+
+	if _canvas_modulate and is_instance_valid(_canvas_modulate):
+		_canvas_modulate.color = _canvas_modulate.color.lerp(target_tint, blend)
+
+	# Dynamic street lamp & gazebo lantern glow driven by time of day + subtle breathing pulse
 	for i in range(_glow_sprites.size()):
 		var g := _glow_sprites[i]
 		if is_instance_valid(g):
-			var base_a: float = float(g.get_meta("base_alpha", 0.36))
-			g.modulate.a = base_a + sin(_time_accum * 2.1 + float(i) * 0.7) * 0.05
+			var mult: float = float(g.get_meta("alpha_mult", 1.0))
+			var base_sc: float = float(g.get_meta("base_scale", 1.0))
+			var pulse: float = sin(_time_accum * 2.1 + float(i) * 0.7) * 0.05
+			g.modulate.a = clampf(lamp_alpha * mult + pulse, 0.04, 1.0)
+			var sc: float = base_sc * lamp_scale + pulse * 0.18
+			g.scale = Vector2(sc, sc)
+
+	for ff in _firefly_emitters:
+		if is_instance_valid(ff) and ff.emitting != fireflies_on:
+			ff.emitting = fireflies_on
 
 
 func _setup_daylight_tint() -> void:
-	var cm := CanvasModulate.new()
-	cm.name = "WarmMorningLight"
-	cm.color = daylight_tint
-	add_child(cm)
+	_canvas_modulate = CanvasModulate.new()
+	_canvas_modulate.name = "WarmMorningLight"
+	_canvas_modulate.color = daylight_tint
+	add_child(_canvas_modulate)
 
 
 func _bind_animated_sprites() -> void:
@@ -92,8 +123,9 @@ func _setup_additive_glows() -> void:
 		g.material = add_mat
 		g.position = lamp_glow_positions[i] + Vector2(0.0, -34.0)
 		g.scale = Vector2(1.05, 1.05)
-		g.modulate = Color(1.0, 0.86, 0.52, 0.34)
-		g.set_meta("base_alpha", 0.34)
+		g.modulate = Color(1.0, 0.86, 0.52, 0.14)
+		g.set_meta("alpha_mult", 1.0)
+		g.set_meta("base_scale", 1.05)
 		glow_root.add_child(g)
 		_glow_sprites.append(g)
 
@@ -103,9 +135,10 @@ func _setup_additive_glows() -> void:
 		g.texture = glow_tex
 		g.material = add_mat
 		g.position = lantern_glow_positions[i] + Vector2(0.0, -28.0)
-		g.scale = Vector2(0.85, 0.85)
-		g.modulate = Color(1.0, 0.78, 0.38, 0.44)
-		g.set_meta("base_alpha", 0.44)
+		g.scale = Vector2(0.92, 0.92)
+		g.modulate = Color(1.0, 0.78, 0.38, 0.18)
+		g.set_meta("alpha_mult", 1.12)
+		g.set_meta("base_scale", 0.92)
 		glow_root.add_child(g)
 		_glow_sprites.append(g)
 
@@ -142,3 +175,34 @@ func _setup_drifting_petals() -> void:
 		pt.scale_amount_max = 2.6
 		pt.color = colors[i % colors.size()]
 		fx_root.add_child(pt)
+
+
+func _setup_night_fireflies() -> void:
+	var ff_root := Node2D.new()
+	ff_root.name = "NightFireflies"
+	ff_root.z_index = 8
+	add_child(ff_root)
+
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
+	for i in range(petal_emitter_zones.size()):
+		var ff := CPUParticles2D.new()
+		ff.name = "FireflyCluster_%d" % i
+		ff.position = petal_emitter_zones[i]
+		ff.material = add_mat
+		ff.amount = 8
+		ff.lifetime = 3.6
+		ff.emitting = false
+		ff.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		ff.emission_rect_extents = Vector2(150.0, 90.0)
+		ff.direction = Vector2(0.0, -1.0)
+		ff.spread = 180.0
+		ff.gravity = Vector2(0.0, -2.5)
+		ff.initial_velocity_min = 4.0
+		ff.initial_velocity_max = 12.0
+		ff.scale_amount_min = 1.8
+		ff.scale_amount_max = 2.8
+		ff.color = Color(1.0, 0.92, 0.44, 0.92)
+		ff_root.add_child(ff)
+		_firefly_emitters.append(ff)

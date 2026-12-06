@@ -53,9 +53,19 @@ func _on_interacted(actor: Node) -> void:
 	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
 		audio_mgr.play_sfx_by_id(&"potion_heal", 0.03)
 
+	# If resting at night in auto time-cycle mode, advance smoothly to crisp morning (07:30)!
+	var rested_to_morning: bool = false
+	if is_inside_tree():
+		var dm_t := get_node_or_null("/root/DataManager")
+		if dm_t and dm_t.has_method("get_time_phase") and dm_t.has_method("get_time_mode"):
+			if dm_t.get_time_mode() == &"auto" and dm_t.get_time_phase() == &"night":
+				dm_t.set_world_time_hours(7.5)
+				rested_to_morning = true
+
 	var event_bus := get_node_or_null("/root/EventBus") if is_inside_tree() else null
 	if event_bus and event_bus.has_signal("show_floating_text"):
-		event_bus.show_floating_text.emit("HP & Stamina Pulih Penuh!", player.global_position + Vector2(0, -24), Color(0.35, 1.0, 0.72))
+		var msg_txt: String = "HP & Stamina Pulih! (Istirahat hingga Pagi)" if rested_to_morning else "HP & Stamina Pulih Penuh!"
+		event_bus.show_floating_text.emit(msg_txt, player.global_position + Vector2(0, -24), Color(0.35, 1.0, 0.72))
 
 	if auto_save_on_recover and is_inside_tree():
 		var dm := get_node_or_null("/root/DataManager")

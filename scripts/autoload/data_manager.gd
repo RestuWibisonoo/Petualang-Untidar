@@ -12,6 +12,13 @@ signal load_failed(reason: String)
 signal settings_changed(settings: Dictionary)
 signal appearance_changed(profile: Dictionary)
 signal waypoint_discovered(waypoint_id: StringName, title: String)
+signal time_mode_changed(new_mode: StringName)
+
+const DAY_CYCLE_DURATION_SEC: float = 300.0
+const TIME_MODES: Array[StringName] = [&"auto", &"morning", &"sunset", &"night"]
+const TIME_TINT_MORNING: Color = Color(1.0, 0.99, 0.955, 1.0)
+const TIME_TINT_SUNSET: Color = Color(1.0, 0.84, 0.68, 1.0)
+const TIME_TINT_NIGHT: Color = Color(0.58, 0.66, 0.88, 1.0)
 
 const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH: String = "user://savegame.json"
@@ -59,6 +66,49 @@ const WAYPOINT_REGISTRY: Array[Dictionary] = [
 	},
 ]
 
+const ACHIEVEMENTS: Array[Dictionary] = [
+	{
+		"id": &"first_steps_hero",
+		"title": "Mahasiswa Baru UNTIDAR",
+		"desc": "Memulai perjalanan petualang atau menerima Misi Pertama di Kampus Tuguran.",
+	},
+	{
+		"id": &"slime_hunter",
+		"title": "Pembasmi Slime",
+		"desc": "Mengalahkan minimal 5 monster di sekitar Kampus, Lembah Tidar, atau Dungeon.",
+	},
+	{
+		"id": &"parry_master",
+		"title": "Master Parry",
+		"desc": "Berhasil melakukan 3 kali Perfect Parry [F] yang menangkis serangan musuh.",
+	},
+	{
+		"id": &"wilds_explorer",
+		"title": "Penjelajah Lembah Tidar",
+		"desc": "Menjelajahi alam terbuka Lembah & Hutan Tidar di sebelah timur kampus.",
+	},
+	{
+		"id": &"blacksmith_apprentice",
+		"title": "Pandai Besi FT",
+		"desc": "Menempa upgrade (+1..+3) atau membuat perlengkapan di Bengkel Fakultas Teknik.",
+	},
+	{
+		"id": &"treasure_seeker",
+		"title": "Pemburu Harta",
+		"desc": "Membuka minimal 4 peti harta karun di seluruh wilayah Kampus & Dungeon.",
+	},
+	{
+		"id": &"sentinel_slayer",
+		"title": "Penakluk Ksatria",
+		"desc": "Mengalahkan Mini-Boss Ksatria Penjaga Labirin di Dungeon Lantai 2.",
+	},
+	{
+		"id": &"untidar_champion",
+		"title": "Pahlawan Kampus Tuguran",
+		"desc": "Menaklukkan Boss Gorgon Penjaga Labirin di ruang terdalam Dungeon.",
+	},
+]
+
 # Registry mapping stable StringName item_id -> Resource path (.tres)
 var _item_registry: Dictionary = {
 	&"health_potion": "res://resources/items/health_potion.tres",
@@ -87,6 +137,14 @@ var _intro_seen: bool = false
 var _bestiary_kills: Dictionary = {}  # String -> int (enemy_type_id -> count)
 var _character_appearance: Dictionary = DEFAULT_APPEARANCE.duplicate()
 var _discovered_waypoints: Dictionary = {&"campus_gate": true, &"campus_rektorat": true}
+var world_time_hours: float = 9.0
+var time_mode: StringName = &"auto"
+var playtime_seconds: float = 0.0
+var total_kills: int = 0
+var total_parries: int = 0
+var total_upgrades: int = 0
+var _unlocked_achievements: Dictionary = {} # StringName -> bool
+var _victory_shown: bool = false
 
 # Pending state payloads applied when the next WorldBase enters the tree
 var _pending_load_data: Dictionary = {}
@@ -97,9 +155,34 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_settings()
 	var eb := get_node_or_null("/root/EventBus")
-	if eb and eb.has_signal("enemy_defeated_at") and not eb.enemy_defeated_at.is_connected(_on_enemy_defeated_for_bestiary):
-		eb.enemy_defeated_at.connect(_on_enemy_defeated_for_bestiary)
+	if eb:
+		if eb.has_signal("enemy_defeated_at") and not eb.enemy_defeated_at.is_connected(_on_enemy_defeated_for_bestiary):
+			eb.enemy_defeated_at.connect(_on_enemy_defeated_for_bestiary)
+		if eb.has_signal("quest_accepted") and not eb.quest_accepted.is_connected(_on_quest_activity_for_achievement):
+			eb.quest_accepted.connect(_on_quest_activity_for_achievement)
+		if eb.has_signal("quest_completed") and not eb.quest_completed.is_connected(_on_quest_activity_for_achievement):
+			eb.quest_completed.connect(_on_quest_activity_for_achievement)
+		if eb.has_signal("area_entered") and not eb.area_entered.is_connected(_on_area_entered_for_achievement):
+			eb.area_entered.connect(_on_area_entered_for_achievement)
 	print("[DataManager] Initialized (Save Schema v%d)." % SAVE_VERSION)
+
+
+func _process(delta: float) -> void:
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and "current_state" in gm and int(gm.current_state) == 2: # GameState.PLAYING
+		playtime_seconds += delta
+		if time_mode == &"auto":
+			world_time_hours = fposmod(world_time_hours + delta * (24.0 / DAY_CYCLE_DURATION_SEC), 24.0)
+
+
+func _on_quest_activity_for_achievement(quest_id: StringName) -> void:
+	if quest_id != &"":
+		unlock_achievement(&"first_steps_hero")
+
+
+func _on_area_entered_for_achievement(area_id: StringName) -> void:
+	if area_id == &"untidar_wilds":
+		unlock_achievement(&"wilds_explorer")
 
 
 func _on_enemy_defeated_for_bestiary(
@@ -137,13 +220,23 @@ func resolve_item_resource(item_id: StringName) -> ItemData:
 
 # --- Persistent World Flags ---
 
-func mark_chest_opened(chest_id: StringName) -> void:
+func mark_chest_opened(chest_id: StringName, silent: bool = false) -> void:
 	if chest_id != &"":
 		_opened_chests[chest_id] = true
+		if not silent and get_opened_chests_count() >= 4:
+			unlock_achievement(&"treasure_seeker")
 
 
 func is_chest_opened(chest_id: StringName) -> bool:
 	return _opened_chests.has(chest_id) and bool(_opened_chests[chest_id])
+
+
+func get_opened_chests_count() -> int:
+	var cnt: int = 0
+	for k in _opened_chests.keys():
+		if bool(_opened_chests[k]):
+			cnt += 1
+	return cnt
 
 
 func mark_door_unlocked(door_id: StringName) -> void:
@@ -155,17 +248,24 @@ func is_door_unlocked(door_id: StringName) -> bool:
 	return _unlocked_doors.has(door_id) and bool(_unlocked_doors[door_id])
 
 
-func mark_boss_defeated(boss_id: StringName) -> void:
+func mark_boss_defeated(boss_id: StringName, silent: bool = false) -> void:
 	if boss_id != &"":
 		_defeated_bosses[boss_id] = true
+		if not silent:
+			if boss_id == &"dungeon_sentinel":
+				unlock_achievement(&"sentinel_slayer")
+			elif boss_id == &"boss_gorgon":
+				unlock_achievement(&"untidar_champion")
 
 
 func is_boss_defeated(boss_id: StringName) -> bool:
 	return _defeated_bosses.has(boss_id) and bool(_defeated_bosses[boss_id])
 
 
-func mark_intro_seen(seen: bool = true) -> void:
+func mark_intro_seen(seen: bool = true, silent: bool = false) -> void:
 	_intro_seen = seen
+	if seen and not silent:
+		unlock_achievement(&"first_steps_hero")
 
 
 func is_intro_seen() -> bool:
@@ -177,6 +277,103 @@ func record_enemy_kill(enemy_type_id: StringName) -> void:
 		return
 	var k: String = String(enemy_type_id)
 	_bestiary_kills[k] = int(_bestiary_kills.get(k, 0)) + 1
+	total_kills += 1
+	if total_kills >= 5:
+		unlock_achievement(&"slime_hunter")
+	if enemy_type_id == &"dungeon_sentinel":
+		unlock_achievement(&"sentinel_slayer")
+	elif enemy_type_id == &"boss_gorgon":
+		unlock_achievement(&"untidar_champion")
+
+
+func record_parry() -> void:
+	total_parries += 1
+	if total_parries >= 3:
+		unlock_achievement(&"parry_master")
+
+
+func record_forge_action() -> void:
+	total_upgrades += 1
+	unlock_achievement(&"blacksmith_apprentice")
+
+
+func has_seen_victory() -> bool:
+	return _victory_shown
+
+
+func mark_victory_shown(shown: bool = true) -> void:
+	_victory_shown = shown
+
+
+# --- Achievements & Adventure Statistics (Persistent & Backwards-Compatible) ---
+
+func get_achievement_definition(achievement_id: StringName) -> Dictionary:
+	for entry in ACHIEVEMENTS:
+		if entry["id"] == achievement_id:
+			return entry
+	return {}
+
+
+func is_achievement_unlocked(achievement_id: StringName) -> bool:
+	return _unlocked_achievements.has(achievement_id) and bool(_unlocked_achievements[achievement_id])
+
+
+func unlock_achievement(achievement_id: StringName, silent: bool = false) -> bool:
+	var def := get_achievement_definition(achievement_id)
+	if def.is_empty():
+		return false
+	if is_achievement_unlocked(achievement_id):
+		return false
+	_unlocked_achievements[achievement_id] = true
+	if not silent and is_inside_tree():
+		var eb := get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("achievement_unlocked"):
+			eb.achievement_unlocked.emit(achievement_id, String(def["title"]), String(def["desc"]))
+	return true
+
+
+func get_unlocked_achievement_count() -> int:
+	var cnt: int = 0
+	for entry in ACHIEVEMENTS:
+		if is_achievement_unlocked(entry["id"] as StringName):
+			cnt += 1
+	return cnt
+
+
+func get_all_achievements_status() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry in ACHIEVEMENTS:
+		var aid: StringName = entry["id"] as StringName
+		out.append({
+			"id": aid,
+			"title": String(entry["title"]),
+			"desc": String(entry["desc"]),
+			"unlocked": is_achievement_unlocked(aid),
+		})
+	return out
+
+
+func format_playtime(seconds_val: float = -1.0) -> String:
+	var sec: int = maxi(0, int(floor(playtime_seconds if seconds_val < 0.0 else seconds_val)))
+	var mins: int = sec / 60
+	var rem_s: int = sec % 60
+	var hrs: int = mins / 60
+	if hrs > 0:
+		return "%02d:%02d:%02d" % [hrs, mins % 60, rem_s]
+	return "%02d:%02d" % [mins, rem_s]
+
+
+func get_adventure_stats() -> Dictionary:
+	return {
+		"playtime_seconds": playtime_seconds,
+		"playtime_formatted": format_playtime(playtime_seconds),
+		"total_kills": total_kills,
+		"total_parries": total_parries,
+		"total_upgrades": total_upgrades,
+		"chests_opened_count": get_opened_chests_count(),
+		"achievements_unlocked": get_unlocked_achievement_count(),
+		"achievements_total": ACHIEVEMENTS.size(),
+	}
 
 
 func get_enemy_kill_count(enemy_type_id: StringName) -> int:
@@ -271,6 +468,127 @@ func _reset_default_waypoints() -> void:
 			_discovered_waypoints[wp["id"] as StringName] = true
 
 
+# --- Dynamic Outdoor Time-of-Day Cycle (Pagi -> Senja Emas -> Malam Berpendar) ---
+
+func get_time_mode() -> StringName:
+	return time_mode
+
+
+func set_time_mode(mode: StringName) -> void:
+	if not TIME_MODES.has(mode):
+		return
+	if time_mode != mode:
+		time_mode = mode
+		time_mode_changed.emit(time_mode)
+
+
+func cycle_time_mode() -> StringName:
+	var idx: int = TIME_MODES.find(time_mode)
+	var next_mode: StringName = TIME_MODES[(idx + 1) % TIME_MODES.size()]
+	set_time_mode(next_mode)
+	return next_mode
+
+
+func get_time_mode_label(mode: StringName = &"") -> String:
+	var m: StringName = mode if mode != &"" else time_mode
+	match m:
+		&"morning": return "Pagi"
+		&"sunset": return "Senja"
+		&"night": return "Malam"
+		_: return "Otomatis"
+
+
+func set_world_time_hours(hours: float) -> void:
+	world_time_hours = fposmod(hours, 24.0)
+
+
+func get_effective_time_hours() -> float:
+	match time_mode:
+		&"morning": return 10.0
+		&"sunset": return 17.0
+		&"night": return 21.5
+		_: return world_time_hours
+
+
+func get_time_phase() -> StringName:
+	var h: float = get_effective_time_hours()
+	if h >= 6.0 and h < 15.5:
+		return &"morning"
+	if h >= 15.5 and h < 18.5:
+		return &"sunset"
+	if h >= 5.0 and h < 6.0:
+		return &"dawn"
+	return &"night"
+
+
+func get_outdoor_lighting_state() -> Dictionary:
+	var h: float = get_effective_time_hours()
+	var tint: Color = TIME_TINT_MORNING
+	var lamp_alpha: float = 0.14
+	var lamp_scale: float = 0.85
+	var fireflies: bool = false
+	var phase: StringName = &"morning"
+	var label: String = "Pagi"
+	var badge_color: Color = Color(1.0, 0.90, 0.42)
+
+	if h >= 6.0 and h < 15.5:
+		tint = TIME_TINT_MORNING
+		lamp_alpha = 0.14
+		lamp_scale = 0.85
+		fireflies = false
+		phase = &"morning"
+		label = "Pagi"
+		badge_color = Color(1.0, 0.90, 0.42)
+	elif h >= 15.5 and h < 17.0:
+		var t: float = clampf((h - 15.5) / 1.5, 0.0, 1.0)
+		tint = TIME_TINT_MORNING.lerp(TIME_TINT_SUNSET, t)
+		lamp_alpha = lerpf(0.14, 0.56, t)
+		lamp_scale = lerpf(0.85, 1.06, t)
+		fireflies = false
+		phase = &"sunset"
+		label = "Senja"
+		badge_color = Color(1.0, 0.66, 0.32)
+	elif h >= 17.0 and h < 18.5:
+		var t: float = clampf((h - 17.0) / 1.5, 0.0, 1.0)
+		tint = TIME_TINT_SUNSET.lerp(TIME_TINT_NIGHT, t)
+		lamp_alpha = lerpf(0.56, 0.92, t)
+		lamp_scale = lerpf(1.06, 1.28, t)
+		fireflies = h >= 17.8
+		phase = &"sunset" if h < 18.0 else &"night"
+		label = "Senja" if h < 18.0 else "Malam"
+		badge_color = Color(1.0, 0.66, 0.32) if h < 18.0 else Color(0.62, 0.80, 1.0)
+	elif h >= 5.0 and h < 6.0:
+		var t: float = clampf(h - 5.0, 0.0, 1.0)
+		if t < 0.5:
+			tint = TIME_TINT_NIGHT.lerp(TIME_TINT_SUNSET, t * 2.0)
+		else:
+			tint = TIME_TINT_SUNSET.lerp(TIME_TINT_MORNING, (t - 0.5) * 2.0)
+		lamp_alpha = lerpf(0.92, 0.14, t)
+		lamp_scale = lerpf(1.28, 0.85, t)
+		fireflies = h < 5.4
+		phase = &"dawn"
+		label = "Fajar"
+		badge_color = Color(1.0, 0.78, 0.52)
+	else:
+		tint = TIME_TINT_NIGHT
+		lamp_alpha = 0.92
+		lamp_scale = 1.28
+		fireflies = true
+		phase = &"night"
+		label = "Malam"
+		badge_color = Color(0.62, 0.80, 1.0)
+
+	return {
+		"tint": tint,
+		"lamp_alpha": lamp_alpha,
+		"lamp_scale": lamp_scale,
+		"fireflies": fireflies,
+		"phase": phase,
+		"label": label,
+		"badge_color": badge_color,
+	}
+
+
 func grant_new_game_starter_pack(player: Player) -> void:
 	if not player or not is_instance_valid(player):
 		return
@@ -289,6 +607,13 @@ func reset_world_flags() -> void:
 	_intro_seen = false
 	_bestiary_kills.clear()
 	_reset_default_waypoints()
+	world_time_hours = 9.0
+	playtime_seconds = 0.0
+	total_kills = 0
+	total_parries = 0
+	total_upgrades = 0
+	_unlocked_achievements.clear()
+	_victory_shown = false
 
 
 func export_world_state() -> Dictionary:
@@ -314,6 +639,12 @@ func export_world_state() -> Dictionary:
 	for wid in get_discovered_waypoints():
 		wps.append(String(wid))
 
+	var achs: Array[String] = []
+	for k in _unlocked_achievements.keys():
+		if bool(_unlocked_achievements[k]):
+			achs.append(String(k))
+	achs.sort()
+
 	return {
 		"opened_chests": chests,
 		"unlocked_doors": doors,
@@ -322,6 +653,15 @@ func export_world_state() -> Dictionary:
 		"bestiary_kills": _bestiary_kills.duplicate(),
 		"appearance": _character_appearance.duplicate(),
 		"discovered_waypoints": wps,
+		"world_time_hours": snappedf(world_time_hours, 0.01),
+		"achievements": achs,
+		"stats_counters": {
+			"playtime_seconds": snappedf(playtime_seconds, 0.1),
+			"total_kills": total_kills,
+			"total_parries": total_parries,
+			"total_upgrades": total_upgrades,
+		},
+		"victory_shown": _victory_shown,
 	}
 
 
@@ -330,7 +670,7 @@ func import_world_state(world_state: Dictionary) -> void:
 	var chests: Variant = world_state.get("opened_chests", [])
 	if chests is Array:
 		for cid in chests:
-			mark_chest_opened(StringName(str(cid)))
+			mark_chest_opened(StringName(str(cid)), true)
 
 	var doors: Variant = world_state.get("unlocked_doors", [])
 	if doors is Array:
@@ -340,17 +680,19 @@ func import_world_state(world_state: Dictionary) -> void:
 	var bosses: Variant = world_state.get("defeated_bosses", [])
 	if bosses is Array:
 		for bid in bosses:
-			mark_boss_defeated(StringName(str(bid)))
+			mark_boss_defeated(StringName(str(bid)), true)
 
 	# Older saves without intro_seen default to true so resumed saves never replay intro
 	_intro_seen = bool(world_state.get("intro_seen", true))
 
 	var bk: Variant = world_state.get("bestiary_kills", {})
+	var bestiary_sum: int = 0
 	if bk is Dictionary:
 		for ek in (bk as Dictionary).keys():
 			var cnt: int = int((bk as Dictionary)[ek])
 			if cnt > 0:
 				_bestiary_kills[str(ek)] = cnt
+				bestiary_sum += cnt
 
 	var app: Variant = world_state.get("appearance", null)
 	if app is Dictionary and not (app as Dictionary).is_empty():
@@ -365,6 +707,25 @@ func import_world_state(world_state: Dictionary) -> void:
 			var sn := StringName(str(wid))
 			if not get_waypoint_info(sn).is_empty():
 				_discovered_waypoints[sn] = true
+
+	world_time_hours = fposmod(float(world_state.get("world_time_hours", 9.0)), 24.0)
+
+	var achs_raw: Variant = world_state.get("achievements", [])
+	if achs_raw is Array:
+		for aid in achs_raw:
+			unlock_achievement(StringName(str(aid)), true)
+
+	var sc: Variant = world_state.get("stats_counters", null)
+	if sc is Dictionary:
+		var scd := sc as Dictionary
+		playtime_seconds = maxf(0.0, float(scd.get("playtime_seconds", 0.0)))
+		total_kills = maxi(bestiary_sum, int(scd.get("total_kills", bestiary_sum)))
+		total_parries = maxi(0, int(scd.get("total_parries", 0)))
+		total_upgrades = maxi(0, int(scd.get("total_upgrades", 0)))
+	else:
+		total_kills = bestiary_sum
+
+	_victory_shown = bool(world_state.get("victory_shown", false))
 
 
 # --- Save Data Collection & Application ---
@@ -850,6 +1211,7 @@ func save_settings(settings_path: String = SETTINGS_SAVE_PATH) -> bool:
 	}
 	if audio_mgr and audio_mgr.has_method("get_audio_settings"):
 		data = audio_mgr.get_audio_settings()
+	data["time_mode"] = String(time_mode)
 
 	var file := FileAccess.open(settings_path, FileAccess.WRITE)
 	if not file:
@@ -879,8 +1241,14 @@ func load_settings(settings_path: String = SETTINGS_SAVE_PATH) -> Dictionary:
 	var result: Dictionary = {
 		"master": clampf(float(parsed.get("master", 1.0)), 0.0, 1.0),
 		"bgm": clampf(float(parsed.get("bgm", 1.0)), 0.0, 1.0),
-		"sfx": clampf(float(parsed.get("sfx", 1.0)), 0.0, 1.0)
+		"sfx": clampf(float(parsed.get("sfx", 1.0)), 0.0, 1.0),
+		"time_mode": str(parsed.get("time_mode", "auto")),
 	}
+	var saved_tm := StringName(str(result["time_mode"]))
+	if TIME_MODES.has(saved_tm):
+		time_mode = saved_tm
+	else:
+		time_mode = &"auto"
 	var audio_mgr := get_node_or_null("/root/AudioManager")
 	if audio_mgr and audio_mgr.has_method("apply_audio_settings"):
 		audio_mgr.apply_audio_settings(result)

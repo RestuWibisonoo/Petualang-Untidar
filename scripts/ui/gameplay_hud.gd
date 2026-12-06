@@ -62,6 +62,16 @@ var _combo_badge: PanelContainer = null
 var _combo_label: Label = null
 var _gold_value_label: Label = null
 var _guild_rank_badge: Label = null
+var _time_badge_box: HBoxContainer = null
+var _time_badge_dot: ColorRect = null
+var _time_badge_label: Label = null
+var _is_outdoor_scene: bool = false
+var _ach_toast_panel: PanelContainer = null
+var _ach_toast_title: Label = null
+var _ach_toast_desc: Label = null
+var _ach_toast_queue: Array[Dictionary] = []
+var _ach_toast_active: bool = false
+var _ach_toast_tween: Tween = null
 var _font_bold: Font = null
 var _font_compact: Font = null
 
@@ -86,6 +96,7 @@ func _ready() -> void:
 	_setup_compact_skill_hotbar()
 	_setup_minimap_hotkey_badge()
 	_setup_quest_tracker_style()
+	_setup_achievement_toast()
 	_connect_event_bus()
 	refresh_from_player()
 	refresh_quest_tracker()
@@ -93,6 +104,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_refresh_combat_cooldowns()
+	_refresh_time_badge()
 	_update_proximity_hud_fade(delta)
 
 
@@ -315,6 +327,56 @@ func _setup_minimap_hotkey_badge() -> void:
 	badge.add_theme_constant_override("outline_size", 2)
 	minimap_widget.add_child(badge)
 
+	# Ultra-compact Time-of-Day indicator pill at top-left inside Minimap (zero extra HUD width!)
+	_time_badge_box = HBoxContainer.new()
+	_time_badge_box.name = "TimeOfDayBadge"
+	_time_badge_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_time_badge_box.position = Vector2(3.0, 2.0)
+	_time_badge_box.add_theme_constant_override("separation", 3)
+	_time_badge_box.visible = false
+
+	_time_badge_dot = ColorRect.new()
+	_time_badge_dot.name = "TimeDot"
+	_time_badge_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_time_badge_dot.custom_minimum_size = Vector2(5.0, 5.0)
+	_time_badge_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_time_badge_dot.color = Color(1.0, 0.90, 0.42)
+	_time_badge_box.add_child(_time_badge_dot)
+
+	_time_badge_label = Label.new()
+	_time_badge_label.name = "TimeLabel"
+	_time_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_time_badge_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _font_compact:
+		_time_badge_label.add_theme_font_override("font", _font_compact)
+	_time_badge_label.add_theme_font_size_override("font_size", 8)
+	_time_badge_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62))
+	_time_badge_label.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12))
+	_time_badge_label.add_theme_constant_override("outline_size", 2)
+	_time_badge_label.text = "Pagi"
+	_time_badge_box.add_child(_time_badge_label)
+	minimap_widget.add_child(_time_badge_box)
+
+
+func _refresh_time_badge() -> void:
+	if not _time_badge_box:
+		return
+	if not _is_outdoor_scene:
+		_time_badge_box.visible = false
+		return
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if not dm or not dm.has_method("get_outdoor_lighting_state"):
+		_time_badge_box.visible = false
+		return
+	var st: Dictionary = dm.get_outdoor_lighting_state()
+	_time_badge_box.visible = true
+	var col: Color = st["badge_color"] as Color
+	if _time_badge_dot:
+		_time_badge_dot.color = col
+	if _time_badge_label:
+		_time_badge_label.text = String(st["label"])
+		_time_badge_label.add_theme_color_override("font_color", col)
+
 
 func _refresh_combat_cooldowns() -> void:
 	var pl := _resolve_player()
@@ -433,6 +495,11 @@ func bind_player(player: Player, world: Node2D = null) -> void:
 		minimap_widget.target_world = world
 	if minimap_zone_label and world and "level_name" in world:
 		minimap_zone_label.text = _shorten_zone_title(str(world.get("level_name")))
+	_is_outdoor_scene = false
+	if world:
+		var base: String = world.scene_file_path.get_file().get_basename().to_lower() if not world.scene_file_path.is_empty() else world.name.to_snake_case()
+		_is_outdoor_scene = base in ["campus_tuguran", "untidar_wilds", "dungeon_frontier", "outdoor_test"]
+	_refresh_time_badge()
 	refresh_from_player()
 
 
@@ -494,6 +561,8 @@ func _connect_event_bus() -> void:
 		eb.quest_reward_claimed.connect(_on_quest_event_1)
 	if eb.has_signal("quest_progress_updated") and not eb.quest_progress_updated.is_connected(_on_quest_progress_updated):
 		eb.quest_progress_updated.connect(_on_quest_progress_updated)
+	if eb.has_signal("achievement_unlocked") and not eb.achievement_unlocked.is_connected(_on_achievement_unlocked):
+		eb.achievement_unlocked.connect(_on_achievement_unlocked)
 
 	var qm := QuestManager.get_default()
 	if qm:
@@ -512,7 +581,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
 		return
-	if ShopUI.is_any_open() or InventoryUI.is_any_open() or QuestUI.is_any_open():
+	if ShopUI.is_any_open() or InventoryUI.is_any_open() or QuestUI.is_any_open() or VictoryUI.is_any_open():
 		return
 	var gm := get_node_or_null("/root/GameManager") if is_inside_tree() else null
 	if gm and "current_state" in gm and int(gm.current_state) != 2:
@@ -560,6 +629,96 @@ func refresh_from_player() -> void:
 
 	_refresh_potion_count()
 	refresh_quest_tracker()
+
+
+func _setup_achievement_toast() -> void:
+	_ach_toast_panel = PanelContainer.new()
+	_ach_toast_panel.name = "AchievementToastPanel"
+	_ach_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ach_toast_panel.anchor_left = 0.5
+	_ach_toast_panel.anchor_right = 0.5
+	_ach_toast_panel.anchor_top = 0.0
+	_ach_toast_panel.anchor_bottom = 0.0
+	_ach_toast_panel.offset_left = -126.0
+	_ach_toast_panel.offset_right = 126.0
+	_ach_toast_panel.offset_top = 44.0
+	_ach_toast_panel.offset_bottom = 78.0
+	_ach_toast_panel.visible = false
+
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.11, 0.09, 0.04, 0.94)
+	sb.border_color = Color(1.0, 0.84, 0.28, 1.0)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(2)
+	sb.content_margin_left = 8.0
+	sb.content_margin_right = 8.0
+	sb.content_margin_top = 4.0
+	sb.content_margin_bottom = 4.0
+	_ach_toast_panel.add_theme_stylebox_override("panel", sb)
+
+	var vb := VBoxContainer.new()
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_theme_constant_override("separation", 1)
+	_ach_toast_panel.add_child(vb)
+
+	_ach_toast_title = Label.new()
+	_ach_toast_title.name = "AchievementToastTitle"
+	_ach_toast_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ach_toast_title.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _font_bold:
+		_ach_toast_title.add_theme_font_override("font", _font_bold)
+	_ach_toast_title.add_theme_font_size_override("font_size", 8)
+	_ach_toast_title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.36))
+	vb.add_child(_ach_toast_title)
+
+	_ach_toast_desc = Label.new()
+	_ach_toast_desc.name = "AchievementToastDesc"
+	_ach_toast_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ach_toast_desc.clip_text = true
+	_ach_toast_desc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _font_compact:
+		_ach_toast_desc.add_theme_font_override("font", _font_compact)
+	_ach_toast_desc.add_theme_font_size_override("font_size", 8)
+	_ach_toast_desc.add_theme_color_override("font_color", Color(0.96, 0.95, 0.88))
+	vb.add_child(_ach_toast_desc)
+
+	add_child(_ach_toast_panel)
+
+
+func _on_achievement_unlocked(_achievement_id: StringName, title: String, desc: String) -> void:
+	_ach_toast_queue.append({"title": title, "desc": desc})
+	if not _ach_toast_active:
+		_play_next_achievement_toast()
+
+
+func _play_next_achievement_toast() -> void:
+	if _ach_toast_queue.is_empty() or not _ach_toast_panel or not is_inside_tree():
+		_ach_toast_active = false
+		return
+	_ach_toast_active = true
+	var item: Dictionary = _ach_toast_queue.pop_front()
+	if _ach_toast_title:
+		_ach_toast_title.text = "TROFI TERBUKA: %s" % str(item.get("title", ""))
+	if _ach_toast_desc:
+		_ach_toast_desc.text = str(item.get("desc", ""))
+
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"quest_complete", 0.04)
+
+	_ach_toast_panel.visible = true
+	_ach_toast_panel.modulate.a = 0.0
+	if _ach_toast_tween and _ach_toast_tween.is_valid():
+		_ach_toast_tween.kill()
+	_ach_toast_tween = create_tween()
+	_ach_toast_tween.tween_property(_ach_toast_panel, "modulate:a", 1.0, 0.22)
+	_ach_toast_tween.tween_interval(2.75)
+	_ach_toast_tween.tween_property(_ach_toast_panel, "modulate:a", 0.0, 0.35)
+	_ach_toast_tween.tween_callback(func() -> void:
+		if _ach_toast_panel and is_instance_valid(_ach_toast_panel):
+			_ach_toast_panel.visible = false
+		_play_next_achievement_toast()
+	)
 
 
 func _setup_quest_tracker_style() -> void:

@@ -552,6 +552,9 @@ func try_upgrade_slot(slot: EquipmentData.EquipmentSlot) -> bool:
 		var eb := get_node_or_null("/root/EventBus")
 		if eb and eb.has_signal("show_floating_text"):
 			eb.show_floating_text.emit("TEMPA +%d BERHASIL!" % new_lv, pl.global_position + Vector2(0.0, -26.0), Color(1.0, 0.88, 0.36))
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if dm and dm.has_method("record_forge_action"):
+		dm.record_forge_action()
 	item_upgraded.emit(item.item_id, new_lv)
 	_refresh_view()
 	return true
@@ -613,6 +616,8 @@ func try_craft_recipe(recipe_id: StringName) -> bool:
 		var eb := get_node_or_null("/root/EventBus")
 		if eb and eb.has_signal("show_floating_text"):
 			eb.show_floating_text.emit("CRAFT: %s!" % item_res.item_name, pl.global_position + Vector2(0.0, -26.0), Color(0.52, 0.94, 1.0))
+	if dm and dm.has_method("record_forge_action"):
+		dm.record_forge_action()
 	item_crafted.emit(result_id, result_qty)
 	_refresh_view()
 	return true

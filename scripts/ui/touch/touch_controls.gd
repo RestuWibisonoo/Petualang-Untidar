@@ -16,13 +16,18 @@ extends CanvasLayer
 @onready var heavy_button: Button = get_node_or_null("%HeavyButton") as Button
 @onready var guard_button: Button = get_node_or_null("%GuardButton") as Button
 @onready var skill_button: Button = get_node_or_null("%SkillButton") as Button
+@onready var aoe_button: Button = get_node_or_null("%AoeButton") as Button
 @onready var inventory_button: Button = get_node_or_null("%InventoryButton") as Button
 @onready var quest_button: Button = get_node_or_null("%QuestButton") as Button
+@onready var _joystick_margin: MarginContainer = get_node_or_null("Root/JoystickMargin") as MarginContainer
+@onready var _action_margin: MarginContainer = get_node_or_null("Root/ActionMargin") as MarginContainer
+@onready var _top_right_margin: MarginContainer = get_node_or_null("Root/TopRightMargin") as MarginContainer
 
 
 func _ready() -> void:
 	layer = 10 # Above gameplay, beneath full-screen transitions
 	_check_touch_visibility()
+	apply_safe_area_padding()
 
 	if virtual_joystick:
 		virtual_joystick.movement_vector_changed.connect(_on_joystick_movement_vector_changed)
@@ -51,11 +56,70 @@ func _ready() -> void:
 		skill_button.button_down.connect(_on_skill_button_down)
 		skill_button.button_up.connect(_on_skill_button_up)
 
+	if aoe_button:
+		aoe_button.button_down.connect(_on_aoe_button_down)
+		aoe_button.button_up.connect(_on_aoe_button_up)
+
 	if inventory_button:
 		inventory_button.pressed.connect(_on_inventory_button_pressed)
 
 	if quest_button:
 		quest_button.pressed.connect(_on_quest_button_pressed)
+
+
+func _process(_delta: float) -> void:
+	if not visible or not target_player or not is_instance_valid(target_player):
+		return
+	if aoe_button:
+		var unlocked: bool = target_player.is_whirlwind_unlocked()
+		var aoe_ready: bool = target_player.can_whirlwind_skill()
+		if not unlocked:
+			aoe_button.modulate = Color(0.65, 0.72, 0.80, 0.34)
+		elif not aoe_ready:
+			aoe_button.modulate = Color(0.85, 0.90, 0.96, 0.54)
+		else:
+			aoe_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	if skill_button:
+		skill_button.modulate.a = 1.0 if target_player.can_ranged_skill() else 0.54
+	if heavy_button:
+		heavy_button.modulate.a = 1.0 if target_player.can_heavy_attack() else 0.54
+	if dodge_button:
+		dodge_button.modulate.a = 1.0 if target_player.can_dodge() else 0.54
+	if guard_button:
+		if target_player.is_guarding:
+			guard_button.modulate = Color(1.0, 0.94, 0.54, 1.0) if target_player.parry_window_timer > 0.0 else Color(0.72, 0.96, 1.0, 1.0)
+		else:
+			guard_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+
+func apply_safe_area_padding() -> void:
+	var pad_left: int = 14
+	var pad_right: int = 12
+	var pad_bottom: int = 12
+	var pad_top: int = 6
+
+	if OS.has_feature("mobile"):
+		var safe_area: Rect2i = DisplayServer.get_display_safe_area()
+		var screen_size: Vector2i = DisplayServer.screen_get_size()
+		if safe_area.size.x > 0 and safe_area.size.y > 0 and screen_size.x > 0 and screen_size.y > 0:
+			var sx: float = 640.0 / float(screen_size.x)
+			var sy: float = 360.0 / float(screen_size.y)
+			pad_left = mini(36, maxi(pad_left, int(ceil(float(safe_area.position.x) * sx)) + 8))
+			pad_top = mini(24, maxi(pad_top, int(ceil(float(safe_area.position.y) * sy)) + 4))
+			var right_inset: int = maxi(0, screen_size.x - (safe_area.position.x + safe_area.size.x))
+			var bottom_inset: int = maxi(0, screen_size.y - (safe_area.position.y + safe_area.size.y))
+			pad_right = mini(36, maxi(pad_right, int(ceil(float(right_inset) * sx)) + 8))
+			pad_bottom = mini(24, maxi(pad_bottom, int(ceil(float(bottom_inset) * sy)) + 8))
+
+	if _joystick_margin:
+		_joystick_margin.add_theme_constant_override("margin_left", pad_left)
+		_joystick_margin.add_theme_constant_override("margin_bottom", pad_bottom)
+	if _action_margin:
+		_action_margin.add_theme_constant_override("margin_right", pad_right)
+		_action_margin.add_theme_constant_override("margin_bottom", pad_bottom)
+	if _top_right_margin:
+		_top_right_margin.add_theme_constant_override("margin_top", pad_top)
+		_top_right_margin.add_theme_constant_override("margin_right", 104 + pad_right)
 
 
 func _check_touch_visibility() -> void:
@@ -139,6 +203,16 @@ func _on_skill_button_down() -> void:
 
 func _on_skill_button_up() -> void:
 	Input.action_release("skill_ranged")
+
+
+func _on_aoe_button_down() -> void:
+	Input.action_press("skill_aoe")
+	if target_player:
+		target_player.trigger_whirlwind_skill()
+
+
+func _on_aoe_button_up() -> void:
+	Input.action_release("skill_aoe")
 
 
 func _on_inventory_button_pressed() -> void:

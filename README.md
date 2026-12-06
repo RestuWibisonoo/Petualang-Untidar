@@ -1,34 +1,126 @@
-# Petualang-Untidar
+# Petualang Untidar
 
-Game 2D Top-down Action Adventure RPG bertema petualangan Universitas Tidar (Untidar).
+**Petualang Untidar** adalah game **2D Top-Down Action-RPG Pixel Art** bertema petualangan fantasi di lingkungan **Kampus Tuguran Universitas Tidar (UNTIDAR)**, Magelang. Jelajahi 14 gedung ikonik kampus dan 3 interior interaktif, berburu monster di alam terbuka Lembah & Hutan Tidar, tempa senjata di Bengkel Fakultas Teknik, hingga menaklukkan Labirin Bawah Tanah & Boss Gorgon!
+
+---
 
 ## Spesifikasi Teknis
-- **Game Engine:** Godot Engine 4.7.2
-- **Bahasa Pemrograman:** GDScript (Strict Typing 2.0)
-- **Renderer:** GL Compatibility (OpenGL ES 3.0 / WebGL 2.0)
-- **Target Platform:** Web (HTML5/Wasm) & Android (APK/AAB)
-- **Gaya Visual:** 2D Pixel Art
-- **Sistem Gerakan:** 8-Directional Movement
-- **Karakter:** Modular Customization Rig (Body, Hair, Clothes, Armor, Accessories, Weapon)
+- **Game Engine:** Godot Engine `4.7.2`
+- **Bahasa Pemrograman:** GDScript 2.0 (Strict Typing)
+- **Renderer:** `GL Compatibility` (OpenGL ES 3.0 / WebGL 2.0, optimal 60 FPS di Web & Android)
+- **Resolusi & Visual:** `640×360` pixel-crisp (`Nearest` texture filter, Y-Sort depth sorting, auto-transparency `OcclusionFader`)
+- **Target Platform:** Web (HTML5/Wasm), Android (APK/AAB), Desktop (macOS/Windows/Linux)
+- **Karakter:** Modular Character Rig 10-layer dengan kustomisasi nama, kulit, rambut, dan seragam/almamater secara *real-time* (`modular_recolor.gdshader`)
+
+---
+
+## Dunia & 11+ Zona Eksplorasi
+
+| Zona / Map | Deskripsi |
+|---|---|
+| **Kampus Tuguran UNTIDAR** | Hub utama berdasar denah asli: 14 gedung kampus, Halte Bus Fast Travel, Kantin Mbak Sari, Bengkel FT, Pos Satpam, lapangan, taman, serta gerbang ke Dojo, Lembah Tidar, dan Zona Dungeon. |
+| **GKU dr. H. R. Suparsono** | Interior aula kuliah umum dengan papan informasi, Dr. Hendra, dan peti rahasia. |
+| **Rektorat — Ruang Guild** | Markas Guild Petualang UNTIDAR: resepsionis Luna, Papan Misi & Peringkat Guild (E–S), **Cermin Gaya** (kustomisasi karakter), dan **Lemari Trofi & Pencapaian**. |
+| **Perpustakaan UNTIDAR** | Interior ruang baca & **Arsip Bestiary** hidup yang mencatat monster yang telah dikalahkan beserta tips tempurnya. |
+| **Arena Training (Dojo)** | Zona latihan aman dekat gerbang utama untuk melatih kombo, Heavy Cleave, Dodge, Guard/Parry, Arcane Bolt, dan Whirlwind Slash. |
+| **Lembah & Hutan Tidar** | Peta **Open-World** di timur-selatan kampus untuk eksplorasi bebas & berburu Slime, Slime Peludah, dan **Babi Hutan Tidar** (`WildCharger`), dilengkapi sungai berjembatan, kemah pedagang pengembara Bima, api unggun pemulihan, dan Halte Bus. |
+| **Zona Gerbang Dungeon** | Pos ekspedisi Guild di timur-laut kampus: Pengintai Kael, api unggun pemulihan, Halte Bus, dan Gerbang Rift menuju Labirin. |
+| **Dungeon Lantai 1** | Ruang labirin bawah tanah dengan tembok fisik solid, peti harta, dan penjaga Slime. |
+| **Dungeon Lantai 2** | Labirin lanjutan berisi jebakan duri lantai, puzzle saklar kristal untuk **Arcane Bolt `[R]`**, dan **Mini-Boss Ksatria Penjaga Labirin** (`DungeonSentinel`). |
+| **Ruang Boss Gorgon** | Ruang terdalam melawan **Boss Gorgon** (2 fase + Enraged Lunge-Slam 360°), memicu **Layar Victory/Epilog**, membuka Portal Cepat ke Kampus, dan mengaktifkan **Altar Rematch** untuk tantangan ulang post-game. |
+
+---
+
+## Fitur Utama Gameplay & RPG
+
+- **Sistem Combat Action-RPG Responsif:**
+  - **3-Hit Combo `[J]` / Klik Kiri**, **Heavy Cleave `[L]` / Klik Kanan**, **Dash / Dodge Roll `[Spasi]`** dengan *i-frame*, **Sprint `[Shift]`**.
+  - **Guard & Perfect Parry `[F]`**: menahan serangan (~70% reduksi) atau menangkis tepat waktu (0 damage, *hitstop*, refund stamina, langsung **STUN** musuh!).
+  - **Arcane Bolt `[R]`**: proyektil jarak jauh dengan *soft-aim* untuk menyerang musuh dan mengaktifkan saklar kristal puzzle.
+  - **Whirlwind Slash 360° `[V]`**: tebasan memutar area penuh (terbuka di Lv.2 atau Guild Rank D).
+- **Progresi RPG, Ekonomi & Crafting:**
+  - Leveling EXP, alokasi stat (`HP`, `ATK`, `DEF`), **Guild Rank E → D → C → B → A → S**, dan 5 rangkaian Quest utama & sampingan.
+  - **Kantin Mbak Sari & Bima Pengembara**: jual-beli potion, tonik, loot monster, dan perlengkapan berjenjang Guild Rank.
+  - **Bengkel Fakultas Teknik (Mas Bima)**: tempa upgrade equipment aktif (`+1` → `+2` → `+3`) serta crafting senjata/aksesori langka (*Pedang Kristal Tidar*, *Cincin Pemburu Tidar*).
+- **Kustomisasi Karakter & Transportasi:**
+  - **Cermin Gaya** di Ruang Guild untuk mengganti Nama Petualang, warna kulit, warna rambut anime, dan warna almamater/outfit secara permanen.
+  - **Fast Travel Halte Bus Kampus** antar titik yang telah ditemukan (`Gerbang Utama`, `Rektorat`, `Zona Dungeon`, `Lembah Tidar`).
+- **Atmosfer Dinamis, Achievement & Post-Game:**
+  - **Siklus Waktu Pagi → Senja Emas → Malam Berpendar**: pencahayaan outdoor halus, lampu jalan & lentera berpendar di malam hari, kunang-kunang keemasan, opsi `Mode Waktu` di Pengaturan, serta istirahat malam-ke-pagi di Shrine/Api Unggun.
+  - **8 Pencapaian (Achievement) & Statistik Petualangan** dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
+  - **Layar Victory / Epilog & Credits** usai menaklukkan Boss Gorgon pertama kali, dilanjutkan eksplorasi **Post-Game** dan **Altar Rematch Boss Gorgon** untuk mengejar Rank A & S.
+- **Audio & Persistensi Andal:**
+  - BGM khusus per zona (Kampus, Lembah Tidar, Dungeon/Boss) dan efek suara khusus (Parry Clang, Arcane Bolt, Whirlwind, Crate Break, Forge, UI).
+  - Save/Load lokal JSON ber-checksum **SHA-256** (`user://savegame.json`) + ekspor/impor **Base64 Backup** untuk peramban Web.
+
+---
+
+## Panduan Kontrol
+
+### Keyboard & Mouse (Desktop / Web)
+
+| Aksi | Tombol |
+|---|---|
+| Bergerak (8 arah) | `W A S D` atau Tombol Panah |
+| Serangan Kombo 3-Hit | `J` atau `Klik Kiri` |
+| Heavy Cleave | `L` atau `Klik Kanan` |
+| Dash / Dodge Roll | `Spasi` |
+| Sprint | Tahan `Shift` |
+| Guard / Perfect Parry | Tahan / Tap `F` |
+| Arcane Bolt (Jarak Jauh) | `R` |
+| Whirlwind Slash 360° | `V` *(Lv.2 / Rank D)* |
+| Quick Health Potion | `K` |
+| Interaksi (NPC / Pintu / Peti / Altar) | `E` atau `Enter` |
+| Inventaris & Equipment | `I` atau `C` |
+| Jurnal Quest | `Q` |
+| Peta Penuh / Minimap | `M` |
+| Pause / Pengaturan | `ESC` |
+
+### Layar Sentuh (Android / Mobile Web)
+- `TouchControls` otomatis aktif pada perangkat layar sentuh dengan tata letak aman (*safe-area padding* untuk layar 16:9 hingga 20:9 ber-notch):
+  - **Kiri bawah:** Virtual Joystick 8-arah.
+  - **Kanan bawah (2 baris):** Baris atas (`Whirlwind 360°`, `Arcane Bolt`, `Guard/Parry`, `Heavy Cleave`) dan baris utama (`Attack`, `Interact`, `Dodge`), dengan indikator opasitas cooldown/stamina langsung.
+  - **Kanan atas:** Tombol cepat `QUEST`, `TAS`, dan tombol `Pause` di samping Minimap.
+
+---
+
+## Cara Menjalankan & Pengujian
+
+### Menjalankan Game
+1. Buka proyek di **Godot Engine 4.7.2** (`project.godot`), lalu tekan **F5** (atau jalankan lewat CLI):
+   ```bash
+   godot --path .
+   ```
+
+### Menjalankan Seluruh Test Suite (Phase 1–8)
+Proyek dilengkapi 14 skrip uji otomatis (Unit Test & Multi-Frame Runtime Physics Simulation):
+```bash
+for t in \
+  tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \
+  tests/test_phase_4.gd tests/test_phase_5.gd tests/test_phase_6.gd \
+  tests/test_phase_7.gd tests/test_phase_8.gd \
+  tests/runtime_validation_phase_3.gd tests/runtime_validation_phase_4.gd \
+  tests/runtime_validation_phase_5.gd tests/runtime_validation_phase_6.gd \
+  tests/runtime_validation_phase_7.gd tests/runtime_validation_phase_8.gd; do
+  godot --headless --path . --script "$t" || exit 1
+done
+```
+
+### Build & Export (Web & Android)
+Skrip rilis tersedia di [`scripts/tools/build_release.sh`](scripts/tools/build_release.sh) dengan konfigurasi preset di [`export_presets.cfg`](export_presets.cfg). Pastikan Godot Export Templates versi `4.7.2.stable` telah terpasang sebelum mengekspor ke Web HTML5 atau Android APK/AAB.
+
+---
 
 ## Dokumentasi Proyek
-Seluruh dokumentasi teknis, audit, dan perencanaan proyek tersedia di direktori [`docs/`](docs/):
-- **[Project Audit Report](docs/reports/2026-11-06-project-audit.md)**: Evaluasi kondisi awal konfigurasi dan engine.
-- **[Technical Architecture](docs/architecture/technical-architecture.md)**: Arsitektur sistem game, hierarki scene, Autoload, data resource, dan modular rig.
-- **[Development Roadmap](docs/development/roadmap.md)**: Rencana 8 fase pengembangan dari Phase 1 hingga rilis.
-- **[Technical Decision Log (ADR)](docs/decisions/technical-decisions.md)**: Catatan keputusan teknis dan alasannya.
-- **[Character Asset Standard](docs/art/character-asset-standard.md)**: Standar kanvas 32x32, pivot, layout spritesheet 10 layer modular.
-- **[Phase 1 Implementation Report](docs/reports/2026-11-06-phase-1-project-foundation.md)**: Laporan implementasi fondasi engine, input, autoload, dan core components.
-- **[Phase 2 Implementation Report](docs/reports/2026-11-06-phase-2-character-foundation.md)**: Laporan implementasi karakter utama, modular visuals, FSM, dan kontrol sentuh.
-- **[Phase 3 Implementation Report](docs/reports/2026-11-06-phase-3-world-exploration.md)**: Laporan implementasi TileMapLayer, Y-Sort depth sorting, interaksi objek, dan transisi antar-level.
-- **[Phase 4 Implementation Report](docs/reports/2026-11-06-phase-4-combat-system.md)**: Laporan implementasi sistem combat real-time, combo, knockback, dan AI musuh.
-- **[Phase 5 Implementation Report](docs/reports/2026-11-07-phase-5-loot-and-progression.md)**: Laporan implementasi inventory, equipment, loot table, EXP, dan stat progression.
-- **[Phase 6 Implementation Report](docs/reports/2026-11-08-phase-6-quest-and-dungeon-system.md)**: Laporan implementasi awal sistem quest, NPC dialogue, dungeon key, dan boss.
-- **[Phase 6 Post-Review Fixes Report](docs/reports/2026-12-04-phase-6-review-fixes.md)**: Laporan perbaikan temuan audit Phase 6 (single kill event, atomic rewards, transactional dungeon door, immutable dialogue, dan Boss Phase 2 Lunge-Slam).
-- **[Phase 7 Implementation Report](docs/reports/2026-12-04-phase-7-ui-and-persistence.md)**: Laporan implementasi Gameplay HUD, Minimap, Menu Flow (Main/Pause/Settings/Game Over), `DataManager` Save/Load JSON ber-checksum SHA-256, Web Base64 Backup, dan persistensi antar-scene.
-- **[Phase 8 Deployment & Optimization Report](docs/reports/2026-12-04-phase-8-deployment-and-optimization.md)**: Laporan konfigurasi export Web/Android, optimasi lifecycle & kebocoran sinyal, verifikasi `.pck`, dan benchmark runtime.
-- **[Export & Release Guide](docs/deployment/export-and-release-guide.md)**: Panduan build Web (HTML5) & Android (APK/AAB) serta checklist QA perangkat nyata.
+Seluruh arsitektur, ADR, roadmap, dan laporan fase pengembangan tersedia di direktori [`docs/`](docs/):
+- **[Technical Architecture](docs/architecture/technical-architecture.md)** — Arsitektur sistem, Autoload, hierarki scene, dan modular character rig.
+- **[Development Roadmap](docs/development/roadmap.md)** — Roadmap 8 fase pengembangan dari fondasi hingga rilis.
+- **[Technical Decision Log (ADR)](docs/decisions/technical-decisions.md)** — Catatan keputusan teknis utama.
+- **[Character Asset Standard](docs/art/character-asset-standard.md)** — Standar kanvas 32×32, pivot, dan layout spritesheet 10-layer.
+- **[Export & Release Guide](docs/deployment/export-and-release-guide.md)** — Panduan export Web (HTML5) & Android (APK/AAB) serta checklist QA perangkat nyata.
+- **Laporan Fase 1–8:** Tersimpan lengkap di [`docs/reports/`](docs/reports/).
+
+---
 
 ## Lisensi & Hak Cipta
 Hak Cipta (c) 2026 Tim Pengembang Petualang Untidar.
-

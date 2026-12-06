@@ -4,9 +4,10 @@ extends StaticBody2D
 ## DynamicInfoObject.gd
 ## Interactive campus interior station that builds dynamic RPG content on demand:
 ## - &"guild_board": Live Adventurer Guild Rank status, GP progress, Gold & Mission summary.
+## - &"guild_trophies": Live Hall of Fame Achievements (8 trophies) & Adventure Statistics.
 ## - &"bestiary": Live Library Monster Archive showing defeated creatures, lore, & combat tips.
 
-@export var info_mode: StringName = &"guild_board" # &"guild_board" or &"bestiary"
+@export var info_mode: StringName = &"guild_board" # &"guild_board", &"guild_trophies", or &"bestiary"
 @export var prompt_label: String = "Baca Papan Misi Guild"
 
 @onready var interactable: Interactable = get_node_or_null("Interactable") as Interactable
@@ -41,6 +42,9 @@ func _on_interacted(_actor: Node) -> void:
 	if info_mode == &"bestiary":
 		title = "Arsip Bestiary UNTIDAR"
 		content = _build_bestiary_text()
+	elif info_mode == &"guild_trophies":
+		title = "Lemari Trofi & Pencapaian Petualang"
+		content = _build_guild_trophies_text()
 	else:
 		title = "Papan Misi & Peringkat Guild UNTIDAR"
 		content = _build_guild_board_text()
@@ -62,7 +66,7 @@ func _build_guild_board_text() -> String:
 
 	var lines: Array[String] = []
 	lines.append("Status Petualang: Lv.%d  |  Guild Rank %s (%d/%d GP)  |  %d Koin" % [lvl, rank_str, gp, next_gp, gold])
-	lines.append("Jalur Promosi: Rank E -> Rank D (100 GP) -> Rank C (250 GP) -> Rank B (450 GP)")
+	lines.append("Jalur Promosi: Rank E -> D (100) -> C (250) -> B (450) -> A (700) -> S (1000 GP)")
 	lines.append("")
 	lines.append("Daftar Misi Guild:")
 
@@ -131,3 +135,48 @@ func _build_bestiary_text() -> String:
 		else:
 			lines.append("• %s [Belum Ditemukan — Kalahkan di medan tempur untuk membuka arsip!]" % str(e["name"]))
 	return "\n".join(lines)
+
+
+func _build_guild_trophies_text() -> String:
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var stats := CharacterStats.get_default()
+	var adv: Dictionary = dm.get_adventure_stats() if (dm and dm.has_method("get_adventure_stats")) else {}
+	var achs: Array[Dictionary] = dm.get_all_achievements_status() if (dm and dm.has_method("get_all_achievements_status")) else []
+	var app: Dictionary = dm.get_character_appearance() if (dm and dm.has_method("get_character_appearance")) else {}
+
+	var pname: String = str(app.get("player_name", "Petualang"))
+	var lvl: int = stats.level if stats else 1
+	var rank_str: String = String(stats.guild_rank) if stats else "E"
+	var unlocked_cnt: int = int(adv.get("achievements_unlocked", 0))
+	var total_cnt: int = int(adv.get("achievements_total", achs.size()))
+
+	var lines: Array[String] = []
+	lines.append("Pahlawan: %s  |  Lv.%d  |  Guild Rank %s  |  Trofi: %d/%d" % [pname, lvl, rank_str, unlocked_cnt, total_cnt])
+	lines.append("Statistik: Waktu %s  |  Musuh %d  |  Parry %d  |  Tempa FT %d  |  Peti %d" % [
+		str(adv.get("playtime_formatted", "00:00")),
+		int(adv.get("total_kills", 0)),
+		int(adv.get("total_parries", 0)),
+		int(adv.get("total_upgrades", 0)),
+		int(adv.get("chests_opened_count", 0)),
+	])
+	lines.append("")
+	lines.append("Daftar Pencapaian Ruang Guild UNTIDAR:")
+	for entry in achs:
+		var ok: bool = bool(entry.get("unlocked", false))
+		var badge: String = "[✓]" if ok else "[ ]"
+		var short_desc: String = _short_trophy_hint(entry.get("id", &"") as StringName)
+		lines.append("%s %s — %s" % [badge, str(entry.get("title", "")), short_desc])
+	return "\n".join(lines)
+
+
+func _short_trophy_hint(aid: StringName) -> String:
+	match aid:
+		&"first_steps_hero": return "Mulai petualangan / Misi Pertama"
+		&"slime_hunter": return "Kalahkan 5 monster"
+		&"parry_master": return "3x Perfect Parry [F]"
+		&"wilds_explorer": return "Jelajahi Lembah & Hutan Tidar"
+		&"blacksmith_apprentice": return "Upgrade / Craft di Bengkel FT"
+		&"treasure_seeker": return "Buka 4 peti harta karun"
+		&"sentinel_slayer": return "Kalahkan Ksatria Penjaga Lt.2"
+		&"untidar_champion": return "Taklukkan Boss Gorgon Labirin"
+		_: return "Pencapaian Petualang UNTIDAR"

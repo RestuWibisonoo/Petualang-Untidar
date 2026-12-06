@@ -15,6 +15,8 @@ const LOOT_BOAR := "res://resources/enemies/wild_charger_loot.tres"
 @export var min_respawn_player_distance: float = 210.0
 
 var _campfire_glow: Sprite2D = null
+var _outdoor_modulate: CanvasModulate = null
+var _firefly_emitters: Array[CPUParticles2D] = []
 var _flicker_time: float = 0.0
 
 # Managed wild territory spawners:
@@ -28,7 +30,47 @@ func _ready() -> void:
 	bgm_track_id = &"wilds"
 	super._ready()
 	_cache_campfire_glow()
+	_setup_wilds_atmosphere()
 	_register_initial_wild_enemies()
+
+
+func _setup_wilds_atmosphere() -> void:
+	_outdoor_modulate = CanvasModulate.new()
+	_outdoor_modulate.name = "WildsOutdoorLight"
+	add_child(_outdoor_modulate)
+
+	var ff_root := Node2D.new()
+	ff_root.name = "WildsFireflies"
+	ff_root.z_index = 8
+	add_child(ff_root)
+
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for i in range(4):
+		var centers: Array[Vector2] = [
+			Vector2(260.0, 220.0), Vector2(460.0, 480.0),
+			Vector2(820.0, 260.0), Vector2(880.0, 560.0),
+		]
+		var ff := CPUParticles2D.new()
+		ff.name = "WildsFirefly_%d" % i
+		ff.position = centers[i]
+		ff.material = add_mat
+		ff.amount = 9
+		ff.lifetime = 3.8
+		ff.emitting = false
+		ff.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		ff.emission_rect_extents = Vector2(170.0, 120.0)
+		ff.direction = Vector2(0.0, -1.0)
+		ff.spread = 180.0
+		ff.gravity = Vector2(0.0, -2.5)
+		ff.initial_velocity_min = 4.0
+		ff.initial_velocity_max = 12.0
+		ff.scale_amount_min = 1.8
+		ff.scale_amount_max = 2.8
+		ff.color = Color(1.0, 0.94, 0.46, 0.92)
+		ff_root.add_child(ff)
+		_firefly_emitters.append(ff)
+	_apply_wilds_time_of_day(1.0)
 
 
 func _cache_campfire_glow() -> void:
@@ -64,12 +106,33 @@ func _register_initial_wild_enemies() -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	_flicker_time += delta * 4.5
+	_apply_wilds_time_of_day(clampf(delta * 4.0, 0.0, 1.0))
+	_tick_wild_respawns(delta)
+
+
+func _apply_wilds_time_of_day(blend: float) -> void:
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var tint: Color = Color(1.0, 0.99, 0.955, 1.0)
+	var lamp_alpha: float = 0.55
+	var lamp_scale: float = 1.0
+	var fireflies_on: bool = false
+	if dm and dm.has_method("get_outdoor_lighting_state"):
+		var st: Dictionary = dm.get_outdoor_lighting_state()
+		tint = st["tint"] as Color
+		lamp_alpha = maxf(0.45, float(st["lamp_alpha"]))
+		lamp_scale = maxf(0.95, float(st["lamp_scale"]))
+		fireflies_on = bool(st["fireflies"])
+
+	if _outdoor_modulate and is_instance_valid(_outdoor_modulate):
+		_outdoor_modulate.color = _outdoor_modulate.color.lerp(tint, blend)
 	if _campfire_glow and is_instance_valid(_campfire_glow):
 		var wave: float = sin(_flicker_time) * 0.10
-		_campfire_glow.scale = Vector2(1.65 + wave, 1.65 + wave)
-		_campfire_glow.modulate.a = 0.56 + wave * 0.8
-
-	_tick_wild_respawns(delta)
+		var sc: float = 1.65 * lamp_scale + wave
+		_campfire_glow.scale = Vector2(sc, sc)
+		_campfire_glow.modulate.a = clampf(lamp_alpha * 0.95 + wave * 0.6, 0.35, 1.0)
+	for ff in _firefly_emitters:
+		if is_instance_valid(ff) and ff.emitting != fireflies_on:
+			ff.emitting = fireflies_on
 
 
 func _tick_wild_respawns(delta: float) -> void:

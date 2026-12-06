@@ -43,6 +43,7 @@ signal dialogue_started(dialogue_id: StringName)
 signal dialogue_ended
 signal info_panel_requested(title: String, content: String)
 signal info_panel_closed
+signal achievement_unlocked(achievement_id: StringName, title: String, desc: String)
 
 
 func _ready() -> void:

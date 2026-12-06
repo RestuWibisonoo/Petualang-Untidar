@@ -16,6 +16,7 @@ signal closed
 @onready var sfx_value_label: Label = %SfxValueLabel
 @onready var close_btn: Button = %CloseSettingsButton
 
+var _time_mode_btn: Button = null
 var _is_open: bool = false
 
 
@@ -33,7 +34,60 @@ func _ready() -> void:
 	if close_btn:
 		close_btn.pressed.connect(close_menu)
 
+	_setup_time_mode_row()
 	_sync_from_audio_manager()
+
+
+func _setup_time_mode_row() -> void:
+	var vbox := close_btn.get_parent() as VBoxContainer if close_btn else null
+	if not vbox:
+		return
+	var panel := get_node_or_null("CenterContainer/Panel") as PanelContainer
+	if panel:
+		panel.custom_minimum_size = Vector2(288.0, 206.0)
+	var title := vbox.get_node_or_null("Title") as Label
+	if title:
+		title.text = "PENGATURAN GAME"
+
+	var row := HBoxContainer.new()
+	row.name = "TimeModeRow"
+	row.add_theme_constant_override("separation", 8)
+
+	var lbl := Label.new()
+	lbl.text = "Waktu"
+	lbl.custom_minimum_size = Vector2(56.0, 0.0)
+	lbl.add_theme_font_size_override("font_size", 8)
+	row.add_child(lbl)
+
+	_time_mode_btn = Button.new()
+	_time_mode_btn.name = "TimeModeButton"
+	_time_mode_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_time_mode_btn.custom_minimum_size = Vector2(0.0, 22.0)
+	_time_mode_btn.add_theme_font_size_override("font_size", 8)
+	_time_mode_btn.pressed.connect(_on_time_mode_pressed)
+	row.add_child(_time_mode_btn)
+
+	vbox.add_child(row)
+	vbox.move_child(row, close_btn.get_index())
+	_refresh_time_mode_button()
+
+
+func _on_time_mode_pressed() -> void:
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"ui_click", 0.04)
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if dm and dm.has_method("cycle_time_mode"):
+		dm.cycle_time_mode()
+		_refresh_time_mode_button()
+
+
+func _refresh_time_mode_button() -> void:
+	if not _time_mode_btn:
+		return
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var mode_lbl: String = dm.get_time_mode_label() if (dm and dm.has_method("get_time_mode_label")) else "Otomatis"
+	_time_mode_btn.text = "Mode Waktu: %s" % mode_lbl
 
 
 func is_open() -> bool:
@@ -78,6 +132,7 @@ func _sync_from_audio_manager() -> void:
 	if sfx_slider:
 		sfx_slider.set_value_no_signal(s_vol * 100.0)
 	_refresh_labels(m_vol, b_vol, s_vol)
+	_refresh_time_mode_button()
 
 
 func _refresh_labels(m_vol: float, b_vol: float, s_vol: float) -> void:

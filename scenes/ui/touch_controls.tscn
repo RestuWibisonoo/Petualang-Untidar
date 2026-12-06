@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/touch_btn_heavy.png" id="11_heavy"]
 [ext_resource type="Texture2D" path="res://assets/ui/touch_btn_guard.png" id="12_guard"]
 [ext_resource type="Texture2D" path="res://assets/ui/touch_btn_skill.png" id="13_skill"]
+[ext_resource type="Texture2D" path="res://assets/ui/touch_btn_aoe.png" id="14_aoe"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_quest.png" id="9_quest"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_bag.png" id="10_bag"]
 
@@ -31,6 +32,9 @@ texture = ExtResource("12_guard")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_skill"]
 texture = ExtResource("13_skill")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_aoe"]
+texture = ExtResource("14_aoe")
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 10
@@ -74,13 +78,13 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -196.0
-offset_top = -124.0
+offset_left = -204.0
+offset_top = -108.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
 
 [node name="ActionVBox" type="VBoxContainer" parent="Root/ActionMargin"]
 layout_mode = 2
@@ -91,13 +95,24 @@ alignment = 2
 [node name="TopActionRow" type="HBoxContainer" parent="Root/ActionMargin/ActionVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 alignment = 2
+
+[node name="AoeButton" type="Button" parent="Root/ActionMargin/ActionVBox/TopActionRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_aoe")
+theme_override_styles/hover = SubResource("StyleBoxTexture_aoe")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_aoe")
+theme_override_styles/focus = SubResource("StyleBoxTexture_aoe")
+text = ""
 
 [node name="SkillButton" type="Button" parent="Root/ActionMargin/ActionVBox/TopActionRow"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(46, 46)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_skill")
 theme_override_styles/hover = SubResource("StyleBoxTexture_skill")
@@ -108,7 +123,7 @@ text = ""
 [node name="GuardButton" type="Button" parent="Root/ActionMargin/ActionVBox/TopActionRow"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(46, 46)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_guard")
 theme_override_styles/hover = SubResource("StyleBoxTexture_guard")
@@ -119,7 +134,7 @@ text = ""
 [node name="HeavyButton" type="Button" parent="Root/ActionMargin/ActionVBox/TopActionRow"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(46, 46)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_heavy")
 theme_override_styles/hover = SubResource("StyleBoxTexture_heavy")
@@ -136,7 +151,7 @@ alignment = 2
 [node name="AttackButton" type="Button" parent="Root/ActionMargin/ActionVBox/HBoxContainer"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_atk")
 theme_override_styles/hover = SubResource("StyleBoxTexture_atk")
@@ -147,7 +162,7 @@ text = ""
 [node name="InteractButton" type="Button" parent="Root/ActionMargin/ActionVBox/HBoxContainer"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_int")
 theme_override_styles/hover = SubResource("StyleBoxTexture_int")
@@ -158,7 +173,7 @@ text = ""
 [node name="DodgeButton" type="Button" parent="Root/ActionMargin/ActionVBox/HBoxContainer"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxTexture_ddg")
 theme_override_styles/hover = SubResource("StyleBoxTexture_ddg")
@@ -171,20 +186,22 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -132.0
-offset_bottom = 48.0
+offset_left = -224.0
+offset_bottom = 40.0
 grow_horizontal = 0
-theme_override_constants/margin_top = 8
+mouse_filter = 2
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 112
 
 [node name="HBoxTopRight" type="HBoxContainer" parent="Root/TopRightMargin"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 6
 
 [node name="QuestButton" type="Button" parent="Root/TopRightMargin/HBoxTopRight"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(56, 26)
+custom_minimum_size = Vector2(54, 24)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "QUEST"
@@ -194,7 +211,7 @@ expand_icon = true
 [node name="InventoryButton" type="Button" parent="Root/TopRightMargin/HBoxTopRight"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(50, 26)
+custom_minimum_size = Vector2(48, 24)
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "TAS"

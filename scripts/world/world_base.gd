@@ -32,6 +32,7 @@ var pause_menu_ui: PauseMenuUI = null
 var settings_menu_ui: SettingsMenuUI = null
 var game_over_ui: GameOverUI = null
 var main_menu_ui: MainMenuUI = null
+var victory_ui: VictoryUI = null
 var full_map_overlay: FullMapOverlay = null
 var occlusion_fader: OcclusionFader = null
 
@@ -354,6 +355,13 @@ func _setup_phase_7_ui() -> void:
 		if settings_menu_ui and not main_menu_ui.settings_requested.is_connected(settings_menu_ui.open_menu):
 			main_menu_ui.settings_requested.connect(settings_menu_ui.open_menu)
 
+	victory_ui = hud_node.get_node_or_null("VictoryUI") as VictoryUI
+	if not victory_ui:
+		var vic_scene: PackedScene = load("res://scenes/ui/victory_ui.tscn")
+		if vic_scene:
+			victory_ui = vic_scene.instantiate() as VictoryUI
+			hud_node.add_child(victory_ui)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if info_dialog and info_dialog.is_open():
@@ -367,6 +375,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if main_menu_ui and main_menu_ui.is_open():
 		return
 	if game_over_ui and game_over_ui.is_open():
+		return
+	if VictoryUI.is_any_open():
 		return
 
 	if event.is_action_pressed("pause"):

@@ -542,8 +542,14 @@ func _build_rektorat_guild_interior(ts: TileSet) -> void:
 	mirror.owner = root
 	mspr.owner = root
 	mcol.owner = root
-	_add_solid_furniture(props, root, "GuildTrophy1", "res://assets/objects/interior/prop_trophy_pedestal.png", Vector2(316.0, 66.0), Vector2(20.0, 22.0), 5.0)
-	_add_solid_furniture(props, root, "GuildTrophy2", "res://assets/objects/interior/prop_trophy_pedestal.png", Vector2(352.0, 66.0), Vector2(20.0, 22.0), 5.0)
+	_add_dynamic_station(
+		inter, root, "GuildTrophy1", "res://assets/objects/interior/prop_trophy_pedestal.png",
+		Vector2(316.0, 66.0), Vector2(20.0, 22.0), &"guild_trophies", "Lihat Trofi & Pencapaian Petualang", 5.0
+	)
+	_add_dynamic_station(
+		inter, root, "GuildTrophy2", "res://assets/objects/interior/prop_trophy_pedestal.png",
+		Vector2(352.0, 66.0), Vector2(20.0, 22.0), &"guild_trophies", "Lihat Trofi & Pencapaian Petualang", 5.0
+	)
 	_add_solid_furniture(props, root, "GuildDeskWest", "res://assets/objects/interior/prop_study_table.png", Vector2(88.0, 184.0), Vector2(42.0, 18.0), 5.0)
 	_add_solid_furniture(props, root, "GuildDeskEast", "res://assets/objects/interior/prop_study_table.png", Vector2(328.0, 184.0), Vector2(42.0, 18.0), 5.0)
 	for pp in [Vector2(42.0, 62.0), Vector2(374.0, 62.0), Vector2(42.0, 250.0), Vector2(374.0, 250.0)]:
@@ -556,7 +562,7 @@ func _build_rektorat_guild_interior(ts: TileSet) -> void:
 		[
 			"Selamat datang di Aula Guild Petualang UNTIDAR! Kamu bisa mengecek peringkat Guild & daftar misi aktif di Papan Misi sebelah kiri.",
 			"Tips tempur Guild: Tekan [F] tepat sebelum musuh menghantam untuk PERFECT PARRY (0 damage + stun musuh!), dan gunakan [R] Arcane Bolt untuk menembak saklar kristal dari kejauhan!",
-			"Setiap kenaikan Guild Rank (E -> D -> C -> B) akan membuka perlengkapan tempur elit di Kantin Mbak Sari!"
+			"Setiap kenaikan Guild Rank (E -> D -> C -> B -> A -> S) akan membuka perlengkapan tempur elit di Kantin & reputasi legendaris di Lemari Trofi!"
 		]
 	)
 	var luna_inter := luna.get_node_or_null("Interactable/CollisionShape2D") as CollisionShape2D

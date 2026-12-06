@@ -160,7 +160,7 @@ func is_gameplay_input_blocked() -> bool:
 	if InventoryUI.is_any_open() or QuestUI.is_any_open():
 		return true
 	if is_inside_tree():
-		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui"]:
+		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui"]:
 			var modal_nodes := get_tree().get_nodes_in_group(grp)
 			for mn in modal_nodes:
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
@@ -965,6 +965,9 @@ func try_defend_hit(hitbox: HitboxComponent) -> Dictionary:
 		if attacker and attacker.has_method("apply_parry_stun"):
 			var stun_dur: float = combat_config.parry_stun_duration if combat_config else 0.95
 			attacker.apply_parry_stun(stun_dur)
+		var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+		if dm and dm.has_method("record_parry"):
+			dm.record_parry()
 		perfect_parry_landed.emit(attacker)
 		return {"handled": true}
 

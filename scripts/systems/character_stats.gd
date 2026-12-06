@@ -18,6 +18,8 @@ const GUILD_RANK_THRESHOLDS: Array[Dictionary] = [
 	{"rank": &"D", "points": 100},
 	{"rank": &"C", "points": 250},
 	{"rank": &"B", "points": 450},
+	{"rank": &"A", "points": 700},
+	{"rank": &"S", "points": 1000},
 ]
 
 @export var base_max_health: int = 100
@@ -266,7 +268,8 @@ static func get_rank_color(rank: StringName) -> Color:
 		&"D": return Color(0.42, 0.88, 0.56, 1.0)  # Emerald Adventurer
 		&"C": return Color(0.36, 0.78, 1.0, 1.0)   # Sapphire Vanguard
 		&"B": return Color(0.84, 0.52, 1.0, 1.0)   # Royal Violet Elite
-		&"A", &"S": return Color(1.0, 0.84, 0.28, 1.0)
+		&"A": return Color(1.0, 0.58, 0.28, 1.0)   # Flame Vanguard Rank A
+		&"S": return Color(1.0, 0.88, 0.26, 1.0)   # Legendary Gold Rank S
 		_: return Color(0.82, 0.86, 0.94, 1.0)     # Novice Rank E
 
 

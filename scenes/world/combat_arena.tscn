@@ -67,7 +67,7 @@ script = ExtResource("2_arena")
 level_name = "Arena Latihan Tempur Untidar"
 map_bounds = Rect2(-160, -128, 336, 272)
 
-[node name="RoomBackdrop" type="Polygon2D" parent="." unique_id=1384000933]
+[node name="RoomBackdrop" type="Polygon2D" parent="." unique_id=472101914]
 z_index = -20
 color = Color(0.07, 0.08, 0.12, 1)
 polygon = PackedVector2Array(-800, -600, 800, -600, 800, 600, -800, 600)
@@ -144,138 +144,138 @@ target_spawn_id = &"from_arena"
 door_label = "Kembali ke Kampus Tuguran"
 is_interior_exit = true
 
-[node name="ArenaProps" type="Node2D" parent="YSortEntities" unique_id=788734632]
+[node name="ArenaProps" type="Node2D" parent="YSortEntities" unique_id=1355284889]
 y_sort_enabled = true
 
-[node name="BrazierNW" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=1098670957]
+[node name="BrazierNW" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=1283161811]
 y_sort_enabled = true
-position = Vector2(-142, -94)
+position = Vector2(-142, -104)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierNW" unique_id=852490949]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierNW" unique_id=1360695823]
 texture_filter = 1
 texture = ExtResource("10_oekk7")
-offset = Vector2(0, -14)
+offset = Vector2(0, -4)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/BrazierNW" unique_id=380943806]
-position = Vector2(0, -4)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/BrazierNW" unique_id=266456457]
+position = Vector2(0, -1.5)
 shape = SubResource("RectangleShape2D_gi0o4")
 
-[node name="Glow" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierNW" unique_id=402667226]
+[node name="Glow" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierNW" unique_id=1630889611]
 modulate = Color(1, 0.72, 0.34, 0.52)
 z_index = 4
 material = SubResource("CanvasItemMaterial_oekk7")
-position = Vector2(0, -22)
+position = Vector2(0, -12)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("11_tc6ll")
 
-[node name="BrazierNE" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=513219668]
+[node name="BrazierNE" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=375743355]
 y_sort_enabled = true
-position = Vector2(142, -94)
+position = Vector2(142, -104)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierNE" unique_id=1762731815]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierNE" unique_id=1422659461]
 texture_filter = 1
 texture = ExtResource("10_oekk7")
-offset = Vector2(0, -14)
+offset = Vector2(0, -4)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/BrazierNE" unique_id=2117978712]
-position = Vector2(0, -4)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/BrazierNE" unique_id=779481950]
+position = Vector2(0, -1.5)
 shape = SubResource("RectangleShape2D_tc6ll")
 
-[node name="Glow" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierNE" unique_id=24132989]
+[node name="Glow" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierNE" unique_id=572680604]
 modulate = Color(1, 0.72, 0.34, 0.52)
 z_index = 4
 material = SubResource("CanvasItemMaterial_2mg26")
-position = Vector2(0, -22)
+position = Vector2(0, -12)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("11_tc6ll")
 
-[node name="BrazierSW" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=632808802]
+[node name="BrazierSW" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=455775441]
 y_sort_enabled = true
-position = Vector2(-142, 108)
+position = Vector2(-142, 98)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierSW" unique_id=604309509]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierSW" unique_id=76859537]
 texture_filter = 1
 texture = ExtResource("10_oekk7")
-offset = Vector2(0, -14)
+offset = Vector2(0, -4)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/BrazierSW" unique_id=1618252612]
-position = Vector2(0, -4)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/BrazierSW" unique_id=1470488436]
+position = Vector2(0, -1.5)
 shape = SubResource("RectangleShape2D_qrl74")
 
-[node name="Glow" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierSW" unique_id=1237897652]
+[node name="Glow" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierSW" unique_id=1094539698]
 modulate = Color(1, 0.72, 0.34, 0.52)
 z_index = 4
 material = SubResource("CanvasItemMaterial_vw1dx")
-position = Vector2(0, -22)
+position = Vector2(0, -12)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("11_tc6ll")
 
-[node name="BrazierSE" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=20976084]
+[node name="BrazierSE" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=2112450803]
 y_sort_enabled = true
-position = Vector2(142, 108)
+position = Vector2(142, 98)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierSE" unique_id=537127284]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierSE" unique_id=1593355336]
 texture_filter = 1
 texture = ExtResource("10_oekk7")
-offset = Vector2(0, -14)
+offset = Vector2(0, -4)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/BrazierSE" unique_id=1004866757]
-position = Vector2(0, -4)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/BrazierSE" unique_id=1809326364]
+position = Vector2(0, -1.5)
 shape = SubResource("RectangleShape2D_paauq")
 
-[node name="Glow" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierSE" unique_id=785520004]
+[node name="Glow" type="Sprite2D" parent="YSortEntities/ArenaProps/BrazierSE" unique_id=843848043]
 modulate = Color(1, 0.72, 0.34, 0.52)
 z_index = 4
 material = SubResource("CanvasItemMaterial_06r1t")
-position = Vector2(0, -22)
+position = Vector2(0, -12)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("11_tc6ll")
 
-[node name="BannerNW" type="Sprite2D" parent="YSortEntities/ArenaProps" unique_id=1832631049]
+[node name="BannerNW" type="Sprite2D" parent="YSortEntities/ArenaProps" unique_id=1923020807]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(-84, -110)
 texture = ExtResource("12_2mg26")
 
-[node name="BannerNE" type="Sprite2D" parent="YSortEntities/ArenaProps" unique_id=374421317]
+[node name="BannerNE" type="Sprite2D" parent="YSortEntities/ArenaProps" unique_id=1680209336]
 y_sort_enabled = true
 texture_filter = 1
 position = Vector2(84, -110)
 texture = ExtResource("12_2mg26")
 
-[node name="WeaponRackNW" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=1138536551]
+[node name="WeaponRackNW" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=5537435]
 y_sort_enabled = true
-position = Vector2(-120, -104)
+position = Vector2(-120, -114)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/WeaponRackNW" unique_id=1285667565]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/WeaponRackNW" unique_id=552370463]
 texture_filter = 1
 texture = ExtResource("13_qrl74")
-offset = Vector2(0, -12)
+offset = Vector2(0, -2)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/WeaponRackNW" unique_id=1722697020]
-position = Vector2(0, -4)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/WeaponRackNW" unique_id=452608237]
+position = Vector2(0, -1.5)
 shape = SubResource("RectangleShape2D_rmlrv")
 
-[node name="WeaponRackNE" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=1451610223]
+[node name="WeaponRackNE" type="StaticBody2D" parent="YSortEntities/ArenaProps" unique_id=1474877442]
 y_sort_enabled = true
-position = Vector2(120, -104)
+position = Vector2(120, -114)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/WeaponRackNE" unique_id=1068019001]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/ArenaProps/WeaponRackNE" unique_id=1753054932]
 texture_filter = 1
 texture = ExtResource("13_qrl74")
-offset = Vector2(0, -12)
+offset = Vector2(0, -2)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/WeaponRackNE" unique_id=246781600]
-position = Vector2(0, -4)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/ArenaProps/WeaponRackNE" unique_id=500039143]
+position = Vector2(0, -1.5)
 shape = SubResource("RectangleShape2D_i8rwm")
 
-[node name="SpitterSlime" type="CharacterBody2D" parent="YSortEntities" unique_id=542761236]
+[node name="SpitterSlime" type="CharacterBody2D" parent="YSortEntities" unique_id=29020627]
 position = Vector2(0, -86)
 script = ExtResource("14_vw1dx")
 enemy_id = &"spitter_slime"

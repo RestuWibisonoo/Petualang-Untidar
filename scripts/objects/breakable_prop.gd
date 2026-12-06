@@ -49,9 +49,9 @@ func _setup_visuals_and_components() -> void:
 		_col = CollisionShape2D.new()
 		_col.name = "CollisionShape2D"
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(14.0, 12.0)
+		rect.size = Vector2(16.0, 12.0)
 		_col.shape = rect
-		_col.position = Vector2(0.0, -2.0)
+		_col.position = Vector2(0.0, -1.0)
 		add_child(_col)
 
 	_health = get_node_or_null("HealthComponent") as HealthComponent

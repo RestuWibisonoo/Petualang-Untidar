@@ -152,6 +152,27 @@ func _add_world_bounds(root: Node, w_px: float, h_px: float) -> void:
 		c.owner = root
 
 
+func _measure_solid_bot_from_center(tex: Texture2D) -> float:
+	if not tex:
+		return 10.0
+	var img: Image = tex.get_image()
+	var fh: int = tex.get_height()
+	if not img or fh <= 0:
+		return float(fh) * 0.5 - 3.0
+	var fw: int = tex.get_width()
+	var solid_y_bot: int = fh - 3
+	var found: bool = false
+	for y in range(fh - 1, -1, -1):
+		for x in range(fw):
+			if img.get_pixel(x, y).a >= 0.70:
+				solid_y_bot = y
+				found = true
+				break
+		if found:
+			break
+	return float(solid_y_bot) - float(fh) * 0.5
+
+
 func _add_solid_prop(
 	parent: Node2D,
 	root: Node,
@@ -159,12 +180,17 @@ func _add_solid_prop(
 	tex_path: String,
 	pos: Vector2,
 	col_size: Vector2,
-	col_offset_y: float = -4.0,
+	_col_offset_y: float = -4.0,
 	add_landmark_group: bool = false
 ) -> StaticBody2D:
+	var tex := load(tex_path) as Texture2D
+	var th: float = float(tex.get_height()) if tex else 32.0
+	var orig_off_y: float = -th * 0.5 + 3.0
+	var pivot_shift: float = 10.0 - (orig_off_y + _measure_solid_bot_from_center(tex))
+
 	var body := StaticBody2D.new()
 	body.name = prop_name
-	body.position = pos
+	body.position = Vector2(pos.x, pos.y - pivot_shift)
 	body.y_sort_enabled = true
 	body.collision_layer = 1
 	body.collision_mask = 0
@@ -173,14 +199,12 @@ func _add_solid_prop(
 	parent.add_child(body)
 	body.owner = root
 
-	var tex := load(tex_path) as Texture2D
 	var spr := Sprite2D.new()
 	spr.name = "Sprite2D"
 	spr.texture = tex
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var th: float = float(tex.get_height()) if tex else 32.0
-	spr.offset = Vector2(0.0, -th * 0.5 + 3.0)
-	if th >= 40.0:
+	spr.offset = Vector2(0.0, orig_off_y + pivot_shift)
+	if th >= 56.0:
 		body.add_to_group(&"occluder", true)
 	body.add_child(spr)
 	spr.owner = root
@@ -191,16 +215,20 @@ func _add_solid_prop(
 		var rect := RectangleShape2D.new()
 		rect.size = col_size
 		col.shape = rect
-		col.position = Vector2(0.0, col_offset_y)
+		col.position = Vector2(0.0, 4.5 - col_size.y * 0.5)
 		body.add_child(col)
 		col.owner = root
 	return body
 
 
 func _add_brazier(parent: Node2D, root: Node, b_name: String, tex_path: String, pos: Vector2, glow_color: Color) -> void:
+	var b_tex := load(tex_path) as Texture2D
+	var orig_off_y: float = -14.0
+	var pivot_shift: float = 10.0 - (orig_off_y + _measure_solid_bot_from_center(b_tex))
+
 	var holder := StaticBody2D.new()
 	holder.name = b_name
-	holder.position = pos
+	holder.position = Vector2(pos.x, pos.y - pivot_shift)
 	holder.y_sort_enabled = true
 	holder.collision_layer = 1
 	holder.collision_mask = 0
@@ -212,7 +240,7 @@ func _add_brazier(parent: Node2D, root: Node, b_name: String, tex_path: String, 
 		var glow := Sprite2D.new()
 		glow.name = "Glow"
 		glow.texture = glow_tex
-		glow.position = Vector2(0.0, -16.0)
+		glow.position = Vector2(0.0, -16.0 + pivot_shift)
 		glow.scale = Vector2(1.45, 1.45)
 		glow.modulate = glow_color
 		var mat := CanvasItemMaterial.new()
@@ -223,9 +251,9 @@ func _add_brazier(parent: Node2D, root: Node, b_name: String, tex_path: String, 
 
 	var spr := Sprite2D.new()
 	spr.name = "Sprite2D"
-	spr.texture = load(tex_path) as Texture2D
+	spr.texture = b_tex
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spr.offset = Vector2(0.0, -14.0)
+	spr.offset = Vector2(0.0, orig_off_y + pivot_shift)
 	holder.add_child(spr)
 	spr.owner = root
 
@@ -234,7 +262,7 @@ func _add_brazier(parent: Node2D, root: Node, b_name: String, tex_path: String, 
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(16.0, 12.0)
 	col.shape = rect
-	col.position = Vector2(0.0, -4.0)
+	col.position = Vector2(0.0, 4.5 - 6.0)
 	holder.add_child(col)
 	col.owner = root
 
@@ -595,7 +623,7 @@ func _build_dungeon_frontier(ts: TileSet) -> void:
 		Vector2(66, 444), Vector2(286, 456), Vector2(496, 444), Vector2(564, 424),
 	]
 	for i in range(pine_pts.size()):
-		_add_solid_prop(props, root, "Pine_%d" % i, "res://assets/objects/campus/tree_pine.png", pine_pts[i], Vector2(12, 10), -4.0)
+		_add_solid_prop(props, root, "Pine_%d" % i, "res://assets/objects/campus/tree_pine.png", pine_pts[i], Vector2(16, 10), -4.0)
 	var bush_pts := [
 		Vector2(98, 174), Vector2(204, 178), Vector2(526, 336), Vector2(692, 208), Vector2(362, 448),
 	]

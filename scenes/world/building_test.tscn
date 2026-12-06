@@ -28,7 +28,7 @@ script = ExtResource("8_world_base")
 level_name = "Gedung Kuliah Bersama (GKB)"
 map_bounds = Rect2(-160, -128, 336, 272)
 
-[node name="RoomBackdrop" type="Polygon2D" parent="." unique_id=1541238920]
+[node name="RoomBackdrop" type="Polygon2D" parent="." unique_id=638238377]
 z_index = -20
 color = Color(0.07, 0.09, 0.14, 1)
 polygon = PackedVector2Array(-800, -600, 800, -600, 800, 600, -800, 600)

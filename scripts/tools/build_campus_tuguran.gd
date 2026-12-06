@@ -266,6 +266,27 @@ func _add_building(
 	return body
 
 
+func _measure_solid_bot_from_center(tex: Texture2D, hframes_count: int = 1) -> float:
+	if not tex:
+		return 10.0
+	var img: Image = tex.get_image()
+	var fh: int = tex.get_height()
+	if not img or fh <= 0:
+		return float(fh) * 0.5 - 3.0
+	var fw: int = maxi(1, tex.get_width() / maxi(1, hframes_count))
+	var solid_y_bot: int = fh - 3
+	var found: bool = false
+	for y in range(fh - 1, -1, -1):
+		for x in range(fw):
+			if img.get_pixel(x, y).a >= 0.70:
+				solid_y_bot = y
+				found = true
+				break
+		if found:
+			break
+	return float(solid_y_bot) - float(fh) * 0.5
+
+
 func _add_solid_prop(
 	parent: Node2D,
 	root: Node,
@@ -275,27 +296,40 @@ func _add_solid_prop(
 	col_size: Vector2,
 	col_offset_y: float = -4.0,
 	hframes_count: int = 1,
-	col_offset_x: float = 0.0
+	col_offset_x: float = 0.0,
+	preserve_custom_col_y: bool = false
 ) -> StaticBody2D:
+	var tex: Texture2D = load(tex_path) as Texture2D
+	var th: float = float(tex.get_height()) if tex else 32.0
+	var orig_off_y: float = -th * 0.5 + 3.0
+	var pivot_shift: float = 0.0
+	var final_off_y: float = orig_off_y
+
+	if not preserve_custom_col_y:
+		# Align prop's Y-Sort pivot so its solid visual base sits at body.y + 10.0
+		# (matching Player's boots at player.y + 11.0) while keeping world sprite pixels IDENTICAL!
+		var local_bot: float = _measure_solid_bot_from_center(tex, hframes_count)
+		var orig_solid_base_y: float = orig_off_y + local_bot
+		pivot_shift = 10.0 - orig_solid_base_y
+		final_off_y = orig_off_y + pivot_shift
+
 	var body := StaticBody2D.new()
 	body.name = prop_name
-	body.position = base_pos
+	body.position = Vector2(base_pos.x, base_pos.y - pivot_shift)
 	body.y_sort_enabled = true
 	body.collision_layer = 1
 	body.collision_mask = 0
 	parent.add_child(body)
 	body.owner = root
 
-	var tex: Texture2D = load(tex_path) as Texture2D
 	var spr := Sprite2D.new()
 	spr.name = "Sprite2D"
 	spr.texture = tex
 	spr.hframes = hframes_count
 	spr.frame = 0
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var th: float = float(tex.get_height()) if tex else 32.0
-	spr.offset = Vector2(0.0, -th * 0.5 + 3.0)
-	if th >= 44.0:
+	spr.offset = Vector2(0.0, final_off_y)
+	if th >= 56.0:
 		body.add_to_group(&"occluder", true)
 	body.add_child(spr)
 	spr.owner = root
@@ -306,7 +340,12 @@ func _add_solid_prop(
 		var shape := RectangleShape2D.new()
 		shape.size = col_size
 		col.shape = shape
-		col.position = Vector2(col_offset_x, col_offset_y)
+		if preserve_custom_col_y:
+			col.position = Vector2(col_offset_x, col_offset_y)
+		else:
+			# Collider bottom at body.y + 4.5 -> approaching Player (collider top at player.y + 2)
+			# strictly stops at player.y >= body.y + 2.5 (> body.y): ZERO head/body Y-Sort clip!
+			col.position = Vector2(col_offset_x, 4.5 - col_size.y * 0.5)
 		body.add_child(col)
 		col.owner = root
 
@@ -760,24 +799,27 @@ func _build_scene() -> void:
 
 	var anvil := StaticBody2D.new()
 	anvil.name = "ForgeWorkbench"
-	anvil.position = Vector2(1476.0, 668.0)
+	var a_tex := load("res://assets/objects/campus/prop_anvil.png") as Texture2D
+	var a_th: float = float(a_tex.get_height()) if a_tex else 28.0
+	var a_orig_off: float = -a_th * 0.5 + 3.0
+	var a_shift: float = 10.0 - (a_orig_off + _measure_solid_bot_from_center(a_tex, 1))
+	anvil.position = Vector2(1476.0, 668.0 - a_shift)
 	anvil.y_sort_enabled = true
 	anvil.collision_layer = 1
 	anvil.collision_mask = 0
 	anvil.set_script(load("res://scripts/objects/forge_station.gd"))
 	var a_spr := Sprite2D.new()
 	a_spr.name = "Sprite2D"
-	var a_tex := load("res://assets/objects/campus/prop_anvil.png") as Texture2D
 	a_spr.texture = a_tex
 	a_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	a_spr.offset = Vector2(0.0, -(float(a_tex.get_height()) * 0.5) + 3.0 if a_tex else -11.0)
+	a_spr.offset = Vector2(0.0, a_orig_off + a_shift)
 	anvil.add_child(a_spr)
 	var a_col := CollisionShape2D.new()
 	a_col.name = "CollisionShape2D"
 	var a_rect := RectangleShape2D.new()
-	a_rect.size = Vector2(36.0, 16.0)
+	a_rect.size = Vector2(36.0, 14.0)
 	a_col.shape = a_rect
-	a_col.position = Vector2(0.0, 4.0 - 8.0)
+	a_col.position = Vector2(0.0, 4.5 - 7.0)
 	anvil.add_child(a_col)
 	interactables.add_child(anvil)
 	anvil.owner = root
@@ -967,7 +1009,7 @@ func _build_scene() -> void:
 	_add_solid_prop(props, root, "GerbangPillarSouth", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(44, 316), Vector2(30, 18), -6.0)
 
 	# Combat Training Dojo Gate right beside first-spawn welcoming boulevard!
-	_add_solid_prop(props, root, "DojoPortalGate", "res://assets/objects/dojo_portal_gate.png", Vector2(302, 320), Vector2(46, 14), -24.0)
+	_add_solid_prop(props, root, "DojoPortalGate", "res://assets/objects/dojo_portal_gate.png", Vector2(302, 320), Vector2(46, 14), -24.0, 1, 0.0, true)
 	var dojo_lbl := Label.new()
 	dojo_lbl.name = "DojoGateLabel"
 	dojo_lbl.text = "Arena Training"
@@ -986,7 +1028,7 @@ func _build_scene() -> void:
 	dojo_lbl.owner = root
 
 	# Combat Arena Gate visual arch + crisp nameplate east of Rektorat
-	var combat_gate := _add_solid_prop(props, root, "CombatPortalGate", "res://assets/objects/dojo_portal_gate.png", Vector2(1018, 654), Vector2(46, 14), -24.0)
+	var combat_gate := _add_solid_prop(props, root, "CombatPortalGate", "res://assets/objects/dojo_portal_gate.png", Vector2(1018, 654), Vector2(46, 14), -24.0, 1, 0.0, true)
 	var combat_spr := combat_gate.get_node_or_null("Sprite2D") as Sprite2D
 	if combat_spr:
 		combat_spr.modulate = Color(1.0, 0.86, 0.78, 1.0)
@@ -1253,7 +1295,7 @@ func _build_scene() -> void:
 		Vector2(1118, 1134), Vector2(1316, 1134), Vector2(1560, 1132),
 	]
 	for i in range(lamp_positions.size()):
-		_add_solid_prop(props, root, "Lamp_%d" % i, "res://assets/objects/lamp_post.png", lamp_positions[i], Vector2(10, 8), -3.0)
+		_add_solid_prop(props, root, "Lamp_%d" % i, "res://assets/objects/lamp_post.png", lamp_positions[i], Vector2(10, 10), -3.0)
 
 	var bench_positions := [
 		Vector2(148, 314), Vector2(716, 368), Vector2(852, 368),
@@ -1262,17 +1304,16 @@ func _build_scene() -> void:
 		Vector2(1148, 1128), Vector2(1288, 1128), Vector2(1482, 1084),
 	]
 	for i in range(bench_positions.size()):
-		_add_solid_prop(props, root, "Bench_%d" % i, "res://assets/objects/campus_bench.png", bench_positions[i], Vector2(31, 12), -4.0)
+		_add_solid_prop(props, root, "Bench_%d" % i, "res://assets/objects/campus_bench.png", bench_positions[i], Vector2(30, 12), -4.0)
 
-	# 6 Organic Tree Species + Understory Ecosystem (cleared cleanly around expanded buildings & enriching SE Taman Masjid!)
+	# 6 Organic Tree Species + Understory Ecosystem (clean baked oval shadows only — NO harsh square T_GRASS_SHADE blocks!)
 	# 1. Grand Shade Banyan / Trembesi
 	var banyan_pos := [
 		Vector2(1192, 134), Vector2(1504, 152), Vector2(612, 504),
 		Vector2(1024, 524), Vector2(1346, 1236),
 	]
 	for i in range(banyan_pos.size()):
-		_add_solid_prop(props, root, "Banyan_%d" % i, "res://assets/objects/campus/tree_banyan.png", banyan_pos[i], Vector2(24, 14), -5.0)
-		_paint_shade_around(ground, grid, banyan_pos[i])
+		_add_solid_prop(props, root, "Banyan_%d" % i, "res://assets/objects/campus/tree_banyan.png", banyan_pos[i], Vector2(28, 14), -5.0)
 
 	# 2. Medium Shade Angsana
 	var angsana_pos := [
@@ -1280,8 +1321,7 @@ func _build_scene() -> void:
 		Vector2(1016, 356), Vector2(1564, 212), Vector2(1684, 1122),
 	]
 	for i in range(angsana_pos.size()):
-		_add_solid_prop(props, root, "Angsana_%d" % i, "res://assets/objects/campus/tree_banyan_medium.png", angsana_pos[i], Vector2(20, 12), -5.0)
-		_paint_shade_around(ground, grid, angsana_pos[i])
+		_add_solid_prop(props, root, "Angsana_%d" % i, "res://assets/objects/campus/tree_banyan_medium.png", angsana_pos[i], Vector2(24, 12), -5.0)
 
 	# 3. Graceful Tropical Royal Palms
 	var palm_pos := [
@@ -1291,7 +1331,7 @@ func _build_scene() -> void:
 		Vector2(1152, 224), Vector2(1612, 186),
 	]
 	for i in range(palm_pos.size()):
-		_add_solid_prop(props, root, "Palm_%d" % i, "res://assets/objects/campus/tree_palm.png", palm_pos[i], Vector2(12, 10), -4.0)
+		_add_solid_prop(props, root, "Palm_%d" % i, "res://assets/objects/campus/tree_palm.png", palm_pos[i], Vector2(16, 10), -4.0)
 
 	# 4. Blooming Golden Flamboyan (with scattered golden petals & tree wells on plazas!)
 	var flamboyan_gold_pos := [
@@ -1306,7 +1346,7 @@ func _build_scene() -> void:
 		else:
 			_paint_petals_around(ground, grid, p)
 			_add_ground_accent(ground_accents, root, "PetalPile_%d" % i, "res://assets/objects/campus/veg_petal_pile.png", p + Vector2(6, 6))
-		_add_solid_prop(props, root, "Flamboyan_%d" % i, "res://assets/objects/campus/tree_flamboyan.png", p, Vector2(18, 12), -4.0)
+		_add_solid_prop(props, root, "Flamboyan_%d" % i, "res://assets/objects/campus/tree_flamboyan.png", p, Vector2(20, 12), -4.0)
 
 	# 5. Blooming Tropical Tabebuya Pink
 	var tabebuya_pink_pos := [
@@ -1317,7 +1357,7 @@ func _build_scene() -> void:
 		var p: Vector2 = tabebuya_pink_pos[i]
 		if _get_zone(grid, int(p.x / 16.0), int(p.y / 16.0)) == "plaza":
 			_add_ground_accent(ground_accents, root, "TreeWellPink_%d" % i, "res://assets/objects/campus/veg_tree_planter_ring.png", p + Vector2(0, -4))
-		_add_solid_prop(props, root, "TabebuyaPink_%d" % i, "res://assets/objects/campus/tree_flamboyan_pink.png", p, Vector2(18, 12), -4.0)
+		_add_solid_prop(props, root, "TabebuyaPink_%d" % i, "res://assets/objects/campus/tree_flamboyan_pink.png", p, Vector2(20, 12), -4.0)
 
 	# 6. Organic Layered Campus Cemara Pines
 	var pine_pos := [
@@ -1325,7 +1365,7 @@ func _build_scene() -> void:
 		Vector2(226, 854), Vector2(1686, 492), Vector2(492, 1196), Vector2(1056, 1140),
 	]
 	for i in range(pine_pos.size()):
-		_add_solid_prop(props, root, "Pine_%d" % i, "res://assets/objects/campus/tree_pine.png", pine_pos[i], Vector2(12, 10), -4.0)
+		_add_solid_prop(props, root, "Pine_%d" % i, "res://assets/objects/campus/tree_pine.png", pine_pos[i], Vector2(16, 10), -4.0)
 
 	# 7. Understory Lush & Flowering Campus Shrubs (softening building corners & enriching SE Promenade!)
 	var lush_bush_pos := [
@@ -1336,7 +1376,7 @@ func _build_scene() -> void:
 		Vector2(1672, 1082),
 	]
 	for i in range(lush_bush_pos.size()):
-		_add_solid_prop(props, root, "BushLush_%d" % i, "res://assets/objects/campus/veg_bush_lush.png", lush_bush_pos[i], Vector2(33, 13), -4.0)
+		_add_solid_prop(props, root, "BushLush_%d" % i, "res://assets/objects/campus/veg_bush_lush.png", lush_bush_pos[i], Vector2(32, 12), -4.0)
 
 	var flower_bush_pos := [
 		Vector2(260, 314), Vector2(404, 314), Vector2(572, 356), Vector2(996, 356),
@@ -1346,7 +1386,7 @@ func _build_scene() -> void:
 		Vector2(1678, 1144),
 	]
 	for i in range(flower_bush_pos.size()):
-		_add_solid_prop(props, root, "BushFlower_%d" % i, "res://assets/objects/campus/veg_bush_flowering.png", flower_bush_pos[i], Vector2(35, 13), -4.0)
+		_add_solid_prop(props, root, "BushFlower_%d" % i, "res://assets/objects/campus/veg_bush_flowering.png", flower_bush_pos[i], Vector2(34, 12), -4.0)
 
 	# 8. Ground-level Ferns & Wild Grass/Flower Tufts
 	var fern_pos := [

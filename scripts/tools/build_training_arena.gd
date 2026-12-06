@@ -42,9 +42,11 @@ func _build_tileset() -> TileSet:
 
 
 func _add_pillar(parent: Node, owner_root: Node, node_name: String, pos: Vector2) -> void:
+	# training_pillar.png: 28x48, solid_y_bot=44 (bot_from_center=+20). orig_off=-18 -> solid_base=+2 -> shift=+8
+	var shift: float = 8.0
 	var body := StaticBody2D.new()
 	body.name = node_name
-	body.position = pos
+	body.position = Vector2(pos.x, pos.y - shift)
 	body.y_sort_enabled = true
 	body.collision_layer = 1
 	body.collision_mask = 0
@@ -56,24 +58,26 @@ func _add_pillar(parent: Node, owner_root: Node, node_name: String, pos: Vector2
 	sp.name = "Sprite2D"
 	sp.texture = load("res://assets/objects/training_pillar.png") as Texture2D
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sp.offset = Vector2(0, -18)
+	sp.offset = Vector2(0, -18.0 + shift)
 	body.add_child(sp)
 	sp.owner = owner_root
 
 	var col := CollisionShape2D.new()
 	col.name = "CollisionShape2D"
 	var sh := RectangleShape2D.new()
-	sh.size = Vector2(22, 16)
+	sh.size = Vector2(22, 14)
 	col.shape = sh
-	col.position = Vector2(0, -4)
+	col.position = Vector2(0, 4.5 - 7.0)
 	body.add_child(col)
 	col.owner = owner_root
 
 
 func _add_pedestal(parent: Node, owner_root: Node, node_name: String, pos: Vector2, label_txt: String, prompt_txt: String, tint: Color) -> void:
+	# training_pedestal.png: 24x28, solid_y_bot=25 (bot_from_center=+11). orig_off=-10 -> solid_base=+1 -> shift=+9
+	var shift: float = 9.0
 	var body := StaticBody2D.new()
 	body.name = node_name
-	body.position = pos
+	body.position = Vector2(pos.x, pos.y - shift)
 	body.y_sort_enabled = true
 	body.collision_layer = 1
 	body.collision_mask = 0
@@ -84,7 +88,7 @@ func _add_pedestal(parent: Node, owner_root: Node, node_name: String, pos: Vecto
 	sp.name = "Sprite2D"
 	sp.texture = load("res://assets/objects/training_pedestal.png") as Texture2D
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sp.offset = Vector2(0, -10)
+	sp.offset = Vector2(0, -10.0 + shift)
 	sp.modulate = tint
 	body.add_child(sp)
 	sp.owner = owner_root
@@ -92,9 +96,9 @@ func _add_pedestal(parent: Node, owner_root: Node, node_name: String, pos: Vecto
 	var col := CollisionShape2D.new()
 	col.name = "CollisionShape2D"
 	var sh := RectangleShape2D.new()
-	sh.size = Vector2(20, 14)
+	sh.size = Vector2(18, 12)
 	col.shape = sh
-	col.position = Vector2(0, -3)
+	col.position = Vector2(0, 4.5 - 6.0)
 	body.add_child(col)
 	col.owner = owner_root
 
@@ -108,8 +112,9 @@ func _add_pedestal(parent: Node, owner_root: Node, node_name: String, pos: Vecto
 
 	var icol := CollisionShape2D.new()
 	var icir := CircleShape2D.new()
-	icir.radius = 24.0
+	icir.radius = 28.0
 	icol.shape = icir
+	icol.position = Vector2(0, shift)
 	inter.add_child(icol)
 	icol.owner = owner_root
 
@@ -118,7 +123,7 @@ func _add_pedestal(parent: Node, owner_root: Node, node_name: String, pos: Vecto
 	lbl.text = label_txt
 	lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.position = Vector2(-46, 6)
+	lbl.position = Vector2(-46, 6.0 + shift)
 	lbl.custom_minimum_size = Vector2(92, 0)
 	var font_cmp := load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
 	if font_cmp:

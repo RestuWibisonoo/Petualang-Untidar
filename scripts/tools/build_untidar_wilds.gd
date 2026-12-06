@@ -84,6 +84,27 @@ func _build_tileset() -> TileSet:
 	return load(TS_OUT) as TileSet
 
 
+func _measure_solid_bot_from_center(tex: Texture2D) -> float:
+	if not tex:
+		return 10.0
+	var img: Image = tex.get_image()
+	var fh: int = tex.get_height()
+	if not img or fh <= 0:
+		return float(fh) * 0.5 - 3.0
+	var fw: int = tex.get_width()
+	var solid_y_bot: int = fh - 3
+	var found: bool = false
+	for y in range(fh - 1, -1, -1):
+		for x in range(fw):
+			if img.get_pixel(x, y).a >= 0.70:
+				solid_y_bot = y
+				found = true
+				break
+		if found:
+			break
+	return float(solid_y_bot) - float(fh) * 0.5
+
+
 func _add_solid_prop(
 	parent: Node2D,
 	root: Node,
@@ -91,12 +112,18 @@ func _add_solid_prop(
 	tex_path: String,
 	pos: Vector2,
 	col_size: Vector2,
-	col_bottom_offset: float = 5.0,
+	col_bottom_offset: float = 4.5,
 	is_landmark: bool = false
 ) -> StaticBody2D:
+	var tex := load(tex_path) as Texture2D
+	var th: float = float(tex.get_height()) if tex else 32.0
+	var orig_off_y: float = -th * 0.5 + 3.0
+	var local_bot: float = _measure_solid_bot_from_center(tex)
+	var pivot_shift: float = 10.0 - (orig_off_y + local_bot)
+
 	var body := StaticBody2D.new()
 	body.name = p_name
-	body.position = pos
+	body.position = Vector2(pos.x, pos.y - pivot_shift)
 	body.y_sort_enabled = true
 	body.collision_layer = 1
 	body.collision_mask = 0
@@ -105,13 +132,11 @@ func _add_solid_prop(
 	parent.add_child(body)
 	body.owner = root
 
-	var tex := load(tex_path) as Texture2D
 	var spr := Sprite2D.new()
 	spr.name = "Sprite2D"
 	spr.texture = tex
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var th: float = float(tex.get_height()) if tex else 32.0
-	spr.offset = Vector2(0.0, -th * 0.5 + 3.0)
+	spr.offset = Vector2(0.0, orig_off_y + pivot_shift)
 	if th >= 56.0:
 		body.add_to_group(&"occluder", true)
 	body.add_child(spr)
@@ -123,7 +148,7 @@ func _add_solid_prop(
 		var rect := RectangleShape2D.new()
 		rect.size = col_size
 		col.shape = rect
-		col.position = Vector2(0.0, col_bottom_offset - col_size.y * 0.5)
+		col.position = Vector2(0.0, maxf(4.5, col_bottom_offset) - col_size.y * 0.5)
 		body.add_child(col)
 		col.owner = root
 	return body
@@ -503,7 +528,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 			Vector2(108, 120), Vector2(292, 118), Vector2(534, 118),
 			Vector2(118, 520), Vector2(738, 118), Vector2(1062, 540),
 		]
-		_add_solid_prop(props, root, "Banyan_%d" % i, "res://assets/objects/campus/tree_banyan_medium.png", b_pts[i], Vector2(24, 14), 5.0)
+		_add_solid_prop(props, root, "Banyan_%d" % i, "res://assets/objects/campus/tree_banyan_medium.png", b_pts[i], Vector2(24, 12), 4.5)
 
 	for i in range(5):
 		var f_pts := [
@@ -511,7 +536,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 			Vector2(704, 428), Vector2(1042, 146),
 		]
 		var f_tex := "res://assets/objects/campus/tree_flamboyan.png" if i % 2 == 0 else "res://assets/objects/campus/tree_flamboyan_pink.png"
-		_add_solid_prop(props, root, "Flamboyan_%d" % i, f_tex, f_pts[i], Vector2(18, 12), 5.0)
+		_add_solid_prop(props, root, "Flamboyan_%d" % i, f_tex, f_pts[i], Vector2(20, 12), 4.5)
 
 	var pine_pts := [
 		Vector2(82, 240), Vector2(242, 82), Vector2(548, 306),
@@ -519,7 +544,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 		Vector2(1064, 676), Vector2(540, 684),
 	]
 	for i in range(pine_pts.size()):
-		_add_solid_prop(props, root, "Pine_%d" % i, "res://assets/objects/campus/tree_pine.png", pine_pts[i], Vector2(12, 10), 4.0)
+		_add_solid_prop(props, root, "Pine_%d" % i, "res://assets/objects/campus/tree_pine.png", pine_pts[i], Vector2(16, 10), 4.5)
 
 	var bush_pts := [
 		Vector2(148, 320), Vector2(288, 294), Vector2(512, 426),
@@ -528,7 +553,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 	]
 	for i in range(bush_pts.size()):
 		var b_tex := "res://assets/objects/campus/veg_bush_flowering.png" if i % 2 == 0 else "res://assets/objects/campus/veg_bush_lush.png"
-		_add_solid_prop(props, root, "WildBush_%d" % i, b_tex, bush_pts[i], Vector2(32, 12), 4.0)
+		_add_solid_prop(props, root, "WildBush_%d" % i, b_tex, bush_pts[i], Vector2(32, 12), 4.5)
 
 	# Helpful World Area Labels
 	_add_label(props, root, "LblCampusBack", "← Kampus Tuguran", Vector2(8.0, 336.0), 108.0, Color(1.0, 0.94, 0.62))

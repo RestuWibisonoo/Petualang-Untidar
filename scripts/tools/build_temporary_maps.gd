@@ -87,10 +87,35 @@ func _ensure_arena_dungeon_tileset() -> TileSet:
 	return load(ARENA_DUNGEON_TILESET_PATH) as TileSet
 
 
+func _measure_solid_bot_from_center(tex: Texture2D) -> float:
+	if not tex:
+		return 10.0
+	var img: Image = tex.get_image()
+	var fh: int = tex.get_height()
+	if not img or fh <= 0:
+		return float(fh) * 0.5 - 3.0
+	var fw: int = tex.get_width()
+	var solid_y_bot: int = fh - 3
+	var found: bool = false
+	for y in range(fh - 1, -1, -1):
+		for x in range(fw):
+			if img.get_pixel(x, y).a >= 0.70:
+				solid_y_bot = y
+				found = true
+				break
+		if found:
+			break
+	return float(solid_y_bot) - float(fh) * 0.5
+
+
 func _add_brazier_with_glow(parent: Node2D, scene_root: Node, prop_name: String, tex_path: String, pos: Vector2, glow_color: Color) -> void:
+	var b_tex := load(tex_path) as Texture2D
+	var orig_off_y: float = -14.0
+	var pivot_shift: float = 10.0 - (orig_off_y + _measure_solid_bot_from_center(b_tex))
+
 	var holder := StaticBody2D.new()
 	holder.name = prop_name
-	holder.position = pos
+	holder.position = Vector2(pos.x, pos.y - pivot_shift)
 	holder.y_sort_enabled = true
 	holder.collision_layer = 1
 	holder.collision_mask = 0
@@ -99,9 +124,9 @@ func _add_brazier_with_glow(parent: Node2D, scene_root: Node, prop_name: String,
 
 	var spr := Sprite2D.new()
 	spr.name = "Sprite2D"
-	spr.texture = load(tex_path) as Texture2D
+	spr.texture = b_tex
 	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spr.offset = Vector2(0.0, -14.0)
+	spr.offset = Vector2(0.0, orig_off_y + pivot_shift)
 	holder.add_child(spr)
 	spr.owner = scene_root
 
@@ -110,7 +135,7 @@ func _add_brazier_with_glow(parent: Node2D, scene_root: Node, prop_name: String,
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(16.0, 12.0)
 	col.shape = rect
-	col.position = Vector2(0.0, -4.0)
+	col.position = Vector2(0.0, 4.5 - 6.0)
 	holder.add_child(col)
 	col.owner = scene_root
 
@@ -118,7 +143,7 @@ func _add_brazier_with_glow(parent: Node2D, scene_root: Node, prop_name: String,
 		var glow := Sprite2D.new()
 		glow.name = "Glow"
 		glow.texture = load("res://assets/effects/warm_lamp_glow.png") as Texture2D
-		glow.position = Vector2(0.0, -22.0)
+		glow.position = Vector2(0.0, -22.0 + pivot_shift)
 		glow.scale = Vector2(1.45, 1.45)
 		glow.modulate = glow_color
 		glow.z_index = 4
@@ -136,11 +161,13 @@ func _set_owner_recursive(node: Node, new_owner: Node) -> void:
 			_set_owner_recursive(child, new_owner)
 
 
-func _add_prop_sprite(parent: Node2D, scene_root: Node, prop_name: String, tex_path: String, pos: Vector2, offset_y: float = 0.0, col_size: Vector2 = Vector2.ZERO, col_offset_y: float = -4.0) -> void:
+func _add_prop_sprite(parent: Node2D, scene_root: Node, prop_name: String, tex_path: String, pos: Vector2, offset_y: float = 0.0, col_size: Vector2 = Vector2.ZERO, _col_offset_y: float = -4.0) -> void:
 	if col_size.x > 0.0 and col_size.y > 0.0:
+		var prop_tex := load(tex_path) as Texture2D
+		var pivot_shift: float = 10.0 - (offset_y + _measure_solid_bot_from_center(prop_tex))
 		var body := StaticBody2D.new()
 		body.name = prop_name
-		body.position = pos
+		body.position = Vector2(pos.x, pos.y - pivot_shift)
 		body.y_sort_enabled = true
 		body.collision_layer = 1
 		body.collision_mask = 0
@@ -148,11 +175,10 @@ func _add_prop_sprite(parent: Node2D, scene_root: Node, prop_name: String, tex_p
 		body.owner = scene_root
 		var spr := Sprite2D.new()
 		spr.name = "Sprite2D"
-		var prop_tex := load(tex_path) as Texture2D
 		spr.texture = prop_tex
 		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		spr.offset = Vector2(0.0, offset_y)
-		if prop_tex and prop_tex.get_height() >= 40:
+		spr.offset = Vector2(0.0, offset_y + pivot_shift)
+		if prop_tex and prop_tex.get_height() >= 56:
 			body.add_to_group(&"occluder", true)
 		body.add_child(spr)
 		spr.owner = scene_root
@@ -161,7 +187,7 @@ func _add_prop_sprite(parent: Node2D, scene_root: Node, prop_name: String, tex_p
 		var rect := RectangleShape2D.new()
 		rect.size = col_size
 		col.shape = rect
-		col.position = Vector2(0.0, col_offset_y)
+		col.position = Vector2(0.0, 4.5 - col_size.y * 0.5)
 		body.add_child(col)
 		col.owner = scene_root
 		return

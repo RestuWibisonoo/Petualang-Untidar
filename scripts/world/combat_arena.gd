@@ -335,13 +335,26 @@ func _complete_wave_trial() -> void:
 		stats.add_experience(TRIAL_REWARD_EXP)
 		stats.add_guild_points(TRIAL_REWARD_GP, true)
 
+	# Grant Skill Book: Vampiric Edge on first clear (if not yet learned or owned)
+	var dm := get_node_or_null("/root/DataManager")
+	var inv: InventoryManager = player.inventory_manager if (player and player.inventory_manager) else InventoryManager.get_default()
+	var csm: ClassSkillManager = player.class_skill_manager if (player and player.class_skill_manager) else ClassSkillManager.get_default()
+	var got_book: bool = false
+	if dm and dm.has_method("resolve_item_resource") and inv:
+		var already_has: bool = inv.has_item(&"book_vampiric_edge") or (csm != null and csm.is_skill_learned(&"vampiric_edge"))
+		if not already_has:
+			var book_res: ItemData = dm.resolve_item_resource(&"book_vampiric_edge")
+			if book_res and inv.add_item(book_res, 1) > 0:
+				got_book = true
+
 	var am := get_node_or_null("/root/AudioManager")
 	if am and am.has_method("play_sfx_by_id"):
 		am.play_sfx_by_id(&"level_up", 0.04)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb and eb.has_signal("show_floating_text") and player and is_instance_valid(player):
+		var bonus_book_txt: String = " + Grimoire: Vampiric Edge!" if got_book else ""
 		eb.show_floating_text.emit(
-			"UJIAN 3 WAVE TUNTAS! +%d Koin +%d EXP +%d GP" % [TRIAL_REWARD_GOLD, TRIAL_REWARD_EXP, TRIAL_REWARD_GP],
+			"UJIAN 3 WAVE TUNTAS! +%d Koin +%d EXP +%d GP%s" % [TRIAL_REWARD_GOLD, TRIAL_REWARD_EXP, TRIAL_REWARD_GP, bonus_book_txt],
 			player.global_position + Vector2(0.0, -30.0),
 			Color(1.0, 0.90, 0.34)
 		)

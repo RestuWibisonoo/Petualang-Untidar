@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_arcane.png" id="1_adu1b"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_rln0l"]
+
+[resource]
+script = ExtResource("2_rln0l")
+skill_id = &"spellcraft"
+skill_name = "Spellcraft"
+description = "Konstruksi mantra tingkat lanjut: +18% Skill Damage & +4 Skill Power."
+icon = ExtResource("1_adu1b")
+skill_category = 2
+compatible_classes = Array[StringName]([&"mage"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.72, 0.56, 1, 1)
+passive_bonuses = {
+"skill_damage_mult": 0.18,
+"skill_power": 4
+}

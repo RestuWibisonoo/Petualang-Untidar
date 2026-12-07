@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_fortune_seeker.png" id="1_wu2ev"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_stjvh"]
+
+[resource]
+script = ExtResource("2_stjvh")
+item_id = &"book_fortune_seeker"
+item_name = "Grimoire: Fortune Seeker"
+description = "Buku Skill Pasif [Universal]: Mengajarkan Fortune Seeker — +30% Koin & +20% EXP dari musuh dan peti harta. Pasang di Passive Socket [T]!"
+icon = ExtResource("1_wu2ev")
+item_type = 6
+rarity = 2
+max_stack = 5
+sell_value = 65
+teaches_skill_id = &"fortune_seeker"

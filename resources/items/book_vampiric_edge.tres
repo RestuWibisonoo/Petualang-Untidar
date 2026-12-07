@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_vampiric_edge.png" id="1_bvkaf"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_6jpn0"]
+
+[resource]
+script = ExtResource("2_6jpn0")
+item_id = &"book_vampiric_edge"
+item_name = "Grimoire: Vampiric Edge"
+description = "Buku Skill Pasif [Assassin / Swordsman]: Mengajarkan Vampiric Edge — pulihkan +6 HP setiap Critical hit atau mengalahkan musuh. Pasang di Passive Socket [T]!"
+icon = ExtResource("1_bvkaf")
+item_type = 6
+rarity = 3
+max_stack = 5
+sell_value = 80
+teaches_skill_id = &"vampiric_edge"

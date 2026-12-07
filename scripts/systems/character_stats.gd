@@ -53,8 +53,14 @@ var current_health: int = 100
 var attack: int = 15
 var defense: int = 0
 var movement_speed: float = 120.0
+var crit_chance: float = 0.0
+var crit_damage_mult: float = 1.5
+var attack_speed_mult: float = 1.0
+var max_stamina_bonus: float = 0.0
+var skill_power: int = 0
 
 var _last_equipment_bonuses: Dictionary = {}
+var _last_class_skill_bonuses: Dictionary = {}
 var health_component_ref: HealthComponent = null
 var active_buffs: Array[Dictionary] = []
 
@@ -87,6 +93,15 @@ func get_exp_required_for_level(lvl: int) -> int:
 	return int(base_exp_requirement * pow(float(lvl), exp_growth_factor))
 
 
+func set_class_skill_bonuses(bonuses: Dictionary) -> void:
+	_last_class_skill_bonuses = bonuses.duplicate()
+	recalculate()
+
+
+func get_class_skill_bonuses() -> Dictionary:
+	return _last_class_skill_bonuses
+
+
 func recalculate(equipment_bonuses: Dictionary = {}) -> void:
 	if not equipment_bonuses.is_empty():
 		_last_equipment_bonuses = equipment_bonuses
@@ -95,16 +110,33 @@ func recalculate(equipment_bonuses: Dictionary = {}) -> void:
 	var eq_atk: int = int(_last_equipment_bonuses.get("attack", 0))
 	var eq_def: int = int(_last_equipment_bonuses.get("defense", 0))
 	var eq_spd: float = float(_last_equipment_bonuses.get("movement_speed", 0.0))
+	var eq_crit: float = float(_last_equipment_bonuses.get("crit_chance", 0.0))
+	var eq_atk_spd: float = float(_last_equipment_bonuses.get("attack_speed_bonus", 0.0))
+
+	var cs_hp: int = int(_last_class_skill_bonuses.get("hp", 0))
+	var cs_atk: int = int(_last_class_skill_bonuses.get("atk", 0))
+	var cs_def: int = int(_last_class_skill_bonuses.get("def", 0))
+	var cs_spd: float = float(_last_class_skill_bonuses.get("speed", 0.0))
+	var cs_crit: float = float(_last_class_skill_bonuses.get("crit_chance", 0.0))
+	var cs_crit_dmg: float = float(_last_class_skill_bonuses.get("crit_damage_mult", 1.5))
+	var cs_atk_spd_mult: float = float(_last_class_skill_bonuses.get("attack_speed_mult", 1.0))
+	var cs_sta: float = float(_last_class_skill_bonuses.get("stamina", 0.0))
+	var cs_spow: int = int(_last_class_skill_bonuses.get("skill_power", 0))
 
 	var b_tot: Dictionary = get_buff_totals()
 	var b_atk: int = int(b_tot["atk"])
 	var b_def: int = int(b_tot["def"])
 	var b_spd_mult: float = float(b_tot["speed_mult"])
 
-	max_health = base_max_health + (allocated_health_points * health_per_point) + eq_hp
-	attack = base_attack + (allocated_attack_points * attack_per_point) + eq_atk + b_atk
-	defense = base_defense + (allocated_defense_points * defense_per_point) + eq_def + b_def
-	movement_speed = (base_movement_speed + eq_spd) * (1.0 + b_spd_mult)
+	max_health = base_max_health + (allocated_health_points * health_per_point) + eq_hp + cs_hp
+	attack = base_attack + (allocated_attack_points * attack_per_point) + eq_atk + cs_atk + b_atk
+	defense = base_defense + (allocated_defense_points * defense_per_point) + eq_def + cs_def + b_def
+	movement_speed = (base_movement_speed + eq_spd + cs_spd) * (1.0 + b_spd_mult)
+	crit_chance = clampf(eq_crit + cs_crit, 0.0, 0.95)
+	crit_damage_mult = maxf(1.2, cs_crit_dmg)
+	attack_speed_mult = clampf(cs_atk_spd_mult + eq_atk_spd, 0.65, 2.0)
+	max_stamina_bonus = maxf(0.0, cs_sta)
+	skill_power = maxi(0, cs_spow)
 
 	# Current health must never exceed max_health
 	if health_component_ref and is_instance_valid(health_component_ref):
@@ -146,6 +178,16 @@ func sync_with_player(player: Node2D) -> void:
 	var hurtbox: Node = player.get_node_or_null("HurtboxComponent")
 	if hurtbox and "defense" in hurtbox:
 		hurtbox.defense = defense
+
+	if "max_stamina" in player and "current_stamina" in player:
+		var target_max_sta: float = 100.0 + max_stamina_bonus
+		if not is_equal_approx(float(player.max_stamina), target_max_sta):
+			var prev_max: float = maxf(1.0, float(player.max_stamina))
+			player.max_stamina = target_max_sta
+			player.current_stamina = minf(target_max_sta, float(player.current_stamina) + maxf(0.0, target_max_sta - prev_max))
+			var eb_s := _get_event_bus()
+			if eb_s and eb_s.has_signal("player_stamina_changed"):
+				eb_s.player_stamina_changed.emit(float(player.current_stamina), target_max_sta)
 
 
 func set_health_from_component(current: int, max_val: int) -> void:
@@ -421,12 +463,21 @@ func get_buff_totals() -> Dictionary:
 
 
 func get_stamina_regen_multiplier() -> float:
+	var mult: float = float(_last_class_skill_bonuses.get("stamina_regen_mult", 1.0))
 	if active_buffs.is_empty():
-		return 1.0
+		return mult
 	var bonus: float = 0.0
 	for b in active_buffs:
 		bonus += float(b.get("stamina_regen_bonus", 0.0))
-	return 1.0 + bonus
+	return mult * (1.0 + bonus)
+
+
+func get_gold_multiplier() -> float:
+	return float(_last_class_skill_bonuses.get("gold_mult", 1.0))
+
+
+func get_exp_multiplier() -> float:
+	return float(_last_class_skill_bonuses.get("exp_mult", 1.0))
 
 
 func get_active_buffs() -> Array[Dictionary]:
@@ -453,6 +504,7 @@ func reset_all() -> void:
 	guild_points = 0
 	guild_rank = &"E"
 	_last_equipment_bonuses.clear()
+	_last_class_skill_bonuses.clear()
 	active_buffs.clear()
 	current_health = base_max_health
 	recalculate()

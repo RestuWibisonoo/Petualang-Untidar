@@ -22,6 +22,7 @@ var _idle_since_hit: float = 0.0
 var _dps_window_elapsed: float = 0.0
 var _tracking_dps: bool = false
 var _wobble_tween: Tween = null
+var _status_effects: Dictionary = {}
 
 var sprite: Sprite2D = null
 var health_component: HealthComponent = null
@@ -119,6 +120,7 @@ func _build_nodes() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_tick_status_effects(delta)
 	if _tracking_dps:
 		_idle_since_hit += delta
 		_dps_window_elapsed += delta
@@ -157,6 +159,73 @@ func _on_hit_received(hitbox: HitboxComponent) -> void:
 	_play_recoil_wobble(hitbox)
 	_refresh_label(dps)
 	dummy_hit.emit(dmg, hitbox.is_critical, dps)
+
+
+func apply_status_effect(status_id: StringName, duration: float, value: float = 0.0) -> void:
+	if status_id == &"" or duration <= 0.0:
+		return
+	var eff_val: float = value if value > 0.0 else (0.45 if status_id == &"slow" else 5.0)
+	_status_effects[status_id] = {
+		"remaining": duration,
+		"value": eff_val,
+		"tick_timer": 0.55,
+	}
+	_refresh_status_tint()
+	if is_inside_tree():
+		var eb := get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("show_floating_text"):
+			var col: Color = Color(1.0, 0.52, 0.18) if status_id == &"burn" else (Color(0.38, 0.96, 0.46) if status_id == &"poison" else Color(0.46, 0.88, 1.0))
+			eb.show_floating_text.emit("%s!" % String(status_id).to_upper(), global_position + Vector2(0.0, -28.0), col)
+
+
+func has_status_effect(status_id: StringName) -> bool:
+	return _status_effects.has(status_id)
+
+
+func _tick_status_effects(delta: float) -> void:
+	if _status_effects.is_empty():
+		return
+	var expired: Array[StringName] = []
+	for sid in _status_effects.keys():
+		var st: Dictionary = _status_effects[sid]
+		st["remaining"] = float(st["remaining"]) - delta
+		if sid == &"burn" or sid == &"poison":
+			st["tick_timer"] = float(st["tick_timer"]) - delta
+			if float(st["tick_timer"]) <= 0.0:
+				st["tick_timer"] = 0.60
+				var dot_dmg: int = maxi(2, int(round(float(st["value"]))))
+				total_damage_taken += dot_dmg
+				last_hit_damage = dot_dmg
+				hits_taken += 1
+				_idle_since_hit = 0.0
+				if not _tracking_dps:
+					_tracking_dps = true
+					_dps_window_elapsed = 0.35
+				var dps: float = float(total_damage_taken) / maxf(0.35, _dps_window_elapsed)
+				_refresh_label(dps)
+				var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+				if eb and eb.has_signal("show_floating_text"):
+					var col: Color = Color(1.0, 0.54, 0.20) if sid == &"burn" else Color(0.42, 0.96, 0.48)
+					eb.show_floating_text.emit("-%d" % dot_dmg, global_position + Vector2(randf_range(-6.0, 6.0), -22.0), col)
+		if float(st["remaining"]) <= 0.0:
+			expired.append(sid)
+	if not expired.is_empty():
+		for sid in expired:
+			_status_effects.erase(sid)
+		_refresh_status_tint()
+
+
+func _refresh_status_tint() -> void:
+	if not sprite:
+		return
+	if _status_effects.has(&"slow"):
+		sprite.modulate = Color(0.62, 0.88, 1.15, 1.0)
+	elif _status_effects.has(&"burn"):
+		sprite.modulate = Color(1.18, 0.72, 0.52, 1.0)
+	elif _status_effects.has(&"poison"):
+		sprite.modulate = Color(0.68, 1.14, 0.68, 1.0)
+	else:
+		sprite.modulate = Color.WHITE
 
 
 func _on_dummy_hp_depleted() -> void:

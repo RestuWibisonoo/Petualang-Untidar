@@ -45,6 +45,8 @@ var _world_hp_bar_fill: ColorRect = null
 var _world_hp_bar_trail: ColorRect = null
 var _world_hp_bar_width: float = 22.0
 var _world_hp_trail_tween: Tween = null
+var _status_effects: Dictionary = {} # StringName -> { "remaining": float, "value": float, "tick_timer": float }
+var _base_move_speed: float = 50.0
 
 
 func _ready() -> void:
@@ -69,6 +71,7 @@ func _ready() -> void:
 			health_component.health_changed.connect(_on_world_hp_changed)
 
 	if velocity_component:
+		_base_move_speed = move_speed
 		velocity_component.max_speed = move_speed
 
 	if hurtbox_component and not hurtbox_component.hit_received.is_connected(_on_hit_received):
@@ -84,6 +87,10 @@ func _physics_process(delta: float) -> void:
 
 	if attack_cooldown_timer > 0.0:
 		attack_cooldown_timer = maxf(0.0, attack_cooldown_timer - delta)
+
+	_tick_status_effects(delta)
+	if is_dead:
+		return
 
 	if parry_stun_timer > 0.0:
 		parry_stun_timer = maxf(0.0, parry_stun_timer - delta)
@@ -264,8 +271,120 @@ func _on_parry_stun_ended() -> void:
 		return
 	if sprite:
 		sprite.modulate = _pre_stun_modulate
+		_refresh_status_visuals()
 	if state_machine and not (self is SparringEnemy):
 		state_machine.set_physics_process(true)
+
+
+func apply_status_effect(status_id: StringName, duration: float, value: float = 0.0) -> void:
+	if is_dead or status_id == &"" or duration <= 0.0:
+		return
+	var eff_val: float = value
+	if status_id == &"slow" and eff_val <= 0.0:
+		eff_val = 0.45
+	elif (status_id == &"burn" or status_id == &"poison") and eff_val <= 0.0:
+		eff_val = 5.0
+	var existing: Dictionary = _status_effects.get(status_id, {})
+	var tick_t: float = float(existing.get("tick_timer", 0.55)) if not existing.is_empty() else 0.55
+	_status_effects[status_id] = {
+		"remaining": maxf(duration, float(existing.get("remaining", 0.0))),
+		"value": maxf(eff_val, float(existing.get("value", 0.0))),
+		"tick_timer": tick_t,
+	}
+	_refresh_status_speed()
+	_refresh_status_visuals()
+	if is_inside_tree():
+		var eb := get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("show_floating_text"):
+			match status_id:
+				&"burn":
+					eb.show_floating_text.emit("BURN!", global_position + Vector2(0.0, -24.0), Color(1.0, 0.52, 0.18))
+				&"poison":
+					eb.show_floating_text.emit("POISON!", global_position + Vector2(0.0, -24.0), Color(0.38, 0.96, 0.46))
+				&"slow":
+					eb.show_floating_text.emit("SLOW!", global_position + Vector2(0.0, -24.0), Color(0.46, 0.88, 1.0))
+
+
+func has_status_effect(status_id: StringName) -> bool:
+	return _status_effects.has(status_id)
+
+
+func get_active_status_effects() -> Dictionary:
+	return _status_effects
+
+
+func _tick_status_effects(delta: float) -> void:
+	if _status_effects.is_empty() or is_dead:
+		return
+	var expired: Array[StringName] = []
+	for sid in _status_effects.keys():
+		var st: Dictionary = _status_effects[sid]
+		st["remaining"] = float(st["remaining"]) - delta
+		if sid == &"burn" or sid == &"poison":
+			st["tick_timer"] = float(st["tick_timer"]) - delta
+			if float(st["tick_timer"]) <= 0.0:
+				st["tick_timer"] = 0.60
+				var dot_dmg: int = maxi(2, int(round(float(st["value"]))))
+				if health_component and not is_dead:
+					var was_inv: bool = health_component.is_invulnerable
+					health_component.is_invulnerable = false
+					health_component.take_damage(dot_dmg)
+					health_component.is_invulnerable = was_inv
+					_spawn_status_tick_feedback(sid, dot_dmg)
+		if float(st["remaining"]) <= 0.0:
+			expired.append(sid)
+	if not expired.is_empty():
+		for sid in expired:
+			_status_effects.erase(sid)
+		_refresh_status_speed()
+		_refresh_status_visuals()
+
+
+func _refresh_status_speed() -> void:
+	if _base_move_speed <= 0.0:
+		_base_move_speed = maxf(10.0, move_speed)
+	var slow_ratio: float = 0.0
+	if _status_effects.has(&"slow"):
+		slow_ratio = clampf(float(_status_effects[&"slow"].get("value", 0.45)), 0.1, 0.75)
+	var eff_spd: float = _base_move_speed * (1.0 - slow_ratio)
+	move_speed = eff_spd
+	if velocity_component:
+		velocity_component.max_speed = eff_spd
+
+
+func _refresh_status_visuals() -> void:
+	if not sprite or parry_stun_timer > 0.0:
+		return
+	if _status_effects.has(&"slow"):
+		sprite.modulate = Color(0.62, 0.88, 1.15, 1.0)
+	elif _status_effects.has(&"burn"):
+		sprite.modulate = Color(1.18, 0.72, 0.52, 1.0)
+	elif _status_effects.has(&"poison"):
+		sprite.modulate = Color(0.68, 1.14, 0.68, 1.0)
+	else:
+		sprite.modulate = Color.WHITE
+
+
+func _spawn_status_tick_feedback(sid: StringName, dmg: int) -> void:
+	if not is_inside_tree():
+		return
+	var col: Color = Color(1.0, 0.54, 0.20) if sid == &"burn" else Color(0.42, 0.96, 0.48)
+	var eb := get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("show_floating_text"):
+		eb.show_floating_text.emit("-%d" % dmg, global_position + Vector2(randf_range(-6.0, 6.0), -18.0), col)
+	if get_parent():
+		var dot := ColorRect.new()
+		dot.size = Vector2(3.0, 3.0)
+		dot.color = col
+		dot.top_level = true
+		dot.z_index = 14
+		dot.position = global_position + Vector2(randf_range(-5.0, 5.0), -8.0)
+		get_parent().add_child(dot)
+		var tw := dot.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(dot, "position", dot.position + Vector2(0.0, -10.0), 0.26)
+		tw.tween_property(dot, "modulate:a", 0.0, 0.28)
+		tw.chain().tween_callback(dot.queue_free)
 
 
 func _on_hit_received(_hitbox: HitboxComponent) -> void:
@@ -317,13 +436,19 @@ func _on_died() -> void:
 		if event_bus.has_signal("enemy_defeated"):
 			event_bus.enemy_defeated.emit(enemy_id)
 
-	# Grant gold reward to Player CharacterStats if configured
-	if gold_reward > 0 and is_inside_tree():
+	# Grant gold reward (respecting Fortune Seeker gold multiplier!) + Vampiric Edge kill lifesteal
+	if is_inside_tree():
 		var stats: CharacterStats = CharacterStats.get_default()
-		if stats:
-			stats.add_gold(gold_reward)
-		if event_bus and event_bus.has_signal("show_floating_text"):
-			event_bus.show_floating_text.emit("+%d Koin" % gold_reward, pos + Vector2(10.0, -24.0), Color(1.0, 0.86, 0.24))
+		if gold_reward > 0:
+			var g_mult: float = stats.get_gold_multiplier() if (stats and stats.has_method("get_gold_multiplier")) else 1.0
+			var final_gold: int = maxi(1, int(round(float(gold_reward) * g_mult)))
+			if stats:
+				stats.add_gold(final_gold)
+			if event_bus and event_bus.has_signal("show_floating_text"):
+				event_bus.show_floating_text.emit("+%d Koin" % final_gold, pos + Vector2(10.0, -24.0), Color(1.0, 0.86, 0.24))
+		var pl := find_target_player()
+		if pl and pl is Player and pl.has_method("on_enemy_killed_passive"):
+			(pl as Player).on_enemy_killed_passive()
 
 	# Visual death feedback
 	if is_inside_tree():

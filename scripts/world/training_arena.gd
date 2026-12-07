@@ -201,7 +201,7 @@ func _setup_training_overlay() -> void:
 		controls_lbl.add_theme_font_override("font", font_cmp)
 	controls_lbl.add_theme_font_size_override("font_size", 8)
 	controls_lbl.add_theme_color_override("font_color", Color(0.86, 0.92, 0.98))
-	controls_lbl.text = "F1:Reset | F2:Respawn | F3:Mode | SHF:Sprint\nJ:Combo | L:Heavy | SPC:Dash | F:Parry | R:Bolt"
+	controls_lbl.text = "F1:Reset | F2:Respawn | F3:Mode | T:SkillTree\nJ:Combo | L:Heavy | SPC:Dash | F:Parry | R/V:Skills"
 	vbox.add_child(controls_lbl)
 
 	hud_node.add_child(_training_hud_panel)

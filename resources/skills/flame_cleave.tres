@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_flame_cleave.png" id="1_cyvqj"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_uaqma"]
+
+[resource]
+script = ExtResource("2_uaqma")
+skill_id = &"flame_cleave"
+skill_name = "Flame Cleave"
+description = "Tebasan api raksasa berbentuk sabit ke depan yang membakar musuh (Burn DoT 3 detik)."
+icon = ExtResource("1_cyvqj")
+compatible_classes = Array[StringName]([&"swordsman"])
+stamina_cost = 22.0
+cooldown = 2.4
+damage_multiplier = 1.65
+knockback = 190.0
+range_or_radius = 72.0
+effect_id = &"flame_cleave"
+accent_color = Color(1, 0.48, 0.22, 1)
+is_book_skill = true

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_venom_kunai.png" id="1_4hq4m"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_3iwyl"]
+
+[resource]
+script = ExtResource("2_3iwyl")
+skill_id = &"venom_kunai"
+skill_name = "Venom Kunai"
+description = "Melempar 3 kunai kipas berlapis racun (Poison DoT 3 detik) yang dapat memicu saklar kristal."
+icon = ExtResource("1_4hq4m")
+compatible_classes = Array[StringName]([&"assassin"])
+cooldown = 1.8
+damage_multiplier = 0.92
+knockback = 95.0
+range_or_radius = 210.0
+effect_id = &"venom_kunai"
+accent_color = Color(0.36, 0.94, 0.46, 1)
+is_book_skill = true

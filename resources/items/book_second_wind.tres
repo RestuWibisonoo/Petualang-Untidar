@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_second_wind.png" id="1_f05f5"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_l12yc"]
+
+[resource]
+script = ExtResource("2_l12yc")
+item_id = &"book_second_wind"
+item_name = "Grimoire: Second Wind"
+description = "Buku Skill Aktif [Universal]: Mengajarkan Second Wind — memulihkan 35% Max HP & +40 Stamina seketika!"
+icon = ExtResource("1_f05f5")
+item_type = 6
+rarity = 1
+max_stack = 5
+sell_value = 45
+teaches_skill_id = &"second_wind"

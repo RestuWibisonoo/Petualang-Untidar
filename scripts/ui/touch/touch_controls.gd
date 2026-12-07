@@ -23,6 +23,8 @@ extends CanvasLayer
 @onready var _action_margin: MarginContainer = get_node_or_null("Root/ActionMargin") as MarginContainer
 @onready var _top_right_margin: MarginContainer = get_node_or_null("Root/TopRightMargin") as MarginContainer
 
+var skill_tree_button: Button = null
+
 
 func _ready() -> void:
 	layer = 10 # Above gameplay, beneath full-screen transitions
@@ -65,6 +67,29 @@ func _ready() -> void:
 
 	if quest_button:
 		quest_button.pressed.connect(_on_quest_button_pressed)
+
+	_setup_skill_tree_button()
+
+
+func _setup_skill_tree_button() -> void:
+	if not _top_right_margin:
+		return
+	var hbox := _top_right_margin.get_node_or_null("HBoxTopRight") as HBoxContainer
+	if not hbox:
+		return
+	_top_right_margin.offset_left = -282.0
+	skill_tree_button = Button.new()
+	skill_tree_button.name = "SkillTreeButton"
+	skill_tree_button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	skill_tree_button.custom_minimum_size = Vector2(52.0, 24.0)
+	skill_tree_button.add_theme_font_size_override("font_size", 8)
+	skill_tree_button.text = "SKILL"
+	skill_tree_button.expand_icon = true
+	if ResourceLoader.exists("res://assets/ui/class_swordsman.png"):
+		skill_tree_button.icon = load("res://assets/ui/class_swordsman.png") as Texture2D
+	skill_tree_button.pressed.connect(_on_skill_tree_button_pressed)
+	hbox.add_child(skill_tree_button)
+	hbox.move_child(skill_tree_button, 0)
 
 
 func _process(_delta: float) -> void:
@@ -227,3 +252,16 @@ func _on_quest_button_pressed() -> void:
 	ev.action = &"quest_log"
 	ev.pressed = true
 	Input.parse_input_event(ev)
+
+
+func _on_skill_tree_button_pressed() -> void:
+	if is_inside_tree():
+		var nodes := get_tree().get_nodes_in_group(&"skill_tree_ui")
+		if not nodes.is_empty() and nodes[0].has_method("toggle_ui"):
+			nodes[0].toggle_ui()
+			return
+	if InputMap.has_action("skill_tree"):
+		var ev := InputEventAction.new()
+		ev.action = &"skill_tree"
+		ev.pressed = true
+		Input.parse_input_event(ev)

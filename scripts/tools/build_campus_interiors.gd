@@ -566,8 +566,8 @@ func _build_rektorat_guild_interior(ts: TileSet) -> void:
 		Vector2(208.0, 66.0), "res://assets/characters/npc/npc_student_female.png",
 		[
 			"Selamat datang di Aula Guild Petualang UNTIDAR! Kamu bisa mengecek peringkat Guild & daftar misi aktif di Papan Misi sebelah kiri.",
-			"Tips tempur Guild: Tekan [F] tepat sebelum musuh menghantam untuk PERFECT PARRY (0 damage + stun musuh!), dan gunakan [R] Arcane Bolt untuk menembak saklar kristal dari kejauhan!",
-			"Setiap kenaikan Guild Rank (E -> D -> C -> B -> A -> S) akan membuka perlengkapan tempur elit di Kantin & reputasi legendaris di Lemari Trofi!"
+			"Tips tempur Guild: Tekan [F] tepat sebelum musuh menghantam untuk PERFECT PARRY (0 damage + stun musuh!), dan tekan [T] untuk membuka SKILL TREE & CLASS!",
+			"Ambil Swordsman Emblem di peti sudut barat aula ini, atau temukan Emblem Assassin & Mage serta Buku Skill (Grimoire) untuk mengkustomisasi Socket [SWAP] di Skill Tree!"
 		]
 	)
 	luna.set("interact_radius", 52.0)
@@ -575,6 +575,10 @@ func _build_rektorat_guild_interior(ts: TileSet) -> void:
 	_add_chest(
 		inter, root, "GuildHallChest", &"rektorat_guild_chest", Vector2(368.0, 128.0),
 		&"health_potion", 2, 35, "Mendapatkan 2x Ramuan Pemulih (Tunjangan Guild)!"
+	)
+	_add_chest(
+		inter, root, "GuildSwordsmanEmblemChest", &"rektorat_swordsman_emblem_chest", Vector2(50.0, 214.0),
+		&"emblem_swordsman", 1, 25, "Mendapatkan Swordsman Emblem! Buka Tas [I] untuk mengaktifkan Class Swordsman!"
 	)
 
 	var packed := PackedScene.new()
@@ -652,6 +656,10 @@ func _build_perpus_interior(ts: TileSet) -> void:
 	_add_chest(
 		inter, root, "PerpusArchiveChest", &"perpus_archive_chest", Vector2(368.0, 148.0),
 		&"stamina_tonic", 1, 30, "Mendapatkan Tonik Stamina (Arsip Perpustakaan)!"
+	)
+	_add_chest(
+		inter, root, "PerpusMageEmblemChest", &"perpus_mage_emblem_chest", Vector2(48.0, 148.0),
+		&"emblem_mage", 1, 30, "Mendapatkan Mage Emblem (Arsip Rahasia Grimoire)! Buka Tas [I] untuk membuka Class Mage!"
 	)
 
 	var packed := PackedScene.new()

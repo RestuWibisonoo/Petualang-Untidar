@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_fortune_seeker.png" id="1_scaww"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_4a8hu"]
+
+[resource]
+script = ExtResource("2_4a8hu")
+skill_id = &"fortune_seeker"
+skill_name = "Fortune Seeker"
+description = "Pasif Universal: Meningkatkan perolehan +30% Koin & +20% EXP dari musuh dan peti harta."
+icon = ExtResource("1_scaww")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(1, 0.86, 0.28, 1)
+passive_bonuses = {
+"exp_mult": 0.2,
+"gold_mult": 0.3
+}
+is_book_skill = true

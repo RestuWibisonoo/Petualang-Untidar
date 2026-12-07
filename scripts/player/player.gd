@@ -34,6 +34,7 @@ signal whirlwind_cast(origin: Vector2, radius: float, hit_count: int)
 @onready var equipment_manager: EquipmentManager = get_node_or_null("EquipmentManager") as EquipmentManager
 @onready var character_stats: CharacterStats = get_node_or_null("CharacterStats") as CharacterStats
 @onready var quest_manager: QuestManager = get_node_or_null("QuestManager") as QuestManager
+@onready var class_skill_manager: ClassSkillManager = get_node_or_null("ClassSkillManager") as ClassSkillManager
 
 var current_input_direction: Vector2 = Vector2.ZERO
 var last_movement_direction: Vector2 = Vector2.DOWN
@@ -65,6 +66,8 @@ var _shake_elapsed: float = 0.0
 var _hitstop_active: bool = false
 var _action_suppress_timer: float = 0.0
 var _action_suppress_until_physics_frame: int = -1
+var _riposte_crit_ready: bool = false
+var _ambush_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -131,6 +134,8 @@ func _physics_process(delta: float) -> void:
 		aoe_cooldown_timer = maxf(0.0, aoe_cooldown_timer - delta)
 	if stamina_boost_timer > 0.0:
 		stamina_boost_timer = maxf(0.0, stamina_boost_timer - delta)
+	if _ambush_timer > 0.0:
+		_ambush_timer = maxf(0.0, _ambush_timer - delta)
 	if parry_window_timer > 0.0:
 		parry_window_timer = maxf(0.0, parry_window_timer - delta)
 	if _stamina_regen_delay_timer > 0.0:
@@ -165,7 +170,7 @@ func is_gameplay_input_blocked() -> bool:
 	if InventoryUI.is_any_open() or QuestUI.is_any_open():
 		return true
 	if is_inside_tree():
-		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui"]:
+		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui"]:
 			var modal_nodes := get_tree().get_nodes_in_group(grp)
 			for mn in modal_nodes:
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
@@ -342,6 +347,16 @@ func _setup_progression_nodes() -> void:
 			quest_manager.name = "QuestManager"
 			add_child(quest_manager)
 
+	if not class_skill_manager and has_node("ClassSkillManager"):
+		class_skill_manager = $ClassSkillManager as ClassSkillManager
+	if not class_skill_manager:
+		class_skill_manager = ClassSkillManager.new()
+		class_skill_manager.name = "ClassSkillManager"
+		class_skill_manager.character_stats = character_stats
+		add_child(class_skill_manager)
+	else:
+		class_skill_manager.bind_character_stats(character_stats)
+
 	if character_stats:
 		if not character_stats.stats_changed.is_connected(_on_character_stats_changed):
 			character_stats.stats_changed.connect(_on_character_stats_changed)
@@ -482,7 +497,96 @@ func trigger_hitstop(duration: float) -> void:
 func can_dodge() -> bool:
 	if is_action_input_blocked() or dash_cooldown_timer > 0.0:
 		return false
-	return current_stamina >= roll_stamina_cost
+	return current_stamina >= _get_effective_dash_stamina_cost()
+
+
+func _get_effective_dash_stamina_cost() -> float:
+	var mult: float = 1.0
+	if character_stats:
+		mult = float(character_stats.get_class_skill_bonuses().get("dash_stamina_mult", 1.0))
+	return maxf(6.0, roll_stamina_cost * mult)
+
+
+func _get_effective_dash_cooldown() -> float:
+	var base_cd: float = combat_config.dash_cooldown if combat_config else 0.22
+	var mult: float = 1.0
+	if character_stats:
+		mult = float(character_stats.get_class_skill_bonuses().get("dash_cd_mult", 1.0))
+	return maxf(0.10, base_cd * mult)
+
+
+func arm_ambush_window(duration: float = 2.5) -> void:
+	_ambush_timer = maxf(_ambush_timer, duration)
+
+
+func consume_bonus_crit_chance() -> float:
+	var bonus: float = 0.0
+	var cs_b: Dictionary = character_stats.get_class_skill_bonuses() if character_stats else {}
+	if _riposte_crit_ready:
+		_riposte_crit_ready = false
+		bonus += float(cs_b.get("parry_crit_bonus", 1.0))
+	if _ambush_timer > 0.0:
+		var amb: float = float(cs_b.get("ambush_crit_bonus", 0.0))
+		if amb > 0.0:
+			bonus += amb
+			_ambush_timer = 0.0
+	return bonus
+
+
+func on_combat_hit_delivered(_damage: int, is_critical: bool, is_skill_hit: bool) -> void:
+	if is_dead or not character_stats:
+		return
+	var cs_b: Dictionary = character_stats.get_class_skill_bonuses()
+	if is_skill_hit:
+		var sta_restore: float = float(cs_b.get("arcane_hit_stamina_restore", 0.0))
+		if sta_restore > 0.0:
+			current_stamina = minf(max_stamina, current_stamina + sta_restore)
+			var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+			if eb and eb.has_signal("player_stamina_changed"):
+				eb.player_stamina_changed.emit(current_stamina, max_stamina)
+	if is_critical:
+		var ls: int = int(cs_b.get("lifesteal_on_crit_or_kill", 0))
+		if ls > 0:
+			heal(ls)
+
+
+func on_enemy_killed_passive() -> void:
+	if is_dead or not character_stats:
+		return
+	var ls: int = int(character_stats.get_class_skill_bonuses().get("lifesteal_on_crit_or_kill", 0))
+	if ls > 0:
+		heal(ls)
+
+
+func get_equipped_weapon_style() -> StringName:
+	if equipment_manager and equipment_manager.has_method("get_equipped_weapon_style"):
+		return equipment_manager.get_equipped_weapon_style()
+	return &"sword"
+
+
+func fire_staff_basic_bolt(dir: Vector2, bolt_dmg: int, is_crit: bool) -> void:
+	var aim_dir: Vector2 = resolve_ranged_aim_direction(dir.normalized(), 22.0, 170.0)
+	var bolt := ArcaneBoltProjectile.new()
+	bolt.name = "StaffMagicBolt"
+	bolt.direction = aim_dir
+	bolt.caster = self
+	bolt.damage = maxi(8, bolt_dmg)
+	bolt.speed = 265.0
+	bolt.lifetime = 0.62
+	bolt.knockback_force = 95.0
+	bolt.is_critical = is_crit
+	bolt.is_skill_hit = false
+	bolt.hit_label = "MAGIC BOLT"
+	bolt.visual_scale = Vector2(0.86, 0.86)
+	bolt.projectile_color = Color(0.68, 0.90, 1.0)
+	bolt.trail_color_a = Color(0.52, 0.88, 1.0, 0.85)
+	bolt.trail_color_b = Color(0.76, 0.50, 1.0, 0.80)
+	bolt.global_position = global_position + aim_dir * 12.0 + Vector2(0.0, -2.0)
+	var host: Node = get_parent() if get_parent() else self
+	host.add_child(bolt)
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"arcane_bolt", 0.16)
 
 
 func can_heavy_attack() -> bool:
@@ -495,13 +599,21 @@ func can_heavy_attack() -> bool:
 func can_ranged_skill() -> bool:
 	if is_action_input_blocked() or ranged_cooldown_timer > 0.0:
 		return false
-	var cost: float = combat_config.ranged_stamina_cost if combat_config else 18.0
+	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(1) if class_skill_manager else &"arcane_bolt"
+	var skill: SkillData = class_skill_manager.get_skill_data(sid) if class_skill_manager else null
+	var cost: float = SkillExecutor.get_effective_stamina_cost(self, skill) if skill else (combat_config.ranged_stamina_cost if combat_config else 18.0)
 	return current_stamina >= cost
 
 
 func is_whirlwind_unlocked() -> bool:
 	if training_no_gameover:
 		return true
+	# Switching to an advanced Class (Swordsman / Assassin / Mage) or equipping a non-default skill unlocks Slot 2 [V] immediately!
+	if class_skill_manager:
+		if class_skill_manager.active_class_id != &"novice":
+			return true
+		if class_skill_manager.get_equipped_active_skill_id(2) != &"whirlwind_slash":
+			return true
 	if character_stats:
 		if character_stats.level >= 2:
 			return true
@@ -513,7 +625,9 @@ func is_whirlwind_unlocked() -> bool:
 func can_whirlwind_skill() -> bool:
 	if is_action_input_blocked() or not is_whirlwind_unlocked() or aoe_cooldown_timer > 0.0:
 		return false
-	var cost: float = combat_config.aoe_stamina_cost if combat_config else 28.0
+	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(2) if class_skill_manager else &"whirlwind_slash"
+	var skill: SkillData = class_skill_manager.get_skill_data(sid) if class_skill_manager else null
+	var cost: float = SkillExecutor.get_effective_stamina_cost(self, skill) if skill else (combat_config.aoe_stamina_cost if combat_config else 28.0)
 	return current_stamina >= cost
 
 
@@ -527,149 +641,16 @@ func trigger_whirlwind_skill() -> bool:
 		if is_inside_tree():
 			var eb_l := get_node_or_null("/root/EventBus")
 			if eb_l and eb_l.has_signal("show_floating_text"):
-				eb_l.show_floating_text.emit("Whirlwind: Lv.2 / Rank D", global_position + Vector2(0, -20), Color(1.0, 0.82, 0.44))
+				eb_l.show_floating_text.emit("Skill [V]: Lv.2 / Rank D / Class", global_position + Vector2(0, -20), Color(1.0, 0.82, 0.44))
 		return false
 	if aoe_cooldown_timer > 0.0:
 		return false
 
-	var cost: float = combat_config.aoe_stamina_cost if combat_config else 28.0
-	if not consume_stamina(cost):
-		if is_inside_tree():
-			var eb_s := get_node_or_null("/root/EventBus")
-			if eb_s and eb_s.has_signal("show_floating_text"):
-				eb_s.show_floating_text.emit("STA kurang!", global_position + Vector2(0, -18), Color(0.68, 0.88, 1.0))
-		return false
-
-	stop_guard()
-	is_sprinting = false
-	aoe_cooldown_timer = combat_config.aoe_cooldown if combat_config else 3.2
-
-	var radius: float = combat_config.aoe_radius if combat_config else 54.0
-	var kb_force: float = combat_config.aoe_knockback if combat_config else 240.0
-	var atk_val: int = character_stats.attack if character_stats else (combat_config.aoe_base_damage_fallback if combat_config else 24)
-	var mult: float = combat_config.aoe_damage_multiplier if combat_config else 1.45
-	var dmg: int = maxi(14, int(round(float(atk_val) * mult)))
-
-	# 360-degree radial damage sweep against all enemies, training dummies, breakables, and crystal switches
-	var hit_count: int = 0
-	if is_inside_tree():
-		var whirl_hb := HitboxComponent.new()
-		whirl_hb.name = "WhirlwindPulseHitbox"
-		whirl_hb.faction = HitboxComponent.Faction.PLAYER
-		whirl_hb.damage = dmg
-		whirl_hb.knockback_force = kb_force
-		whirl_hb.is_critical = true
-		whirl_hb.is_active = true
-		add_child(whirl_hb)
-		whirl_hb.global_position = global_position
-
-		var tree := get_tree()
-		var visited: Dictionary = {}
-		for grp in [&"enemy", &"training_dummy", &"breakable_prop", &"dungeon_switch"]:
-			for node in tree.get_nodes_in_group(grp):
-				if not (node is Node2D) or not is_instance_valid(node):
-					continue
-				var nid: int = node.get_instance_id()
-				if visited.has(nid):
-					continue
-				visited[nid] = true
-				var dist: float = global_position.distance_to((node as Node2D).global_position)
-				if dist > radius + 10.0:
-					continue
-				if node is DungeonSwitch:
-					var sw := node as DungeonSwitch
-					if not sw.is_activated:
-						sw.activate()
-						hit_count += 1
-					continue
-				if node is BaseEnemy and (node as BaseEnemy).is_dead:
-					continue
-				var hb_target: HurtboxComponent = node.get_node_or_null("HurtboxComponent") as HurtboxComponent
-				if not hb_target and "hurtbox_component" in node:
-					hb_target = node.hurtbox_component as HurtboxComponent
-				if hb_target and is_instance_valid(hb_target):
-					hb_target.receive_hit(whirl_hb)
-					hit_count += 1
-
-		whirl_hb.is_active = false
-		whirl_hb.queue_free()
-
-	_spawn_whirlwind_vfx(radius)
-	if modular_visuals:
-		modular_visuals.play_animation(&"attack", get_facing_direction_name())
-
-	var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
-	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-		audio_mgr.play_sfx_by_id(&"whirlwind", 0.06)
-
-	apply_camera_shake(4.4 if hit_count > 0 else 2.6, 0.18)
-	if hit_count > 0:
-		trigger_hitstop(combat_config.hitstop_light_duration if combat_config else 0.042)
-		register_combat_hit(dmg * hit_count, "WHIRLWIND!")
-
-	whirlwind_cast.emit(global_position, radius, hit_count)
-	return true
-
-
-func _spawn_whirlwind_vfx(radius: float) -> void:
-	if not is_inside_tree() or not get_parent():
-		return
-	var host := get_parent()
-	var fx_root := Node2D.new()
-	fx_root.name = "WhirlwindSlashVFX"
-	fx_root.global_position = global_position + Vector2(0.0, -2.0)
-	fx_root.z_index = 12
-	host.add_child(fx_root)
-
-	# Translucent azure-gold shock fill disk
-	var segs: int = 24
-	var disk_pts := PackedVector2Array()
-	disk_pts.resize(segs)
-	for i in range(segs):
-		var a: float = TAU * float(i) / float(segs)
-		disk_pts[i] = Vector2(cos(a), sin(a) * 0.84) * radius
-
-	var fill := Polygon2D.new()
-	fill.polygon = disk_pts
-	fill.color = Color(0.32, 0.84, 1.0, 0.24)
-	fx_root.add_child(fill)
-
-	# Dual bright spinning crescent blade arcs (Cyan + Gold!)
-	var arc_a := Line2D.new()
-	arc_a.width = 3.2
-	arc_a.default_color = Color(0.46, 0.94, 1.0, 0.96)
-	var pts_a := PackedVector2Array()
-	for i in range(13):
-		var a: float = float(i) * (PI * 0.82 / 12.0)
-		pts_a.append(Vector2(cos(a), sin(a) * 0.84) * (radius * 0.92))
-	arc_a.points = pts_a
-	fx_root.add_child(arc_a)
-
-	var arc_b := Line2D.new()
-	arc_b.width = 3.0
-	arc_b.default_color = Color(1.0, 0.86, 0.34, 0.96)
-	var pts_b := PackedVector2Array()
-	for i in range(13):
-		var a: float = PI + float(i) * (PI * 0.82 / 12.0)
-		pts_b.append(Vector2(cos(a), sin(a) * 0.84) * (radius * 0.86))
-	arc_b.points = pts_b
-	fx_root.add_child(arc_b)
-
-	# Outer crisp gold ring outline
-	var ring := Line2D.new()
-	ring.points = disk_pts
-	ring.closed = true
-	ring.width = 1.6
-	ring.default_color = Color(1.0, 0.94, 0.56, 0.88)
-	fx_root.add_child(ring)
-
-	fx_root.scale = Vector2(0.35, 0.35)
-	var tw := fx_root.create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(fx_root, "scale", Vector2(1.06, 1.06), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(fx_root, "rotation", TAU * 1.15, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(fx_root, "modulate:a", 0.0, 0.30).set_delay(0.06)
-	tw.chain().tween_callback(fx_root.queue_free)
+	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(2) if class_skill_manager else &"whirlwind_slash"
+	if class_skill_manager and class_skill_manager.get_skill_data(sid) != null:
+		var res := SkillExecutor.execute_skill(self, sid, 2)
+		return bool(res.get("ok", false))
+	return false
 
 
 func trigger_ranged_skill() -> bool:
@@ -678,47 +659,11 @@ func trigger_ranged_skill() -> bool:
 	var cur := state_machine.get_current_state_name()
 	if cur != &"idle" and cur != &"move":
 		return false
-	var cost: float = combat_config.ranged_stamina_cost if combat_config else 18.0
-	if not consume_stamina(cost):
-		if is_inside_tree():
-			var eb := get_node_or_null("/root/EventBus")
-			if eb and eb.has_signal("show_floating_text"):
-				eb.show_floating_text.emit("STA kurang!", global_position + Vector2(0, -18), Color(0.68, 0.88, 1.0))
-		return false
-
-	stop_guard()
-	is_sprinting = false
-	ranged_cooldown_timer = combat_config.ranged_cooldown if combat_config else 1.1
-
-	var cast_dir: Vector2 = current_input_direction if current_input_direction.length_squared() > 0.01 else last_movement_direction
-	if cast_dir.length_squared() <= 0.001:
-		cast_dir = Vector2.DOWN
-	cast_dir = resolve_ranged_aim_direction(cast_dir.normalized())
-	last_movement_direction = cast_dir
-
-	var atk_val: int = character_stats.attack if character_stats else (combat_config.ranged_base_damage_fallback if combat_config else 18)
-	var mult: float = combat_config.ranged_damage_multiplier if combat_config else 1.2
-	var bolt_dmg: int = maxi(8, int(round(float(atk_val) * mult)))
-
-	var bolt := ArcaneBoltProjectile.new()
-	bolt.name = "ArcaneBolt"
-	bolt.direction = cast_dir
-	bolt.caster = self
-	bolt.damage = bolt_dmg
-	bolt.speed = combat_config.ranged_projectile_speed if combat_config else 240.0
-	bolt.lifetime = combat_config.ranged_projectile_lifetime if combat_config else 1.15
-	bolt.knockback_force = combat_config.ranged_knockback if combat_config else 130.0
-	bolt.global_position = global_position + cast_dir * 12.0 + Vector2(0.0, -2.0)
-
-	var host: Node = get_parent() if get_parent() else self
-	host.add_child(bolt)
-
-	apply_camera_shake(1.8, 0.08)
-	var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
-	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-		audio_mgr.play_sfx_by_id(&"arcane_bolt", 0.08)
-	ranged_skill_cast.emit(bolt)
-	return true
+	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(1) if class_skill_manager else &"arcane_bolt"
+	if class_skill_manager and class_skill_manager.get_skill_data(sid) != null:
+		var res := SkillExecutor.execute_skill(self, sid, 1)
+		return bool(res.get("ok", false))
+	return false
 
 
 ## Subtle ~20-degree forward cone soft-aim assist for Arcane Bolt ([R]):
@@ -997,11 +942,20 @@ func try_defend_hit(hitbox: HitboxComponent) -> Dictionary:
 		var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
 		if dm and dm.has_method("record_parry"):
 			dm.record_parry()
+		# Riposte Mastery passive: arm guaranteed Crit on next attack + heal HP!
+		if character_stats:
+			var cs_b: Dictionary = character_stats.get_class_skill_bonuses()
+			if float(cs_b.get("parry_crit_bonus", 0.0)) > 0.0:
+				_riposte_crit_ready = true
+			var p_heal: int = int(cs_b.get("parry_heal", 0))
+			if p_heal > 0:
+				heal(p_heal)
 		perfect_parry_landed.emit(attacker)
 		return {"handled": true}
 
-	# 2. STANDARD GUARD BLOCK (~70% damage reduction, stamina cost, reduced knockback, no hurtstun!)
-	var block_cost: float = combat_config.guard_block_stamina_cost if combat_config else 12.0
+	# 2. STANDARD GUARD BLOCK (~70% damage reduction + Iron Guard passive bonuses!)
+	var cs_guard: Dictionary = character_stats.get_class_skill_bonuses() if character_stats else {}
+	var block_cost: float = (combat_config.guard_block_stamina_cost if combat_config else 12.0) * float(cs_guard.get("guard_stamina_mult", 1.0))
 	var guard_broken: bool = false
 	if current_stamina >= block_cost:
 		consume_stamina(block_cost)
@@ -1013,7 +967,7 @@ func try_defend_hit(hitbox: HitboxComponent) -> Dictionary:
 		guard_broken = true
 		stop_guard()
 
-	var dmg_red: float = combat_config.guard_damage_reduction if combat_config else 0.70
+	var dmg_red: float = clampf((combat_config.guard_damage_reduction if combat_config else 0.70) + float(cs_guard.get("guard_damage_reduction_bonus", 0.0)), 0.1, 0.90)
 	var dmg_mult: float = clampf(1.0 - dmg_red, 0.1, 1.0)
 	var kb_mult: float = combat_config.guard_knockback_multiplier if combat_config else 0.35
 
@@ -1127,10 +1081,11 @@ func trigger_dodge() -> bool:
 			var atk_st := state_machine.get_node_or_null("Attack") as PlayerAttackState
 			if atk_st and not atk_st.can_dash_cancel():
 				return false
-		if consume_stamina(roll_stamina_cost):
+		if consume_stamina(_get_effective_dash_stamina_cost()):
 			stop_guard()
 			is_sprinting = false
-			dash_cooldown_timer = combat_config.dash_cooldown if combat_config else 0.22
+			dash_cooldown_timer = _get_effective_dash_cooldown()
+			arm_ambush_window(2.5)
 			state_machine.transition_to(&"roll")
 			return true
 		elif is_inside_tree():

@@ -139,6 +139,8 @@ func is_open() -> bool:
 func open_ui() -> void:
 	if InventoryUI.is_any_open() and InventoryUI.instance and is_instance_valid(InventoryUI.instance):
 		InventoryUI.instance.close_ui()
+	if SkillTreeUI.is_any_open() and SkillTreeUI.instance and is_instance_valid(SkillTreeUI.instance):
+		SkillTreeUI.instance.close_ui()
 	if main_panel:
 		main_panel.visible = true
 	_refresh_all()
@@ -166,7 +168,7 @@ func _set_player_input_locked(locked: bool) -> void:
 		return
 	if locked:
 		pl.lock_gameplay_input(true)
-	elif not InventoryUI.is_any_open() and not (DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active()):
+	elif not InventoryUI.is_any_open() and not SkillTreeUI.is_any_open() and not (DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active()):
 		pl.unlock_gameplay_input(0.14)
 
 

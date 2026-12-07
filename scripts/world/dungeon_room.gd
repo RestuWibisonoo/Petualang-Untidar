@@ -386,7 +386,19 @@ func _on_boss_defeated(_enemy_id: StringName, _pos: Vector2) -> void:
 		stats.add_guild_points(150, true)
 		stats.promote_guild_rank_to(&"B", true)
 
+	var dm := get_node_or_null("/root/DataManager")
 	var eb := get_node_or_null("/root/EventBus")
+	# Grant Legendary Grimoire: Meteor Flare from Boss Gorgon defeat (if not yet learned or owned)
+	var inv: InventoryManager = player.inventory_manager if (player and player.inventory_manager) else InventoryManager.get_default()
+	var csm: ClassSkillManager = player.class_skill_manager if (player and player.class_skill_manager) else ClassSkillManager.get_default()
+	if dm and dm.has_method("resolve_item_resource") and inv:
+		var has_meteor: bool = inv.has_item(&"book_meteor_flare") or (csm != null and csm.is_skill_learned(&"meteor_flare"))
+		if not has_meteor:
+			var met_res: ItemData = dm.resolve_item_resource(&"book_meteor_flare")
+			if met_res and inv.add_item(met_res, 1) > 0:
+				if eb and eb.has_signal("show_floating_text") and player and is_instance_valid(player):
+					eb.show_floating_text.emit("Dapat %s!" % met_res.item_name, player.global_position + Vector2(0.0, -34.0), Color(1.0, 0.62, 0.24))
+
 	var portal := get_node_or_null("YSortEntities/Interactables/CampusReturnPortal") as Node2D
 	if portal:
 		_set_portal_active(portal, true)
@@ -404,7 +416,6 @@ func _on_boss_defeated(_enemy_id: StringName, _pos: Vector2) -> void:
 		)
 
 	# Trigger first-time Victory / Epilog screen (~1.2s after Boss Gorgon defeat, skipped in headless tests!)
-	var dm := get_node_or_null("/root/DataManager")
 	var first_clear: bool = dm != null and dm.has_method("has_seen_victory") and not dm.has_seen_victory()
 	if first_clear:
 		dm.mark_victory_shown(true)

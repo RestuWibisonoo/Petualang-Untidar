@@ -99,6 +99,8 @@ func get_total_bonuses() -> Dictionary:
 	var total_def: int = 0
 	var total_hp: int = 0
 	var total_spd: float = 0.0
+	var total_crit: float = 0.0
+	var total_atk_spd: float = 0.0
 
 	for slot in _equipped_items.keys():
 		var item: EquipmentData = _equipped_items[slot]
@@ -107,6 +109,8 @@ func get_total_bonuses() -> Dictionary:
 			total_def += item.defense_bonus
 			total_hp += item.health_bonus
 			total_spd += item.movement_speed_bonus
+			total_crit += item.bonus_crit_chance
+			total_atk_spd += item.attack_speed_bonus
 			var up_lv: int = get_item_upgrade_level(item.item_id)
 			if up_lv > 0:
 				var up_b := get_upgrade_stat_bonus(item, up_lv)
@@ -119,8 +123,17 @@ func get_total_bonuses() -> Dictionary:
 		"attack": total_atk,
 		"defense": total_def,
 		"health": total_hp,
-		"movement_speed": total_spd
+		"movement_speed": total_spd,
+		"crit_chance": total_crit,
+		"attack_speed_bonus": total_atk_spd,
 	}
+
+
+func get_equipped_weapon_style() -> StringName:
+	var wep := get_equipped_item(EquipmentData.EquipmentSlot.WEAPON)
+	if wep and wep.weapon_style != &"":
+		return wep.weapon_style
+	return &"sword"
 
 
 ## Atomically equips an item from the specified inventory slot.

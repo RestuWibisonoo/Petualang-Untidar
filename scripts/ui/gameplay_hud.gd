@@ -80,8 +80,14 @@ var _font_compact: Font = null
 var _buff_pills_row: HBoxContainer = null
 var _buff_pill_nodes: Dictionary = {} # StringName -> { "panel": PanelContainer, "label": Label }
 var _last_buff_signature: String = ""
+var _class_badge_panel: PanelContainer = null
+var _class_badge_style: StyleBoxFlat = null
+var _class_badge_icon: TextureRect = null
+var _class_badge_label: Label = null
+var _class_badge_sp_label: Label = null
+var _bound_csm: ClassSkillManager = null
 
-# Compact 22x22 skill icon slots: { "panel", "style", "dim", "cd_label", "ready_border", "active_border" }
+# Compact 22x22 skill icon slots: { "panel", "style", "icon_rect", "dim", "cd_label", "ready_col", "active_col" }
 var _skill_slots: Dictionary = {}
 
 
@@ -99,6 +105,7 @@ func _ready() -> void:
 		quest_tracker_panel.gui_input.connect(_on_quest_tracker_gui_input)
 
 	_setup_status_badges()
+	_setup_class_badge()
 	_setup_compact_skill_hotbar()
 	_setup_buff_pills_bar()
 	_setup_minimap_hotkey_badge()
@@ -159,6 +166,153 @@ func _setup_status_badges() -> void:
 	_gold_value_label.text = "0"
 	row.add_child(_gold_value_label)
 	row.move_child(_gold_value_label, insert_idx)
+
+
+func _setup_class_badge() -> void:
+	var layout_root := get_node_or_null("RootMargin/LayoutRoot") as Control
+	if not layout_root:
+		return
+
+	_class_badge_panel = PanelContainer.new()
+	_class_badge_panel.name = "ClassBadgePanel"
+	_class_badge_panel.position = Vector2(170.0, 0.0)
+	_class_badge_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_class_badge_panel.gui_input.connect(_on_class_badge_gui_input)
+
+	_class_badge_style = StyleBoxFlat.new()
+	_class_badge_style.bg_color = Color(0.05, 0.08, 0.15, 0.86)
+	_class_badge_style.border_color = Color(0.56, 0.80, 1.0, 0.92)
+	_class_badge_style.set_border_width_all(1)
+	_class_badge_style.set_corner_radius_all(2)
+	_class_badge_style.content_margin_left = 4.0
+	_class_badge_style.content_margin_right = 5.0
+	_class_badge_style.content_margin_top = 2.0
+	_class_badge_style.content_margin_bottom = 2.0
+	_class_badge_panel.add_theme_stylebox_override("panel", _class_badge_style)
+
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 3)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_class_badge_panel.add_child(hb)
+
+	_class_badge_icon = TextureRect.new()
+	_class_badge_icon.name = "ClassBadgeIcon"
+	_class_badge_icon.custom_minimum_size = Vector2(12.0, 12.0)
+	_class_badge_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_class_badge_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_class_badge_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_class_badge_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_class_badge_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists("res://assets/ui/class_novice.png"):
+		_class_badge_icon.texture = load("res://assets/ui/class_novice.png") as Texture2D
+	hb.add_child(_class_badge_icon)
+
+	_class_badge_label = Label.new()
+	_class_badge_label.name = "ClassBadgeLabel"
+	_class_badge_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_class_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _font_bold:
+		_class_badge_label.add_theme_font_override("font", _font_bold)
+	_class_badge_label.add_theme_font_size_override("font_size", 8)
+	_class_badge_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+	_class_badge_label.text = "Novice"
+	hb.add_child(_class_badge_label)
+
+	_class_badge_sp_label = Label.new()
+	_class_badge_sp_label.name = "ClassBadgeSpLabel"
+	_class_badge_sp_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_class_badge_sp_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _font_compact:
+		_class_badge_sp_label.add_theme_font_override("font", _font_compact)
+	_class_badge_sp_label.add_theme_font_size_override("font_size", 8)
+	_class_badge_sp_label.add_theme_color_override("font_color", Color(0.74, 0.86, 0.98))
+	_class_badge_sp_label.text = "[T]"
+	hb.add_child(_class_badge_sp_label)
+
+	layout_root.add_child(_class_badge_panel)
+
+
+func _on_class_badge_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if is_inside_tree():
+				var nodes := get_tree().get_nodes_in_group(&"skill_tree_ui")
+				if not nodes.is_empty() and nodes[0].has_method("toggle_ui"):
+					nodes[0].toggle_ui()
+					get_viewport().set_input_as_handled()
+
+
+func _bind_class_skill_manager(pl: Player) -> void:
+	var csm: ClassSkillManager = pl.class_skill_manager if (pl and pl.class_skill_manager) else ClassSkillManager.get_default()
+	if _bound_csm == csm:
+		return
+	if _bound_csm and is_instance_valid(_bound_csm):
+		if _bound_csm.skill_tree_changed.is_connected(_on_class_skill_updated):
+			_bound_csm.skill_tree_changed.disconnect(_on_class_skill_updated)
+		if _bound_csm.class_changed.is_connected(_on_class_changed_hud):
+			_bound_csm.class_changed.disconnect(_on_class_changed_hud)
+	_bound_csm = csm
+	if _bound_csm:
+		if not _bound_csm.skill_tree_changed.is_connected(_on_class_skill_updated):
+			_bound_csm.skill_tree_changed.connect(_on_class_skill_updated)
+		if not _bound_csm.class_changed.is_connected(_on_class_changed_hud):
+			_bound_csm.class_changed.connect(_on_class_changed_hud)
+
+
+func _on_class_changed_hud(_new_class_id: StringName) -> void:
+	_refresh_class_and_active_slots()
+
+
+func _on_class_skill_updated() -> void:
+	_refresh_class_and_active_slots()
+
+
+func _refresh_class_and_active_slots() -> void:
+	var pl := _resolve_player()
+	if pl:
+		_bind_class_skill_manager(pl)
+	var csm: ClassSkillManager = pl.class_skill_manager if (pl and pl.class_skill_manager) else ClassSkillManager.get_default()
+	if not csm:
+		return
+
+	var cdata: ClassData = csm.get_class_data()
+	if cdata and _class_badge_panel:
+		if _class_badge_icon and cdata.badge_icon:
+			_class_badge_icon.texture = cdata.badge_icon
+		if _class_badge_label:
+			_class_badge_label.text = cdata.display_name
+			_class_badge_label.add_theme_color_override("font_color", cdata.accent_color.lerp(Color.WHITE, 0.35))
+		if _class_badge_style:
+			_class_badge_style.border_color = Color(cdata.accent_color.r, cdata.accent_color.g, cdata.accent_color.b, 0.94)
+		if _class_badge_sp_label:
+			var avail_sp: int = csm.get_available_skill_points()
+			if avail_sp > 0:
+				_class_badge_sp_label.text = "+%dSP" % avail_sp
+				_class_badge_sp_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.32))
+			else:
+				_class_badge_sp_label.text = "[T]"
+				_class_badge_sp_label.add_theme_color_override("font_color", Color(0.72, 0.84, 0.96))
+		_class_badge_panel.reset_size()
+
+	# Dynamically sync [R] (Slot 1) and [V] (Slot 2) skill icons and border accents
+	var s1: SkillData = csm.get_equipped_active_skill(1)
+	if _skill_slots.has(&"ranged"):
+		var slot1: Dictionary = _skill_slots[&"ranged"]
+		var ir1 := slot1.get("icon_rect") as TextureRect
+		if ir1 and s1 and s1.icon:
+			ir1.texture = s1.icon
+		if cdata:
+			slot1["ready_col"] = Color(cdata.accent_color.r, cdata.accent_color.g, cdata.accent_color.b, 0.92)
+
+	var s2: SkillData = csm.get_equipped_active_skill(2)
+	if _skill_slots.has(&"aoe"):
+		var slot2: Dictionary = _skill_slots[&"aoe"]
+		var ir2 := slot2.get("icon_rect") as TextureRect
+		if ir2 and s2 and s2.icon:
+			ir2.texture = s2.icon
+		if cdata:
+			slot2["ready_col"] = Color(cdata.accent_color.r, cdata.accent_color.g, cdata.accent_color.b, 0.94)
 
 
 func _setup_compact_skill_hotbar() -> void:
@@ -274,6 +428,7 @@ func _setup_compact_skill_hotbar() -> void:
 		_skill_slots[slot_id] = {
 			"panel": slot,
 			"style": sb,
+			"icon_rect": icon_rect,
 			"dim": dim,
 			"cd_label": cd_lbl,
 			"ready_col": spec["ready_col"],
@@ -489,7 +644,7 @@ func _refresh_combat_cooldowns() -> void:
 		return
 
 	# Dash [SPC]
-	var d_cost: float = pl.roll_stamina_cost
+	var d_cost: float = pl._get_effective_dash_stamina_cost() if pl.has_method("_get_effective_dash_stamina_cost") else pl.roll_stamina_cost
 	_update_skill_slot(&"dash", pl.dash_cooldown_timer, pl.current_stamina < d_cost, false)
 
 	# Heavy Cleave [L]
@@ -499,16 +654,19 @@ func _refresh_combat_cooldowns() -> void:
 	# Guard / Parry [F]
 	_update_skill_slot(&"guard", 0.0, pl.current_stamina < 4.0 and not pl.is_guarding, pl.is_guarding)
 
-	# Arcane Bolt [R]
-	var r_cost: float = pl.combat_config.ranged_stamina_cost if pl.combat_config else 18.0
+	# Active Skill Slot 1 [R]
+	var csm: ClassSkillManager = pl.class_skill_manager if pl.class_skill_manager else ClassSkillManager.get_default()
+	var s1: SkillData = csm.get_equipped_active_skill(1) if csm else null
+	var r_cost: float = SkillExecutor.get_effective_stamina_cost(pl, s1) if s1 else (pl.combat_config.ranged_stamina_cost if pl.combat_config else 18.0)
 	_update_skill_slot(&"ranged", pl.ranged_cooldown_timer, pl.current_stamina < r_cost, false)
 
-	# Whirlwind Slash 360° [V]
+	# Active Skill Slot 2 [V]
 	var aoe_unlocked: bool = pl.is_whirlwind_unlocked()
 	if not aoe_unlocked:
 		_update_skill_slot(&"aoe", 0.0, true, false, "L2")
 	else:
-		var a_cost: float = pl.combat_config.aoe_stamina_cost if pl.combat_config else 28.0
+		var s2: SkillData = csm.get_equipped_active_skill(2) if csm else null
+		var a_cost: float = SkillExecutor.get_effective_stamina_cost(pl, s2) if s2 else (pl.combat_config.aoe_stamina_cost if pl.combat_config else 28.0)
 		_update_skill_slot(&"aoe", pl.aoe_cooldown_timer, pl.current_stamina < a_cost, false)
 
 
@@ -556,7 +714,7 @@ func _update_proximity_hud_fade(delta: float) -> void:
 	var screen_pos: Vector2 = vp.get_canvas_transform() * pl.global_position
 	var blend: float = clampf(delta * PROXIMITY_FADE_SPEED, 0.0, 1.0)
 
-	for cluster in [status_panel, left_action_dock, top_right_box, _buff_pills_row]:
+	for cluster in [status_panel, _class_badge_panel, left_action_dock, top_right_box, _buff_pills_row]:
 		if not cluster or not is_instance_valid(cluster) or not cluster.visible:
 			continue
 		var grect: Rect2 = cluster.get_global_rect().grow(PROXIMITY_FADE_MARGIN)
@@ -689,7 +847,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ShopUI.is_any_open() or InventoryUI.is_any_open() or QuestUI.is_any_open() or VictoryUI.is_any_open():
 		return
 	if is_inside_tree():
-		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui"]:
+		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui", &"skill_tree_ui"]:
 			for mn in get_tree().get_nodes_in_group(grp):
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
 					return
@@ -746,6 +904,7 @@ func refresh_from_player() -> void:
 		_on_guild_rank_changed(pl.character_stats.guild_rank, pl.character_stats.guild_points)
 
 	_refresh_potion_count()
+	_refresh_class_and_active_slots()
 	refresh_quest_tracker()
 
 
@@ -1014,6 +1173,7 @@ func _on_leveled_up(new_level: int, _stat_points: int) -> void:
 	var cur_exp: int = pl.character_stats.current_exp if (pl and pl.character_stats) else 0
 	var req_exp: int = pl.character_stats.exp_to_next_level if (pl and pl.character_stats) else 100
 	_update_level_and_exp(new_level, cur_exp, req_exp)
+	_refresh_class_and_active_slots()
 
 
 func _on_gold_changed(new_gold: int) -> void:
@@ -1039,6 +1199,7 @@ func _update_level_and_exp(lvl: int, current_exp: int, required_exp: int) -> voi
 
 func _on_inventory_updated() -> void:
 	_refresh_potion_count()
+	_refresh_class_and_active_slots()
 	refresh_quest_tracker()
 
 

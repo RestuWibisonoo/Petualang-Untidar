@@ -446,6 +446,14 @@ func _on_died() -> void:
 		var core_res: ItemData = dm.resolve_item_resource(&"crystal_core")
 		if core_res and inv:
 			inv.add_item(core_res, 2)
+		var csm: ClassSkillManager = pl.class_skill_manager if (pl and pl.class_skill_manager) else ClassSkillManager.get_default()
+		var has_ov: bool = (inv != null and inv.has_item(&"book_overcharge")) or (csm != null and csm.is_skill_learned(&"overcharge_mastery"))
+		if inv and not has_ov:
+			var ov_res: ItemData = dm.resolve_item_resource(&"book_overcharge")
+			if ov_res and inv.add_item(ov_res, 1) > 0:
+				var eb2 := get_node_or_null("/root/EventBus")
+				if eb2 and eb2.has_signal("show_floating_text"):
+					eb2.show_floating_text.emit("Dapat %s!" % ov_res.item_name, global_position + Vector2(0.0, -44.0), Color(1.0, 0.88, 0.34))
 
 	# Grant Guild Points bonus for conquering the Floor 2 Mini-Boss!
 	var pl_stats := find_target_player() as Player

@@ -17,6 +17,9 @@ enum EquipmentSlot {
 @export var defense_bonus: int = 0
 @export var health_bonus: int = 0
 @export var movement_speed_bonus: float = 0.0
+@export var weapon_style: StringName = &"sword"
+@export var bonus_crit_chance: float = 0.0
+@export var attack_speed_bonus: float = 0.0
 @export var visual_layer: StringName = &""
 @export var visual_texture: Texture2D = null
 

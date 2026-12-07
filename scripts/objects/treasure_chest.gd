@@ -87,17 +87,19 @@ func open_chest(actor: Node) -> void:
 			if display_reward_text == "Mendapatkan Buku Catatan Kuliah!" or display_reward_text.is_empty():
 				display_reward_text = "Mendapatkan %s x%d!" % [item_to_grant.item_name, reward_quantity]
 
-	# 2. Grant gold reward if configured
+	# 2. Grant gold reward if configured (respecting Fortune Seeker multiplier!)
 	if reward_gold > 0:
 		var stats: CharacterStats = null
 		if actor and "character_stats" in actor and actor.character_stats:
 			stats = actor.character_stats as CharacterStats
 		if not stats:
 			stats = CharacterStats.get_default()
+		var g_mult: float = stats.get_gold_multiplier() if (stats and stats.has_method("get_gold_multiplier")) else 1.0
+		var final_gold: int = maxi(1, int(round(float(reward_gold) * g_mult)))
 		if stats:
-			stats.add_gold(reward_gold)
+			stats.add_gold(final_gold)
 		if not display_reward_text.contains("Koin"):
-			display_reward_text = "%s (+%d Koin)" % [display_reward_text, reward_gold]
+			display_reward_text = "%s (+%d Koin)" % [display_reward_text, final_gold]
 
 	# 3. Mark chest opened & persist
 	is_opened = true

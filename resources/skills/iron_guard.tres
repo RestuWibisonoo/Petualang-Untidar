@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_guard.png" id="1_2tegv"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_chur1"]
+
+[resource]
+script = ExtResource("2_chur1")
+skill_id = &"iron_guard"
+skill_name = "Iron Guard"
+description = "Posisi bertahan baja: Guard [F] -30% biaya stamina, +12% reduksi damage, & +2 DEF."
+icon = ExtResource("1_2tegv")
+skill_category = 2
+compatible_classes = Array[StringName]([&"swordsman"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.56, 0.78, 1, 1)
+passive_bonuses = {
+"def": 2,
+"guard_damage_reduction_bonus": 0.12,
+"guard_stamina_mult": -0.3
+}

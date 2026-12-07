@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_shadow_step.png" id="1_gwbs3"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_geju0"]
+
+[resource]
+script = ExtResource("2_geju0")
+skill_id = &"shadow_step"
+skill_name = "Shadow Step"
+description = "Blink bayangan secepat kilat menembus ke sisi target dengan i-frame singkat & tebasan kritikal instan!"
+icon = ExtResource("1_gwbs3")
+compatible_classes = Array[StringName]([&"assassin"])
+cooldown = 2.2
+damage_multiplier = 1.55
+knockback = 110.0
+range_or_radius = 125.0
+effect_id = &"shadow_step"
+accent_color = Color(0.72, 0.44, 1, 1)

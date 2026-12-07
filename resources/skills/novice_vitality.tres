@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_vitality.png" id="1_c7oh8"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_e3khy"]
+
+[resource]
+script = ExtResource("2_e3khy")
+skill_id = &"novice_vitality"
+skill_name = "Adventurer Vitality"
+description = "Latihan fisik dasar petualang: +15 Max HP & +1 DEF."
+icon = ExtResource("1_c7oh8")
+skill_category = 2
+compatible_classes = Array[StringName]([&"novice"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.94, 0.42, 0.48, 1)
+passive_bonuses = {
+"def": 1,
+"hp": 15
+}

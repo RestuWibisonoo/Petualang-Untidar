@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_frost_lance.png" id="1_eqn54"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_6dm22"]
+
+[resource]
+script = ExtResource("2_6dm22")
+item_id = &"book_frost_lance"
+item_name = "Grimoire: Frost Lance"
+description = "Buku Skill Aktif [Mage]: Mengajarkan Frost Lance — tombak es piercing super cepat + Slow 45% selama 3 detik."
+icon = ExtResource("1_eqn54")
+item_type = 6
+rarity = 2
+max_stack = 5
+sell_value = 60
+teaches_skill_id = &"frost_lance"

@@ -36,6 +36,7 @@ func _ready() -> void:
 
 	if resume_btn:
 		resume_btn.pressed.connect(_on_resume_pressed)
+		_setup_skill_tree_button()
 	if save_btn:
 		save_btn.pressed.connect(_on_save_pressed)
 	if load_btn:
@@ -105,6 +106,22 @@ func _on_resume_pressed() -> void:
 		gm.resume_game()
 	else:
 		close_menu()
+
+
+func _setup_skill_tree_button() -> void:
+	if not resume_btn or not resume_btn.get_parent():
+		return
+	var btn := Button.new()
+	btn.name = "SkillTreeMenuButton"
+	btn.text = "Skill Tree & Class [T]"
+	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	btn.pressed.connect(func() -> void:
+		_on_resume_pressed()
+		SkillTreeUI.open_default()
+	)
+	var p := resume_btn.get_parent()
+	p.add_child(btn)
+	p.move_child(btn, resume_btn.get_index() + 1)
 
 
 func _on_save_pressed() -> void:

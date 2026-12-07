@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_whirlwind_slash.png" id="1_jy6pd"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_fsb6k"]
+
+[resource]
+script = ExtResource("2_fsb6k")
+skill_id = &"whirlwind_slash"
+skill_name = "Whirlwind Slash"
+description = "Tebasan pedang berputar 360° yang menyapu seluruh musuh di sekitar dengan knockback kuat."
+icon = ExtResource("1_jy6pd")
+skill_category = 1
+compatible_classes = Array[StringName]([&"novice", &"swordsman"])
+stamina_cost = 28.0
+cooldown = 3.2
+damage_multiplier = 1.45
+knockback = 240.0
+range_or_radius = 56.0
+effect_id = &"whirlwind_slash"
+accent_color = Color(0.38, 0.92, 1, 1)

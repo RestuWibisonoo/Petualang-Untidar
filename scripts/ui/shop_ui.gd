@@ -26,6 +26,14 @@ const SHOP_CATALOG: Array[Dictionary] = [
 	{"item_id": &"jimat_untidar", "price": 180, "min_rank": &"C", "category": &"gear", "summary": "+4 ATK, +25 HP (Accessory)"},
 	{"item_id": &"steel_blade", "price": 240, "min_rank": &"B", "category": &"gear", "summary": "+18 ATK, +5 SPD (Weapon)"},
 	{"item_id": &"knight_vest", "price": 260, "min_rank": &"B", "category": &"gear", "summary": "+8 DEF, +40 HP (Body)"},
+	{"item_id": &"emblem_swordsman", "price": 80, "min_rank": &"E", "category": &"class", "summary": "Membuka Class Swordsman (Pedang & Pertahanan)"},
+	{"item_id": &"emblem_assassin", "price": 130, "min_rank": &"D", "category": &"class", "summary": "Membuka Class Assassin (Crit & Kecepatan)"},
+	{"item_id": &"emblem_mage", "price": 130, "min_rank": &"D", "category": &"class", "summary": "Membuka Class Mage (Sihir Jarak Jauh & AoE)"},
+	{"item_id": &"twin_daggers", "price": 75, "min_rank": &"E", "category": &"class", "summary": "[Belati] +9 ATK, +10% Crit, +18% ASPD"},
+	{"item_id": &"apprentice_staff", "price": 75, "min_rank": &"E", "category": &"class", "summary": "[Tongkat] +10 ATK, +8% Crit • Serangan Jarak Jauh"},
+	{"item_id": &"book_second_wind", "price": 90, "min_rank": &"E", "category": &"class", "summary": "[Buku Universal] Skill Second Wind (+35% HP & +45 STA)"},
+	{"item_id": &"book_venom_kunai", "price": 100, "min_rank": &"E", "category": &"class", "summary": "[Buku Assassin] Skill 3x Kunai Racun (Poison)"},
+	{"item_id": &"book_fortune_seeker", "price": 140, "min_rank": &"D", "category": &"class", "summary": "[Buku Pasif Universal] +25% Koin & +20% EXP"},
 ]
 
 var _active_tab: StringName = &"buy"
@@ -38,6 +46,7 @@ var _gold_label: Label = null
 var _rank_label: Label = null
 var _buy_tab_btn: Button = null
 var _food_tab_btn: Button = null
+var _class_tab_btn: Button = null
 var _sell_tab_btn: Button = null
 var _list_vbox: VBoxContainer = null
 var _status_label: Label = null
@@ -183,7 +192,7 @@ func _build_ui() -> void:
 	_buy_tab_btn = Button.new()
 	_buy_tab_btn.name = "BuyTabButton"
 	_buy_tab_btn.focus_mode = Control.FOCUS_NONE
-	_buy_tab_btn.custom_minimum_size = Vector2(106, 22)
+	_buy_tab_btn.custom_minimum_size = Vector2(96, 22)
 	if _font_bold:
 		_buy_tab_btn.add_theme_font_override("font", _font_bold)
 	_buy_tab_btn.add_theme_font_size_override("font_size", 8)
@@ -194,7 +203,7 @@ func _build_ui() -> void:
 	_food_tab_btn = Button.new()
 	_food_tab_btn.name = "FoodTabButton"
 	_food_tab_btn.focus_mode = Control.FOCUS_NONE
-	_food_tab_btn.custom_minimum_size = Vector2(118, 22)
+	_food_tab_btn.custom_minimum_size = Vector2(104, 22)
 	if _font_bold:
 		_food_tab_btn.add_theme_font_override("font", _font_bold)
 	_food_tab_btn.add_theme_font_size_override("font_size", 8)
@@ -202,10 +211,21 @@ func _build_ui() -> void:
 	_food_tab_btn.pressed.connect(func(): _switch_tab(&"food"))
 	tab_row.add_child(_food_tab_btn)
 
+	_class_tab_btn = Button.new()
+	_class_tab_btn.name = "ClassTabButton"
+	_class_tab_btn.focus_mode = Control.FOCUS_NONE
+	_class_tab_btn.custom_minimum_size = Vector2(98, 22)
+	if _font_bold:
+		_class_tab_btn.add_theme_font_override("font", _font_bold)
+	_class_tab_btn.add_theme_font_size_override("font_size", 8)
+	_class_tab_btn.text = "CLASS & BUKU"
+	_class_tab_btn.pressed.connect(func(): _switch_tab(&"class"))
+	tab_row.add_child(_class_tab_btn)
+
 	_sell_tab_btn = Button.new()
 	_sell_tab_btn.name = "SellTabButton"
 	_sell_tab_btn.focus_mode = Control.FOCUS_NONE
-	_sell_tab_btn.custom_minimum_size = Vector2(106, 22)
+	_sell_tab_btn.custom_minimum_size = Vector2(92, 22)
 	if _font_bold:
 		_sell_tab_btn.add_theme_font_override("font", _font_bold)
 	_sell_tab_btn.add_theme_font_size_override("font_size", 8)
@@ -251,7 +271,7 @@ func open_shop(player: Player = null, initial_tab: StringName = &"buy") -> void:
 		_target_player.lock_gameplay_input(true)
 
 	visible = true
-	_active_tab = initial_tab if initial_tab in [&"buy", &"food", &"sell"] else &"buy"
+	_active_tab = initial_tab if initial_tab in [&"buy", &"food", &"class", &"sell"] else &"buy"
 	if _active_tab == &"food":
 		_set_status("Menu Kuliner Magelang & Kopi Kampus! Makan dari Tas [I] untuk Buff tempur.", Color(1.0, 0.90, 0.56))
 	else:
@@ -299,6 +319,8 @@ func refresh_ui() -> void:
 		_buy_tab_btn.modulate = Color(1.0, 0.94, 0.65) if _active_tab == &"buy" else Color(0.75, 0.80, 0.88)
 	if _food_tab_btn:
 		_food_tab_btn.modulate = Color(1.0, 0.94, 0.65) if _active_tab == &"food" else Color(0.75, 0.80, 0.88)
+	if _class_tab_btn:
+		_class_tab_btn.modulate = Color(1.0, 0.94, 0.65) if _active_tab == &"class" else Color(0.75, 0.80, 0.88)
 	if _sell_tab_btn:
 		_sell_tab_btn.modulate = Color(1.0, 0.94, 0.65) if _active_tab == &"sell" else Color(0.75, 0.80, 0.88)
 
@@ -311,6 +333,8 @@ func refresh_ui() -> void:
 		_populate_buy_rows(gold, rank, &"all")
 	elif _active_tab == &"food":
 		_populate_buy_rows(gold, rank, &"food")
+	elif _active_tab == &"class":
+		_populate_buy_rows(gold, rank, &"class")
 	else:
 		_populate_sell_rows()
 

@@ -10,7 +10,9 @@ enum ItemType {
 	MATERIAL,
 	WEAPON,
 	ARMOR,
-	QUEST_ITEM
+	QUEST_ITEM,
+	CLASS_EMBLEM,
+	SKILL_BOOK
 }
 
 enum Rarity {
@@ -30,6 +32,8 @@ enum Rarity {
 @export var max_stack: int = 99
 @export var sell_value: int = 10
 @export var is_stackable: bool = true
+@export var unlocks_class_id: StringName = &""
+@export var teaches_skill_id: StringName = &""
 
 
 func can_stack_with(other: ItemData) -> bool:
@@ -82,6 +86,10 @@ func get_type_name() -> String:
 			return "Armor"
 		ItemType.QUEST_ITEM:
 			return "Quest Item"
+		ItemType.CLASS_EMBLEM:
+			return "Class Emblem"
+		ItemType.SKILL_BOOK:
+			return "Buku Skill"
 		_:
 			return "General"
 

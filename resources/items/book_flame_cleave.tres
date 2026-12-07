@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_flame_cleave.png" id="1_2pb5p"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_sofsn"]
+
+[resource]
+script = ExtResource("2_sofsn")
+item_id = &"book_flame_cleave"
+item_name = "Grimoire: Flame Cleave"
+description = "Buku Skill Aktif [Swordsman]: Mengajarkan Flame Cleave — tebasan api raksasa yang memberi Burn DoT selama 3 detik."
+icon = ExtResource("1_2pb5p")
+item_type = 6
+rarity = 2
+max_stack = 5
+sell_value = 55
+teaches_skill_id = &"flame_cleave"

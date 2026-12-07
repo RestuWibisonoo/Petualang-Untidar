@@ -133,14 +133,14 @@ blend_mode = 1
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_73lhs"]
 blend_mode = 1
 
-[node name="KantinInterior" type="Node2D" unique_id=873332416]
+[node name="KantinInterior" type="Node2D" unique_id=1998908266]
 script = ExtResource("1_qiaim")
 level_name = "Kantin Kampus — Kuliner Magelang"
 bgm_track_id = &"campus"
 map_bounds = Rect2(0, 0, 416, 288)
 clamp_camera_to_bounds = true
 
-[node name="Backdrop" type="ColorRect" parent="." unique_id=233591050]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=2045217305]
 z_index = -20
 offset_left = -360.0
 offset_top = -240.0
@@ -149,12 +149,12 @@ offset_bottom = 528.0
 mouse_filter = 2
 color = Color(0.06, 0.07, 0.11, 1)
 
-[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=1246435717]
+[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=2099619158]
 texture_filter = 1
 tile_map_data = PackedByteArray("AAAAAAAAAAAGAAEAAAABAAAAAAAGAAEAAAACAAAAAAAGAAEAAAADAAAAAAAGAAEAAAAEAAAAAAAGAAEAAAAFAAAAAAAGAAEAAAAGAAAAAAAGAAEAAAAHAAAAAAAGAAEAAAAIAAAAAAAGAAEAAAAJAAAAAAAGAAEAAAAKAAAAAAAGAAEAAAALAAAAAAAGAAEAAAAMAAAAAAAGAAEAAAANAAAAAAAGAAEAAAAOAAAAAAAGAAEAAAAPAAAAAAAGAAEAAAAQAAAAAAAGAAEAAAARAAAAAAAGAAEAAAASAAAAAAAGAAEAAAATAAAAAAAGAAEAAAAUAAAAAAAGAAEAAAAVAAAAAAAGAAEAAAAWAAAAAAAGAAEAAAAXAAAAAAAGAAEAAAAYAAAAAAAGAAEAAAAZAAAAAAAGAAEAAAAAAAEAAAAGAAEAAAABAAEAAAAAAAEAAAACAAEAAAAAAAEAAAADAAEAAAAAAAEAAAAEAAEAAAABAAEAAAAFAAEAAAABAAEAAAAGAAEAAAAAAAEAAAAHAAEAAAAAAAEAAAAIAAEAAAAFAAEAAAAJAAEAAAAAAAEAAAAKAAEAAAAAAAEAAAALAAEAAAAAAAEAAAAMAAEAAAAFAAEAAAANAAEAAAAFAAEAAAAOAAEAAAAAAAEAAAAPAAEAAAAAAAEAAAAQAAEAAAAAAAEAAAARAAEAAAAFAAEAAAASAAEAAAAAAAEAAAATAAEAAAAAAAEAAAAUAAEAAAABAAEAAAAVAAEAAAABAAEAAAAWAAEAAAAAAAEAAAAXAAEAAAAAAAEAAAAYAAEAAAAAAAEAAAAZAAEAAAAGAAEAAAAAAAIAAAAGAAEAAAABAAIAAAADAAAAAAACAAIAAAACAAAAAAADAAIAAAADAAAAAAAEAAIAAAACAAAAAAAFAAIAAAADAAAAAAAGAAIAAAACAAAAAAAHAAIAAAADAAAAAAAIAAIAAAACAAAAAAAJAAIAAAADAAAAAAAKAAIAAAACAAAAAAALAAIAAAADAAAAAAAMAAIAAAACAAAAAAANAAIAAAADAAAAAAAOAAIAAAACAAAAAAAPAAIAAAADAAAAAAAQAAIAAAACAAAAAAARAAIAAAADAAAAAAASAAIAAAACAAAAAAATAAIAAAADAAAAAAAUAAIAAAACAAAAAAAVAAIAAAADAAAAAAAWAAIAAAACAAAAAAAXAAIAAAADAAAAAAAYAAIAAAACAAAAAAAZAAIAAAAGAAEAAAAAAAMAAAAGAAEAAAABAAMAAAACAAAAAAACAAMAAAADAAAAAAADAAMAAAACAAAAAAAEAAMAAAADAAAAAAAFAAMAAAACAAAAAAAGAAMAAAADAAAAAAAHAAMAAAACAAAAAAAIAAMAAAADAAAAAAAJAAMAAAACAAAAAAAKAAMAAAADAAAAAAALAAMAAAACAAAAAAAMAAMAAAADAAAAAAANAAMAAAACAAAAAAAOAAMAAAADAAAAAAAPAAMAAAACAAAAAAAQAAMAAAADAAAAAAARAAMAAAACAAAAAAASAAMAAAADAAAAAAATAAMAAAACAAAAAAAUAAMAAAADAAAAAAAVAAMAAAACAAAAAAAWAAMAAAADAAAAAAAXAAMAAAACAAAAAAAYAAMAAAADAAAAAAAZAAMAAAAGAAEAAAAAAAQAAAAGAAEAAAABAAQAAAADAAAAAAACAAQAAAACAAAAAAADAAQAAAADAAAAAAAEAAQAAAACAAAAAAAFAAQAAAADAAAAAAAGAAQAAAACAAAAAAAHAAQAAAADAAAAAAAIAAQAAAACAAAAAAAJAAQAAAADAAAAAAAKAAQAAAACAAAAAAALAAQAAAADAAAAAAAMAAQAAAACAAAAAAANAAQAAAADAAAAAAAOAAQAAAACAAAAAAAPAAQAAAADAAAAAAAQAAQAAAACAAAAAAARAAQAAAADAAAAAAASAAQAAAACAAAAAAATAAQAAAADAAAAAAAUAAQAAAACAAAAAAAVAAQAAAADAAAAAAAWAAQAAAACAAAAAAAXAAQAAAADAAAAAAAYAAQAAAACAAAAAAAZAAQAAAAGAAEAAAAAAAUAAAAGAAEAAAABAAUAAAACAAAAAAACAAUAAAADAAAAAAADAAUAAAACAAAAAAAEAAUAAAADAAAAAAAFAAUAAAACAAAAAAAGAAUAAAADAAAAAAAHAAUAAAACAAAAAAAIAAUAAAADAAAAAAAJAAUAAAACAAAAAAAKAAUAAAADAAAAAAALAAUAAAACAAAAAAAMAAUAAAADAAAAAAANAAUAAAACAAAAAAAOAAUAAAADAAAAAAAPAAUAAAACAAAAAAAQAAUAAAADAAAAAAARAAUAAAACAAAAAAASAAUAAAADAAAAAAATAAUAAAACAAAAAAAUAAUAAAADAAAAAAAVAAUAAAACAAAAAAAWAAUAAAADAAAAAAAXAAUAAAACAAAAAAAYAAUAAAADAAAAAAAZAAUAAAAGAAEAAAAAAAYAAAAGAAEAAAABAAYAAAAFAAIAAAACAAYAAAAEAAIAAAADAAYAAAAFAAIAAAAEAAYAAAAEAAIAAAAFAAYAAAAFAAIAAAAGAAYAAAAEAAIAAAAHAAYAAAAFAAIAAAAIAAYAAAAEAAIAAAAJAAYAAAAFAAIAAAAKAAYAAAAEAAIAAAALAAYAAAAFAAIAAAAMAAYAAAAEAAIAAAANAAYAAAAFAAIAAAAOAAYAAAAEAAIAAAAPAAYAAAAFAAIAAAAQAAYAAAAEAAIAAAARAAYAAAAFAAIAAAASAAYAAAAEAAIAAAATAAYAAAAFAAIAAAAUAAYAAAAEAAIAAAAVAAYAAAAFAAIAAAAWAAYAAAAEAAIAAAAXAAYAAAAFAAIAAAAYAAYAAAAEAAIAAAAZAAYAAAAGAAEAAAAAAAcAAAAGAAEAAAABAAcAAAAEAAIAAAACAAcAAAAFAAIAAAADAAcAAAAEAAIAAAAEAAcAAAAFAAIAAAAFAAcAAAAEAAIAAAAGAAcAAAAFAAIAAAAHAAcAAAAEAAIAAAAIAAcAAAAFAAIAAAAJAAcAAAAEAAIAAAAKAAcAAAAFAAIAAAALAAcAAAAEAAIAAAAMAAcAAAAFAAIAAAANAAcAAAAEAAIAAAAOAAcAAAAFAAIAAAAPAAcAAAAEAAIAAAAQAAcAAAAFAAIAAAARAAcAAAAEAAIAAAASAAcAAAAFAAIAAAATAAcAAAAEAAIAAAAUAAcAAAAFAAIAAAAVAAcAAAAEAAIAAAAWAAcAAAAFAAIAAAAXAAcAAAAEAAIAAAAYAAcAAAAFAAIAAAAZAAcAAAAGAAEAAAAAAAgAAAAGAAEAAAABAAgAAAAFAAIAAAACAAgAAAAEAAIAAAADAAgAAAAFAAIAAAAEAAgAAAAEAAIAAAAFAAgAAAAFAAIAAAAGAAgAAAAEAAIAAAAHAAgAAAAFAAIAAAAIAAgAAAAEAAIAAAAJAAgAAAAFAAIAAAAKAAgAAAAEAAIAAAALAAgAAAAFAAIAAAAMAAgAAAAEAAIAAAANAAgAAAAFAAIAAAAOAAgAAAAEAAIAAAAPAAgAAAAFAAIAAAAQAAgAAAAEAAIAAAARAAgAAAAFAAIAAAASAAgAAAAEAAIAAAATAAgAAAAFAAIAAAAUAAgAAAAEAAIAAAAVAAgAAAAFAAIAAAAWAAgAAAAEAAIAAAAXAAgAAAAFAAIAAAAYAAgAAAAEAAIAAAAZAAgAAAAGAAEAAAAAAAkAAAAGAAEAAAABAAkAAAAEAAIAAAACAAkAAAAFAAIAAAADAAkAAAAEAAIAAAAEAAkAAAAFAAIAAAAFAAkAAAAEAAIAAAAGAAkAAAAFAAIAAAAHAAkAAAAEAAIAAAAIAAkAAAAFAAIAAAAJAAkAAAAEAAIAAAAKAAkAAAAFAAIAAAALAAkAAAAEAAIAAAAMAAkAAAAFAAIAAAANAAkAAAAEAAIAAAAOAAkAAAAFAAIAAAAPAAkAAAAEAAIAAAAQAAkAAAAFAAIAAAARAAkAAAAEAAIAAAASAAkAAAAFAAIAAAATAAkAAAAEAAIAAAAUAAkAAAAFAAIAAAAVAAkAAAAEAAIAAAAWAAkAAAAFAAIAAAAXAAkAAAAEAAIAAAAYAAkAAAAFAAIAAAAZAAkAAAAGAAEAAAAAAAoAAAAGAAEAAAABAAoAAAAFAAIAAAACAAoAAAAEAAIAAAADAAoAAAAFAAIAAAAEAAoAAAAEAAIAAAAFAAoAAAAFAAIAAAAGAAoAAAAEAAIAAAAHAAoAAAAFAAIAAAAIAAoAAAAEAAIAAAAJAAoAAAAFAAIAAAAKAAoAAAAEAAIAAAALAAoAAAAFAAIAAAAMAAoAAAAEAAIAAAANAAoAAAAFAAIAAAAOAAoAAAAEAAIAAAAPAAoAAAAFAAIAAAAQAAoAAAAEAAIAAAARAAoAAAAFAAIAAAASAAoAAAAEAAIAAAATAAoAAAAFAAIAAAAUAAoAAAAEAAIAAAAVAAoAAAAFAAIAAAAWAAoAAAAEAAIAAAAXAAoAAAAFAAIAAAAYAAoAAAAEAAIAAAAZAAoAAAAGAAEAAAAAAAsAAAAGAAEAAAABAAsAAAAEAAIAAAACAAsAAAAFAAIAAAADAAsAAAAEAAIAAAAEAAsAAAAFAAIAAAAFAAsAAAAEAAIAAAAGAAsAAAAFAAIAAAAHAAsAAAAEAAIAAAAIAAsAAAAFAAIAAAAJAAsAAAAEAAIAAAAKAAsAAAAFAAIAAAALAAsAAAAEAAIAAAAMAAsAAAAFAAIAAAANAAsAAAAEAAIAAAAOAAsAAAAFAAIAAAAPAAsAAAAEAAIAAAAQAAsAAAAFAAIAAAARAAsAAAAEAAIAAAASAAsAAAAFAAIAAAATAAsAAAAEAAIAAAAUAAsAAAAFAAIAAAAVAAsAAAAEAAIAAAAWAAsAAAAFAAIAAAAXAAsAAAAEAAIAAAAYAAsAAAAFAAIAAAAZAAsAAAAGAAEAAAAAAAwAAAAGAAEAAAABAAwAAAAFAAIAAAACAAwAAAAEAAIAAAADAAwAAAAFAAIAAAAEAAwAAAAEAAIAAAAFAAwAAAAFAAIAAAAGAAwAAAAEAAIAAAAHAAwAAAAFAAIAAAAIAAwAAAAEAAIAAAAJAAwAAAAFAAIAAAAKAAwAAAAEAAIAAAALAAwAAAAFAAIAAAAMAAwAAAAEAAIAAAANAAwAAAAFAAIAAAAOAAwAAAAEAAIAAAAPAAwAAAAFAAIAAAAQAAwAAAAEAAIAAAARAAwAAAAFAAIAAAASAAwAAAAEAAIAAAATAAwAAAAFAAIAAAAUAAwAAAAEAAIAAAAVAAwAAAAFAAIAAAAWAAwAAAAEAAIAAAAXAAwAAAAFAAIAAAAYAAwAAAAEAAIAAAAZAAwAAAAGAAEAAAAAAA0AAAAGAAEAAAABAA0AAAAEAAIAAAACAA0AAAAFAAIAAAADAA0AAAAEAAIAAAAEAA0AAAAFAAIAAAAFAA0AAAAEAAIAAAAGAA0AAAAFAAIAAAAHAA0AAAAEAAIAAAAIAA0AAAAFAAIAAAAJAA0AAAAEAAIAAAAKAA0AAAAFAAIAAAALAA0AAAAEAAIAAAAMAA0AAAAFAAIAAAANAA0AAAAEAAIAAAAOAA0AAAAFAAIAAAAPAA0AAAAEAAIAAAAQAA0AAAAFAAIAAAARAA0AAAAEAAIAAAASAA0AAAAFAAIAAAATAA0AAAAEAAIAAAAUAA0AAAAFAAIAAAAVAA0AAAAEAAIAAAAWAA0AAAAFAAIAAAAXAA0AAAAEAAIAAAAYAA0AAAAFAAIAAAAZAA0AAAAGAAEAAAAAAA4AAAAGAAEAAAABAA4AAAAFAAIAAAACAA4AAAAEAAIAAAADAA4AAAAFAAIAAAAEAA4AAAAEAAIAAAAFAA4AAAAFAAIAAAAGAA4AAAAEAAIAAAAHAA4AAAAFAAIAAAAIAA4AAAAEAAIAAAAJAA4AAAAFAAIAAAAKAA4AAAAEAAIAAAALAA4AAAAFAAIAAAAMAA4AAAAEAAIAAAANAA4AAAAFAAIAAAAOAA4AAAAEAAIAAAAPAA4AAAAFAAIAAAAQAA4AAAAEAAIAAAARAA4AAAAFAAIAAAASAA4AAAAEAAIAAAATAA4AAAAFAAIAAAAUAA4AAAAEAAIAAAAVAA4AAAAFAAIAAAAWAA4AAAAEAAIAAAAXAA4AAAAFAAIAAAAYAA4AAAAEAAIAAAAZAA4AAAAGAAEAAAAAAA8AAAAGAAEAAAABAA8AAAAEAAIAAAACAA8AAAAFAAIAAAADAA8AAAAEAAIAAAAEAA8AAAAFAAIAAAAFAA8AAAAEAAIAAAAGAA8AAAAFAAIAAAAHAA8AAAAEAAIAAAAIAA8AAAAFAAIAAAAJAA8AAAAEAAIAAAAKAA8AAAAFAAIAAAALAA8AAAAEAAIAAAAMAA8AAAAFAAIAAAANAA8AAAAEAAIAAAAOAA8AAAAFAAIAAAAPAA8AAAAEAAIAAAAQAA8AAAAFAAIAAAARAA8AAAAEAAIAAAASAA8AAAAFAAIAAAATAA8AAAAEAAIAAAAUAA8AAAAFAAIAAAAVAA8AAAAEAAIAAAAWAA8AAAAFAAIAAAAXAA8AAAAEAAIAAAAYAA8AAAAFAAIAAAAZAA8AAAAGAAEAAAAAABAAAAAGAAEAAAABABAAAAAFAAIAAAACABAAAAAEAAIAAAADABAAAAAFAAIAAAAEABAAAAAEAAIAAAAFABAAAAAFAAIAAAAGABAAAAAEAAIAAAAHABAAAAAFAAIAAAAIABAAAAAEAAIAAAAJABAAAAAFAAIAAAAKABAAAAAEAAIAAAALABAAAAAFAAIAAAAMABAAAAAEAAIAAAANABAAAAAFAAIAAAAOABAAAAAEAAIAAAAPABAAAAAFAAIAAAAQABAAAAAEAAIAAAARABAAAAAFAAIAAAASABAAAAAEAAIAAAATABAAAAAFAAIAAAAUABAAAAAEAAIAAAAVABAAAAAFAAIAAAAWABAAAAAEAAIAAAAXABAAAAAFAAIAAAAYABAAAAAEAAIAAAAZABAAAAAGAAEAAAAAABEAAAAHAAEAAAABABEAAAAHAAEAAAACABEAAAAHAAEAAAADABEAAAAHAAEAAAAEABEAAAAHAAEAAAAFABEAAAAHAAEAAAAGABEAAAAHAAEAAAAHABEAAAAHAAEAAAAIABEAAAAHAAEAAAAJABEAAAAHAAEAAAAKABEAAAAHAAEAAAALABEAAAAHAAEAAAAMABEAAAAHAAAAAAANABEAAAAHAAAAAAAOABEAAAAHAAEAAAAPABEAAAAHAAEAAAAQABEAAAAHAAEAAAARABEAAAAHAAEAAAASABEAAAAHAAEAAAATABEAAAAHAAEAAAAUABEAAAAHAAEAAAAVABEAAAAHAAEAAAAWABEAAAAHAAEAAAAXABEAAAAHAAEAAAAYABEAAAAHAAEAAAAZABEAAAAHAAEAAAA=")
 tile_set = ExtResource("2_i5dm2")
 
-[node name="YSortEntities" type="Node2D" parent="." unique_id=514216297]
+[node name="YSortEntities" type="Node2D" parent="." unique_id=1754294622]
 y_sort_enabled = true
 
 [node name="Player" type="CharacterBody2D" parent="YSortEntities" unique_id=108551166 instance=ExtResource("3_f2r5j")]
@@ -164,10 +164,10 @@ collision_mask = 17
 motion_mode = 1
 script = ExtResource("4_mijnc")
 
-[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=1284819408]
+[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=425102168]
 y_sort_enabled = true
 
-[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=1952772148 instance=ExtResource("5_wc8bc")]
+[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=1540883010 instance=ExtResource("5_wc8bc")]
 y_sort_enabled = true
 position = Vector2(208, 272)
 script = ExtResource("6_0h67i")
@@ -176,7 +176,7 @@ target_spawn_id = &"from_kantin"
 door_label = "Keluar ke Teras Kantin"
 is_interior_exit = true
 
-[node name="KantinMenuBoard" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1584423802 instance=ExtResource("7_u6yt7")]
+[node name="KantinMenuBoard" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=832541838 instance=ExtResource("7_u6yt7")]
 y_sort_enabled = true
 position = Vector2(62, 60)
 collision_mask = 0
@@ -189,7 +189,7 @@ board_content = "MENU SPESIAL PENAMBAH TENAGA PETUALANG:
 Tip: Buka Tas [I], pilih makanan, lalu klik 'Makan' sebelum masuk Dungeon atau Lembah Tidar!"
 custom_texture = ExtResource("9_2b0th")
 
-[node name="MbakSariNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1350378666 instance=ExtResource("10_jmk6l")]
+[node name="MbakSariNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1481699510 instance=ExtResource("10_jmk6l")]
 position = Vector2(148, 68)
 collision_layer = 16
 collision_mask = 3
@@ -204,7 +204,7 @@ quest_to_offer = ExtResource("14_7ur1e")
 opens_shop_after_dialogue = true
 interact_radius = 52.0
 
-[node name="PakJonoNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1376198724 instance=ExtResource("10_jmk6l")]
+[node name="PakJonoNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=835324462 instance=ExtResource("10_jmk6l")]
 position = Vector2(284, 68)
 collision_layer = 16
 collision_mask = 3
@@ -217,7 +217,7 @@ opens_shop_after_dialogue = true
 shop_initial_tab = &"food"
 interact_radius = 52.0
 
-[node name="MahasiswaKantin1" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=806824530 instance=ExtResource("10_jmk6l")]
+[node name="MahasiswaKantin1" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=271223910 instance=ExtResource("10_jmk6l")]
 position = Vector2(142, 166)
 collision_layer = 16
 collision_mask = 3
@@ -227,7 +227,7 @@ npc_name = "Bagas (Mahasiswa FT)"
 sprite_texture = ExtResource("16_c676w")
 default_dialogue = SubResource("Resource_li0r5")
 
-[node name="MahasiswaKantin2" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=755249703 instance=ExtResource("10_jmk6l")]
+[node name="MahasiswaKantin2" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1656625045 instance=ExtResource("10_jmk6l")]
 position = Vector2(274, 166)
 collision_layer = 16
 collision_mask = 3
@@ -237,243 +237,243 @@ npc_name = "Sinta (Mahasiswa FKIP)"
 sprite_texture = ExtResource("17_aj28f")
 default_dialogue = SubResource("Resource_kn8cf")
 
-[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=277213578]
+[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=132259255]
 y_sort_enabled = true
 
-[node name="KantinGlassCase" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=2121188791]
+[node name="KantinGlassCase" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1975412405]
 y_sort_enabled = true
 position = Vector2(148, 96)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinGlassCase" unique_id=747297765]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinGlassCase" unique_id=2055529026]
 texture_filter = 1
 texture = ExtResource("18_vdbq8")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinGlassCase" unique_id=1354667836]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinGlassCase" unique_id=686862144]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_1f2yf")
 
-[node name="KantinKitchenCounter" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1459508385]
+[node name="KantinKitchenCounter" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=178741347]
 y_sort_enabled = true
 position = Vector2(216, 96)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinKitchenCounter" unique_id=564168846]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinKitchenCounter" unique_id=1970549717]
 texture_filter = 1
 texture = ExtResource("19_p4s44")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinKitchenCounter" unique_id=529464940]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinKitchenCounter" unique_id=2086847899]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_0hspj")
 
-[node name="KantinCoffeeCounter" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1840014237]
+[node name="KantinCoffeeCounter" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1262958549]
 y_sort_enabled = true
 position = Vector2(284, 96)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinCoffeeCounter" unique_id=2041059114]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinCoffeeCounter" unique_id=1683387693]
 texture_filter = 1
 texture = ExtResource("18_vdbq8")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinCoffeeCounter" unique_id=1813291508]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinCoffeeCounter" unique_id=413664865]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_1oiy5")
 
-[node name="KantinDrinkRack" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=219747172]
+[node name="KantinDrinkRack" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1228405247]
 y_sort_enabled = true
 position = Vector2(360, 66)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinDrinkRack" unique_id=849294395]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinDrinkRack" unique_id=1843896292]
 texture_filter = 1
 texture = ExtResource("20_0bs7x")
 offset = Vector2(0, -18)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinDrinkRack" unique_id=1261787317]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinDrinkRack" unique_id=137427685]
 position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_61lcw")
 
-[node name="DiningTableW1" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=244494444]
+[node name="DiningTableW1" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1092097936]
 y_sort_enabled = true
 position = Vector2(94, 166)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningTableW1" unique_id=1484622245]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningTableW1" unique_id=585931003]
 texture_filter = 1
 texture = ExtResource("21_t0b88")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningTableW1" unique_id=537507159]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningTableW1" unique_id=662094943]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_ru2ka")
 
-[node name="DiningStoolW1A" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1113716054]
+[node name="DiningStoolW1A" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=699476801]
 y_sort_enabled = true
 position = Vector2(78, 192)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningStoolW1A" unique_id=1876544291]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningStoolW1A" unique_id=778598805]
 texture_filter = 1
 texture = ExtResource("22_8654y")
 offset = Vector2(0, -6)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningStoolW1A" unique_id=637044425]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningStoolW1A" unique_id=190255262]
 position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_8afbj")
 
-[node name="DiningStoolW1B" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=97448609]
+[node name="DiningStoolW1B" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=192786419]
 y_sort_enabled = true
 position = Vector2(110, 192)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningStoolW1B" unique_id=1565842009]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningStoolW1B" unique_id=2000173843]
 texture_filter = 1
 texture = ExtResource("22_8654y")
 offset = Vector2(0, -6)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningStoolW1B" unique_id=620921212]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningStoolW1B" unique_id=2102795071]
 position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_qess2")
 
-[node name="DiningTableW2" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=806594467]
+[node name="DiningTableW2" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=305846651]
 y_sort_enabled = true
 position = Vector2(94, 234)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningTableW2" unique_id=428260740]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningTableW2" unique_id=1407366553]
 texture_filter = 1
 texture = ExtResource("21_t0b88")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningTableW2" unique_id=1433705379]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningTableW2" unique_id=1388901688]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_gcwmk")
 
-[node name="DiningTableE1" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1840672515]
+[node name="DiningTableE1" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1843347645]
 y_sort_enabled = true
 position = Vector2(322, 166)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningTableE1" unique_id=300764848]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningTableE1" unique_id=1455860575]
 texture_filter = 1
 texture = ExtResource("21_t0b88")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningTableE1" unique_id=1999935444]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningTableE1" unique_id=1341124400]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_8ksoq")
 
-[node name="DiningStoolE1A" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1561216904]
+[node name="DiningStoolE1A" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1286535]
 y_sort_enabled = true
 position = Vector2(306, 192)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningStoolE1A" unique_id=361530219]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningStoolE1A" unique_id=103810914]
 texture_filter = 1
 texture = ExtResource("22_8654y")
 offset = Vector2(0, -6)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningStoolE1A" unique_id=734028762]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningStoolE1A" unique_id=680468300]
 position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_m2lku")
 
-[node name="DiningStoolE1B" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=794306236]
+[node name="DiningStoolE1B" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=276816672]
 y_sort_enabled = true
 position = Vector2(338, 192)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningStoolE1B" unique_id=1802372500]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningStoolE1B" unique_id=1215219608]
 texture_filter = 1
 texture = ExtResource("22_8654y")
 offset = Vector2(0, -6)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningStoolE1B" unique_id=1075781873]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningStoolE1B" unique_id=1476815361]
 position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_s0bfo")
 
-[node name="DiningTableE2" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1300879604]
+[node name="DiningTableE2" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=614050733]
 y_sort_enabled = true
 position = Vector2(322, 234)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningTableE2" unique_id=1212421594]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/DiningTableE2" unique_id=1463294843]
 texture_filter = 1
 texture = ExtResource("21_t0b88")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningTableE2" unique_id=2023576922]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/DiningTableE2" unique_id=1163108174]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_rqm0u")
 
-[node name="KantinPlant_36" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=469167280]
+[node name="KantinPlant_36" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1281878239]
 y_sort_enabled = true
 position = Vector2(36, 252)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinPlant_36" unique_id=1099114292]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinPlant_36" unique_id=1700202612]
 texture_filter = 1
 texture = ExtResource("23_yt7ix")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinPlant_36" unique_id=397505821]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinPlant_36" unique_id=312786909]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_15odv")
 
-[node name="KantinPlant_380" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1054514359]
+[node name="KantinPlant_380" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1003784822]
 y_sort_enabled = true
 position = Vector2(380, 252)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinPlant_380" unique_id=852036076]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/KantinPlant_380" unique_id=1492319235]
 texture_filter = 1
 texture = ExtResource("23_yt7ix")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinPlant_380" unique_id=546503044]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/KantinPlant_380" unique_id=1450370796]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_u4bw2")
 
-[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1013679950]
+[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1809979733]
 collision_mask = 0
 
-[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=995350950]
+[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=5911648]
 position = Vector2(208, 8)
 shape = SubResource("RectangleShape2D_cg8q4")
 
-[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1720114695]
+[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=2124478545]
 position = Vector2(208, 284)
 shape = SubResource("RectangleShape2D_whkiy")
 
-[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=199634632]
+[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=2017453416]
 position = Vector2(8, 144)
 shape = SubResource("RectangleShape2D_l52fg")
 
-[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1306034044]
+[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=642450631]
 position = Vector2(408, 144)
 shape = SubResource("RectangleShape2D_5mlv5")
 
-[node name="SpawnPoints" type="Node2D" parent="." unique_id=1104960379]
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=399369834]
 
-[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=431067965]
+[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=872450167]
 position = Vector2(208, 234)
 
-[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=1546104862]
+[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=58819631]
 position = Vector2(208, 234)
 
-[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=922873594]
+[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=707799511]
 position = Vector2(208, 234)
 
-[node name="TouchControls" type="CanvasLayer" parent="." unique_id=394633208 instance=ExtResource("24_xn6j8")]
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=1247538272 instance=ExtResource("24_xn6j8")]
 layer = 10
 script = ExtResource("25_65utx")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=2007935901]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=156284795]
 layer = 5
 
-[node name="PromptLabel" type="Label" parent="HUD" unique_id=368146703]
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=1801653694]
 visible = false
 texture_filter = 1
 anchors_preset = 5
@@ -486,7 +486,7 @@ theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.92, 0.38, 1)
 horizontal_alignment = 1
 
-[node name="ZoneLabel" type="Label" parent="HUD" unique_id=1728758851]
+[node name="ZoneLabel" type="Label" parent="HUD" unique_id=1865565943]
 texture_filter = 1
 offset_left = 8.0
 offset_top = 70.0
@@ -497,9 +497,9 @@ theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.94, 0.66, 1)
 text = "Kantin Kampus — Kuliner Magelang"
 
-[node name="WarmTavernGlows" type="Node2D" parent="." unique_id=1600540816]
+[node name="WarmTavernGlows" type="Node2D" parent="." unique_id=522802399]
 
-[node name="Glow_136_40" type="Sprite2D" parent="WarmTavernGlows" unique_id=1939101773]
+[node name="Glow_136_40" type="Sprite2D" parent="WarmTavernGlows" unique_id=708996308]
 modulate = Color(1, 0.82, 0.44, 0.34)
 z_index = 6
 material = SubResource("CanvasItemMaterial_vkcww")
@@ -507,7 +507,7 @@ position = Vector2(136, 40)
 scale = Vector2(1.4, 1.4)
 texture = ExtResource("27_kbxq4")
 
-[node name="Glow_208_40" type="Sprite2D" parent="WarmTavernGlows" unique_id=790828275]
+[node name="Glow_208_40" type="Sprite2D" parent="WarmTavernGlows" unique_id=186338157]
 modulate = Color(1, 0.84, 0.48, 0.38)
 z_index = 6
 material = SubResource("CanvasItemMaterial_gve48")
@@ -515,7 +515,7 @@ position = Vector2(208, 40)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("27_kbxq4")
 
-[node name="Glow_280_40" type="Sprite2D" parent="WarmTavernGlows" unique_id=326016471]
+[node name="Glow_280_40" type="Sprite2D" parent="WarmTavernGlows" unique_id=1627059244]
 modulate = Color(1, 0.82, 0.44, 0.34)
 z_index = 6
 material = SubResource("CanvasItemMaterial_6tvh1")
@@ -523,7 +523,7 @@ position = Vector2(280, 40)
 scale = Vector2(1.4, 1.4)
 texture = ExtResource("27_kbxq4")
 
-[node name="Glow_94_166" type="Sprite2D" parent="WarmTavernGlows" unique_id=1260091661]
+[node name="Glow_94_166" type="Sprite2D" parent="WarmTavernGlows" unique_id=1162415797]
 modulate = Color(1, 0.8, 0.42, 0.24)
 z_index = 6
 material = SubResource("CanvasItemMaterial_rmgy1")
@@ -531,7 +531,7 @@ position = Vector2(94, 166)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("27_kbxq4")
 
-[node name="Glow_322_166" type="Sprite2D" parent="WarmTavernGlows" unique_id=488915493]
+[node name="Glow_322_166" type="Sprite2D" parent="WarmTavernGlows" unique_id=319478401]
 modulate = Color(1, 0.8, 0.42, 0.24)
 z_index = 6
 material = SubResource("CanvasItemMaterial_73lhs")

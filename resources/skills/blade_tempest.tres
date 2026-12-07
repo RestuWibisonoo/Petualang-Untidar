@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_whirlwind_slash.png" id="1_cix8p"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_sw6eg"]
+
+[resource]
+script = ExtResource("2_sw6eg")
+skill_id = &"blade_tempest"
+skill_name = "Blade Tempest"
+description = "Penguasaan pusaran pedang: +14 px radius AoE Whirlwind/Ultimate & -18% Cooldown skill."
+icon = ExtResource("1_cix8p")
+skill_category = 2
+compatible_classes = Array[StringName]([&"swordsman"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.46, 0.94, 1, 1)
+passive_bonuses = {
+"aoe_radius_bonus": 14.0,
+"skill_cd_mult": -0.18
+}

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_blade.png" id="1_x12ue"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_ssip1"]
+
+[resource]
+script = ExtResource("2_ssip1")
+skill_id = &"blade_edge"
+skill_name = "Blade Edge"
+description = "Mengasah ketajaman bilah: +4 ATK & +12% damage serangan Combo 3-Hit."
+icon = ExtResource("1_x12ue")
+skill_category = 2
+compatible_classes = Array[StringName]([&"swordsman"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(1, 0.62, 0.34, 1)
+passive_bonuses = {
+"atk": 4,
+"combo_damage_mult": 0.12
+}

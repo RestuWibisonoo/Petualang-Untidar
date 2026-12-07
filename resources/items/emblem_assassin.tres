@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/emblem_assassin.png" id="1_4ernv"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_0lt0s"]
+
+[resource]
+script = ExtResource("2_0lt0s")
+item_id = &"emblem_assassin"
+item_name = "Emblem of the Assassin"
+description = "Lencana bayangan malam. Gunakan dari Tas untuk membuka Class Assassin (+18 SPD, +15% Crit, +18% ATK SPD, Shadow Step & Phantom Flurry)!"
+icon = ExtResource("1_4ernv")
+item_type = 5
+rarity = 2
+max_stack = 1
+sell_value = 80
+is_stackable = false
+unlocks_class_id = &"assassin"

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_crit.png" id="1_qp517"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_d7riy"]
+
+[resource]
+script = ExtResource("2_d7riy")
+skill_id = &"lethal_precision"
+skill_name = "Lethal Precision"
+description = "Ketepatan mematikan: +30% Critical Damage Multiplier & +5% Crit Chance."
+icon = ExtResource("1_qp517")
+skill_category = 2
+compatible_classes = Array[StringName]([&"assassin"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(1, 0.38, 0.48, 1)
+passive_bonuses = {
+"crit_chance": 0.05,
+"crit_damage_mult": 0.3
+}

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_overcharge_mastery.png" id="1_3bhh3"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_vxfcs"]
+
+[resource]
+script = ExtResource("2_vxfcs")
+skill_id = &"overcharge_mastery"
+skill_name = "Overcharge Mastery"
+description = "Pasif Grimoire: Mengurangi Cooldown semua skill -20% & meningkatkan +15% Skill Damage."
+icon = ExtResource("1_3bhh3")
+skill_category = 2
+compatible_classes = Array[StringName]([&"mage", &"any"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+passive_bonuses = {
+"skill_cd_mult": -0.2,
+"skill_damage_mult": 0.15
+}
+is_book_skill = true

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/emblem_swordsman.png" id="1_1g4d6"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_d3s7y"]
+
+[resource]
+script = ExtResource("2_d3s7y")
+item_id = &"emblem_swordsman"
+item_name = "Emblem of the Swordsman"
+description = "Lencana ksatria sejati. Gunakan dari Tas untuk membuka Class Swordsman (+20 HP, +3 ATK, +2 DEF, Sword Wave & Skill Tree Vanguard)!"
+icon = ExtResource("1_1g4d6")
+item_type = 5
+rarity = 2
+max_stack = 1
+sell_value = 60
+is_stackable = false
+unlocks_class_id = &"swordsman"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_phantom_flurry.png" id="1_32qyp"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_053yn"]
+
+[resource]
+script = ExtResource("2_053yn")
+skill_id = &"phantom_flurry"
+skill_name = "Phantom Flurry"
+description = "Melepaskan 4 tebasan bayangan beruntun super cepat di area depan dengan peluang Critical tinggi!"
+icon = ExtResource("1_32qyp")
+skill_category = 1
+compatible_classes = Array[StringName]([&"assassin"])
+stamina_cost = 26.0
+cooldown = 3.4
+damage_multiplier = 1.85
+knockback = 150.0
+range_or_radius = 62.0
+effect_id = &"phantom_flurry"
+accent_color = Color(0.46, 0.96, 0.78, 1)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_blade.png" id="1_p5t5n"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_kakp5"]
+
+[resource]
+script = ExtResource("2_kakp5")
+skill_id = &"titan_cleave"
+skill_name = "Titan Cleave"
+description = "Memperkuat Heavy Cleave [L]: +28% damage & +8 px jangkauan tebasan berat."
+icon = ExtResource("1_p5t5n")
+skill_category = 2
+compatible_classes = Array[StringName]([&"swordsman"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(1, 0.5, 0.28, 1)
+passive_bonuses = {
+"heavy_damage_mult": 0.28,
+"heavy_radius_bonus": 8.0
+}

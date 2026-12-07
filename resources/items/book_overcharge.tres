@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_overcharge.png" id="1_w543b"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_yj5yy"]
+
+[resource]
+script = ExtResource("2_yj5yy")
+item_id = &"book_overcharge"
+item_name = "Grimoire: Overcharge Mastery"
+description = "Buku Skill Pasif [Mage / Universal]: Mengajarkan Overcharge Mastery — Cooldown semua skill -20% & +15% Skill Damage. Pasang di Passive Socket [T]!"
+icon = ExtResource("1_w543b")
+item_type = 6
+rarity = 3
+max_stack = 5
+sell_value = 85
+teaches_skill_id = &"overcharge_mastery"

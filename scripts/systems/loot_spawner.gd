@@ -106,6 +106,8 @@ func _process_defeat(enemy_id: StringName, world_pos: Vector2, exp_amount: int =
 	if final_exp > 0:
 		var stats := CharacterStats.get_default()
 		if stats:
+			var exp_mult: float = stats.get_exp_multiplier() if stats.has_method("get_exp_multiplier") else 1.0
+			final_exp = maxi(1, int(round(float(final_exp) * exp_mult)))
 			stats.add_experience(final_exp)
 		exp_awarded.emit(enemy_id, final_exp)
 

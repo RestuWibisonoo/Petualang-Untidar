@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_second_wind.png" id="1_rg6x2"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_tt32j"]
+
+[resource]
+script = ExtResource("2_tt32j")
+skill_id = &"second_wind"
+skill_name = "Second Wind"
+description = "Skill Universal: memancarkan aura pemulihan yang mengembalikan 35% Max HP & +40 Stamina seketika!"
+icon = ExtResource("1_rg6x2")
+stamina_cost = 10.0
+cooldown = 8.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 48.0
+effect_id = &"second_wind"
+accent_color = Color(0.36, 0.98, 0.62, 1)
+is_book_skill = true

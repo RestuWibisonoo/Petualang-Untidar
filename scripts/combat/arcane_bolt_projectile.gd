@@ -12,9 +12,22 @@ signal impacted(hit_target: Node)
 @export var damage: int = 18
 @export var knockback_force: float = 130.0
 @export var lifetime: float = 1.15
+@export var piercing: bool = false
+@export var aoe_explosion_radius: float = 0.0
+@export var hitbox_radius: float = 7.0
+@export var is_critical: bool = false
+@export var is_skill_hit: bool = true
 
 var direction: Vector2 = Vector2.RIGHT
 var caster: Player = null
+var hit_label: String = "ARCANE BOLT"
+var projectile_color: Color = Color.WHITE
+var trail_color_a: Color = Color(0.46, 0.88, 1.0, 0.85)
+var trail_color_b: Color = Color(0.68, 0.44, 1.0, 0.80)
+var visual_scale: Vector2 = Vector2.ONE
+var status_effect_id: StringName = &""
+var status_duration: float = 0.0
+var status_value: float = 0.0
 
 var _elapsed: float = 0.0
 var _trail_timer: float = 0.0
@@ -42,6 +55,8 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://assets/effects/arcane_bolt.png"):
 		_sprite.texture = load("res://assets/effects/arcane_bolt.png") as Texture2D
 	_sprite.rotation = direction.normalized().angle()
+	_sprite.modulate = projectile_color
+	_sprite.scale = visual_scale
 	add_child(_sprite)
 
 	# Native PLAYER HitboxComponent -> hits Enemies, BreakableProps, TrainingDummy, and DungeonSwitches!
@@ -52,11 +67,11 @@ func _ready() -> void:
 	_hitbox.faction = HitboxComponent.Faction.PLAYER
 	_hitbox.damage = damage
 	_hitbox.knockback_force = knockback_force
-	_hitbox.is_critical = false
+	_hitbox.is_critical = is_critical
 	_hitbox.is_active = true
 	var h_col := CollisionShape2D.new()
 	var h_shape := CircleShape2D.new()
-	h_shape.radius = 7.0
+	h_shape.radius = hitbox_radius
 	h_col.shape = h_shape
 	_hitbox.add_child(h_col)
 	add_child(_hitbox)
@@ -87,10 +102,19 @@ func _physics_process(delta: float) -> void:
 func _on_hit_landed(target_hurtbox: Area2D) -> void:
 	if _impacted:
 		return
+	var target_parent := target_hurtbox.get_parent() if target_hurtbox else null
+	if target_parent and status_effect_id != &"" and status_duration > 0.0 and target_parent.has_method("apply_status_effect"):
+		target_parent.apply_status_effect(status_effect_id, status_duration, status_value)
 	if caster and is_instance_valid(caster):
-		var target_parent := target_hurtbox.get_parent() if target_hurtbox else null
 		if target_parent is BaseEnemy or target_parent is TrainingDummy:
-			caster.register_combat_hit(damage, "ARCANE BOLT")
+			caster.register_combat_hit(damage, hit_label)
+			if caster.has_method("on_combat_hit_delivered"):
+				caster.on_combat_hit_delivered(damage, is_critical, is_skill_hit)
+	if piercing:
+		if is_inside_tree() and get_parent():
+			_spawn_impact_sparks(get_parent(), global_position)
+		impacted.emit(target_hurtbox)
+		return
 	_detonate(target_hurtbox, true)
 
 
@@ -122,6 +146,8 @@ func _detonate(hit_target: Node, spawn_sparks: bool) -> void:
 		_hitbox.set_deferred("monitoring", false)
 		_hitbox.set_deferred("monitorable", false)
 	if spawn_sparks and is_inside_tree() and get_parent():
+		if aoe_explosion_radius > 4.0:
+			_trigger_aoe_explosion(hit_target)
 		_spawn_impact_sparks(get_parent(), global_position)
 		var audio_mgr := get_node_or_null("/root/AudioManager")
 		if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
@@ -130,12 +156,90 @@ func _detonate(hit_target: Node, spawn_sparks: bool) -> void:
 	queue_free()
 
 
+func _trigger_aoe_explosion(primary_target: Node) -> void:
+	if not is_inside_tree() or not _hitbox:
+		return
+	var prev_dmg: int = _hitbox.damage
+	var prev_kb: float = _hitbox.knockback_force
+	var prev_active: bool = _hitbox.is_active
+	_hitbox.damage = maxi(8, int(round(float(damage) * 0.85)))
+	_hitbox.knockback_force = knockback_force * 1.15
+	_hitbox.is_critical = is_critical
+	_hitbox.is_active = true
+
+	var tree := get_tree()
+	var visited: Dictionary = {}
+	if primary_target and is_instance_valid(primary_target):
+		var prim_parent := primary_target.get_parent() if primary_target is Area2D else primary_target
+		if prim_parent:
+			visited[prim_parent.get_instance_id()] = true
+
+	for grp in [&"enemy", &"training_dummy", &"breakable_prop", &"dungeon_switch"]:
+		for node in tree.get_nodes_in_group(grp):
+			if not (node is Node2D) or not is_instance_valid(node):
+				continue
+			var nid: int = node.get_instance_id()
+			if visited.has(nid):
+				continue
+			visited[nid] = true
+			if global_position.distance_to((node as Node2D).global_position) > aoe_explosion_radius + 8.0:
+				continue
+			if node is DungeonSwitch:
+				if not (node as DungeonSwitch).is_activated:
+					(node as DungeonSwitch).activate()
+				continue
+			if node is BaseEnemy and (node as BaseEnemy).is_dead:
+				continue
+			var hb: HurtboxComponent = node.get_node_or_null("HurtboxComponent") as HurtboxComponent
+			if not hb and "hurtbox_component" in node:
+				hb = node.hurtbox_component as HurtboxComponent
+			if hb and is_instance_valid(hb):
+				hb.receive_hit(_hitbox)
+				if status_effect_id != &"" and status_duration > 0.0 and node.has_method("apply_status_effect"):
+					node.apply_status_effect(status_effect_id, status_duration, status_value)
+				if caster and is_instance_valid(caster) and (node is BaseEnemy or node is TrainingDummy):
+					if caster.has_method("on_combat_hit_delivered"):
+						caster.on_combat_hit_delivered(_hitbox.damage, is_critical, is_skill_hit)
+
+	_hitbox.damage = prev_dmg
+	_hitbox.knockback_force = prev_kb
+	_hitbox.is_active = prev_active
+
+	# Crisp fiery/arcane AoE ring VFX
+	var fx := Node2D.new()
+	fx.global_position = global_position
+	fx.z_index = 14
+	get_parent().add_child(fx)
+	var pts := PackedVector2Array()
+	for i in range(20):
+		var a: float = TAU * float(i) / 20.0
+		pts.append(Vector2(cos(a), sin(a) * 0.86) * aoe_explosion_radius)
+	var fill := Polygon2D.new()
+	fill.polygon = pts
+	fill.color = Color(trail_color_a.r, trail_color_a.g, trail_color_a.b, 0.34)
+	fx.add_child(fill)
+	var ring := Line2D.new()
+	ring.points = pts
+	ring.closed = true
+	ring.width = 2.4
+	ring.default_color = Color(trail_color_b.r, trail_color_b.g, trail_color_b.b, 0.96)
+	fx.add_child(ring)
+	fx.scale = Vector2(0.25, 0.25)
+	var tw := fx.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(fx, "scale", Vector2(1.12, 1.12), 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fx, "modulate:a", 0.0, 0.26).set_delay(0.05)
+	tw.chain().tween_callback(fx.queue_free)
+	if caster and is_instance_valid(caster):
+		caster.apply_camera_shake(4.2, 0.16)
+
+
 func _spawn_trail_mote() -> void:
 	if not is_inside_tree() or not get_parent():
 		return
 	var mote := ColorRect.new()
 	mote.size = Vector2(3.0, 3.0)
-	mote.color = Color(0.46, 0.88, 1.0, 0.85) if randf() > 0.4 else Color(0.68, 0.44, 1.0, 0.80)
+	mote.color = trail_color_a if randf() > 0.4 else trail_color_b
 	mote.top_level = true
 	mote.z_index = 7
 	mote.position = global_position + Vector2(randf_range(-2.0, 2.0), randf_range(-2.0, 2.0)) - Vector2(1.5, 1.5)
@@ -151,7 +255,7 @@ func _spawn_impact_sparks(host: Node, origin: Vector2) -> void:
 	for i in range(8):
 		var dot := ColorRect.new()
 		dot.size = Vector2(2.0, 2.0)
-		dot.color = Color(0.54, 0.94, 1.0, 1.0) if i % 2 == 0 else Color(0.76, 0.48, 1.0, 1.0)
+		dot.color = Color(trail_color_a.r, trail_color_a.g, trail_color_a.b, 1.0) if i % 2 == 0 else Color(trail_color_b.r, trail_color_b.g, trail_color_b.b, 1.0)
 		dot.top_level = true
 		dot.z_index = 14
 		dot.position = origin - Vector2(1.0, 1.0)

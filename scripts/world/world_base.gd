@@ -118,6 +118,13 @@ func _ready() -> void:
 			var ft_ui := ft_scene.instantiate()
 			$HUD.add_child(ft_ui)
 
+	# Ensure SkillTreeUI exists in HUD
+	if not get_node_or_null("HUD/SkillTreeUI") and has_node("HUD"):
+		var st_scene: PackedScene = load("res://scenes/ui/skill_tree_ui.tscn")
+		if st_scene:
+			var st_ui := st_scene.instantiate()
+			$HUD.add_child(st_ui)
+
 	# Ensure FullMapOverlay exists in HUD
 	if has_node("HUD"):
 		full_map_overlay = get_node_or_null("HUD/FullMapOverlay") as FullMapOverlay
@@ -379,6 +386,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ShopUI.is_any_open():
 		return
 	if BankStorageUI.is_any_open():
+		return
+	if SkillTreeUI.is_any_open():
 		return
 	if settings_menu_ui and settings_menu_ui.is_open():
 		return

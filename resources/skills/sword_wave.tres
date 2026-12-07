@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_sword_wave.png" id="1_1rkw0"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_ajxoj"]
+
+[resource]
+script = ExtResource("2_ajxoj")
+skill_id = &"sword_wave"
+skill_name = "Sword Wave"
+description = "Mengayunkan gelombang sabit energi pedang ke depan yang menembus banyak musuh sekaligus."
+icon = ExtResource("1_1rkw0")
+compatible_classes = Array[StringName]([&"swordsman"])
+stamina_cost = 20.0
+cooldown = 1.6
+damage_multiplier = 1.45
+knockback = 165.0
+range_or_radius = 190.0
+effect_id = &"sword_wave"
+accent_color = Color(1, 0.78, 0.3, 1)

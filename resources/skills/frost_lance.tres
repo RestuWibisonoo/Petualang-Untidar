@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_frost_lance.png" id="1_kj0h5"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_rlkvo"]
+
+[resource]
+script = ExtResource("2_rlkvo")
+skill_id = &"frost_lance"
+skill_name = "Frost Lance"
+description = "Tombak es berkecepatan tinggi yang menembus banyak musuh (piercing) & memperlambat 45% selama 3 detik."
+icon = ExtResource("1_kj0h5")
+compatible_classes = Array[StringName]([&"mage"])
+stamina_cost = 20.0
+cooldown = 2.0
+damage_multiplier = 1.5
+knockback = 120.0
+range_or_radius = 270.0
+effect_id = &"frost_lance"
+is_book_skill = true

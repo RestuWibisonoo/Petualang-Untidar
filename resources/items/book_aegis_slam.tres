@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_aegis_slam.png" id="1_g7oqu"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_ua4vp"]
+
+[resource]
+script = ExtResource("2_ua4vp")
+item_id = &"book_aegis_slam"
+item_name = "Grimoire: Aegis Shockwave"
+description = "Buku Skill Aktif [Swordsman]: Mengajarkan Aegis Shockwave — hantaman perisai 360° yang memicu STUN 1.0 detik."
+icon = ExtResource("1_g7oqu")
+item_type = 6
+rarity = 3
+max_stack = 5
+sell_value = 70
+teaches_skill_id = &"aegis_shockwave"

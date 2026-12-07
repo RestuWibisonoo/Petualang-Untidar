@@ -157,13 +157,43 @@ func enter(_msg: Dictionary = {}) -> void:
 		_stage_reach = attack_reach
 		_stage_lunge = cfg.stage_1_lunge_speed if cfg else 75.0
 
-	# 3. Configure HitboxComponent & connect hit feedback once
+	# 3. Apply Class & Skill Tree modifiers (Attack Speed, Combo/Heavy scaling, Critical Strike!)
+	var cs_b: Dictionary = player.character_stats.get_class_skill_bonuses() if player.character_stats else {}
+	var atk_spd: float = player.character_stats.attack_speed_mult if player.character_stats else 1.0
+	var spd_div: float = maxf(0.65, atk_spd)
+	_stage_startup = maxf(0.03, _stage_startup / spd_div)
+	_stage_active = maxf(0.06, _stage_active / spd_div)
+	_stage_recovery = maxf(0.04, _stage_recovery / spd_div)
+
+	if is_heavy_attack:
+		base_dmg = int(round(float(base_dmg) * float(cs_b.get("heavy_damage_mult", 1.0))))
+		target_radius += float(cs_b.get("heavy_radius_bonus", 0.0))
+	else:
+		base_dmg = int(round(float(base_dmg) * float(cs_b.get("combo_damage_mult", 1.0))))
+
+	var bonus_atk: int = 0
+	if player.character_stats:
+		bonus_atk = player.character_stats.attack - player.character_stats.base_attack
+	var final_dmg: int = maxi(1, base_dmg + bonus_atk)
+
+	# Roll Critical Strike for Stage 1/2 (Stage 3 & Heavy already crit; Crit Damage Multiplier scales crits!)
+	var crit_chance: float = player.character_stats.crit_chance if player.character_stats else 0.0
+	var crit_mult: float = player.character_stats.crit_damage_mult if player.character_stats else 1.5
+	var extra_crit: float = player.consume_bonus_crit_chance() if player.has_method("consume_bonus_crit_chance") else 0.0
+	var rolled_crit: bool = false
+	if not is_crit and (crit_chance + extra_crit) > 0.0:
+		if randf() < clampf(crit_chance + extra_crit, 0.0, 1.0):
+			is_crit = true
+			rolled_crit = true
+	if rolled_crit:
+		final_dmg = maxi(final_dmg + 2, int(round(float(final_dmg) * crit_mult)))
+	elif is_crit and crit_mult > 1.501:
+		final_dmg = maxi(final_dmg, int(round(float(final_dmg) * (crit_mult / 1.5))))
+
+	# Configure HitboxComponent & connect hit feedback once
 	var hitbox := player.hitbox_component
 	if hitbox:
-		var bonus_atk: int = 0
-		if player.character_stats:
-			bonus_atk = player.character_stats.attack - player.character_stats.base_attack
-		hitbox.damage = base_dmg + bonus_atk
+		hitbox.damage = final_dmg
 		hitbox.knockback_force = base_kb
 		hitbox.is_critical = is_crit
 		hitbox.hitstop_duration = (cfg.hitstop_heavy_duration if cfg else 0.068) if is_crit else (cfg.hitstop_light_duration if cfg else 0.038)
@@ -229,10 +259,15 @@ func physics_update(delta: float) -> void:
 		if not _slash_spawned:
 			_slash_spawned = true
 			_spawn_slash_vfx()
-			var audio_mgr := player.get_node_or_null("/root/AudioManager") if player.is_inside_tree() else null
-			if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-				var pitch_jitter: float = 0.04 if is_heavy_attack else (0.08 + combo_stage * 0.03)
-				audio_mgr.play_sfx_by_id(&"sword_swing", pitch_jitter)
+			if not is_heavy_attack and player.get_equipped_weapon_style() == &"staff":
+				var staff_dmg: int = player.hitbox_component.damage if player.hitbox_component else stage_1_damage
+				var staff_crit: bool = player.hitbox_component.is_critical if player.hitbox_component else false
+				player.fire_staff_basic_bolt(_attack_direction, staff_dmg, staff_crit)
+			else:
+				var audio_mgr := player.get_node_or_null("/root/AudioManager") if player.is_inside_tree() else null
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					var pitch_jitter: float = 0.04 if is_heavy_attack else (0.08 + combo_stage * 0.03)
+					audio_mgr.play_sfx_by_id(&"sword_swing", pitch_jitter)
 
 	# Phase 3: Recovery
 	elif _attack_elapsed < total_duration:
@@ -293,7 +328,10 @@ func _on_hitbox_landed(_target_hurtbox: Area2D) -> void:
 		return
 	var stage_lbl: String = "HEAVY CLEAVE!" if is_heavy_attack else ("FINISHER x3!" if combo_stage == 3 else "COMBO x%d" % combo_stage)
 	var dmg: int = player.hitbox_component.damage if player.hitbox_component else stage_1_damage
+	var is_c: bool = player.hitbox_component.is_critical if player.hitbox_component else false
 	player.register_combat_hit(dmg, stage_lbl)
+	if player.has_method("on_combat_hit_delivered"):
+		player.on_combat_hit_delivered(dmg, is_c, false)
 	if not _hit_feedback_triggered:
 		_hit_feedback_triggered = true
 		var hs_dur: float = player.hitbox_component.hitstop_duration if player.hitbox_component else 0.038

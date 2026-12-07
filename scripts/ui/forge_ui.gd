@@ -55,6 +55,30 @@ const CRAFT_RECIPES: Array[Dictionary] = [
 			{"id": &"slime_jelly", "name": "Lendir Slime", "qty": 2},
 		],
 	},
+	{
+		"recipe_id": &"craft_shadow_fang",
+		"result_id": &"shadow_fang",
+		"result_qty": 1,
+		"title": "Shadow Fang (Belati Assassin)",
+		"subtitle": "[Belati] +15 ATK, +18% Crit, +25% ASPD, +12 SPD",
+		"gold": 160,
+		"materials": [
+			{"id": &"wild_fang", "name": "Taring Liar", "qty": 3},
+			{"id": &"crystal_core", "name": "Inti Kristal", "qty": 2},
+		],
+	},
+	{
+		"recipe_id": &"craft_astral_grimoire",
+		"result_id": &"astral_grimoire",
+		"result_qty": 1,
+		"title": "Astral Grimoire (Tongkat Mage)",
+		"subtitle": "[Tongkat] +16 ATK, +15% Crit, +20 HP • Tembak Jarak Jauh",
+		"gold": 160,
+		"materials": [
+			{"id": &"slime_jelly", "name": "Lendir Slime", "qty": 4},
+			{"id": &"crystal_core", "name": "Inti Kristal", "qty": 2},
+		],
+	},
 ]
 
 var _target_player: Player = null

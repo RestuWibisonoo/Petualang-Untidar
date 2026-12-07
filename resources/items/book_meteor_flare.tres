@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_meteor_flare.png" id="1_kstdi"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_8rpvq"]
+
+[resource]
+script = ExtResource("2_8rpvq")
+item_id = &"book_meteor_flare"
+item_name = "Grimoire: Meteor Flare"
+description = "Buku Skill Aktif [Mage]: Mengajarkan Meteor Flare — bola api raksasa berledakan AoE + Burn DoT 3 detik!"
+icon = ExtResource("1_kstdi")
+item_type = 6
+rarity = 4
+max_stack = 5
+sell_value = 110
+teaches_skill_id = &"meteor_flare"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_venom_kunai.png" id="1_5vldo"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_6fsb2"]
+
+[resource]
+script = ExtResource("2_6fsb2")
+item_id = &"book_venom_kunai"
+item_name = "Grimoire: Venom Kunai"
+description = "Buku Skill Aktif [Assassin]: Mengajarkan Venom Kunai — lempar 3 kunai kipas beracun (Poison DoT 3 detik)."
+icon = ExtResource("1_5vldo")
+item_type = 6
+rarity = 1
+max_stack = 5
+sell_value = 50
+teaches_skill_id = &"venom_kunai"

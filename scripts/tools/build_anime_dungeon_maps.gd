@@ -565,6 +565,20 @@ func _build_dungeon_frontier(ts: TileSet) -> void:
 	interactables.add_child(chest)
 	chest.owner = root
 
+	# Crystal Spring Grimoire Chest (Frost Lance Skill Book!)
+	var frost_chest := (load(CHEST_SCENE) as PackedScene).instantiate() as StaticBody2D
+	frost_chest.name = "FrontierFrostBookChest"
+	frost_chest.position = Vector2(604.0, 344.0)
+	frost_chest.y_sort_enabled = true
+	frost_chest.collision_mask = 0
+	frost_chest.set("chest_id", &"frontier_frost_book_chest")
+	frost_chest.set("reward_item_id", &"book_frost_lance")
+	frost_chest.set("reward_quantity", 1)
+	frost_chest.set("reward_gold", 35)
+	frost_chest.set("reward_text", "Mendapatkan Grimoire: Frost Lance (Skill Es Penembus)! Pelajari di Tas [I]!")
+	interactables.add_child(frost_chest)
+	frost_chest.owner = root
+
 	# Warm-up Field Enemies (1 melee slime + 1 ranged SpitterSlime)
 	var enemies := Node2D.new()
 	enemies.name = "Enemies"
@@ -831,6 +845,20 @@ func _build_dungeon_floor_1(ts: TileSet) -> void:
 	chest.set("reward_text", "Mendapatkan Leather Armor (Harta Lantai 1)!")
 	interactables.add_child(chest)
 	chest.owner = root
+
+	# West Wing Grimoire Chest (Flame Cleave Skill Book for Swordsman!)
+	var flame_chest := (load(CHEST_SCENE) as PackedScene).instantiate() as StaticBody2D
+	flame_chest.name = "Floor1FlameBookChest"
+	flame_chest.position = Vector2(174.0, 236.0)
+	flame_chest.y_sort_enabled = true
+	flame_chest.collision_mask = 0
+	flame_chest.set("chest_id", &"floor1_flame_book_chest")
+	flame_chest.set("reward_item_id", &"book_flame_cleave")
+	flame_chest.set("reward_quantity", 1)
+	flame_chest.set("reward_gold", 45)
+	flame_chest.set("reward_text", "Mendapatkan Grimoire: Flame Cleave (Skill Api Swordsman)! Pelajari di Tas [I]!")
+	interactables.add_child(flame_chest)
+	flame_chest.owner = root
 
 	# Dungeon Lore Hint Tablet near Entrance
 	var tablet := (load(BOARD_SCENE) as PackedScene).instantiate() as StaticBody2D
@@ -1196,6 +1224,20 @@ func _build_dungeon_floor_2(ts: TileSet) -> void:
 	chest.set("reward_text", "Mendapatkan Zirah Pelindung Ksatria (+8 DEF, +40 HP)!")
 	interactables.add_child(chest)
 	chest.owner = root
+
+	# West Sanctum Grimoire Chest (Aegis Shockwave Skill Book for Swordsman!)
+	var aegis_chest := (load(CHEST_SCENE) as PackedScene).instantiate() as StaticBody2D
+	aegis_chest.name = "Floor2AegisBookChest"
+	aegis_chest.position = Vector2(208.0, 120.0)
+	aegis_chest.y_sort_enabled = true
+	aegis_chest.collision_mask = 0
+	aegis_chest.set("chest_id", &"floor2_aegis_book_chest")
+	aegis_chest.set("reward_item_id", &"book_aegis_slam")
+	aegis_chest.set("reward_quantity", 1)
+	aegis_chest.set("reward_gold", 55)
+	aegis_chest.set("reward_text", "Mendapatkan Grimoire: Aegis Shockwave (Skill Perisai Swordsman)! Pelajari di Tas [I]!")
+	interactables.add_child(aegis_chest)
+	aegis_chest.owner = root
 
 	# Entrance Instruction Tablet explaining Spike timing + Arcane Bolt Chasm Puzzle + Parry!
 	var tablet := (load(BOARD_SCENE) as PackedScene).instantiate() as StaticBody2D

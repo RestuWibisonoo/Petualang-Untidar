@@ -39,8 +39,13 @@
 - **Sistem Combat Action-RPG Responsif:**
   - **3-Hit Combo `[J]` / Klik Kiri**, **Heavy Cleave `[L]` / Klik Kanan**, **Dash / Dodge Roll `[Spasi]`** dengan *i-frame*, **Sprint `[Shift]`**.
   - **Guard & Perfect Parry `[F]`**: menahan serangan (~70% reduksi) atau menangkis tepat waktu (0 damage, *hitstop*, refund stamina, langsung **STUN** musuh!).
-  - **Arcane Bolt `[R]`**: proyektil jarak jauh dengan *soft-aim* untuk menyerang musuh dan mengaktifkan saklar kristal puzzle.
-  - **Whirlwind Slash 360° `[V]`**: tebasan memutar area penuh (terbuka di Lv.2 atau Guild Rank D).
+  - **Active Skill Slot 1 `[R]` & Slot 2 `[V]`**: secara dinamis mengikuti Class aktif & kustomisasi Skill Tree/Grimoire (termasuk *Arcane Bolt*, *Whirlwind Slash 360°*, *Sword Wave*, *Shadow Step*, *Phantom Flurry*, *Arcane Nova*, serta 7 skill aktif dari Buku Skill!).
+  - **Efek Status Tempur (`Burn`, `Poison`, `Slow`):** DoT api/racun berkala dan efek perlambatan gerak es pada musuh maupun `TrainingDummy`.
+- **Sistem Class (Job), 10 Buku Skill (Grimoire) & Customizable Skill Tree `[T]`:**
+  - **4 Class RPG Klasik:** `Novice` (All-Rounder), `Swordsman` (Vanguard Pedang & Parry), `Assassin` (High-Speed Crit & Shadow Blink), dan `Mage` (Arcane Caster — memakai *Staff* mengubah serangan dasar menjadi proyektil *Magic Bolt* jarak jauh!). Buka Class baru dengan menggunakan **Class Emblem** dari Tas `[I]`.
+  - **10 Collectible Skill Books (Grimoire Tomes):** tersebar di Toko (`CLASS & BUKU`), Peti Rahasia (Lembah Tidar, Zona Gerbang Dungeon, Dungeon Lt. 1 & Lt. 2), Ujian 3 Wave Arena, Mini-Boss Sentinel, dan Boss Gorgon (`Flame Cleave`, `Aegis Shockwave`, `Venom Kunai`, `Mirage Strike`, `Meteor Flare`, `Frost Lance`, `Second Wind`, `Vampiric Edge`, `Overcharge Mastery`, `Fortune Seeker`).
+  - **Skill Tree 3-Tier dengan `[SWAP]` Socket Nodes:** setiap Class lanjutan memiliki diagram Skill Tree 3-tier berisi node pasif & **3 Socket `[SWAP]`** (Active Socket + 2 Passive Socket) yang dapat ditukar bebas dengan skill kompatibel dari Buku Skill yang sudah dipelajari, lengkap dengan tombol **Respec (50 Koin)** dan **Class Badge** hidup di HUD.
+  - **4 Senjata Khusus Class:** *Twin Daggers* & *Apprentice Staff* (Toko) serta *Shadow Fang* & *Astral Grimoire* (crafting di Bengkel Fakultas Teknik).
 - **Progresi RPG, Kuliner Buff, Ekonomi & Crafting:**
   - Leveling EXP, alokasi stat (`HP`, `ATK`, `DEF`), **Guild Rank E → D → C → B → A → S**, dan 6 rangkaian Quest utama & sampingan.
   - **Kantin Mbak Sari & Pak Jono (Kuliner Khas Magelang)**: jual-beli perlengkapan Guild, loot monster, serta 3 makanan/minuman buff temporer (*Kupat Tahu Magelang* `+5 ATK`, *Es Kopi Susu Kampus* `+20% SPD & +50% Regen STA`, *Nasi Rames Komplit* `+4 ATK & +4 DEF`) dengan pill timer aktif di HUD & persisten lintas scene/save!
@@ -71,12 +76,13 @@
 | Dash / Dodge Roll | `Spasi` |
 | Sprint | Tahan `Shift` |
 | Guard / Perfect Parry | Tahan / Tap `F` |
-| Arcane Bolt (Jarak Jauh) | `R` |
-| Whirlwind Slash 360° | `V` *(Lv.2 / Rank D)* |
+| Active Skill Slot 1 (Default: Arcane Bolt / Skill Class) | `R` |
+| Active Skill Slot 2 (Default: Whirlwind / Ultimate Class) | `V` *(Lv.2 / Rank D / Class)* |
 | Quick Health Potion | `K` |
 | Quick Stamina Tonic | `G` |
 | Interaksi (NPC / Pintu / Peti / Altar) | `E` atau `Enter` |
-| Inventaris & Equipment | `I` atau `C` |
+| Inventaris & Equipment (Emblem / Buku Skill / Makanan) | `I` atau `C` |
+| Skill Tree, Ganti Class & Socket `[SWAP]` | `T` |
 | Jurnal Quest | `Q` |
 | Peta Penuh / Minimap | `M` |
 | Pause / Pengaturan | `ESC` |
@@ -84,8 +90,8 @@
 ### Layar Sentuh (Android / Mobile Web)
 - `TouchControls` otomatis aktif pada perangkat layar sentuh dengan tata letak aman (*safe-area padding* untuk layar 16:9 hingga 20:9 ber-notch):
   - **Kiri bawah:** Virtual Joystick 8-arah.
-  - **Kanan bawah (2 baris):** Baris atas (`Whirlwind 360°`, `Arcane Bolt`, `Guard/Parry`, `Heavy Cleave`) dan baris utama (`Attack`, `Interact`, `Dodge`), dengan indikator opasitas cooldown/stamina langsung.
-  - **Kanan atas:** Tombol cepat `QUEST`, `TAS`, dan tombol `Pause` di samping Minimap.
+  - **Kanan bawah (2 baris):** Baris atas (`Skill [V]`, `Skill [R]`, `Guard/Parry`, `Heavy Cleave`) dan baris utama (`Attack`, `Interact`, `Dodge`), dengan indikator opasitas cooldown/stamina langsung.
+  - **Kanan atas:** Tombol cepat `SKILL`, `QUEST`, `TAS`, dan tombol `Pause` di samping Minimap.
 
 ---
 
@@ -97,8 +103,8 @@
    godot --path .
    ```
 
-### Menjalankan Seluruh Test Suite (Phase 1–8)
-Proyek dilengkapi 14 skrip uji otomatis (Unit Test & Multi-Frame Runtime Physics Simulation):
+### Menjalankan Seluruh Test Suite (Phase 1–8 + Class & Skill Tree)
+Proyek dilengkapi 15 skrip uji otomatis (Unit Test & Multi-Frame Runtime Physics Simulation):
 ```bash
 for t in \
   tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \
@@ -106,7 +112,8 @@ for t in \
   tests/test_phase_7.gd tests/test_phase_8.gd \
   tests/runtime_validation_phase_3.gd tests/runtime_validation_phase_4.gd \
   tests/runtime_validation_phase_5.gd tests/runtime_validation_phase_6.gd \
-  tests/runtime_validation_phase_7.gd tests/runtime_validation_phase_8.gd; do
+  tests/runtime_validation_phase_7.gd tests/runtime_validation_phase_8.gd \
+  tests/test_class_and_skill_tree.gd; do
   godot --headless --path . --script "$t" || exit 1
 done
 ```

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_arcane_nova.png" id="1_5w01j"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_x6dol"]
+
+[resource]
+script = ExtResource("2_x6dol")
+skill_id = &"arcane_nova"
+skill_name = "Arcane Nova"
+description = "Ledakan cincin sihir 360° berkekuatan tinggi yang menghempaskan musuh & mengaktifkan kristal sekitar."
+icon = ExtResource("1_5w01j")
+skill_category = 1
+compatible_classes = Array[StringName]([&"mage"])
+stamina_cost = 30.0
+cooldown = 3.4
+damage_multiplier = 1.65
+knockback = 270.0
+range_or_radius = 68.0
+effect_id = &"arcane_nova"
+accent_color = Color(0.68, 0.5, 1, 1)

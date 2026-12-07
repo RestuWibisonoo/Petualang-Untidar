@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="QuestData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="QuestData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1_quest"]
 [ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="2_obj"]
 [ext_resource type="Resource" path="res://resources/items/stamina_tonic.tres" id="3_tonic"]
+[ext_resource type="Resource" path="res://resources/items/emblem_swordsman.tres" id="4_emblem_swd"]
 
 [sub_resource type="Resource" id="Resource_obj_area"]
 script = ExtResource("2_obj")
@@ -43,5 +44,8 @@ required_guild_rank = &"D"
 reward_items = [{
 "item": ExtResource("3_tonic"),
 "quantity": 2
+}, {
+"item": ExtResource("4_emblem_swd"),
+"quantity": 1
 }]
 prerequisite_quest_ids = [&"quest_first_steps"]

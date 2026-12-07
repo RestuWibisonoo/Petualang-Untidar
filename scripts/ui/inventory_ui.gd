@@ -46,6 +46,7 @@ var _slot_buttons: Array[Button] = []
 var _slot_style_normal: StyleBoxTexture = null
 var _slot_style_selected: StyleBoxTexture = null
 var _gold_rank_label: Label = null
+var _skill_tree_btn: Button = null
 
 static var instance: InventoryUI = null
 
@@ -93,7 +94,28 @@ func _ready() -> void:
 
 	_build_slot_grid()
 	_setup_gold_rank_label()
+	_setup_skill_tree_shortcut_button()
 	_connect_managers()
+
+
+func _setup_skill_tree_shortcut_button() -> void:
+	if not close_btn or not close_btn.get_parent():
+		return
+	_skill_tree_btn = Button.new()
+	_skill_tree_btn.name = "OpenSkillTreeButton"
+	_skill_tree_btn.text = "Skill [T]"
+	_skill_tree_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var fcmp := load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
+	if fcmp:
+		_skill_tree_btn.add_theme_font_override("font", fcmp)
+	_skill_tree_btn.add_theme_font_size_override("font_size", 8)
+	_skill_tree_btn.pressed.connect(func() -> void:
+		close_ui()
+		SkillTreeUI.open_default()
+	)
+	var parent := close_btn.get_parent()
+	parent.add_child(_skill_tree_btn)
+	parent.move_child(_skill_tree_btn, close_btn.get_index())
 
 
 func _setup_gold_rank_label() -> void:
@@ -178,6 +200,8 @@ func toggle_ui() -> void:
 func open_ui() -> void:
 	if QuestUI.is_any_open() and QuestUI.instance and is_instance_valid(QuestUI.instance):
 		QuestUI.instance.close_ui()
+	if SkillTreeUI.is_any_open() and SkillTreeUI.instance and is_instance_valid(SkillTreeUI.instance):
+		SkillTreeUI.instance.close_ui()
 	visible = true
 	_connect_managers()
 	refresh_all()
@@ -204,7 +228,7 @@ func _set_player_input_locked(locked: bool) -> void:
 		return
 	if locked:
 		pl.lock_gameplay_input(true)
-	elif not QuestUI.is_any_open() and not (DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active()):
+	elif not QuestUI.is_any_open() and not SkillTreeUI.is_any_open() and not (DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active()):
 		pl.unlock_gameplay_input(0.14)
 
 
@@ -354,7 +378,13 @@ func refresh_stats() -> void:
 	if level_label:
 		level_label.text = "Level %d" % stats.level
 	if _gold_rank_label:
-		_gold_rank_label.text = "Rank %s  |  %d Koin" % [String(stats.guild_rank), stats.gold]
+		var csm := ClassSkillManager.get_default()
+		var cname: String = "Novice"
+		if csm:
+			var cdata := csm.get_class_data()
+			if cdata:
+				cname = cdata.display_name
+		_gold_rank_label.text = "%s | Rank %s | %dG" % [cname, String(stats.guild_rank), stats.gold]
 	if exp_bar:
 		exp_bar.max_value = stats.exp_to_next_level
 		exp_bar.value = stats.current_exp
@@ -416,11 +446,37 @@ func _update_detail_panel() -> void:
 		if item is EquipmentData:
 			var eq := item as EquipmentData
 			var stat_txt := ""
+			if eq.slot == EquipmentData.EquipmentSlot.WEAPON:
+				var w_lbl: String = "Pedang"
+				match eq.weapon_style:
+					&"dagger":
+						w_lbl = "Belati"
+					&"staff":
+						w_lbl = "Tongkat"
+				stat_txt += "[%s] " % w_lbl
 			if eq.attack_bonus > 0: stat_txt += "+%d ATK  " % eq.attack_bonus
 			if eq.defense_bonus > 0: stat_txt += "+%d DEF  " % eq.defense_bonus
 			if eq.health_bonus > 0: stat_txt += "+%d HP  " % eq.health_bonus
 			if eq.movement_speed_bonus > 0.0: stat_txt += "+%.0f SPD  " % eq.movement_speed_bonus
+			if eq.bonus_crit_chance > 0.001: stat_txt += "+%d%% Crit  " % int(round(eq.bonus_crit_chance * 100.0))
+			if eq.attack_speed_bonus > 0.001: stat_txt += "+%d%% ASPD  " % int(round(eq.attack_speed_bonus * 100.0))
 			item_stats_label.text = stat_txt
+		elif item.item_type == ItemData.ItemType.CLASS_EMBLEM:
+			var csm := ClassSkillManager.get_default()
+			var cdata: ClassData = csm.get_class_data(item.unlocks_class_id) if csm else null
+			if cdata:
+				var st_flag: String = "Sudah Terbuka" if (csm and csm.is_class_unlocked(cdata.class_id)) else "Membuka Class Baru!"
+				item_stats_label.text = "%s (%s) — %s" % [cdata.display_name, cdata.role_tag, st_flag]
+			else:
+				item_stats_label.text = "Membuka Class Baru."
+		elif item.item_type == ItemData.ItemType.SKILL_BOOK:
+			var csm_b := ClassSkillManager.get_default()
+			var sdata: SkillData = csm_b.get_skill_data(item.teaches_skill_id) if csm_b else null
+			if sdata:
+				var learned_txt: String = " • Sudah Dipelajari" if (csm_b and csm_b.is_skill_learned(sdata.skill_id)) else ""
+				item_stats_label.text = "%s (%s)%s" % [sdata.get_category_label(), sdata.get_compatible_classes_label(), learned_txt]
+			else:
+				item_stats_label.text = "Buku Skill untuk dipasang di Skill Tree [T]."
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
 			match item.item_id:
 				&"stamina_tonic":
@@ -441,6 +497,16 @@ func _update_detail_panel() -> void:
 		if item is EquipmentData:
 			equip_button.text = "Pasang"
 			equip_button.disabled = false
+		elif item.item_type == ItemData.ItemType.CLASS_EMBLEM:
+			var csm_e := ClassSkillManager.get_default()
+			var already_u: bool = csm_e != null and csm_e.is_class_unlocked(item.unlocks_class_id)
+			equip_button.text = "Aktifkan Class" if already_u else "Buka Class"
+			equip_button.disabled = false
+		elif item.item_type == ItemData.ItemType.SKILL_BOOK:
+			var csm_s := ClassSkillManager.get_default()
+			var already_l: bool = csm_s != null and csm_s.is_skill_learned(item.teaches_skill_id)
+			equip_button.text = "Sudah Dipelajari" if already_l else "Pelajari Buku"
+			equip_button.disabled = already_l
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
 			var is_food: bool = item.item_id in [&"kupat_tahu", &"es_kopi_susu", &"nasi_rames_untidar"]
 			equip_button.text = "Makan" if is_food else "Gunakan"
@@ -489,6 +555,47 @@ func _on_equip_pressed() -> void:
 		var equip := _get_equip()
 		if equip:
 			equip.equip_from_inventory(_selected_slot_index)
+	elif item.item_type == ItemData.ItemType.CLASS_EMBLEM:
+		var csm := ClassSkillManager.get_default()
+		var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+		var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+		var players := get_tree().get_nodes_in_group(&"player") if is_inside_tree() else []
+		var pl := players[0] as Player if not players.is_empty() else null
+		var toast_pos: Vector2 = pl.global_position + Vector2(0.0, -28.0) if pl else Vector2(320.0, 120.0)
+		if csm and item.unlocks_class_id != &"":
+			var cdata := csm.get_class_data(item.unlocks_class_id)
+			var cname: String = cdata.display_name if cdata else String(item.unlocks_class_id).capitalize()
+			if csm.is_class_unlocked(item.unlocks_class_id):
+				csm.switch_class(item.unlocks_class_id)
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"ui_confirm", 0.04)
+				if eb and eb.has_signal("show_floating_text"):
+					eb.show_floating_text.emit("Class Aktif: %s! (Emblem utuh)" % cname, toast_pos, Color(0.56, 0.96, 1.0))
+			elif csm.unlock_class(item.unlocks_class_id, true):
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"level_up", 0.03)
+				if eb and eb.has_signal("show_floating_text"):
+					eb.show_floating_text.emit("CLASS BARU: %s! Buka Skill Tree [T]" % cname, toast_pos, Color(1.0, 0.90, 0.34))
+	elif item.item_type == ItemData.ItemType.SKILL_BOOK:
+		var csm_b := ClassSkillManager.get_default()
+		var audio_mgr_b := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+		var eb_b := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+		var players_b := get_tree().get_nodes_in_group(&"player") if is_inside_tree() else []
+		var pl_b := players_b[0] as Player if not players_b.is_empty() else null
+		var toast_pos_b: Vector2 = pl_b.global_position + Vector2(0.0, -28.0) if pl_b else Vector2(320.0, 120.0)
+		if csm_b and item.teaches_skill_id != &"":
+			var sdata := csm_b.get_skill_data(item.teaches_skill_id)
+			var sname: String = sdata.skill_name if sdata else String(item.teaches_skill_id)
+			if csm_b.is_skill_learned(item.teaches_skill_id):
+				if eb_b and eb_b.has_signal("show_floating_text"):
+					eb_b.show_floating_text.emit("Skill %s sudah dipelajari!" % sname, toast_pos_b, Color(1.0, 0.78, 0.42))
+			elif csm_b.learn_skill_from_book(item.teaches_skill_id):
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				if audio_mgr_b and audio_mgr_b.has_method("play_sfx_by_id"):
+					audio_mgr_b.play_sfx_by_id(&"quest_complete", 0.04)
+				if eb_b and eb_b.has_signal("show_floating_text"):
+					eb_b.show_floating_text.emit("Skill Dipelajari: %s! Pasang di [T]" % sname, toast_pos_b, Color(0.56, 1.0, 0.72))
 	elif item.item_type == ItemData.ItemType.CONSUMABLE:
 		var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
 		var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null

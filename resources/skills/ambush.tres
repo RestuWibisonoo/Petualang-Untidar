@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_crit.png" id="1_1xgno"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_3u64o"]
+
+[resource]
+script = ExtResource("2_3u64o")
+skill_id = &"ambush"
+skill_name = "Ambush"
+description = "Serangan dalam 2.5 detik setelah Dash [Spasi] atau Shadow Step mendapat bonus +35% Crit Chance!"
+icon = ExtResource("1_1xgno")
+skill_category = 2
+compatible_classes = Array[StringName]([&"assassin"])
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.8, 0.5, 1, 1)
+passive_bonuses = {
+"ambush_crit_bonus": 0.35
+}

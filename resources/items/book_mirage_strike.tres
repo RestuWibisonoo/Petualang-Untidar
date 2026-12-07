@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_mirage_strike.png" id="1_3t8q4"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_5pspp"]
+
+[resource]
+script = ExtResource("2_5pspp")
+item_id = &"book_mirage_strike"
+item_name = "Grimoire: Mirage Strike"
+description = "Buku Skill Aktif [Assassin / Swordsman]: Mengajarkan Mirage Strike — dash menembus target + ledakan tebasan silang tertunda 0.25 detik!"
+icon = ExtResource("1_3t8q4")
+item_type = 6
+rarity = 3
+max_stack = 5
+sell_value = 75
+teaches_skill_id = &"mirage_strike"

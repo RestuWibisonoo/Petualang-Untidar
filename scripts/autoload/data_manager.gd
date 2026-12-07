@@ -127,12 +127,29 @@ var _item_registry: Dictionary = {
 	&"iron_sword": "res://resources/equipment/iron_sword.tres",
 	&"steel_blade": "res://resources/equipment/steel_blade.tres",
 	&"crystal_tidar_blade": "res://resources/equipment/crystal_tidar_blade.tres",
+	&"twin_daggers": "res://resources/equipment/twin_daggers.tres",
+	&"shadow_fang": "res://resources/equipment/shadow_fang.tres",
+	&"apprentice_staff": "res://resources/equipment/apprentice_staff.tres",
+	&"astral_grimoire": "res://resources/equipment/astral_grimoire.tres",
 	&"cloth_armor": "res://resources/equipment/cloth_armor.tres",
 	&"leather_armor": "res://resources/equipment/leather_armor.tres",
 	&"knight_vest": "res://resources/equipment/knight_vest.tres",
 	&"bandana_petualang": "res://resources/equipment/bandana_petualang.tres",
 	&"jimat_untidar": "res://resources/equipment/jimat_untidar.tres",
 	&"hunter_ring": "res://resources/equipment/hunter_ring.tres",
+	&"emblem_swordsman": "res://resources/items/emblem_swordsman.tres",
+	&"emblem_assassin": "res://resources/items/emblem_assassin.tres",
+	&"emblem_mage": "res://resources/items/emblem_mage.tres",
+	&"book_flame_cleave": "res://resources/items/book_flame_cleave.tres",
+	&"book_aegis_slam": "res://resources/items/book_aegis_slam.tres",
+	&"book_venom_kunai": "res://resources/items/book_venom_kunai.tres",
+	&"book_mirage_strike": "res://resources/items/book_mirage_strike.tres",
+	&"book_meteor_flare": "res://resources/items/book_meteor_flare.tres",
+	&"book_frost_lance": "res://resources/items/book_frost_lance.tres",
+	&"book_second_wind": "res://resources/items/book_second_wind.tres",
+	&"book_vampiric_edge": "res://resources/items/book_vampiric_edge.tres",
+	&"book_overcharge": "res://resources/items/book_overcharge.tres",
+	&"book_fortune_seeker": "res://resources/items/book_fortune_seeker.tres",
 }
 
 # Persistent world state across scenes and saves
@@ -936,6 +953,7 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 	var inv_dict: Dictionary = {}
 	var equip_dict: Dictionary = {}
 	var quest_dict: Dictionary = {}
+	var class_skills_dict: Dictionary = {}
 
 	if player:
 		player_dict["position"] = [player.global_position.x, player.global_position.y]
@@ -953,6 +971,8 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 			inv_dict = player.inventory_manager.export_save_data()
 		if player.equipment_manager:
 			equip_dict = player.equipment_manager.export_save_data()
+		if player.class_skill_manager:
+			class_skills_dict = player.class_skill_manager.export_save_data()
 		if player.quest_manager:
 			quest_dict = player.quest_manager.export_save_data()
 		else:
@@ -974,6 +994,7 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 		"inventory": inv_dict,
 		"equipment": equip_dict,
 		"quests": quest_dict,
+		"class_skills": class_skills_dict,
 		"world_state": export_world_state(),
 		"audio": audio_dict
 	}
@@ -996,6 +1017,11 @@ func apply_save_data(data: Dictionary, world: WorldBase, restore_position: bool 
 	var stats_data: Variant = data.get("stats", {})
 	if player.character_stats and stats_data is Dictionary and not stats_data.is_empty():
 		player.character_stats.import_save_data(stats_data)
+
+	# 2b. Restore Class, Skill Books & Customizable Skill Tree (100% backwards-compatible with older saves!)
+	var cs_data: Variant = data.get("class_skills", {})
+	if player.class_skill_manager:
+		player.class_skill_manager.import_save_data(cs_data as Dictionary if cs_data is Dictionary else {})
 
 	# 3. Restore Equipment (recalculates equipment bonuses & modular visuals)
 	var equip_data: Variant = data.get("equipment", {})

@@ -1,6 +1,6 @@
 # Petualang Untidar
 
-**Petualang Untidar** adalah game **2D Top-Down Action-RPG Pixel Art** bertema petualangan fantasi di lingkungan **Kampus Tuguran Universitas Tidar (UNTIDAR)**, Magelang. Jelajahi 14 gedung ikonik kampus dan 3 interior interaktif, berburu monster di alam terbuka Lembah & Hutan Tidar, tempa senjata di Bengkel Fakultas Teknik, hingga menaklukkan Labirin Bawah Tanah & Boss Gorgon!
+**Petualang Untidar** adalah game **2D Top-Down Action-RPG Pixel Art** bertema petualangan fantasi di lingkungan **Kampus Tuguran Universitas Tidar (UNTIDAR)**, Magelang. Jelajahi 14 gedung ikonik kampus dan 6 interior interaktif, nikmati kuliner buff khas Magelang di Kantin, simpan harta di Brankas Bank, berburu monster di alam terbuka Lembah & Hutan Tidar, tempa senjata di Bengkel Fakultas Teknik, hingga menaklukkan Labirin Bawah Tanah & Boss Gorgon!
 
 ---
 
@@ -14,14 +14,17 @@
 
 ---
 
-## Dunia & 11+ Zona Eksplorasi
+## Dunia & 14+ Zona Eksplorasi
 
 | Zona / Map | Deskripsi |
 |---|---|
-| **Kampus Tuguran UNTIDAR** | Hub utama berdasar denah asli: 14 gedung kampus, Halte Bus Fast Travel, Kantin Mbak Sari, Bengkel FT, Pos Satpam, lapangan, taman, serta gerbang ke Dojo, Lembah Tidar, dan Zona Dungeon. |
+| **Kampus Tuguran UNTIDAR** | Hub utama berdasar denah asli: 14 gedung kampus, Halte Bus Fast Travel, Bengkel FT, Pos Satpam, lapangan, taman, serta pintu masuk ke 6 interior kampus, Dojo, Lembah Tidar, dan Zona Dungeon. |
 | **GKU dr. H. R. Suparsono** | Interior aula kuliah umum dengan papan informasi, Dr. Hendra, dan peti rahasia. |
 | **Rektorat — Ruang Guild** | Markas Guild Petualang UNTIDAR: resepsionis Luna, Papan Misi & Peringkat Guild (E–S), **Cermin Gaya** (kustomisasi karakter), dan **Lemari Trofi & Pencapaian**. |
 | **Perpustakaan UNTIDAR** | Interior ruang baca & **Arsip Bestiary** hidup yang mencatat monster yang telah dikalahkan beserta tips tempurnya. |
+| **Kantin Kampus (Tavern)** | Interior kantin hangat bernuansa *tavern*: **Mbak Sari** (Toko + Quest *Resep Spesial Kantin*), **Pak Jono** (Kuliner Buff Magelang: *Kupat Tahu Magelang*, *Es Kopi Susu Kampus*, *Nasi Rames Komplit*), papan menu, & mahasiswa pembawa rumor petualangan. |
+| **Bank Kampus (Brankas 20 Slot)** | Interior loket teller **Mbak Dewi**, ATM indoor, dan **Brankas Penyimpanan 20 Slot** persisten untuk menyimpan kelebihan equipment, bahan tempa, dan bekal makanan. |
+| **Masjid Kampus (Sanctuary)** | Ruang ibadah & peristirahatan tenang dengan saf karpet hijau, Mihrab berpendar, **Ustadz Hasan**, serta **Shrine Pemulihan** (100% HP & Stamina + Auto-Save + segar kembali ke pagi). |
 | **Arena Training (Dojo) & Arena Tempur** | Zona latihan aman dekat gerbang utama serta Arena Tempur lengkap dengan **Mode Tantangan 3 Gelombang (*Wave Survival Trial*)** yang dapat diulang untuk farming Koin, EXP, dan Guild Points. |
 | **Lembah & Hutan Tidar** | Peta **Open-World** di timur-selatan kampus untuk eksplorasi bebas & berburu Slime, Slime Peludah, dan **Babi Hutan Tidar** (`WildCharger`), dilengkapi sungai berjembatan, kemah pedagang pengembara Bima, api unggun pemulihan, dan Halte Bus. |
 | **Zona Gerbang Dungeon** | Pos ekspedisi Guild di timur-laut kampus: Pengintai Kael, api unggun pemulihan, Halte Bus, dan Gerbang Rift menuju Labirin. |
@@ -38,9 +41,10 @@
   - **Guard & Perfect Parry `[F]`**: menahan serangan (~70% reduksi) atau menangkis tepat waktu (0 damage, *hitstop*, refund stamina, langsung **STUN** musuh!).
   - **Arcane Bolt `[R]`**: proyektil jarak jauh dengan *soft-aim* untuk menyerang musuh dan mengaktifkan saklar kristal puzzle.
   - **Whirlwind Slash 360° `[V]`**: tebasan memutar area penuh (terbuka di Lv.2 atau Guild Rank D).
-- **Progresi RPG, Ekonomi & Crafting:**
-  - Leveling EXP, alokasi stat (`HP`, `ATK`, `DEF`), **Guild Rank E → D → C → B → A → S**, dan 5 rangkaian Quest utama & sampingan.
-  - **Kantin Mbak Sari & Bima Pengembara**: jual-beli potion, tonik, loot monster, dan perlengkapan berjenjang Guild Rank.
+- **Progresi RPG, Kuliner Buff, Ekonomi & Crafting:**
+  - Leveling EXP, alokasi stat (`HP`, `ATK`, `DEF`), **Guild Rank E → D → C → B → A → S**, dan 6 rangkaian Quest utama & sampingan.
+  - **Kantin Mbak Sari & Pak Jono (Kuliner Khas Magelang)**: jual-beli perlengkapan Guild, loot monster, serta 3 makanan/minuman buff temporer (*Kupat Tahu Magelang* `+5 ATK`, *Es Kopi Susu Kampus* `+20% SPD & +50% Regen STA`, *Nasi Rames Komplit* `+4 ATK & +4 DEF`) dengan pill timer aktif di HUD & persisten lintas scene/save!
+  - **Bank Kampus**: brankas penyimpanan **20 slot** persisten (aman di Save Data & menjaga level upgrade `+1..+3`).
   - **Bengkel Fakultas Teknik (Mas Bima)**: tempa upgrade equipment aktif (`+1` → `+2` → `+3`) serta crafting senjata/aksesori langka (*Pedang Kristal Tidar*, *Cincin Pemburu Tidar*).
 - **Kustomisasi Karakter & Transportasi:**
   - **Cermin Gaya** di Ruang Guild untuk mengganti Nama Petualang, warna kulit, warna rambut anime, dan warna almamater/outfit secara permanen.

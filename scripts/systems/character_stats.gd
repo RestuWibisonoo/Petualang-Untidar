@@ -12,6 +12,7 @@ signal level_up(new_level: int, available_stat_points: int)
 signal health_changed(current: int, max_val: int)
 signal gold_changed(new_gold: int)
 signal guild_rank_changed(new_rank: StringName, guild_points: int)
+signal buffs_changed
 
 const GUILD_RANK_THRESHOLDS: Array[Dictionary] = [
 	{"rank": &"E", "points": 0},
@@ -55,6 +56,7 @@ var movement_speed: float = 120.0
 
 var _last_equipment_bonuses: Dictionary = {}
 var health_component_ref: HealthComponent = null
+var active_buffs: Array[Dictionary] = []
 
 static var instance: CharacterStats = null
 
@@ -94,10 +96,15 @@ func recalculate(equipment_bonuses: Dictionary = {}) -> void:
 	var eq_def: int = int(_last_equipment_bonuses.get("defense", 0))
 	var eq_spd: float = float(_last_equipment_bonuses.get("movement_speed", 0.0))
 
+	var b_tot: Dictionary = get_buff_totals()
+	var b_atk: int = int(b_tot["atk"])
+	var b_def: int = int(b_tot["def"])
+	var b_spd_mult: float = float(b_tot["speed_mult"])
+
 	max_health = base_max_health + (allocated_health_points * health_per_point) + eq_hp
-	attack = base_attack + (allocated_attack_points * attack_per_point) + eq_atk
-	defense = base_defense + (allocated_defense_points * defense_per_point) + eq_def
-	movement_speed = base_movement_speed + eq_spd
+	attack = base_attack + (allocated_attack_points * attack_per_point) + eq_atk + b_atk
+	defense = base_defense + (allocated_defense_points * defense_per_point) + eq_def + b_def
+	movement_speed = (base_movement_speed + eq_spd) * (1.0 + b_spd_mult)
 
 	# Current health must never exceed max_health
 	if health_component_ref and is_instance_valid(health_component_ref):
@@ -344,6 +351,96 @@ func reset_allocated_stats() -> void:
 	recalculate()
 
 
+func apply_timed_buff(
+	buff_id: StringName,
+	label: String,
+	duration: float,
+	atk_bonus: int = 0,
+	def_bonus: int = 0,
+	speed_mult_bonus: float = 0.0,
+	stamina_regen_bonus: float = 0.0,
+	accent_color: Color = Color(1.0, 0.86, 0.36)
+) -> void:
+	if buff_id == &"" or duration <= 0.0:
+		return
+	var entry: Dictionary = {
+		"id": buff_id,
+		"label": label,
+		"atk_bonus": atk_bonus,
+		"def_bonus": def_bonus,
+		"speed_mult_bonus": speed_mult_bonus,
+		"stamina_regen_bonus": stamina_regen_bonus,
+		"remaining": duration,
+		"duration": duration,
+		"color": accent_color,
+	}
+	var replaced: bool = false
+	for i in range(active_buffs.size()):
+		if active_buffs[i].get("id", &"") == buff_id:
+			active_buffs[i] = entry
+			replaced = true
+			break
+	if not replaced:
+		active_buffs.append(entry)
+	recalculate()
+	buffs_changed.emit()
+
+
+func tick_buffs(delta: float) -> void:
+	if active_buffs.is_empty() or delta <= 0.0:
+		return
+	var expired_any: bool = false
+	for i in range(active_buffs.size() - 1, -1, -1):
+		var rem: float = float(active_buffs[i].get("remaining", 0.0)) - delta
+		if rem <= 0.0:
+			active_buffs.remove_at(i)
+			expired_any = true
+		else:
+			active_buffs[i]["remaining"] = rem
+	if expired_any:
+		recalculate()
+		buffs_changed.emit()
+
+
+func get_buff_totals() -> Dictionary:
+	var tot_atk: int = 0
+	var tot_def: int = 0
+	var tot_spd_mult: float = 0.0
+	var tot_sta_regen: float = 0.0
+	for b in active_buffs:
+		tot_atk += int(b.get("atk_bonus", 0))
+		tot_def += int(b.get("def_bonus", 0))
+		tot_spd_mult += float(b.get("speed_mult_bonus", 0.0))
+		tot_sta_regen += float(b.get("stamina_regen_bonus", 0.0))
+	return {
+		"atk": tot_atk,
+		"def": tot_def,
+		"speed_mult": tot_spd_mult,
+		"stamina_regen_mult": 1.0 + tot_sta_regen,
+	}
+
+
+func get_stamina_regen_multiplier() -> float:
+	if active_buffs.is_empty():
+		return 1.0
+	var bonus: float = 0.0
+	for b in active_buffs:
+		bonus += float(b.get("stamina_regen_bonus", 0.0))
+	return 1.0 + bonus
+
+
+func get_active_buffs() -> Array[Dictionary]:
+	return active_buffs
+
+
+func clear_buffs() -> void:
+	if active_buffs.is_empty():
+		return
+	active_buffs.clear()
+	recalculate()
+	buffs_changed.emit()
+
+
 func reset_all() -> void:
 	level = 1
 	current_exp = 0
@@ -356,14 +453,33 @@ func reset_all() -> void:
 	guild_points = 0
 	guild_rank = &"E"
 	_last_equipment_bonuses.clear()
+	active_buffs.clear()
 	current_health = base_max_health
 	recalculate()
+	buffs_changed.emit()
 	gold_changed.emit(gold)
 	guild_rank_changed.emit(guild_rank, guild_points)
 
 
 func export_save_data() -> Dictionary:
-	return {
+	var saved_buffs: Array[Dictionary] = []
+	for b in active_buffs:
+		var rem: float = float(b.get("remaining", 0.0))
+		if rem <= 0.1:
+			continue
+		var c: Color = b.get("color", Color(1.0, 0.86, 0.36)) as Color
+		saved_buffs.append({
+			"id": String(b.get("id", &"")),
+			"label": str(b.get("label", "")),
+			"atk_bonus": int(b.get("atk_bonus", 0)),
+			"def_bonus": int(b.get("def_bonus", 0)),
+			"speed_mult_bonus": snappedf(float(b.get("speed_mult_bonus", 0.0)), 0.001),
+			"stamina_regen_bonus": snappedf(float(b.get("stamina_regen_bonus", 0.0)), 0.001),
+			"remaining": snappedf(rem, 0.1),
+			"duration": snappedf(float(b.get("duration", rem)), 0.1),
+			"color": [snappedf(c.r, 0.01), snappedf(c.g, 0.01), snappedf(c.b, 0.01)],
+		})
+	var payload: Dictionary = {
 		"level": level,
 		"current_exp": current_exp,
 		"available_stat_points": available_stat_points,
@@ -374,6 +490,9 @@ func export_save_data() -> Dictionary:
 		"guild_points": guild_points,
 		"guild_rank": String(guild_rank),
 	}
+	if not saved_buffs.is_empty():
+		payload["active_buffs"] = saved_buffs
+	return payload
 
 
 func import_save_data(data: Dictionary) -> void:
@@ -388,7 +507,34 @@ func import_save_data(data: Dictionary) -> void:
 	guild_points = maxi(0, int(data.get("guild_points", 0)))
 	var saved_rank_str: String = str(data.get("guild_rank", "E"))
 	guild_rank = StringName(saved_rank_str) if not saved_rank_str.is_empty() else &"E"
+	active_buffs.clear()
+	var raw_buffs: Variant = data.get("active_buffs", [])
+	if raw_buffs is Array:
+		for rb in raw_buffs:
+			if not (rb is Dictionary):
+				continue
+			var rbd := rb as Dictionary
+			var bid := StringName(str(rbd.get("id", "")))
+			var rem: float = float(rbd.get("remaining", 0.0))
+			if bid == &"" or rem <= 0.1:
+				continue
+			var col := Color(1.0, 0.86, 0.36)
+			var col_raw: Variant = rbd.get("color", null)
+			if col_raw is Array and (col_raw as Array).size() >= 3:
+				col = Color(float(col_raw[0]), float(col_raw[1]), float(col_raw[2]), 1.0)
+			active_buffs.append({
+				"id": bid,
+				"label": str(rbd.get("label", String(bid))),
+				"atk_bonus": int(rbd.get("atk_bonus", 0)),
+				"def_bonus": int(rbd.get("def_bonus", 0)),
+				"speed_mult_bonus": float(rbd.get("speed_mult_bonus", 0.0)),
+				"stamina_regen_bonus": float(rbd.get("stamina_regen_bonus", 0.0)),
+				"remaining": rem,
+				"duration": maxf(rem, float(rbd.get("duration", rem))),
+				"color": col,
+			})
 	recalculate()
+	buffs_changed.emit()
 	gold_changed.emit(gold)
 	guild_rank_changed.emit(guild_rank, guild_points)
 	var eb := _get_event_bus()

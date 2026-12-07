@@ -42,6 +42,10 @@ const T_SUN_MARBLE := Vector2i(0, 2)
 const T_SUN_OAK := Vector2i(1, 2)
 const T_RUG_EMERALD := Vector2i(2, 2)
 const T_STAGE_WOOD := Vector2i(3, 2)
+const T_KANTIN_TILE_A := Vector2i(4, 2)
+const T_KANTIN_TILE_B := Vector2i(5, 2)
+const T_BANK_TILE := Vector2i(6, 2)
+const T_MASJID_CARPET := Vector2i(7, 2)
 
 
 func _init() -> void:
@@ -49,6 +53,9 @@ func _init() -> void:
 	_build_gku_interior(ts)
 	_build_rektorat_guild_interior(ts)
 	_build_perpus_interior(ts)
+	_build_kantin_interior(ts)
+	_build_bank_interior(ts)
+	_build_masjid_interior(ts)
 	quit()
 
 
@@ -70,8 +77,6 @@ func _build_tileset() -> TileSet:
 
 	for y in range(3):
 		for x in range(8):
-			if y == 2 and x >= 4:
-				continue
 			var c := Vector2i(x, y)
 			src.create_tile(c)
 			if y == 1:
@@ -565,11 +570,7 @@ func _build_rektorat_guild_interior(ts: TileSet) -> void:
 			"Setiap kenaikan Guild Rank (E -> D -> C -> B -> A -> S) akan membuka perlengkapan tempur elit di Kantin & reputasi legendaris di Lemari Trofi!"
 		]
 	)
-	var luna_inter := luna.get_node_or_null("Interactable/CollisionShape2D") as CollisionShape2D
-	if luna_inter and luna_inter.shape is CircleShape2D:
-		var cs := (luna_inter.shape as CircleShape2D).duplicate() as CircleShape2D
-		cs.radius = 52.0
-		luna_inter.shape = cs
+	luna.set("interact_radius", 52.0)
 
 	_add_chest(
 		inter, root, "GuildHallChest", &"rektorat_guild_chest", Vector2(368.0, 128.0),
@@ -658,3 +659,443 @@ func _build_perpus_interior(ts: TileSet) -> void:
 	var err := ResourceSaver.save(packed, "res://scenes/world/perpus_interior.tscn")
 	root.free()
 	print("[InteriorBuilder] Saved scenes/world/perpus_interior.tscn -> err=%d" % err)
+
+
+func _add_warm_glow(
+	parent: Node2D,
+	root: Node,
+	g_name: String,
+	pos: Vector2,
+	glow_scale: float = 1.3,
+	glow_color: Color = Color(1.0, 0.84, 0.46, 0.34)
+) -> void:
+	var tex := load("res://assets/effects/warm_lamp_glow.png") as Texture2D
+	if not tex:
+		return
+	var sp := Sprite2D.new()
+	sp.name = g_name
+	sp.texture = tex
+	sp.position = pos
+	sp.scale = Vector2(glow_scale, glow_scale)
+	sp.modulate = glow_color
+	sp.z_index = 6
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sp.material = mat
+	parent.add_child(sp)
+	sp.owner = root
+
+
+func _set_npc_interact_radius(npc: CharacterBody2D, radius: float) -> void:
+	npc.set("interact_radius", radius)
+
+
+# ==============================================================================
+# 4. KANTIN KAMPUS UNTIDAR — TAVERN & KULINER MAGELANG (26x18 = 416x288 px)
+# ==============================================================================
+func _build_kantin_interior(ts: TileSet) -> void:
+	var w_t := 26
+	var h_t := 18
+	var ctx := _create_base_interior(
+		"KantinInterior", "Kantin Kampus — Kuliner Magelang",
+		w_t, h_t, ts, &"from_kantin", "Keluar ke Teras Kantin"
+	)
+	var root: Node2D = ctx["root"]
+	var ground: TileMapLayer = ctx["ground"]
+	var inter: Node2D = ctx["interactables"]
+	var props: Node2D = ctx["props"]
+
+	for y in range(h_t):
+		for x in range(w_t):
+			var is_exit_notch := (y == h_t - 1 and (x == 12 or x == 13))
+			if is_exit_notch:
+				ground.set_cell(Vector2i(x, y), 0, T_MAT)
+			elif y == 0:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+			elif y == 1:
+				if x == 0 or x == w_t - 1:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+				elif x in [4, 5, 20, 21]:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_WINDOW)
+				elif x in [8, 12, 13, 17]:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_SCONCE)
+				else:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_CREAM)
+			elif y == h_t - 1:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SOUTH_CAP)
+			elif x == 0 or x == w_t - 1:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+			elif y >= 2 and y <= 5:
+				# Cozy wooden kitchen & serving zone behind counters
+				ground.set_cell(Vector2i(x, y), 0, T_OAK_A if ((x + y) % 2 == 0) else T_OAK_B)
+			else:
+				# Warm terracotta-cream ceramic café checkerboard dining floor
+				ground.set_cell(Vector2i(x, y), 0, T_KANTIN_TILE_A if ((x + y) % 2 == 0) else T_KANTIN_TILE_B)
+
+	# Warm tavern ambient lighting glows (sconces + dining lamps)
+	var lights := Node2D.new()
+	lights.name = "WarmTavernGlows"
+	root.add_child(lights)
+	lights.owner = root
+	for gp in [
+		[Vector2(136.0, 40.0), 1.4, Color(1.0, 0.82, 0.44, 0.34)],
+		[Vector2(208.0, 40.0), 1.5, Color(1.0, 0.84, 0.48, 0.38)],
+		[Vector2(280.0, 40.0), 1.4, Color(1.0, 0.82, 0.44, 0.34)],
+		[Vector2(94.0, 166.0), 1.5, Color(1.0, 0.80, 0.42, 0.24)],
+		[Vector2(322.0, 166.0), 1.5, Color(1.0, 0.80, 0.42, 0.24)],
+	]:
+		_add_warm_glow(lights, root, "Glow_%d_%d" % [int((gp[0] as Vector2).x), int((gp[0] as Vector2).y)], gp[0], float(gp[1]), gp[2])
+
+	# Interactive Chalkboard Menu Board flush near NW wall (readable Magelang menu & buff guide!)
+	var menu_board := (load(BOARD_SCENE) as PackedScene).instantiate() as StaticBody2D
+	menu_board.name = "KantinMenuBoard"
+	menu_board.position = Vector2(62.0, 60.0)
+	menu_board.y_sort_enabled = true
+	menu_board.collision_layer = 1
+	menu_board.collision_mask = 0
+	var mb_spr := menu_board.get_node_or_null("Sprite2D") as Sprite2D
+	var mb_tex := load("res://assets/objects/interior/prop_kantin_menu_board.png") as Texture2D
+	if mb_spr and mb_tex:
+		mb_spr.texture = mb_tex
+		mb_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		mb_spr.offset = Vector2(0.0, -float(mb_tex.get_height()) * 0.5 + 3.0)
+	var mb_col := menu_board.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if mb_col:
+		var mb_rect := RectangleShape2D.new()
+		mb_rect.size = Vector2(42.0, 24.0)
+		mb_col.shape = mb_rect
+		mb_col.position = Vector2(0.0, 5.0 - 12.0)
+	menu_board.set("custom_texture", load("res://assets/objects/interior/prop_kantin_menu_board.png") as Texture2D)
+	menu_board.set("board_title", "Daftar Menu Kuliner Magelang — Kantin UNTIDAR")
+	menu_board.set("board_content", "MENU SPESIAL PENAMBAH TENAGA PETUALANG:\n• Kupat Tahu Magelang (45 Koin): +60 HP & Buff +5 ATK selama 90 detik!\n• Es Kopi Susu Kampus (40 Koin): 100% Stamina & +20% Kecepatan Gerak +50% Regen Stamina (90d)!\n• Nasi Rames Komplit (75 Koin): 100% HP & Buff +4 ATK +4 DEF selama 120 detik!\nTip: Buka Tas [I], pilih makanan, lalu klik 'Makan' sebelum masuk Dungeon atau Lembah Tidar!")
+	inter.add_child(menu_board)
+	menu_board.owner = root
+
+	# Continuous North Serving Bar (Glass food showcase + Steaming kitchen counter + Coffee bar + Drink cooler)
+	_add_solid_furniture(props, root, "KantinGlassCase", "res://assets/objects/interior/prop_kantin_glass_case.png", Vector2(148.0, 96.0), Vector2(54.0, 20.0), 5.0)
+	_add_solid_furniture(props, root, "KantinKitchenCounter", "res://assets/objects/interior/prop_kantin_kitchen_counter.png", Vector2(216.0, 96.0), Vector2(62.0, 20.0), 5.0)
+	_add_solid_furniture(props, root, "KantinCoffeeCounter", "res://assets/objects/interior/prop_kantin_glass_case.png", Vector2(284.0, 96.0), Vector2(54.0, 20.0), 5.0)
+	_add_solid_furniture(props, root, "KantinDrinkRack", "res://assets/objects/interior/prop_kantin_drink_rack.png", Vector2(360.0, 66.0), Vector2(30.0, 24.0), 5.0)
+
+	# Cozy Dining Hall Long Tables & Wooden Stools (generous central walkway x=160..256 straight to ExitDoor!)
+	_add_solid_furniture(props, root, "DiningTableW1", "res://assets/objects/interior/prop_kantin_long_table.png", Vector2(94.0, 166.0), Vector2(52.0, 18.0), 5.0)
+	_add_solid_furniture(props, root, "DiningStoolW1A", "res://assets/objects/interior/prop_kantin_stool.png", Vector2(78.0, 192.0), Vector2(14.0, 10.0), 4.5)
+	_add_solid_furniture(props, root, "DiningStoolW1B", "res://assets/objects/interior/prop_kantin_stool.png", Vector2(110.0, 192.0), Vector2(14.0, 10.0), 4.5)
+	_add_solid_furniture(props, root, "DiningTableW2", "res://assets/objects/interior/prop_kantin_long_table.png", Vector2(94.0, 234.0), Vector2(52.0, 18.0), 5.0)
+
+	_add_solid_furniture(props, root, "DiningTableE1", "res://assets/objects/interior/prop_kantin_long_table.png", Vector2(322.0, 166.0), Vector2(52.0, 18.0), 5.0)
+	_add_solid_furniture(props, root, "DiningStoolE1A", "res://assets/objects/interior/prop_kantin_stool.png", Vector2(306.0, 192.0), Vector2(14.0, 10.0), 4.5)
+	_add_solid_furniture(props, root, "DiningStoolE1B", "res://assets/objects/interior/prop_kantin_stool.png", Vector2(338.0, 192.0), Vector2(14.0, 10.0), 4.5)
+	_add_solid_furniture(props, root, "DiningTableE2", "res://assets/objects/interior/prop_kantin_long_table.png", Vector2(322.0, 234.0), Vector2(52.0, 18.0), 5.0)
+
+	for pp in [Vector2(36.0, 252.0), Vector2(380.0, 252.0)]:
+		_add_solid_furniture(props, root, "KantinPlant_%d" % int(pp.x), "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(16.0, 14.0), 5.0)
+
+	# 1. Mbak Sari (Pemilik Kantin) — Opens ShopUI + offers side quest 'Resep Spesial Kantin'!
+	var mbak_sari := _add_npc(
+		inter, root, "MbakSariNPC", &"npc_kantin_sari", "Mbak Sari (Pemilik Kantin)",
+		Vector2(148.0, 68.0), "res://assets/characters/npc/npc_kantin_vendor.png",
+		[
+			"Halo, Nak! Selamat datang di dalam Kantin Kampus UNTIDAR! Di sini kamu bisa beli Kupat Tahu Magelang, Nasi Rames Komplit, Ramuan, sampai perlengkapan Guild.",
+			"Oh iya, Mbak lagi butuh 3 Slime Jelly dan 2 Taring Liar dari Lembah Tidar buat bikin kaldu herbal spesial petualang. Mau bantu Mbak? Nanti kuberi Koin & 2 Kupat Tahu gratis!"
+		]
+	)
+	mbak_sari.set("opens_shop_after_dialogue", true)
+	mbak_sari.set("shop_initial_tab", &"buy")
+	var kantin_q := load("res://resources/quests/quest_kantin_special.tres") as QuestData
+	if kantin_q:
+		mbak_sari.set("quest_to_offer", kantin_q)
+	var sari_active := DialogueData.new()
+	sari_active.dialogue_id = &"npc_kantin_sari_active"
+	sari_active.speaker_name = "Mbak Sari (Pemilik Kantin)"
+	sari_active.lines = [
+		"Bahan 3 Slime Jelly & 2 Taring Liar dari Lembah Tidar sudah terkumpul? Kalau belum, sambil cari bahan boleh banget borong bekal dulu ya!"
+	]
+	mbak_sari.set("active_quest_dialogue", sari_active)
+	var sari_done := DialogueData.new()
+	sari_done.dialogue_id = &"npc_kantin_sari_done"
+	sari_done.speaker_name = "Mbak Sari (Pemilik Kantin)"
+	sari_done.lines = [
+		"Makasih banyak soal bahan bumbu spesialnya kemarin! Sekarang Kupat Tahu & Nasi Rames di kantin makin mantap buat bekal ke Dungeon. Mau pesan apa hari ini?"
+	]
+	mbak_sari.set("completed_quest_dialogue", sari_done)
+	_set_npc_interact_radius(mbak_sari, 52.0)
+
+	# 2. Pak Jono (Stand Kopi & Jajanan Magelang) — Opens ShopUI directly to Food & Buff tab!
+	var pak_jono := _add_npc(
+		inter, root, "PakJonoNPC", &"npc_pak_jono", "Pak Jono (Stand Kopi)",
+		Vector2(284.0, 68.0), "res://assets/characters/npc/npc_nomad_merchant.png",
+		[
+			"Monggo, Mas/Mbak! Kopi susu dingin racikan Pak Jono paling pas buat nambah kecepatan lari & regenerasi stamina!",
+			"Coba juga Kupat Tahu Magelang (+5 ATK) atau Nasi Rames Komplit (+4 ATK & +4 DEF) sebelum menantang Dungeon atau Arena 3 Gelombang!"
+		]
+	)
+	pak_jono.set("opens_shop_after_dialogue", true)
+	pak_jono.set("shop_initial_tab", &"food")
+	_set_npc_interact_radius(pak_jono, 52.0)
+
+	# 3. 2 NPC Mahasiswa Nongkrong (Tavern Rumors!)
+	_add_npc(
+		inter, root, "MahasiswaKantin1", &"npc_kantin_bagas", "Bagas (Mahasiswa FT)",
+		Vector2(142.0, 166.0), "res://assets/characters/npc/npc_student_casual.png",
+		[
+			"Psst, kabar dari anak-anak petualang: di luar gerbang tenggara ada Lembah & Hutan Tidar! Babi Hutan di sana suka menjatuhkan Taring Liar yang dicari Mbak Sari & Mas Bima.",
+			"Kalau ketemu Babi Hutan lagi ancang-ancang menyeruduk, tekan [F] tepat sebelum kena untuk PERFECT PARRY — musuhnya langsung stun, terus hajar pakai Whirlwind [V]!",
+			"Jangan lupa mampir ke Bengkel Mas Bima di Fakultas Teknik buat upgrade senjatamu sampai +3!"
+		]
+	)
+	_add_npc(
+		inter, root, "MahasiswaKantin2", &"npc_kantin_sinta", "Sinta (Mahasiswa FKIP)",
+		Vector2(274.0, 166.0), "res://assets/characters/npc/npc_student_yellow.png",
+		[
+			"Dengar-dengar rahasia dari Ruang Guild Rektorat: Dungeon di gerbang timur punya 2 lantai penuh kristal saklar — tembak kristal jauh pakai Arcane Bolt [R]!",
+			"Sebelum melawan Ksatria Penjaga atau Boss Gorgon, makan dulu Nasi Rames Komplit + Es Kopi Susu dari Kantin — buff ATK, DEF, & speed-nya kerasa banget!",
+			"Kalau tasmu kepenuhan hasil buruan, tinggal mampir ke Bank Kampus di sebelah barat Kantin buat simpan barang di Brankas!"
+		]
+	)
+
+	var packed := PackedScene.new()
+	packed.pack(root)
+	var err := ResourceSaver.save(packed, "res://scenes/world/kantin_interior.tscn")
+	root.free()
+	print("[InteriorBuilder] Saved scenes/world/kantin_interior.tscn -> err=%d" % err)
+
+
+# ==============================================================================
+# 5. BANK KAMPUS UNTIDAR — LOKET TELLER & BRANKAS 20 SLOT (24x18 = 384x288 px)
+# ==============================================================================
+func _build_bank_interior(ts: TileSet) -> void:
+	var w_t := 24
+	var h_t := 18
+	var ctx := _create_base_interior(
+		"BankInterior", "Bank Kampus — Brankas Penyimpanan",
+		w_t, h_t, ts, &"from_bank", "Keluar ke Depan Bank Kampus"
+	)
+	var root: Node2D = ctx["root"]
+	var ground: TileMapLayer = ctx["ground"]
+	var inter: Node2D = ctx["interactables"]
+	var props: Node2D = ctx["props"]
+
+	for y in range(h_t):
+		for x in range(w_t):
+			var is_exit_notch := (y == h_t - 1 and (x == 11 or x == 12))
+			if is_exit_notch:
+				ground.set_cell(Vector2i(x, y), 0, T_CARPET_NAVY)
+			elif y == 0:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+			elif y == 1:
+				if x == 0 or x == w_t - 1:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+				elif x in [4, 5, 18, 19]:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_WINDOW)
+				elif x in [11, 12]:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_CREST)
+				elif x in [8, 15]:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_SCONCE)
+				else:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_CREAM)
+			elif y == h_t - 1:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SOUTH_CAP)
+			elif x == 0 or x == w_t - 1:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+			elif (x == 11 or x == 12) and y >= 7:
+				ground.set_cell(Vector2i(x, y), 0, T_CARPET_NAVY)
+			elif x >= 8 and x <= 15 and y >= 8 and y <= 11:
+				ground.set_cell(Vector2i(x, y), 0, T_CARPET_NAVY)
+			else:
+				ground.set_cell(Vector2i(x, y), 0, T_BANK_TILE if ((x + y) % 2 == 0) else T_MARBLE_A)
+
+	# Sleek Bank Teller Counter in center-north
+	_add_solid_furniture(props, root, "BankTellerCounter", "res://assets/objects/interior/prop_bank_teller_counter.png", Vector2(192.0, 96.0), Vector2(78.0, 22.0), 5.0)
+
+	# Interactive Armored Bank Vault Safe (NW corner) — opens 20-slot BankStorageUI!
+	var vault := StaticBody2D.new()
+	vault.name = "BankVaultDoor"
+	vault.position = Vector2(80.0, 66.0)
+	vault.y_sort_enabled = true
+	vault.collision_layer = 1
+	vault.collision_mask = 0
+	vault.set_script(load("res://scripts/objects/bank_vault_station.gd"))
+	vault.set("station_label", "Buka Brankas Penyimpanan (20 Slot)")
+	var vspr := Sprite2D.new()
+	vspr.name = "Sprite2D"
+	var vtex := load("res://assets/objects/interior/prop_bank_vault_door.png") as Texture2D
+	vspr.texture = vtex
+	vspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	vspr.offset = Vector2(0.0, -(float(vtex.get_height()) * 0.5) + 3.0 if vtex else -20.0)
+	vault.add_child(vspr)
+	var vcol := CollisionShape2D.new()
+	vcol.name = "CollisionShape2D"
+	var vrect := RectangleShape2D.new()
+	vrect.size = Vector2(42.0, 24.0)
+	vcol.shape = vrect
+	vcol.position = Vector2(0.0, 5.0 - 12.0)
+	vault.add_child(vcol)
+	inter.add_child(vault)
+	vault.owner = root
+	vspr.owner = root
+	vcol.owner = root
+
+	# Interactive Indoor ATM Kiosk (NE corner)
+	var atm_board := (load(BOARD_SCENE) as PackedScene).instantiate() as StaticBody2D
+	atm_board.name = "BankIndoorATM"
+	atm_board.position = Vector2(304.0, 66.0)
+	atm_board.y_sort_enabled = true
+	atm_board.collision_layer = 1
+	atm_board.collision_mask = 0
+	var aspr := atm_board.get_node_or_null("Sprite2D") as Sprite2D
+	var atex := load("res://assets/objects/interior/prop_bank_atm_indoor.png") as Texture2D
+	if aspr and atex:
+		aspr.texture = atex
+		aspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		aspr.offset = Vector2(0.0, -float(atex.get_height()) * 0.5 + 3.0)
+	var acol := atm_board.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if acol:
+		var arect := RectangleShape2D.new()
+		arect.size = Vector2(26.0, 22.0)
+		acol.shape = arect
+		acol.position = Vector2(0.0, 5.0 - 11.0)
+	atm_board.set("custom_texture", load("res://assets/objects/interior/prop_bank_atm_indoor.png") as Texture2D)
+	atm_board.set("board_title", "Layanan ATM & Brankas Bank Kampus UNTIDAR")
+	atm_board.set("board_content", "LAYANAN PENYIMPANAN PETUALANG UNTIDAR:\n• Gunakan Brankas Baja di sisi kiri atau bicara dengan Mbak Dewi di loket untuk membuka Brankas 20 Slot.\n• Simpan perlengkapan cadangan, material tempa (Slime Jelly, Taring Liar, Inti Kristal), maupun bekal makanan!\n• Seluruh isi brankas otomatis tersimpan aman di Save Data kamu.")
+	inter.add_child(atm_board)
+	atm_board.owner = root
+
+	# Queue stanchion posts, customer writing desk, & corner potted plants
+	_add_solid_furniture(props, root, "QueuePostW", "res://assets/objects/interior/prop_bank_queue_post.png", Vector2(142.0, 146.0), Vector2(12.0, 10.0), 4.5)
+	_add_solid_furniture(props, root, "QueuePostE", "res://assets/objects/interior/prop_bank_queue_post.png", Vector2(242.0, 146.0), Vector2(12.0, 10.0), 4.5)
+	_add_solid_furniture(props, root, "BankDeskW", "res://assets/objects/interior/prop_study_table.png", Vector2(82.0, 206.0), Vector2(42.0, 18.0), 5.0)
+	_add_solid_furniture(props, root, "BankDeskE", "res://assets/objects/interior/prop_study_table.png", Vector2(302.0, 206.0), Vector2(42.0, 18.0), 5.0)
+	for pp in [Vector2(36.0, 62.0), Vector2(348.0, 62.0), Vector2(36.0, 250.0), Vector2(348.0, 250.0)]:
+		_add_solid_furniture(props, root, "BankPlant_%d_%d" % [int(pp.x), int(pp.y)], "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(16.0, 14.0), 5.0)
+
+	# NPC Teller behind Bank counter (wide interactable reach across counter!)
+	var teller := _add_npc(
+		inter, root, "TellerBankNPC", &"npc_bank_teller", "Mbak Dewi (Teller Bank)",
+		Vector2(192.0, 66.0), "res://assets/characters/npc/npc_student_female.png",
+		[
+			"Selamat datang di Bank Kampus UNTIDAR! Tas petualangmu mulai penuh oleh hasil buruan dari Lembah Tidar atau Dungeon?",
+			"Silakan gunakan Brankas Penyimpanan 20 Slot kami secara gratis! Level upgrade perlengkapanmu (+1..+3) tetap aman terjaga."
+		]
+	)
+	teller.set("opens_bank_after_dialogue", true)
+	_set_npc_interact_radius(teller, 52.0)
+
+	# Friendly campus visitor NPC
+	_add_npc(
+		inter, root, "NasabahBankNPC", &"npc_bank_visitor", "Arif (Mahasiswa Ekonomi)",
+		Vector2(268.0, 178.0), "res://assets/characters/npc/npc_student_casual.png",
+		[
+			"Enak banget sekarang Bank Kampus buka! Aku biasa menitipkan cadangan Kupat Tahu & Inti Kristal di Brankas supaya tas tidak penuh waktu eksplorasi Dungeon."
+		]
+	)
+
+	var packed := PackedScene.new()
+	packed.pack(root)
+	var err := ResourceSaver.save(packed, "res://scenes/world/bank_interior.tscn")
+	root.free()
+	print("[InteriorBuilder] Saved scenes/world/bank_interior.tscn -> err=%d" % err)
+
+
+# ==============================================================================
+# 6. MASJID KAMPUS UNTIDAR — SANCTUARY ISTIRAHAT & AUTO-SAVE (24x18 = 384x288 px)
+# ==============================================================================
+func _build_masjid_interior(ts: TileSet) -> void:
+	var w_t := 24
+	var h_t := 18
+	var ctx := _create_base_interior(
+		"MasjidInterior", "Masjid Kampus — Sanctuary",
+		w_t, h_t, ts, &"from_masjid", "Keluar ke Halaman Masjid"
+	)
+	var root: Node2D = ctx["root"]
+	var ground: TileMapLayer = ctx["ground"]
+	var inter: Node2D = ctx["interactables"]
+	var props: Node2D = ctx["props"]
+
+	for y in range(h_t):
+		for x in range(w_t):
+			var is_exit_notch := (y == h_t - 1 and (x == 11 or x == 12))
+			if is_exit_notch:
+				ground.set_cell(Vector2i(x, y), 0, T_MAT)
+			elif y == 0:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+			elif y == 1:
+				if x == 0 or x == w_t - 1:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+				elif x in [4, 5, 18, 19]:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_WINDOW)
+				elif x in [8, 15]:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_SCONCE)
+				else:
+					ground.set_cell(Vector2i(x, y), 0, T_WALL_CREAM)
+			elif y == h_t - 1:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SOUTH_CAP)
+			elif x == 0 or x == w_t - 1:
+				ground.set_cell(Vector2i(x, y), 0, T_WALL_SIDE)
+			elif x >= 9 and x <= 14 and y >= 2 and y <= 3:
+				ground.set_cell(Vector2i(x, y), 0, T_RUG_EMERALD)
+			elif x >= 3 and x <= 20 and y >= 4 and y <= 13:
+				# Neat lush emerald saf prayer carpet rows
+				ground.set_cell(Vector2i(x, y), 0, T_MASJID_CARPET)
+			elif y == 2 and x in [4, 5, 18, 19]:
+				ground.set_cell(Vector2i(x, y), 0, T_SUN_MARBLE)
+			else:
+				ground.set_cell(Vector2i(x, y), 0, T_MARBLE_A if ((x + y) % 2 == 0) else T_MARBLE_B)
+
+	# Serene warm lantern & sanctuary daylight glows
+	var glows := Node2D.new()
+	glows.name = "SanctuaryGlows"
+	root.add_child(glows)
+	glows.owner = root
+	for gp in [
+		[Vector2(192.0, 56.0), 1.8, Color(1.0, 0.90, 0.56, 0.42)],
+		[Vector2(144.0, 58.0), 1.3, Color(1.0, 0.86, 0.46, 0.34)],
+		[Vector2(240.0, 58.0), 1.3, Color(1.0, 0.86, 0.46, 0.34)],
+		[Vector2(192.0, 108.0), 1.5, Color(0.45, 1.0, 0.78, 0.24)],
+	]:
+		_add_warm_glow(glows, root, "SGlow_%d_%d" % [int((gp[0] as Vector2).x), int((gp[0] as Vector2).y)], gp[0], float(gp[1]), gp[2])
+
+	# Ornate North Mihrab, flanking brass lanterns, Al-Qur'an & mukena shelves, & corner plants
+	_add_solid_furniture(props, root, "MasjidMihrab", "res://assets/objects/interior/prop_masjid_mihrab.png", Vector2(192.0, 62.0), Vector2(52.0, 26.0), 5.0)
+	_add_solid_furniture(props, root, "MasjidLanternW", "res://assets/objects/interior/prop_masjid_lantern.png", Vector2(144.0, 66.0), Vector2(16.0, 14.0), 5.0)
+	_add_solid_furniture(props, root, "MasjidLanternE", "res://assets/objects/interior/prop_masjid_lantern.png", Vector2(240.0, 66.0), Vector2(16.0, 14.0), 5.0)
+	_add_solid_furniture(props, root, "MasjidBookRackW", "res://assets/objects/interior/prop_masjid_book_rack.png", Vector2(44.0, 112.0), Vector2(32.0, 22.0), 5.0)
+	_add_solid_furniture(props, root, "MasjidBookRackE", "res://assets/objects/interior/prop_masjid_book_rack.png", Vector2(340.0, 112.0), Vector2(32.0, 22.0), 5.0)
+	for pp in [Vector2(36.0, 248.0), Vector2(348.0, 248.0)]:
+		_add_solid_furniture(props, root, "MasjidPlant_%d" % int(pp.x), "res://assets/objects/interior/prop_indoor_plant.png", pp, Vector2(16.0, 14.0), 5.0)
+
+	# Walkable embroidered Sajadah Sanctuary Mat (mounted cleanly above GroundLayer & below YSortEntities!)
+	var mat_spr := Sprite2D.new()
+	mat_spr.name = "SanctuarySajadahMat"
+	mat_spr.texture = load("res://assets/objects/interior/prop_masjid_shrine_mat.png") as Texture2D
+	mat_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mat_spr.position = Vector2(192.0, 108.0)
+	mat_spr.z_index = 0
+	root.add_child(mat_spr)
+	root.move_child(mat_spr, ground.get_index() + 1)
+	mat_spr.owner = root
+
+	var shrine := Node2D.new()
+	shrine.name = "MasjidRecoverShrine"
+	shrine.set_script(load("res://scripts/objects/recover_shrine.gd"))
+	shrine.set("shrine_label", "Berdoa & Istirahat (Pulih 100% HP/STA + Simpan)")
+	shrine.set("auto_save_on_recover", true)
+	shrine.position = Vector2(192.0, 108.0)
+	inter.add_child(shrine)
+	shrine.owner = root
+
+	# Calm, welcoming Takmir Masjid NPC
+	_add_npc(
+		inter, root, "TakmirMasjidNPC", &"npc_takmir_masjid", "Ustadz Hasan (Takmir Masjid)",
+		Vector2(280.0, 88.0), "res://assets/characters/npc/npc_guide.png",
+		[
+			"Assalamu'alaikum, Nak. Selamat datang di Masjid Kampus UNTIDAR — tempat paling tenang untuk beristirahat sejenak dari padatnya kuliah dan petualangan.",
+			"Berdoalah di sajadah depan Mihrab untuk memulihkan 100% HP & Stamina sekaligus menyimpan progresmu otomatis. Bila hari sudah senja atau malam, beristirahat di sini juga akan menyegarkan waktu kembali ke pagi yang cerah."
+		]
+	)
+
+	var packed := PackedScene.new()
+	packed.pack(root)
+	var err := ResourceSaver.save(packed, "res://scenes/world/masjid_interior.tscn")
+	root.free()
+	print("[InteriorBuilder] Saved scenes/world/masjid_interior.tscn -> err=%d" % err)

@@ -13,16 +13,19 @@ signal item_bought(item_id: StringName, price: int)
 signal item_sold(item_id: StringName, quantity: int, earned_gold: int)
 
 const SHOP_CATALOG: Array[Dictionary] = [
-	{"item_id": &"health_potion", "price": 25, "min_rank": &"E", "summary": "Pulihkan 30 HP"},
-	{"item_id": &"stamina_tonic", "price": 30, "min_rank": &"E", "summary": "100% STA + Regen Turbo"},
-	{"item_id": &"wooden_sword", "price": 40, "min_rank": &"E", "summary": "+5 ATK (Weapon)"},
-	{"item_id": &"cloth_armor", "price": 45, "min_rank": &"E", "summary": "+2 DEF, +10 HP (Body)"},
-	{"item_id": &"bandana_petualang", "price": 90, "min_rank": &"D", "summary": "+2 DEF, +10 SPD (Head)"},
-	{"item_id": &"leather_armor", "price": 120, "min_rank": &"D", "summary": "+5 DEF, +25 HP (Body)"},
-	{"item_id": &"iron_sword", "price": 160, "min_rank": &"C", "summary": "+12 ATK (Weapon)"},
-	{"item_id": &"jimat_untidar", "price": 180, "min_rank": &"C", "summary": "+4 ATK, +25 HP (Accessory)"},
-	{"item_id": &"steel_blade", "price": 240, "min_rank": &"B", "summary": "+18 ATK, +5 SPD (Weapon)"},
-	{"item_id": &"knight_vest", "price": 260, "min_rank": &"B", "summary": "+8 DEF, +40 HP (Body)"},
+	{"item_id": &"kupat_tahu", "price": 45, "min_rank": &"E", "category": &"food", "summary": "+60 HP • Buff +5 ATK (90 detik)"},
+	{"item_id": &"es_kopi_susu", "price": 40, "min_rank": &"E", "category": &"food", "summary": "100% STA • +20% SPD & +50% Regen (90d)"},
+	{"item_id": &"nasi_rames_untidar", "price": 75, "min_rank": &"E", "category": &"food", "summary": "100% HP • Buff +4 ATK & +4 DEF (120d)"},
+	{"item_id": &"health_potion", "price": 25, "min_rank": &"E", "category": &"food", "summary": "Pulihkan 30 HP"},
+	{"item_id": &"stamina_tonic", "price": 30, "min_rank": &"E", "category": &"food", "summary": "100% STA + Regen Turbo"},
+	{"item_id": &"wooden_sword", "price": 40, "min_rank": &"E", "category": &"gear", "summary": "+5 ATK (Weapon)"},
+	{"item_id": &"cloth_armor", "price": 45, "min_rank": &"E", "category": &"gear", "summary": "+2 DEF, +10 HP (Body)"},
+	{"item_id": &"bandana_petualang", "price": 90, "min_rank": &"D", "category": &"gear", "summary": "+2 DEF, +10 SPD (Head)"},
+	{"item_id": &"leather_armor", "price": 120, "min_rank": &"D", "category": &"gear", "summary": "+5 DEF, +25 HP (Body)"},
+	{"item_id": &"iron_sword", "price": 160, "min_rank": &"C", "category": &"gear", "summary": "+12 ATK (Weapon)"},
+	{"item_id": &"jimat_untidar", "price": 180, "min_rank": &"C", "category": &"gear", "summary": "+4 ATK, +25 HP (Accessory)"},
+	{"item_id": &"steel_blade", "price": 240, "min_rank": &"B", "category": &"gear", "summary": "+18 ATK, +5 SPD (Weapon)"},
+	{"item_id": &"knight_vest", "price": 260, "min_rank": &"B", "category": &"gear", "summary": "+8 DEF, +40 HP (Body)"},
 ]
 
 var _active_tab: StringName = &"buy"
@@ -34,6 +37,7 @@ var _coin_tex: Texture2D = null
 var _gold_label: Label = null
 var _rank_label: Label = null
 var _buy_tab_btn: Button = null
+var _food_tab_btn: Button = null
 var _sell_tab_btn: Button = null
 var _list_vbox: VBoxContainer = null
 var _status_label: Label = null
@@ -49,9 +53,9 @@ static func get_default() -> ShopUI:
 	return instance
 
 
-static func open_default(player: Player = null) -> void:
+static func open_default(player: Player = null, initial_tab: StringName = &"buy") -> void:
 	if instance and is_instance_valid(instance):
-		instance.open_shop(player)
+		instance.open_shop(player, initial_tab)
 
 
 func _enter_tree() -> void:
@@ -179,18 +183,29 @@ func _build_ui() -> void:
 	_buy_tab_btn = Button.new()
 	_buy_tab_btn.name = "BuyTabButton"
 	_buy_tab_btn.focus_mode = Control.FOCUS_NONE
-	_buy_tab_btn.custom_minimum_size = Vector2(110, 22)
+	_buy_tab_btn.custom_minimum_size = Vector2(106, 22)
 	if _font_bold:
 		_buy_tab_btn.add_theme_font_override("font", _font_bold)
 	_buy_tab_btn.add_theme_font_size_override("font_size", 8)
-	_buy_tab_btn.text = "BELI BARANG"
+	_buy_tab_btn.text = "SEMUA BARANG"
 	_buy_tab_btn.pressed.connect(func(): _switch_tab(&"buy"))
 	tab_row.add_child(_buy_tab_btn)
+
+	_food_tab_btn = Button.new()
+	_food_tab_btn.name = "FoodTabButton"
+	_food_tab_btn.focus_mode = Control.FOCUS_NONE
+	_food_tab_btn.custom_minimum_size = Vector2(118, 22)
+	if _font_bold:
+		_food_tab_btn.add_theme_font_override("font", _font_bold)
+	_food_tab_btn.add_theme_font_size_override("font_size", 8)
+	_food_tab_btn.text = "MAKANAN & BUFF"
+	_food_tab_btn.pressed.connect(func(): _switch_tab(&"food"))
+	tab_row.add_child(_food_tab_btn)
 
 	_sell_tab_btn = Button.new()
 	_sell_tab_btn.name = "SellTabButton"
 	_sell_tab_btn.focus_mode = Control.FOCUS_NONE
-	_sell_tab_btn.custom_minimum_size = Vector2(110, 22)
+	_sell_tab_btn.custom_minimum_size = Vector2(106, 22)
 	if _font_bold:
 		_sell_tab_btn.add_theme_font_override("font", _font_bold)
 	_sell_tab_btn.add_theme_font_size_override("font_size", 8)
@@ -220,7 +235,7 @@ func _build_ui() -> void:
 	root_vbox.add_child(_status_label)
 
 
-func open_shop(player: Player = null) -> void:
+func open_shop(player: Player = null, initial_tab: StringName = &"buy") -> void:
 	if InventoryUI.is_any_open() and InventoryUI.instance and is_instance_valid(InventoryUI.instance):
 		InventoryUI.instance.close_ui()
 	if QuestUI.is_any_open() and QuestUI.instance and is_instance_valid(QuestUI.instance):
@@ -236,8 +251,11 @@ func open_shop(player: Player = null) -> void:
 		_target_player.lock_gameplay_input(true)
 
 	visible = true
-	_active_tab = &"buy"
-	_set_status("Selamat datang di Kantin! Naikkan Guild Rank untuk membuka perlengkapan elit.", Color(0.84, 0.94, 1.0))
+	_active_tab = initial_tab if initial_tab in [&"buy", &"food", &"sell"] else &"buy"
+	if _active_tab == &"food":
+		_set_status("Menu Kuliner Magelang & Kopi Kampus! Makan dari Tas [I] untuk Buff tempur.", Color(1.0, 0.90, 0.56))
+	else:
+		_set_status("Selamat datang di Kantin! Beli makanan buff Magelang atau perlengkapan Guild.", Color(0.84, 0.94, 1.0))
 	refresh_ui()
 	shop_opened.emit()
 
@@ -279,6 +297,8 @@ func refresh_ui() -> void:
 
 	if _buy_tab_btn:
 		_buy_tab_btn.modulate = Color(1.0, 0.94, 0.65) if _active_tab == &"buy" else Color(0.75, 0.80, 0.88)
+	if _food_tab_btn:
+		_food_tab_btn.modulate = Color(1.0, 0.94, 0.65) if _active_tab == &"food" else Color(0.75, 0.80, 0.88)
 	if _sell_tab_btn:
 		_sell_tab_btn.modulate = Color(1.0, 0.94, 0.65) if _active_tab == &"sell" else Color(0.75, 0.80, 0.88)
 
@@ -288,16 +308,20 @@ func refresh_ui() -> void:
 		ch.queue_free()
 
 	if _active_tab == &"buy":
-		_populate_buy_rows(gold, rank)
+		_populate_buy_rows(gold, rank, &"all")
+	elif _active_tab == &"food":
+		_populate_buy_rows(gold, rank, &"food")
 	else:
 		_populate_sell_rows()
 
 
-func _populate_buy_rows(player_gold: int, player_rank: StringName) -> void:
+func _populate_buy_rows(player_gold: int, player_rank: StringName, category_filter: StringName = &"all") -> void:
 	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
 	var cur_tier: int = CharacterStats.rank_to_tier(player_rank)
 
 	for entry in SHOP_CATALOG:
+		if category_filter != &"all" and entry.get("category", &"gear") != category_filter:
+			continue
 		var item_id: StringName = entry["item_id"] as StringName
 		var price: int = int(entry["price"])
 		var min_rank: StringName = entry["min_rank"] as StringName

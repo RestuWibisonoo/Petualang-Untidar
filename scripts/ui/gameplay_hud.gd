@@ -38,11 +38,14 @@ const QUEST_TARGET_LABELS: Dictionary = {
 	&"spitter_slime": "Slime Peludah",
 	&"wild_charger": "Babi Hutan Tidar",
 	&"slime_jelly": "Slime Jelly",
+	&"wild_fang": "Taring Liar",
 	&"dungeon_sentinel": "Ksatria Labirin",
 	&"boss_gorgon": "Boss Gorgon",
 	&"npc_guide": "Prof. Untidar",
 	&"npc_guild_scout": "Kael (Guild)",
 	&"npc_nomad_merchant": "Bima (Lembah)",
+	&"npc_kantin_sari": "Mbak Sari (Kantin)",
+	&"npc_pak_jono": "Pak Jono (Kantin)",
 	&"dungeon_key": "Kunci Labirin",
 	&"breakable_any": "Peti/Kristal Kuno",
 	&"dungeon_frontier": "Zona Dungeon",
@@ -74,6 +77,9 @@ var _ach_toast_active: bool = false
 var _ach_toast_tween: Tween = null
 var _font_bold: Font = null
 var _font_compact: Font = null
+var _buff_pills_row: HBoxContainer = null
+var _buff_pill_nodes: Dictionary = {} # StringName -> { "panel": PanelContainer, "label": Label }
+var _last_buff_signature: String = ""
 
 # Compact 22x22 skill icon slots: { "panel", "style", "dim", "cd_label", "ready_border", "active_border" }
 var _skill_slots: Dictionary = {}
@@ -94,6 +100,7 @@ func _ready() -> void:
 
 	_setup_status_badges()
 	_setup_compact_skill_hotbar()
+	_setup_buff_pills_bar()
 	_setup_minimap_hotkey_badge()
 	_setup_quest_tracker_style()
 	_setup_achievement_toast()
@@ -104,6 +111,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_refresh_combat_cooldowns()
+	_refresh_buff_pills()
 	_refresh_time_badge()
 	_update_proximity_hud_fade(delta)
 
@@ -302,6 +310,103 @@ func _setup_compact_skill_hotbar() -> void:
 		layout_root.add_child(_combo_badge)
 
 
+func _setup_buff_pills_bar() -> void:
+	var layout_root := get_node_or_null("RootMargin/LayoutRoot") as Control
+	if not layout_root:
+		return
+	_buff_pills_row = HBoxContainer.new()
+	_buff_pills_row.name = "ActiveBuffPillsRow"
+	_buff_pills_row.position = Vector2(28.0, 45.0)
+	_buff_pills_row.add_theme_constant_override("separation", 3)
+	_buff_pills_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_buff_pills_row.visible = false
+	layout_root.add_child(_buff_pills_row)
+
+
+func _refresh_buff_pills() -> void:
+	if not _buff_pills_row:
+		return
+	var pl := _resolve_player()
+	var stats: CharacterStats = pl.character_stats if (pl and pl.character_stats) else CharacterStats.get_default()
+	if not stats:
+		_buff_pills_row.visible = false
+		return
+	var buffs: Array[Dictionary] = stats.get_active_buffs()
+	if buffs.is_empty():
+		if _buff_pills_row.visible:
+			_buff_pills_row.visible = false
+			for ch in _buff_pills_row.get_children():
+				ch.queue_free()
+			_buff_pill_nodes.clear()
+			_last_buff_signature = ""
+		return
+
+	_buff_pills_row.visible = true
+	var sig_parts: PackedStringArray = PackedStringArray()
+	for b in buffs:
+		var bid: String = String(b.get("id", &""))
+		var sec_left: int = maxi(1, int(ceilf(float(b.get("remaining", 0.0)))))
+		sig_parts.append("%s:%d" % [bid, sec_left])
+	var new_sig: String = "|".join(sig_parts)
+	if new_sig == _last_buff_signature:
+		return
+	_last_buff_signature = new_sig
+
+	# Rebuild pill nodes only if active buff ID set changed; otherwise just update label text!
+	var current_ids: Dictionary = {}
+	for b in buffs:
+		current_ids[b.get("id", &"")] = true
+	var need_rebuild: bool = (current_ids.size() != _buff_pill_nodes.size())
+	if not need_rebuild:
+		for bid in current_ids.keys():
+			if not _buff_pill_nodes.has(bid):
+				need_rebuild = true
+				break
+
+	if need_rebuild:
+		for ch in _buff_pills_row.get_children():
+			ch.queue_free()
+		_buff_pill_nodes.clear()
+		for b in buffs:
+			var bid: StringName = b.get("id", &"") as StringName
+			var col: Color = b.get("color", Color(1.0, 0.86, 0.36)) as Color
+			var pill := PanelContainer.new()
+			pill.name = "BuffPill_%s" % String(bid)
+			pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var psb := StyleBoxFlat.new()
+			psb.bg_color = Color(0.05, 0.08, 0.15, 0.86)
+			psb.border_color = Color(col.r, col.g, col.b, 0.90)
+			psb.set_border_width_all(1)
+			psb.content_margin_left = 4.0
+			psb.content_margin_right = 4.0
+			psb.content_margin_top = 1.0
+			psb.content_margin_bottom = 1.0
+			pill.add_theme_stylebox_override("panel", psb)
+
+			var lbl := Label.new()
+			lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if _font_compact:
+				lbl.add_theme_font_override("font", _font_compact)
+			lbl.add_theme_font_size_override("font_size", 8)
+			lbl.add_theme_color_override("font_color", col)
+			pill.add_child(lbl)
+			_buff_pills_row.add_child(pill)
+			_buff_pill_nodes[bid] = {"panel": pill, "label": lbl}
+
+	for b in buffs:
+		var bid: StringName = b.get("id", &"") as StringName
+		if not _buff_pill_nodes.has(bid):
+			continue
+		var sec_left: int = maxi(1, int(ceilf(float(b.get("remaining", 0.0)))))
+		var mins: int = sec_left / 60
+		var secs: int = sec_left % 60
+		var t_str: String = "%d:%02d" % [mins, secs] if mins > 0 else "%ds" % secs
+		var lbl := _buff_pill_nodes[bid]["label"] as Label
+		if lbl:
+			lbl.text = "%s %s" % [str(b.get("label", "")), t_str]
+
+
 func _setup_minimap_hotkey_badge() -> void:
 	if not minimap_widget:
 		return
@@ -451,7 +556,7 @@ func _update_proximity_hud_fade(delta: float) -> void:
 	var screen_pos: Vector2 = vp.get_canvas_transform() * pl.global_position
 	var blend: float = clampf(delta * PROXIMITY_FADE_SPEED, 0.0, 1.0)
 
-	for cluster in [status_panel, left_action_dock, top_right_box]:
+	for cluster in [status_panel, left_action_dock, top_right_box, _buff_pills_row]:
 		if not cluster or not is_instance_valid(cluster) or not cluster.visible:
 			continue
 		var grect: Rect2 = cluster.get_global_rect().grow(PROXIMITY_FADE_MARGIN)
@@ -583,6 +688,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if ShopUI.is_any_open() or InventoryUI.is_any_open() or QuestUI.is_any_open() or VictoryUI.is_any_open():
 		return
+	if is_inside_tree():
+		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui"]:
+			for mn in get_tree().get_nodes_in_group(grp):
+				if mn is CanvasLayer and (mn as CanvasLayer).visible:
+					return
 	var gm := get_node_or_null("/root/GameManager") if is_inside_tree() else null
 	if gm and "current_state" in gm and int(gm.current_state) != 2:
 		return

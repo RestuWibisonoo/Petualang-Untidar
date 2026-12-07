@@ -422,10 +422,17 @@ func _update_detail_panel() -> void:
 			if eq.movement_speed_bonus > 0.0: stat_txt += "+%.0f SPD  " % eq.movement_speed_bonus
 			item_stats_label.text = stat_txt
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
-			if item.item_id == &"stamina_tonic":
-				item_stats_label.text = "Pulihkan 100% Stamina + Regen Cepat 6d."
-			else:
-				item_stats_label.text = "Memulihkan 30 HP saat digunakan."
+			match item.item_id:
+				&"stamina_tonic":
+					item_stats_label.text = "Pulihkan 100% Stamina + Regen Cepat 6d."
+				&"kupat_tahu":
+					item_stats_label.text = "Pulihkan 60 HP + Buff +5 ATK (90 detik)."
+				&"es_kopi_susu":
+					item_stats_label.text = "Pulihkan 100% STA + Buff +20% SPD & +50% Regen STA (90d)."
+				&"nasi_rames_untidar":
+					item_stats_label.text = "Pulihkan 100% HP + Buff +4 ATK & +4 DEF (120 detik)."
+				_:
+					item_stats_label.text = "Memulihkan 30 HP saat digunakan."
 		else:
 			item_stats_label.text = "Nilai Jual: %d Koin" % item.sell_value
 
@@ -435,7 +442,8 @@ func _update_detail_panel() -> void:
 			equip_button.text = "Pasang"
 			equip_button.disabled = false
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
-			equip_button.text = "Gunakan"
+			var is_food: bool = item.item_id in [&"kupat_tahu", &"es_kopi_susu", &"nasi_rames_untidar"]
+			equip_button.text = "Makan" if is_food else "Gunakan"
 			equip_button.disabled = false
 		else:
 			equip_button.text = "Gunakan"
@@ -483,27 +491,69 @@ func _on_equip_pressed() -> void:
 			equip.equip_from_inventory(_selected_slot_index)
 	elif item.item_type == ItemData.ItemType.CONSUMABLE:
 		var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
-		if item.item_id == &"stamina_tonic":
-			var players := get_tree().get_nodes_in_group(&"player") if is_inside_tree() else []
-			var pl := players[0] as Player if not players.is_empty() else null
-			if pl:
-				pl.apply_stamina_boost(6.0)
-			inv.remove_item_from_slot(_selected_slot_index, 1)
-			if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-				audio_mgr.play_sfx_by_id(&"potion_heal", 0.08)
-		else:
-			# Use health potion (do not consume if HP is already full)
-			var stats := _get_stats()
-			if stats and stats.current_health >= stats.max_health:
-				var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+		var eb := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+		var players := get_tree().get_nodes_in_group(&"player") if is_inside_tree() else []
+		var pl := players[0] as Player if not players.is_empty() else null
+		var toast_pos: Vector2 = pl.global_position + Vector2(0.0, -26.0) if pl else Vector2(320.0, 120.0)
+		var stats := _get_stats()
+
+		match item.item_id:
+			&"stamina_tonic":
+				if pl:
+					pl.apply_stamina_boost(6.0)
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"potion_heal", 0.08)
+			&"kupat_tahu":
+				if stats:
+					stats.heal(60)
+					stats.apply_timed_buff(
+						&"buff_kupat_tahu", "ATK +5", 90.0,
+						5, 0, 0.0, 0.0, Color(1.0, 0.76, 0.30)
+					)
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
 				if eb and eb.has_signal("show_floating_text"):
-					eb.show_floating_text.emit("HP sudah penuh!", Vector2(320, 120), Color(0.8, 0.9, 1.0))
-				return
-			if stats:
-				stats.heal(30)
-			inv.remove_item_from_slot(_selected_slot_index, 1)
-			if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-				audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
+					eb.show_floating_text.emit("Kupat Tahu! +60 HP • +5 ATK (90d)", toast_pos, Color(1.0, 0.84, 0.36))
+			&"es_kopi_susu":
+				if pl and "current_stamina" in pl and "max_stamina" in pl:
+					pl.current_stamina = pl.max_stamina
+					if eb and eb.has_signal("player_stamina_changed"):
+						eb.player_stamina_changed.emit(pl.current_stamina, pl.max_stamina)
+				if stats:
+					stats.apply_timed_buff(
+						&"buff_es_kopi_susu", "SPD +20%", 90.0,
+						0, 0, 0.20, 0.50, Color(0.42, 0.92, 1.0)
+					)
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"potion_heal", 0.07)
+				if eb and eb.has_signal("show_floating_text"):
+					eb.show_floating_text.emit("Es Kopi Susu! 100% STA • +20% SPD (90d)", toast_pos, Color(0.46, 0.94, 1.0))
+			&"nasi_rames_untidar":
+				if stats:
+					stats.heal(stats.max_health)
+					stats.apply_timed_buff(
+						&"buff_nasi_rames", "A/D +4", 120.0,
+						4, 4, 0.0, 0.0, Color(0.50, 0.98, 0.56)
+					)
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"potion_heal", 0.03)
+				if eb and eb.has_signal("show_floating_text"):
+					eb.show_floating_text.emit("Nasi Rames! 100% HP • +4 ATK/DEF (120d)", toast_pos, Color(0.54, 1.0, 0.62))
+			_:
+				# Use health potion (do not consume if HP is already full)
+				if stats and stats.current_health >= stats.max_health:
+					if eb and eb.has_signal("show_floating_text"):
+						eb.show_floating_text.emit("HP sudah penuh!", Vector2(320, 120), Color(0.8, 0.9, 1.0))
+					return
+				if stats:
+					stats.heal(30)
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
 
 	refresh_all()
 

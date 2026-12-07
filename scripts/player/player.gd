@@ -143,10 +143,14 @@ func _physics_process(delta: float) -> void:
 		stop_guard()
 		is_sprinting = false
 		return
+	if character_stats and not is_gameplay_input_blocked():
+		character_stats.tick_buffs(delta)
 	_update_guard_visual()
 	var is_rolling: bool = state_machine != null and state_machine.get_current_state_name() == &"roll"
 	if not is_rolling and not is_sprinting and not is_guarding and _stamina_regen_delay_timer <= 0.0 and current_stamina < max_stamina:
 		var regen_mult: float = 2.0 if stamina_boost_timer > 0.0 else 1.0
+		if character_stats:
+			regen_mult *= character_stats.get_stamina_regen_multiplier()
 		current_stamina = minf(max_stamina, current_stamina + stamina_regen_rate * regen_mult * delta)
 		var event_bus := get_node_or_null("/root/EventBus")
 		if event_bus and event_bus.has_signal("player_stamina_changed"):
@@ -161,7 +165,7 @@ func is_gameplay_input_blocked() -> bool:
 	if InventoryUI.is_any_open() or QuestUI.is_any_open():
 		return true
 	if is_inside_tree():
-		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui"]:
+		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui"]:
 			var modal_nodes := get_tree().get_nodes_in_group(grp)
 			for mn in modal_nodes:
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:

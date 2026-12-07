@@ -32,6 +32,10 @@ texture = ExtResource("1_q42i6")
 1:2/0 = 0
 2:2/0 = 0
 3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+6:2/0 = 0
+7:2/0 = 0
 
 [resource]
 physics_layer_0/collision_layer = 1

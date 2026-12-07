@@ -16,7 +16,10 @@ signal talked(player: Player)
 @export var quest_to_offer: QuestData
 @export var additional_quests: Array[QuestData] = []
 @export var opens_shop_after_dialogue: bool = false
+@export var shop_initial_tab: StringName = &"buy"
 @export var opens_forge_after_dialogue: bool = false
+@export var opens_bank_after_dialogue: bool = false
+@export var interact_radius: float = 24.0
 
 @onready var interactable: Interactable = get_node_or_null("Interactable") as Interactable
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
@@ -130,9 +133,21 @@ func _setup_interactable() -> void:
 		interactable.add_child(shape)
 		add_child(interactable)
 
+	if interactable and interact_radius > 0.0:
+		var shape_node := interactable.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if shape_node and shape_node.shape is CircleShape2D:
+			var dup_circle := (shape_node.shape as CircleShape2D).duplicate() as CircleShape2D
+			dup_circle.radius = interact_radius
+			shape_node.shape = dup_circle
+
 	interactable.collision_layer = 128
 	interactable.collision_mask = 0
-	interactable.interaction_text = ("Belanja di Toko %s" % npc_name) if opens_shop_after_dialogue else ("Bicara dengan %s" % npc_name)
+	if opens_shop_after_dialogue:
+		interactable.interaction_text = "Belanja di %s" % npc_name
+	elif opens_bank_after_dialogue:
+		interactable.interaction_text = "Buka Brankas Bank (%s)" % npc_name
+	else:
+		interactable.interaction_text = "Bicara dengan %s" % npc_name
 	if not interactable.interacted.is_connected(_on_interacted):
 		interactable.interacted.connect(_on_interacted)
 
@@ -146,10 +161,42 @@ func _on_interacted(actor: Node) -> void:
 		return
 	if ShopUI.is_any_open():
 		return
+	if is_inside_tree():
+		for grp in [&"forge_ui", &"bank_storage_ui"]:
+			for mn in get_tree().get_nodes_in_group(grp):
+				if mn is CanvasLayer and (mn as CanvasLayer).visible:
+					return
 
 	var player := actor as Player
 	_face_actor(actor)
 	var qm := QuestManager.get_default()
+
+	# Sync any active COLLECT_ITEM objectives on this NPC's offered quests with Player's current bag!
+	var offered_pre := _get_all_offered_quests()
+	if qm and player and player.inventory_manager and not offered_pre.is_empty():
+		for q_pre in offered_pre:
+			if not qm.is_quest_active(q_pre.quest_id):
+				continue
+			for obj in q_pre.objectives:
+				if obj and obj.objective_type == QuestObjectiveData.ObjectiveType.COLLECT_ITEM:
+					var have_qty: int = player.inventory_manager.get_item_count(obj.target_id)
+					var cur_prog: int = qm.get_objective_progress(q_pre.quest_id, obj.objective_id)
+					if have_qty > cur_prog:
+						qm.set_objective_progress(q_pre.quest_id, obj.objective_id, mini(have_qty, obj.required_amount))
+			# Also advance TALK_TO_NPC delivery objective if all non-talk objectives are already complete!
+			var st_pre := qm.get_quest_state(q_pre.quest_id)
+			if st_pre and st_pre.is_active():
+				var non_talk_ok := true
+				var talk_obj: QuestObjectiveData = null
+				for obj in q_pre.objectives:
+					if not obj:
+						continue
+					if obj.objective_type == QuestObjectiveData.ObjectiveType.TALK_TO_NPC and obj.target_id == npc_id:
+						talk_obj = obj
+					elif st_pre.get_progress(obj.objective_id) < obj.required_amount:
+						non_talk_ok = false
+				if talk_obj and non_talk_ok and st_pre.get_progress(talk_obj.objective_id) < talk_obj.required_amount:
+					qm.set_objective_progress(q_pre.quest_id, talk_obj.objective_id, talk_obj.required_amount)
 
 	# Select the active, claimable, or next available quest from this NPC's quest list
 	var selected_dialogue: DialogueData = default_dialogue
@@ -235,19 +282,27 @@ func _on_interacted(actor: Node) -> void:
 	if diag_ui and selected_dialogue:
 		if opens_shop_after_dialogue:
 			var pl_ref: Player = player
+			var tab_ref: StringName = shop_initial_tab
 			var cb := func(_did: StringName) -> void:
-				ShopUI.open_default(pl_ref)
+				ShopUI.open_default(pl_ref, tab_ref)
 			diag_ui.closed.connect(cb, CONNECT_ONE_SHOT)
 		elif opens_forge_after_dialogue:
 			var pl_ref_f: Player = player
 			var cb_f := func(_did: StringName) -> void:
 				ForgeUI.open_default(pl_ref_f)
 			diag_ui.closed.connect(cb_f, CONNECT_ONE_SHOT)
+		elif opens_bank_after_dialogue:
+			var pl_ref_b: Player = player
+			var cb_b := func(_did: StringName) -> void:
+				_open_bank_ui(pl_ref_b)
+			diag_ui.closed.connect(cb_b, CONNECT_ONE_SHOT)
 		diag_ui.open_dialogue(selected_dialogue, player, runtime_quest_to_give, selected_dialogue.quest_to_complete)
 	elif opens_shop_after_dialogue:
-		ShopUI.open_default(player)
+		ShopUI.open_default(player, shop_initial_tab)
 	elif opens_forge_after_dialogue:
 		ForgeUI.open_default(player)
+	elif opens_bank_after_dialogue:
+		_open_bank_ui(player)
 
 	# Emit events
 	talked.emit(player)
@@ -255,6 +310,15 @@ func _on_interacted(actor: Node) -> void:
 	var event_bus := get_node_or_null("/root/EventBus") if is_inside_tree() else null
 	if event_bus and event_bus.has_signal("npc_interacted"):
 		event_bus.npc_interacted.emit(npc_id)
+
+
+func _open_bank_ui(player: Player) -> void:
+	if not is_inside_tree():
+		return
+	for bn in get_tree().get_nodes_in_group(&"bank_storage_ui"):
+		if bn and bn.has_method("open_bank"):
+			bn.open_bank(player)
+			return
 
 
 func _face_actor(actor: Node) -> void:

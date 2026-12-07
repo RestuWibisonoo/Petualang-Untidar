@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/nasi_rames_untidar.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+icon = ExtResource("2_icon")
+item_id = &"nasi_rames_untidar"
+item_name = "Nasi Rames Komplit"
+description = "Hidangan porsi besar khas Kantin UNTIDAR dengan lauk komplit & sambal mantap. Memulihkan 100% HP dan memberi Buff +4 ATK & +4 DEF selama 120 detik."
+item_type = 0
+rarity = 2
+max_stack = 20
+sell_value = 35
+is_stackable = true

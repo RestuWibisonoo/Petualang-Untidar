@@ -196,6 +196,42 @@ def build_interior_tileset() -> Image.Image:
         rect(im, ox, oy + i, ox + 15, oy + i, (176, 118, 68, 255))
         rect(im, ox, oy + i + 3, ox + 15, oy + i + 3, (104, 64, 34, 255))
 
+    # (4,2) & (5,2): Warm café/kantin cream-terracotta ceramic checkerboard tiles A/B
+    for v in (0, 1):
+        ox, oy = tb(4 + v, 2)
+        base = (232, 214, 184, 255) if v == 0 else (206, 164, 126, 255)
+        hi = (244, 230, 206, 255) if v == 0 else (222, 182, 144, 255)
+        lo = (188, 168, 140, 255) if v == 0 else (164, 124, 90, 255)
+        rect(im, ox, oy, ox + 15, oy + 15, base)
+        for i in range(16):
+            px(im, ox + i, oy, hi)
+            px(im, ox, oy + i, hi)
+            px(im, ox + i, oy + 15, lo)
+            px(im, ox + 15, oy + i, lo)
+        if v == 1:
+            px(im, ox + 7, oy + 7, (226, 190, 152, 255))
+            px(im, ox + 8, oy + 8, (186, 142, 106, 255))
+
+    # (6,2): Sleek blue-slate & gold Bank Kampus marble tile
+    ox, oy = tb(6, 2)
+    rect(im, ox, oy, ox + 15, oy + 15, (192, 204, 218, 255))
+    for i in range(16):
+        px(im, ox + i, oy, (216, 226, 238, 255))
+        px(im, ox, oy + i, (212, 222, 234, 255))
+        px(im, ox + i, oy + 15, (148, 164, 184, 255))
+        px(im, ox + 15, oy + i, (148, 164, 184, 255))
+    px(im, ox + 4, oy + 4, (224, 192, 92, 255))
+    px(im, ox + 11, oy + 11, (166, 182, 202, 255))
+
+    # (7,2): Lush emerald-teal Masjid prayer carpet with crisp gold saf row line
+    ox, oy = tb(7, 2)
+    rect(im, ox, oy, ox + 15, oy + 15, (28, 122, 92, 255))
+    rect(im, ox, oy, ox + 15, oy + 1, (228, 190, 74, 255))
+    rect(im, ox + 2, oy + 3, ox + 13, oy + 13, (36, 140, 106, 255), outline=(22, 94, 70, 255))
+    # Subtle woven arch motif inside saf
+    poly(im, [(ox + 7, oy + 4), (ox + 11, oy + 8), (ox + 7, oy + 12), (ox + 4, oy + 8)], (44, 156, 118, 255))
+    px(im, ox + 7, oy + 8, (238, 204, 96, 255))
+
     return im
 
 
@@ -351,9 +387,341 @@ def build_indoor_plant() -> Image.Image:
     return im
 
 
+# --- KANTIN KAMPUS (TAVERN) PROPS ---
+def build_kantin_glass_case() -> Image.Image:
+    """56x34 warm glass food showcase filled with Kupat Tahu, gorengan, & lauk trays."""
+    im = Image.new("RGBA", (56, 34), T)
+    oval(im, 2, 28, 53, 33, (18, 14, 22, 110))
+    # Warm teak wood lower base
+    rect(im, 3, 18, 52, 30, (142, 86, 44, 255), outline=(52, 30, 16, 255))
+    rect(im, 6, 20, 26, 28, (166, 104, 56, 255), outline=(88, 52, 26, 255))
+    rect(im, 29, 20, 49, 28, (166, 104, 56, 255), outline=(88, 52, 26, 255))
+    # Glass display upper showcase
+    rect(im, 2, 4, 53, 18, (198, 232, 246, 220), outline=(62, 46, 34, 255))
+    rect(im, 4, 11, 51, 12, (162, 136, 106, 255))  # Mid shelf
+    # Upper shelf trays: golden tofu, mendoan, kerupuk
+    rect(im, 6, 7, 17, 10, (238, 192, 68, 255), outline=(112, 74, 28, 255))
+    rect(im, 20, 7, 33, 10, (214, 132, 54, 255), outline=(104, 58, 24, 255))
+    rect(im, 36, 6, 49, 10, (242, 224, 152, 255), outline=(124, 96, 46, 255))
+    # Lower shelf trays: rames, greens, sambal
+    rect(im, 6, 13, 18, 16, (246, 244, 234, 255), outline=(124, 112, 92, 255))
+    rect(im, 21, 13, 33, 16, (76, 166, 82, 255), outline=(36, 84, 42, 255))
+    rect(im, 36, 13, 49, 16, (206, 64, 48, 255), outline=(104, 30, 24, 255))
+    # Diagonal glass sheen
+    for k in range(8):
+        px(im, 8 + k, 5 + k, (255, 255, 255, 190))
+        px(im, 32 + k, 5 + k, (255, 255, 255, 170))
+    # Top frame rail
+    rect(im, 2, 3, 53, 5, (192, 136, 76, 255), outline=(56, 34, 18, 255))
+    return im
+
+
+def build_kantin_kitchen_counter() -> Image.Image:
+    """64x34 stove & serving counter with steaming brass dandang pot and condiment bottles."""
+    im = Image.new("RGBA", (64, 34), T)
+    oval(im, 2, 28, 61, 33, (18, 14, 22, 115))
+    rect(im, 3, 13, 60, 30, (124, 74, 40, 255), outline=(48, 28, 16, 255))
+    rect(im, 6, 16, 29, 27, (148, 92, 52, 255), outline=(78, 46, 24, 255))
+    rect(im, 33, 16, 57, 27, (148, 92, 52, 255), outline=(78, 46, 24, 255))
+    # Stainless/tiled counter top
+    rect(im, 1, 7, 62, 14, (204, 212, 220, 255), outline=(56, 60, 72, 255))
+    rect(im, 2, 8, 61, 10, (230, 236, 244, 255))
+    # Steaming brass dandang pot on left
+    rect(im, 8, 2, 22, 11, (206, 164, 68, 255), outline=(76, 52, 20, 255))
+    rect(im, 10, 3, 20, 5, (242, 210, 108, 255))
+    # Gentle white steam wisps
+    px(im, 12, 0, (255, 255, 255, 190))
+    px(im, 13, 1, (255, 255, 255, 210))
+    px(im, 17, 0, (255, 255, 255, 170))
+    # Coffee urn & sauce bottles on right
+    rect(im, 34, 3, 44, 11, (162, 168, 180, 255), outline=(54, 58, 70, 255))
+    rect(im, 36, 4, 42, 6, (218, 224, 234, 255))
+    rect(im, 48, 5, 51, 11, (196, 54, 44, 255), outline=(64, 22, 18, 255))  # Kecap/sambal
+    rect(im, 53, 5, 56, 11, (68, 44, 28, 255), outline=(34, 20, 12, 255))  # Sweet soy
+    return im
+
+
+def build_kantin_drink_rack() -> Image.Image:
+    """32x42 chilled drink cabinet & iced coffee dispenser."""
+    im = Image.new("RGBA", (32, 42), T)
+    oval(im, 3, 36, 28, 41, (16, 14, 24, 115))
+    rect(im, 3, 3, 28, 38, (64, 136, 178, 255), outline=(28, 52, 76, 255))
+    rect(im, 5, 5, 26, 29, (186, 232, 250, 255), outline=(38, 74, 102, 255))
+    # 3 shelves of colorful drinks (es kopi, teh, jeruk, soda)
+    colors = [
+        [(136, 84, 46, 255), (164, 108, 64, 255), (218, 174, 118, 255)],
+        [(238, 168, 48, 255), (68, 182, 92, 255), (222, 74, 68, 255)],
+        [(74, 174, 232, 255), (242, 208, 72, 255), (156, 94, 52, 255)],
+    ]
+    for si, sy in enumerate((8, 15, 22)):
+        rect(im, 6, sy + 4, 25, sy + 5, (112, 142, 164, 255))
+        for bi in range(5):
+            bx = 7 + bi * 4
+            c = colors[si][bi % 3]
+            rect(im, bx, sy, bx + 2, sy + 3, c, outline=(36, 44, 56, 255))
+    # Bottom vent & handle
+    rect(im, 6, 31, 25, 36, (48, 96, 132, 255), outline=(28, 52, 76, 255))
+    rect(im, 23, 12, 24, 22, (238, 242, 248, 255))
+    return im
+
+
+def build_kantin_menu_board() -> Image.Image:
+    """44x32 warm café chalkboard menu sign on wooden legs."""
+    im = Image.new("RGBA", (44, 32), T)
+    oval(im, 4, 26, 39, 31, (16, 14, 24, 105))
+    rect(im, 7, 22, 10, 29, (98, 60, 32, 255), outline=(44, 24, 14, 255))
+    rect(im, 33, 22, 36, 29, (98, 60, 32, 255), outline=(44, 24, 14, 255))
+    rect(im, 2, 3, 41, 24, (148, 92, 48, 255), outline=(52, 30, 16, 255))
+    rect(im, 5, 6, 38, 21, (32, 52, 44, 255), outline=(78, 48, 24, 255))
+    # Yellow chalk header + menu item lines
+    rect(im, 9, 8, 34, 9, (248, 214, 92, 255))
+    rect(im, 8, 12, 24, 13, (236, 240, 232, 255))
+    rect(im, 29, 12, 35, 13, (244, 188, 72, 255))
+    rect(im, 8, 15, 22, 16, (236, 240, 232, 255))
+    rect(im, 29, 15, 35, 16, (244, 188, 72, 255))
+    rect(im, 8, 18, 26, 19, (186, 236, 198, 255))
+    return im
+
+
+def build_kantin_long_table() -> Image.Image:
+    """56x30 warm wooden dining table set with Kupat Tahu bowls, iced coffee, and kerupuk jar."""
+    im = Image.new("RGBA", (56, 30), T)
+    oval(im, 2, 23, 53, 29, (18, 14, 22, 110))
+    # Wooden legs
+    rect(im, 5, 18, 8, 26, (94, 56, 30, 255), outline=(44, 24, 14, 255))
+    rect(im, 47, 18, 50, 26, (94, 56, 30, 255), outline=(44, 24, 14, 255))
+    # Table top
+    rect(im, 2, 6, 53, 20, (176, 118, 66, 255), outline=(54, 30, 16, 255))
+    rect(im, 4, 7, 51, 17, (202, 144, 86, 255))
+    # Checkered runner strip
+    rect(im, 23, 7, 32, 18, (204, 68, 58, 255))
+    for cy in range(8, 18, 3):
+        rect(im, 25, cy, 30, cy + 1, (246, 234, 212, 255))
+    # Plates with food on left & right + iced coffee cups
+    oval(im, 8, 10, 16, 16, (246, 244, 236, 255), outline=(124, 116, 104, 255))
+    oval(im, 10, 11, 14, 14, (226, 172, 62, 255))
+    oval(im, 39, 10, 47, 16, (246, 244, 236, 255), outline=(124, 116, 104, 255))
+    oval(im, 41, 11, 45, 14, (192, 92, 54, 255))
+    # Iced coffee glasses + kerupuk jar in center
+    rect(im, 18, 8, 20, 13, (164, 112, 66, 255), outline=(58, 38, 22, 255))
+    rect(im, 35, 8, 37, 13, (164, 112, 66, 255), outline=(58, 38, 22, 255))
+    rect(im, 26, 8, 29, 14, (238, 224, 168, 255), outline=(92, 72, 38, 255))
+    rect(im, 26, 7, 29, 8, (206, 56, 48, 255))
+    return im
+
+
+def build_kantin_stool() -> Image.Image:
+    """16x18 compact wooden canteen stool."""
+    im = Image.new("RGBA", (16, 18), T)
+    oval(im, 2, 13, 13, 17, (16, 14, 22, 95))
+    rect(im, 3, 9, 5, 15, (92, 56, 30, 255))
+    rect(im, 10, 9, 12, 15, (92, 56, 30, 255))
+    rect(im, 2, 4, 13, 10, (176, 118, 66, 255), outline=(52, 30, 16, 255))
+    rect(im, 3, 5, 12, 7, (204, 146, 88, 255))
+    return im
+
+
+# --- BANK KAMPUS PROPS ---
+def build_bank_teller_counter() -> Image.Image:
+    """80x36 sleek UNTIDAR Bank teller counter with glass partition & computer monitor."""
+    im = Image.new("RGBA", (80, 36), T)
+    oval(im, 2, 29, 77, 35, (16, 18, 28, 120))
+    # Deep navy bank counter body with gold trim
+    rect(im, 3, 14, 76, 31, (34, 62, 116, 255), outline=(18, 30, 58, 255))
+    rect(im, 6, 17, 30, 28, (46, 82, 146, 255), outline=(228, 186, 68, 255))
+    rect(im, 49, 17, 73, 28, (46, 82, 146, 255), outline=(228, 186, 68, 255))
+    # Gold emblem medallion center
+    oval(im, 34, 17, 45, 28, (238, 194, 70, 255), outline=(92, 62, 18, 255))
+    rect(im, 38, 20, 41, 25, (34, 62, 116, 255))
+    # Marble counter top
+    rect(im, 1, 9, 78, 15, (220, 226, 236, 255), outline=(52, 60, 78, 255))
+    rect(im, 2, 10, 77, 12, (242, 246, 252, 255))
+    # Security glass upper screen
+    rect(im, 4, 2, 75, 10, (176, 224, 248, 165), outline=(88, 114, 146, 255))
+    rect(im, 34, 6, 45, 10, (220, 226, 236, 255), outline=(52, 60, 78, 255))  # Pass-through tray
+    # Monitor silhouette on left & ledger on right
+    rect(im, 12, 4, 22, 10, (44, 52, 68, 255), outline=(20, 24, 34, 255))
+    rect(im, 14, 5, 20, 8, (86, 204, 246, 255))
+    rect(im, 58, 9, 68, 12, (244, 236, 206, 255), outline=(104, 84, 52, 255))
+    return im
+
+
+def build_bank_vault_door() -> Image.Image:
+    """44x46 heavy armored steel & brass circular-wheel bank vault safe."""
+    im = Image.new("RGBA", (44, 46), T)
+    oval(im, 3, 39, 40, 45, (14, 16, 24, 130))
+    # Heavy armored outer frame
+    rect(im, 3, 3, 40, 42, (84, 96, 118, 255), outline=(26, 30, 42, 255))
+    rect(im, 5, 5, 38, 40, (112, 126, 148, 255), outline=(46, 52, 68, 255))
+    # Rivet bolts
+    for rx in (7, 36):
+        for ry in (7, 17, 27, 37):
+            px(im, rx, ry, (186, 198, 218, 255))
+    # Heavy circular steel vault door
+    oval(im, 9, 10, 34, 35, (64, 74, 96, 255), outline=(26, 30, 42, 255))
+    oval(im, 12, 13, 31, 32, (132, 146, 170, 255), outline=(44, 50, 66, 255))
+    # Golden locking wheel & spokes
+    oval(im, 16, 17, 27, 28, (238, 192, 68, 255), outline=(92, 62, 18, 255))
+    oval(im, 19, 20, 24, 25, (124, 138, 162, 255), outline=(92, 62, 18, 255))
+    rect(im, 21, 15, 22, 30, (248, 214, 98, 255))
+    rect(im, 14, 22, 29, 23, (248, 214, 98, 255))
+    # Gold nameplate on top
+    rect(im, 12, 5, 31, 8, (238, 194, 70, 255), outline=(78, 52, 18, 255))
+    return im
+
+
+def build_bank_atm_indoor() -> Image.Image:
+    """28x40 sleek indoor UNTIDAR ATM kiosk."""
+    im = Image.new("RGBA", (28, 40), T)
+    oval(im, 3, 34, 24, 39, (14, 16, 26, 110))
+    rect(im, 4, 3, 23, 36, (38, 72, 136, 255), outline=(18, 32, 64, 255))
+    rect(im, 5, 4, 22, 8, (238, 194, 70, 255), outline=(62, 42, 14, 255))
+    # Glowing cyan ATM screen
+    rect(im, 7, 10, 20, 19, (112, 224, 255, 255), outline=(24, 48, 86, 255))
+    rect(im, 9, 12, 18, 14, (226, 248, 255, 255))
+    # Keypad & cash slot
+    rect(im, 7, 21, 16, 26, (186, 196, 212, 255), outline=(44, 52, 68, 255))
+    rect(im, 18, 22, 21, 25, (62, 198, 118, 255))
+    rect(im, 7, 29, 20, 32, (28, 34, 48, 255))
+    return im
+
+
+def build_bank_queue_post() -> Image.Image:
+    """14x26 brass bank stanchion post."""
+    im = Image.new("RGBA", (14, 26), T)
+    oval(im, 2, 20, 11, 25, (16, 16, 24, 100))
+    oval(im, 3, 19, 10, 23, (222, 178, 62, 255), outline=(76, 52, 16, 255))
+    rect(im, 6, 6, 7, 20, (238, 196, 76, 255), outline=(76, 52, 16, 255))
+    oval(im, 4, 3, 9, 8, (248, 216, 98, 255), outline=(76, 52, 16, 255))
+    return im
+
+
+# --- MASJID KAMPUS (SANCTUARY) PROPS ---
+def build_masjid_mihrab() -> Image.Image:
+    """56x50 ornate emerald & gold Islamic Mihrab niche with glowing hanging sanctuary lamp."""
+    im = Image.new("RGBA", (56, 50), T)
+    oval(im, 4, 43, 51, 49, (14, 22, 18, 110))
+    # Outer white-ivory marble frame
+    rect(im, 4, 3, 51, 45, (236, 232, 216, 255), outline=(64, 62, 54, 255))
+    # Emerald decorative spandrel border with gold trim
+    rect(im, 7, 6, 48, 44, (28, 116, 86, 255), outline=(228, 188, 72, 255))
+    # Pointed Islamic arch niche interior
+    poly(im, [(28, 10), (41, 20), (41, 44), (15, 44), (15, 20)], (20, 74, 58, 255), outline=(242, 204, 86, 255))
+    poly(im, [(28, 14), (37, 22), (37, 44), (19, 44), (19, 22)], (30, 96, 76, 255))
+    # Warm glowing hanging sanctuary lantern inside arch
+    rect(im, 27, 13, 28, 21, (228, 188, 72, 255))
+    oval(im, 23, 20, 32, 30, (255, 226, 116, 255), outline=(142, 92, 24, 255))
+    oval(im, 25, 22, 30, 28, (255, 250, 214, 255))
+    # Decorative gold calligraphy medallion above arch
+    rect(im, 20, 4, 35, 8, (238, 196, 74, 255), outline=(78, 54, 18, 255))
+    return im
+
+
+def build_masjid_book_rack() -> Image.Image:
+    """34x40 wooden Al-Qur'an, folded sajadah, & mukena rack."""
+    im = Image.new("RGBA", (34, 40), T)
+    oval(im, 2, 34, 31, 39, (14, 18, 16, 110))
+    rect(im, 3, 3, 30, 36, (124, 78, 42, 255), outline=(46, 28, 16, 255))
+    rect(im, 2, 2, 31, 5, (158, 106, 58, 255), outline=(46, 28, 16, 255))
+    # Top shelf: green & gold-bound books
+    for sy in (7, 15, 24):
+        rect(im, 5, sy, 28, sy + 6, (62, 38, 22, 255))
+        rect(im, 5, sy + 6, 28, sy + 7, (148, 96, 54, 255))
+    for bi in range(7):
+        bx = 6 + bi * 3
+        c = (38, 136, 92, 255) if bi % 2 == 0 else (218, 178, 66, 255)
+        rect(im, bx, 8, bx + 1, 12, c)
+    # Mid shelf: folded white mukena & emerald sajadah stacks
+    rect(im, 7, 17, 16, 20, (242, 244, 246, 255), outline=(146, 154, 164, 255))
+    rect(im, 18, 17, 27, 20, (44, 146, 108, 255), outline=(22, 76, 56, 255))
+    # Bottom shelf: rolled prayer mats
+    rect(im, 7, 26, 16, 29, (46, 132, 168, 255), outline=(24, 68, 88, 255))
+    rect(im, 18, 26, 27, 29, (226, 186, 72, 255), outline=(96, 68, 22, 255))
+    return im
+
+
+def build_masjid_lantern() -> Image.Image:
+    """20x34 warm brass Islamic sanctuary floor lantern."""
+    im = Image.new("RGBA", (20, 34), T)
+    oval(im, 4, 28, 15, 33, (14, 18, 16, 105))
+    rect(im, 5, 27, 14, 30, (186, 142, 46, 255), outline=(68, 46, 16, 255))
+    rect(im, 8, 17, 11, 27, (218, 172, 58, 255), outline=(68, 46, 16, 255))
+    # Glowing lantern chamber
+    rect(im, 5, 7, 14, 17, (255, 226, 112, 255), outline=(116, 76, 20, 255))
+    rect(im, 7, 9, 12, 15, (255, 250, 214, 255))
+    poly(im, [(10, 2), (15, 7), (4, 7)], (228, 184, 64, 255), outline=(68, 46, 16, 255))
+    return im
+
+
+def build_masjid_shrine_mat() -> Image.Image:
+    """36x24 ornate emerald & gold Sajadah sanctuary mat."""
+    im = Image.new("RGBA", (36, 24), T)
+    rect(im, 2, 2, 33, 21, (22, 106, 78, 255), outline=(232, 192, 72, 255))
+    rect(im, 5, 4, 30, 19, (36, 144, 106, 255), outline=(244, 212, 102, 255))
+    poly(im, [(18, 6), (25, 11), (25, 17), (11, 17), (11, 11)], (26, 116, 86, 255), outline=(248, 218, 108, 255))
+    oval(im, 15, 10, 20, 15, (255, 232, 126, 255))
+    return im
+
+
+# --- MAGELANG FOOD & DRINK ITEM ICONS (16x16) ---
+def build_icon_kupat_tahu() -> Image.Image:
+    """16x16 Kupat Tahu Magelang bowl: golden tofu, ketupat diamonds, peanut sauce & kerupuk."""
+    im = Image.new("RGBA", (16, 16), T)
+    # Ceramic bowl
+    poly(im, [(2, 9), (13, 9), (11, 14), (4, 14)], (228, 236, 242, 255), outline=(44, 56, 74, 255))
+    rect(im, 2, 8, 13, 9, (64, 142, 166, 255))
+    # Rich peanut sauce base
+    oval(im, 3, 5, 12, 10, (166, 98, 42, 255), outline=(68, 36, 16, 255))
+    # White ketupat cubes + golden fried tofu pieces
+    rect(im, 4, 6, 6, 8, (248, 246, 232, 255))
+    rect(im, 7, 5, 10, 8, (242, 186, 64, 255))
+    # Crispy kerupuk & fresh green celery garnish
+    oval(im, 9, 2, 14, 6, (248, 232, 174, 255), outline=(124, 92, 42, 255))
+    px(im, 6, 4, (74, 198, 86, 255))
+    px(im, 8, 4, (74, 198, 86, 255))
+    return im
+
+
+def build_icon_es_kopi_susu() -> Image.Image:
+    """16x16 Es Kopi Susu Kampus: iced cup with espresso-milk swirl, ice cubes & green straw."""
+    im = Image.new("RGBA", (16, 16), T)
+    # Green straw poking out top-right
+    rect(im, 9, 1, 10, 5, (58, 198, 112, 255), outline=(22, 68, 40, 255))
+    # Cup body
+    poly(im, [(4, 5), (11, 5), (10, 14), (5, 14)], (218, 178, 132, 255), outline=(52, 34, 20, 255))
+    # Rich espresso bottom + creamy milk swirl top
+    poly(im, [(5, 9), (10, 9), (10, 13), (5, 13)], (118, 68, 36, 255))
+    rect(im, 5, 6, 10, 8, (246, 236, 214, 255))
+    # Ice cubes highlight + dome lid rim
+    px(im, 6, 7, (192, 234, 252, 255))
+    px(im, 9, 7, (192, 234, 252, 255))
+    rect(im, 3, 4, 12, 5, (236, 242, 248, 255), outline=(56, 64, 78, 255))
+    return im
+
+
+def build_icon_nasi_rames() -> Image.Image:
+    """16x16 Nasi Rames Komplit: white rice mound, rendang, egg, veggies & red sambal on plate."""
+    im = Image.new("RGBA", (16, 16), T)
+    # Plate
+    oval(im, 1, 4, 14, 14, (236, 238, 242, 255), outline=(56, 62, 78, 255))
+    oval(im, 3, 6, 12, 12, (214, 218, 226, 255))
+    # Fluffy white rice mound (left-center)
+    oval(im, 3, 5, 9, 11, (254, 252, 244, 255), outline=(146, 142, 132, 255))
+    # Savory rendang / braised meat (top-right)
+    oval(im, 8, 5, 13, 9, (132, 62, 32, 255), outline=(54, 24, 14, 255))
+    # Sautéed greens (bottom-right)
+    rect(im, 8, 9, 12, 11, (64, 174, 78, 255))
+    # Spicy red sambal dollop + golden egg yolk
+    rect(im, 6, 10, 8, 12, (226, 54, 42, 255))
+    px(im, 10, 6, (248, 206, 64, 255))
+    return im
+
+
 def main() -> None:
     os.makedirs(TILES_DIR, exist_ok=True)
     os.makedirs(INT_DIR, exist_ok=True)
+    items_dir = os.path.join(ROOT, "assets", "items")
+    os.makedirs(items_dir, exist_ok=True)
 
     outputs = [
         (os.path.join(TILES_DIR, "campus_interior_tileset.png"), build_interior_tileset()),
@@ -366,6 +734,27 @@ def main() -> None:
         (os.path.join(INT_DIR, "prop_bestiary_lectern.png"), build_bestiary_lectern()),
         (os.path.join(INT_DIR, "prop_trophy_pedestal.png"), build_trophy_pedestal()),
         (os.path.join(INT_DIR, "prop_indoor_plant.png"), build_indoor_plant()),
+        # Kantin Kampus (Tavern) props
+        (os.path.join(INT_DIR, "prop_kantin_glass_case.png"), build_kantin_glass_case()),
+        (os.path.join(INT_DIR, "prop_kantin_kitchen_counter.png"), build_kantin_kitchen_counter()),
+        (os.path.join(INT_DIR, "prop_kantin_drink_rack.png"), build_kantin_drink_rack()),
+        (os.path.join(INT_DIR, "prop_kantin_menu_board.png"), build_kantin_menu_board()),
+        (os.path.join(INT_DIR, "prop_kantin_long_table.png"), build_kantin_long_table()),
+        (os.path.join(INT_DIR, "prop_kantin_stool.png"), build_kantin_stool()),
+        # Bank Kampus props
+        (os.path.join(INT_DIR, "prop_bank_teller_counter.png"), build_bank_teller_counter()),
+        (os.path.join(INT_DIR, "prop_bank_vault_door.png"), build_bank_vault_door()),
+        (os.path.join(INT_DIR, "prop_bank_atm_indoor.png"), build_bank_atm_indoor()),
+        (os.path.join(INT_DIR, "prop_bank_queue_post.png"), build_bank_queue_post()),
+        # Masjid Kampus props
+        (os.path.join(INT_DIR, "prop_masjid_mihrab.png"), build_masjid_mihrab()),
+        (os.path.join(INT_DIR, "prop_masjid_book_rack.png"), build_masjid_book_rack()),
+        (os.path.join(INT_DIR, "prop_masjid_lantern.png"), build_masjid_lantern()),
+        (os.path.join(INT_DIR, "prop_masjid_shrine_mat.png"), build_masjid_shrine_mat()),
+        # Magelang food & drink icons
+        (os.path.join(items_dir, "kupat_tahu.png"), build_icon_kupat_tahu()),
+        (os.path.join(items_dir, "es_kopi_susu.png"), build_icon_es_kopi_susu()),
+        (os.path.join(items_dir, "nasi_rames_untidar.png"), build_icon_nasi_rames()),
     ]
     for path, img in outputs:
         img.save(path)

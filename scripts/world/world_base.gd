@@ -104,6 +104,13 @@ func _ready() -> void:
 			var forge_ui := forge_scene.instantiate()
 			$HUD.add_child(forge_ui)
 
+	# Ensure BankStorageUI exists in HUD
+	if not get_node_or_null("HUD/BankStorageUI") and has_node("HUD"):
+		var bank_scene: PackedScene = load("res://scenes/ui/bank_storage_ui.tscn")
+		if bank_scene:
+			var bank_ui := bank_scene.instantiate()
+			$HUD.add_child(bank_ui)
+
 	# Ensure FastTravelUI exists in HUD
 	if not get_node_or_null("HUD/FastTravelUI") and has_node("HUD"):
 		var ft_scene: PackedScene = load("res://scenes/ui/fast_travel_ui.tscn")
@@ -127,6 +134,7 @@ func _ready() -> void:
 	if qm:
 		for q_path in [
 			"res://resources/quests/quest_first_steps.tres",
+			"res://resources/quests/quest_kantin_special.tres",
 			"res://resources/quests/quest_wilds_hunt.tres",
 			"res://resources/quests/quest_frontier_patrol.tres",
 			"res://resources/quests/quest_labyrinth_trial.tres",
@@ -369,6 +377,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if FullMapOverlay.is_any_open():
 		return
 	if ShopUI.is_any_open():
+		return
+	if BankStorageUI.is_any_open():
 		return
 	if settings_menu_ui and settings_menu_ui.is_open():
 		return

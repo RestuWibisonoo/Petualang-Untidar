@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/es_kopi_susu.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+icon = ExtResource("2_icon")
+item_id = &"es_kopi_susu"
+item_name = "Es Kopi Susu Kampus"
+description = "Racikan kopi susu dingin andalan Pak Jono. Memulihkan 100% Stamina serta memberi Buff +20% Kecepatan Gerak & +50% Regen Stamina selama 90 detik."
+item_type = 0
+rarity = 1
+max_stack = 20
+sell_value = 20
+is_stackable = true

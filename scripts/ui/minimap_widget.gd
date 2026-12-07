@@ -213,14 +213,17 @@ func _cache_ground_schematic() -> void:
 		_map_theme = &"indoor"
 		_base_floor_color = Color(0.84, 0.80, 0.72, 1.0) # Warm marble interior floor
 		palette = {
-			1: Color(0.64, 0.46, 0.28, 1.0), # Warm honey-oak library floor & teak stage
+			1: Color(0.64, 0.46, 0.28, 1.0), # Warm honey-oak library/kitchen floor & teak stage
 			2: Color(0.20, 0.34, 0.64, 1.0), # Royal UNTIDAR navy-gold carpet
 			3: Color(0.76, 0.22, 0.26, 1.0), # Crimson lecture hall runner
-			4: Color(0.22, 0.56, 0.44, 1.0), # Emerald library reading rug
+			4: Color(0.22, 0.56, 0.44, 1.0), # Emerald library/masjid rug
 			5: Color(0.96, 0.82, 0.32, 1.0), # Gold emblem medallion
 			6: Color(0.28, 0.30, 0.40, 1.0), # Interior walls & windows
+			7: Color(0.82, 0.64, 0.46, 1.0), # Warm terracotta-cream Kantin dining tile
+			8: Color(0.72, 0.78, 0.86, 1.0), # Sleek blue-slate Bank marble tile
+			9: Color(0.16, 0.52, 0.38, 1.0), # Lush emerald Masjid saf prayer carpet
 		}
-		draw_order = [1, 2, 3, 4, 5, 6]
+		draw_order = [1, 7, 8, 9, 2, 3, 4, 5, 6]
 		for cell in ground.get_used_cells():
 			var a: Vector2i = ground.get_cell_atlas_coords(cell)
 			var b: int = 0
@@ -236,6 +239,12 @@ func _cache_ground_schematic() -> void:
 				b = 5
 			elif a.y == 1:
 				b = 6
+			elif a.y == 2 and a.x in [4, 5]:
+				b = 7
+			elif a.y == 2 and a.x == 6:
+				b = 8
+			elif a.y == 2 and a.x == 7:
+				b = 9
 			if b > 0:
 				_append_bucket_cell(buckets, b, cell)
 

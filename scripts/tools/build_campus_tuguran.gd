@@ -605,9 +605,11 @@ func _build_scene() -> void:
 	# 2. From North Crossing (82, 15) into NE Botanical Park & Gazebo
 	for sy in range(13, 16):
 		step_pts.append(Vector2i(82, sy))
-	# 3. From South Crossing (23, 65) straight into Kantin dining patio
+	# 3. From South Crossing (23, 65) straight into Kantin dining patio + direct path to Bank & Kantin doors!
 	for sy in range(65, 67):
 		step_pts.append(Vector2i(23, sy))
+	for sy in range(71, 82):
+		step_pts.append(Vector2i(14, sy))
 	# 4. From Halaman Selatan (65, 82..83) across to Masjid plaza
 	step_pts.append(Vector2i(65, 82)); step_pts.append(Vector2i(65, 83))
 	# 5. Seamless stepping-stone pedestrian promenade connecting Halaman Selatan -> Taman Masjid -> Teras FKIP 3!
@@ -778,10 +780,11 @@ func _build_scene() -> void:
 		]
 	)
 	var kantin_npc := _add_campus_npc(
-		interactables, root, "PenjagaKantinNPC", &"npc_kantin", "Mbak Sari (Kantin)",
+		interactables, root, "PenjagaKantinNPC", &"npc_kantin", "Tika (Pelayan Kantin)",
 		Vector2(324.0, 1106.0), "res://assets/characters/npc/npc_kantin_vendor.png",
 		[
-			"Selamat datang di Kantin & Toko Petualang UNTIDAR! Kamu bisa beli Potion, Tonik Stamina, perlengkapan tempur, atau jual Slime Jelly di sini!"
+			"Kantin Kampus BUKA! Yuk masuk lewat pintu depan gedung Kantin di selatan patio ini — Mbak Sari & Pak Jono siap menyajikan Kupat Tahu Magelang, Es Kopi Susu, dan Nasi Rames Komplit!",
+			"Kalau lagi buru-buru, kamu juga bisa langsung pesan menu atau jual hasil buruan lewat daftar Kantin di sini!"
 		]
 	)
 	kantin_npc.set("opens_shop_after_dialogue", true)
@@ -834,13 +837,6 @@ func _build_scene() -> void:
 		]
 	)
 
-	var shrine := Node2D.new()
-	shrine.name = "TempatDoaRecover"
-	shrine.set_script(load("res://scripts/objects/recover_shrine.gd"))
-	shrine.position = Vector2(1188.0, 1348.0)
-	interactables.add_child(shrine)
-	shrine.owner = root
-
 	var door_scene: PackedScene = load(DOOR_SCENE)
 	var gku_door := door_scene.instantiate() as Node2D
 	gku_door.name = "GKUDoor"
@@ -871,6 +867,37 @@ func _build_scene() -> void:
 	perpus_door.set("hide_visual_sprite", true)
 	interactables.add_child(perpus_door)
 	perpus_door.owner = root
+
+	# South Row Interiors: Kantin Kampus (Tavern), Bank Kampus (20-Slot Vault), & Masjid Kampus (Sanctuary)!
+	var kantin_door := door_scene.instantiate() as Node2D
+	kantin_door.name = "KantinDoor"
+	kantin_door.position = Vector2(364.0, 1340.0)
+	kantin_door.set("target_scene_path", "res://scenes/world/kantin_interior.tscn")
+	kantin_door.set("target_spawn_id", &"from_campus")
+	kantin_door.set("door_label", "Masuk Kantin Kampus (Kuliner Magelang)")
+	kantin_door.set("hide_visual_sprite", true)
+	interactables.add_child(kantin_door)
+	kantin_door.owner = root
+
+	var bank_door := door_scene.instantiate() as Node2D
+	bank_door.name = "BankDoor"
+	bank_door.position = Vector2(110.0, 1340.0)
+	bank_door.set("target_scene_path", "res://scenes/world/bank_interior.tscn")
+	bank_door.set("target_spawn_id", &"from_campus")
+	bank_door.set("door_label", "Masuk Bank Kampus (Brankas 20 Slot)")
+	bank_door.set("hide_visual_sprite", true)
+	interactables.add_child(bank_door)
+	bank_door.owner = root
+
+	var masjid_door := door_scene.instantiate() as Node2D
+	masjid_door.name = "MasjidDoor"
+	masjid_door.position = Vector2(1188.0, 1348.0)
+	masjid_door.set("target_scene_path", "res://scenes/world/masjid_interior.tscn")
+	masjid_door.set("target_spawn_id", &"from_campus")
+	masjid_door.set("door_label", "Masuk Masjid Kampus (Sanctuary)")
+	masjid_door.set("hide_visual_sprite", true)
+	interactables.add_child(masjid_door)
+	masjid_door.owner = root
 
 	# Direct Dojo Portal Gate right along the first-spawn boulevard for instant Combat Training access!
 	var dojo_door := door_scene.instantiate() as Node2D
@@ -940,8 +967,8 @@ func _build_scene() -> void:
 	)
 	_add_info_board(
 		interactables, root, "BoardKantin", Vector2(212.0, 1120.0),
-		"Kantin Kampus & Bank",
-		"Area peristirahatan mahasiswa lengkap dengan ATM Center dan patio meja payung!"
+		"Kantin Buka! Masuk ke Dalam — Kuliner Magelang & Bank Kampus",
+		"DERETAN SELATAN KAMPUS TUGURAN:\n• Kantin Kampus (Masuk pintu depan): Temui Mbak Sari (Toko + Quest Resep Spesial) & Pak Jono (Kupat Tahu Magelang, Es Kopi Susu, Nasi Rames Buff!).\n• Bank Kampus (Sebelah barat Kantin): Akses Brankas Penyimpanan 20 Slot gratis!\n• Ikuti jalan setapak batu di kanan ATM menuju pintu depan Bank & Kantin."
 	)
 	_add_info_board(
 		interactables, root, "BoardParkirUtama", Vector2(892.0, 736.0),
@@ -1002,7 +1029,7 @@ func _build_scene() -> void:
 	ft_utara.set("interact_radius", 48.0)
 	bus_utara.add_child(ft_utara)
 	ft_utara.owner = root
-	_add_solid_prop(props, root, "ATMBoothBank", "res://assets/objects/campus/prop_atm_booth.png", Vector2(216, 1330), Vector2(34, 20), -7.0)
+	_add_solid_prop(props, root, "ATMBoothBank", "res://assets/objects/campus/prop_atm_booth.png", Vector2(204, 1330), Vector2(26, 20), -7.0)
 
 	# Iconic Gerbang Utama UNTIDAR flanking West main campus road entry (pillars Y-sorted, arch on OverheadLayer!)
 	_add_solid_prop(props, root, "GerbangPillarNorth", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(44, 248), Vector2(30, 18), -6.0)
@@ -1362,7 +1389,7 @@ func _build_scene() -> void:
 	# 6. Organic Layered Campus Cemara Pines
 	var pine_pos := [
 		Vector2(582, 160), Vector2(1156, 76), Vector2(1352, 68), Vector2(1666, 76),
-		Vector2(226, 854), Vector2(1686, 492), Vector2(492, 1196), Vector2(1056, 1140),
+		Vector2(226, 854), Vector2(1686, 492), Vector2(132, 1164), Vector2(1056, 1140),
 	]
 	for i in range(pine_pos.size()):
 		_add_solid_prop(props, root, "Pine_%d" % i, "res://assets/objects/campus/tree_pine.png", pine_pos[i], Vector2(16, 10), -4.0)
@@ -1371,7 +1398,7 @@ func _build_scene() -> void:
 	var lush_bush_pos := [
 		Vector2(216, 314), Vector2(582, 212), Vector2(1148, 176),
 		Vector2(612, 594), Vector2(968, 594), Vector2(534, 944), Vector2(600, 946),
-		Vector2(1154, 200), Vector2(1468, 198), Vector2(76, 1144), Vector2(486, 1124),
+		Vector2(1154, 200), Vector2(1468, 198), Vector2(76, 1144), Vector2(106, 1166),
 		Vector2(1344, 1316), Vector2(1692, 1300), Vector2(1122, 1076), Vector2(1312, 1076),
 		Vector2(1672, 1082),
 	]
@@ -1499,6 +1526,8 @@ func _build_scene() -> void:
 		["from_building", Vector2(426.0, 654.0)],
 		["from_rektorat", Vector2(792.0, 656.0)],
 		["from_perpus", Vector2(382.0, 992.0)],
+		["from_kantin", Vector2(364.0, 1360.0)],
+		["from_bank", Vector2(110.0, 1360.0)],
 		["from_masjid", Vector2(1188.0, 1364.0)],
 		["from_training", Vector2(302.0, 276.0)],
 		["from_arena", Vector2(1018.0, 676.0)],

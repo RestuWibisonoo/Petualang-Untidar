@@ -13,6 +13,9 @@ signal settings_changed(settings: Dictionary)
 signal appearance_changed(profile: Dictionary)
 signal waypoint_discovered(waypoint_id: StringName, title: String)
 signal time_mode_changed(new_mode: StringName)
+signal bank_storage_changed
+
+const BANK_STORAGE_CAPACITY: int = 20
 
 const DAY_CYCLE_DURATION_SEC: float = 300.0
 const TIME_MODES: Array[StringName] = [&"auto", &"morning", &"sunset", &"night"]
@@ -113,6 +116,9 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 var _item_registry: Dictionary = {
 	&"health_potion": "res://resources/items/health_potion.tres",
 	&"stamina_tonic": "res://resources/items/stamina_tonic.tres",
+	&"kupat_tahu": "res://resources/items/kupat_tahu.tres",
+	&"es_kopi_susu": "res://resources/items/es_kopi_susu.tres",
+	&"nasi_rames_untidar": "res://resources/items/nasi_rames_untidar.tres",
 	&"slime_jelly": "res://resources/items/slime_jelly.tres",
 	&"wild_fang": "res://resources/items/wild_fang.tres",
 	&"crystal_core": "res://resources/items/crystal_core.tres",
@@ -145,6 +151,7 @@ var total_parries: int = 0
 var total_upgrades: int = 0
 var _unlocked_achievements: Dictionary = {} # StringName -> bool
 var _victory_shown: bool = false
+var _bank_storage_slots: Array[Dictionary] = [] # Fixed 20 slots: {} or {"item_id": StringName, "quantity": int}
 
 # Pending state payloads applied when the next WorldBase enters the tree
 var _pending_load_data: Dictionary = {}
@@ -153,6 +160,7 @@ var _pending_session_data: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_ensure_bank_slots_initialized()
 	load_settings()
 	var eb := get_node_or_null("/root/EventBus")
 	if eb:
@@ -600,6 +608,147 @@ func grant_new_game_starter_pack(player: Player) -> void:
 			player.inventory_manager.add_item(potion, 2)
 
 
+func _ensure_bank_slots_initialized() -> void:
+	if _bank_storage_slots.size() == BANK_STORAGE_CAPACITY:
+		return
+	_bank_storage_slots.clear()
+	for _i in range(BANK_STORAGE_CAPACITY):
+		_bank_storage_slots.append({})
+
+
+func clear_bank_storage() -> void:
+	_bank_storage_slots.clear()
+	for _i in range(BANK_STORAGE_CAPACITY):
+		_bank_storage_slots.append({})
+	bank_storage_changed.emit()
+
+
+func get_bank_capacity() -> int:
+	return BANK_STORAGE_CAPACITY
+
+
+func get_bank_used_count() -> int:
+	_ensure_bank_slots_initialized()
+	var used: int = 0
+	for s in _bank_storage_slots:
+		if not s.is_empty() and int(s.get("quantity", 0)) > 0:
+			used += 1
+	return used
+
+
+func get_bank_slot(slot_idx: int) -> Dictionary:
+	_ensure_bank_slots_initialized()
+	if slot_idx < 0 or slot_idx >= _bank_storage_slots.size():
+		return {"slot_index": slot_idx, "is_empty": true, "item_id": &"", "quantity": 0, "item_data": null}
+	var entry: Dictionary = _bank_storage_slots[slot_idx]
+	if entry.is_empty() or int(entry.get("quantity", 0)) <= 0:
+		return {"slot_index": slot_idx, "is_empty": true, "item_id": &"", "quantity": 0, "item_data": null}
+	var iid: StringName = entry.get("item_id", &"") as StringName
+	var qty: int = int(entry.get("quantity", 0))
+	var item_res: ItemData = resolve_item_resource(iid)
+	if not item_res:
+		return {"slot_index": slot_idx, "is_empty": true, "item_id": &"", "quantity": 0, "item_data": null}
+	return {
+		"slot_index": slot_idx,
+		"is_empty": false,
+		"item_id": iid,
+		"quantity": qty,
+		"item_data": item_res,
+	}
+
+
+func can_store_item_in_bank(item: ItemData) -> bool:
+	if not item or item.item_id == &"":
+		return false
+	if item.item_type == ItemData.ItemType.QUEST_ITEM or item.item_id == &"dungeon_key":
+		return false
+	return true
+
+
+func deposit_to_bank(inv: InventoryManager, inv_slot_idx: int, quantity: int = -1) -> int:
+	_ensure_bank_slots_initialized()
+	if not inv or not inv.is_valid_slot(inv_slot_idx):
+		return 0
+	var sdata := inv.get_slot_data(inv_slot_idx)
+	if sdata.is_empty() or sdata.get("is_empty", true):
+		return 0
+	var item := sdata.get("item_data") as ItemData
+	var available: int = int(sdata.get("quantity", 0))
+	if not item or available <= 0 or not can_store_item_in_bank(item):
+		return 0
+
+	var req_qty: int = available if quantity <= 0 else clampi(quantity, 1, available)
+	var remaining: int = req_qty
+	var moved: int = 0
+
+	# First top up existing bank stacks if stackable
+	if item.is_stackable and item.max_stack > 1:
+		for i in range(_bank_storage_slots.size()):
+			var b := _bank_storage_slots[i]
+			if not b.is_empty() and b.get("item_id", &"") == item.item_id:
+				var cur_q: int = int(b.get("quantity", 0))
+				var space: int = maxi(0, item.max_stack - cur_q)
+				if space > 0:
+					var to_put: int = mini(remaining, space)
+					b["quantity"] = cur_q + to_put
+					remaining -= to_put
+					moved += to_put
+					if remaining <= 0:
+						break
+
+	# Then place into empty bank slots
+	if remaining > 0:
+		var slot_cap: int = item.max_stack if item.is_stackable else 1
+		for i in range(_bank_storage_slots.size()):
+			if _bank_storage_slots[i].is_empty():
+				var to_put: int = mini(remaining, slot_cap)
+				_bank_storage_slots[i] = {"item_id": item.item_id, "quantity": to_put}
+				remaining -= to_put
+				moved += to_put
+				if remaining <= 0:
+					break
+
+	if moved <= 0:
+		return 0
+
+	if not inv.remove_item_from_slot(inv_slot_idx, moved):
+		# Extremely rare fallback rollback: shouldn't happen since validated above
+		return 0
+
+	bank_storage_changed.emit()
+	return moved
+
+
+func withdraw_from_bank(inv: InventoryManager, bank_slot_idx: int, quantity: int = -1) -> int:
+	_ensure_bank_slots_initialized()
+	if not inv or bank_slot_idx < 0 or bank_slot_idx >= _bank_storage_slots.size():
+		return 0
+	var entry: Dictionary = _bank_storage_slots[bank_slot_idx]
+	if entry.is_empty():
+		return 0
+	var iid: StringName = entry.get("item_id", &"") as StringName
+	var available: int = int(entry.get("quantity", 0))
+	var item: ItemData = resolve_item_resource(iid)
+	if not item or available <= 0:
+		_bank_storage_slots[bank_slot_idx] = {}
+		bank_storage_changed.emit()
+		return 0
+
+	var req_qty: int = available if quantity <= 0 else clampi(quantity, 1, available)
+	var added: int = inv.add_item(item, req_qty)
+	if added <= 0:
+		return 0
+
+	var left: int = available - added
+	if left <= 0:
+		_bank_storage_slots[bank_slot_idx] = {}
+	else:
+		_bank_storage_slots[bank_slot_idx]["quantity"] = left
+
+	bank_storage_changed.emit()
+	return added
+
+
 func reset_world_flags() -> void:
 	_opened_chests.clear()
 	_unlocked_doors.clear()
@@ -614,6 +763,7 @@ func reset_world_flags() -> void:
 	total_upgrades = 0
 	_unlocked_achievements.clear()
 	_victory_shown = false
+	clear_bank_storage()
 
 
 func export_world_state() -> Dictionary:
@@ -645,6 +795,20 @@ func export_world_state() -> Dictionary:
 			achs.append(String(k))
 	achs.sort()
 
+	_ensure_bank_slots_initialized()
+	var bank_saved: Array[Dictionary] = []
+	for i in range(_bank_storage_slots.size()):
+		var b: Dictionary = _bank_storage_slots[i]
+		if not b.is_empty():
+			var iid: StringName = b.get("item_id", &"") as StringName
+			var qty: int = int(b.get("quantity", 0))
+			if iid != &"" and qty > 0:
+				bank_saved.append({
+					"slot_index": i,
+					"item_id": String(iid),
+					"quantity": qty,
+				})
+
 	return {
 		"opened_chests": chests,
 		"unlocked_doors": doors,
@@ -662,6 +826,7 @@ func export_world_state() -> Dictionary:
 			"total_upgrades": total_upgrades,
 		},
 		"victory_shown": _victory_shown,
+		"bank_storage": bank_saved,
 	}
 
 
@@ -726,6 +891,22 @@ func import_world_state(world_state: Dictionary) -> void:
 		total_kills = bestiary_sum
 
 	_victory_shown = bool(world_state.get("victory_shown", false))
+
+	clear_bank_storage()
+	var bank_raw: Variant = world_state.get("bank_storage", [])
+	if bank_raw is Array:
+		for entry in bank_raw:
+			if not (entry is Dictionary):
+				continue
+			var bidx: int = int(entry.get("slot_index", -1))
+			var biid := StringName(str(entry.get("item_id", "")))
+			var bqty: int = int(entry.get("quantity", 0))
+			if bidx >= 0 and bidx < BANK_STORAGE_CAPACITY and biid != &"" and bqty > 0:
+				var resolved := resolve_item_resource(biid)
+				if resolved and can_store_item_in_bank(resolved):
+					var clamped_q: int = clampi(bqty, 1, resolved.max_stack if resolved.is_stackable else 1)
+					_bank_storage_slots[bidx] = {"item_id": biid, "quantity": clamped_q}
+	bank_storage_changed.emit()
 
 
 # --- Save Data Collection & Application ---

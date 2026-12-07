@@ -53,12 +53,12 @@ func _on_interacted(actor: Node) -> void:
 	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
 		audio_mgr.play_sfx_by_id(&"potion_heal", 0.03)
 
-	# If resting at night in auto time-cycle mode, advance smoothly to crisp morning (07:30)!
+	# If resting at sunset or night in auto time-cycle mode, advance smoothly to crisp morning (07:30)!
 	var rested_to_morning: bool = false
 	if is_inside_tree():
 		var dm_t := get_node_or_null("/root/DataManager")
 		if dm_t and dm_t.has_method("get_time_phase") and dm_t.has_method("get_time_mode"):
-			if dm_t.get_time_mode() == &"auto" and dm_t.get_time_phase() == &"night":
+			if dm_t.get_time_mode() == &"auto" and dm_t.get_time_phase() in [&"night", &"sunset"]:
 				dm_t.set_world_time_hours(7.5)
 				rested_to_morning = true
 

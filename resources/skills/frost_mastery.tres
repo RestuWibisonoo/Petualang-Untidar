@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_frost_lance.png" id="1_f2yku"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_3oe3q"]
+
+[resource]
+script = ExtResource("2_3oe3q")
+skill_id = &"frost_mastery"
+skill_name = "Frost Mastery"
+description = "Penguasaan es abadi: +3 Skill Power & +2 DEF per Lv."
+icon = ExtResource("1_f2yku")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+passive_bonuses = {
+"def": 2,
+"skill_power": 3
+}

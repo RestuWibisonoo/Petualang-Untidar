@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_barrier_aura.png" id="1_mlv6y"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_dud4x"]
+
+[resource]
+script = ExtResource("2_dud4x")
+item_id = &"book_barrier_aura"
+item_name = "Grimoire: Barrier Aura"
+description = "Mengajarkan skill aktif Barrier Aura (pulihkan HP & buff +5..+13 DEF 20+ detik). Bebas dipasang di Socket [SWAP] Aktif!"
+icon = ExtResource("1_mlv6y")
+item_type = 6
+rarity = 2
+max_stack = 1
+sell_value = 60
+is_stackable = false
+teaches_skill_id = &"barrier_aura"

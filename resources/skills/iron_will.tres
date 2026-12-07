@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_guard.png" id="1_q758w"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_ftm7y"]
+
+[resource]
+script = ExtResource("2_ftm7y")
+skill_id = &"iron_will"
+skill_name = "Iron Will"
+description = "Tekad baja: +14 Max HP, +2 DEF, & -6% biaya Stamina semua skill per Lv."
+icon = ExtResource("1_q758w")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.54, 0.98, 0.66, 1)
+passive_bonuses = {
+"def": 2,
+"hp": 14,
+"skill_cost_mult": -0.06
+}

@@ -24,6 +24,8 @@ extends CanvasLayer
 @onready var _top_right_margin: MarginContainer = get_node_or_null("Root/TopRightMargin") as MarginContainer
 
 var skill_tree_button: Button = null
+var skill_slot_3_button: Button = null
+var skill_slot_4_button: Button = null
 
 
 func _ready() -> void:
@@ -69,6 +71,40 @@ func _ready() -> void:
 		quest_button.pressed.connect(_on_quest_button_pressed)
 
 	_setup_skill_tree_button()
+	_setup_extra_skill_buttons()
+
+
+func _setup_extra_skill_buttons() -> void:
+	var action_vbox := get_node_or_null("Root/ActionMargin/ActionVBox") as VBoxContainer
+	if not action_vbox:
+		return
+	var extra_row := HBoxContainer.new()
+	extra_row.name = "ExtraSkillRow"
+	extra_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	extra_row.add_theme_constant_override("separation", 6)
+	extra_row.alignment = BoxContainer.ALIGNMENT_END
+	action_vbox.add_child(extra_row)
+	action_vbox.move_child(extra_row, 0)
+
+	for pair in [["SkillSlot3Button", "S3", 3], ["SkillSlot4Button", "S4", 4]]:
+		var btn := Button.new()
+		btn.name = String(pair[0])
+		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		btn.custom_minimum_size = Vector2(34.0, 34.0)
+		btn.add_theme_font_size_override("font_size", 8)
+		btn.text = String(pair[1])
+		btn.expand_icon = true
+		btn.visible = false
+		var slot_idx: int = int(pair[2])
+		btn.button_down.connect(func() -> void:
+			if target_player and is_instance_valid(target_player):
+				target_player.trigger_active_skill_slot(slot_idx)
+		)
+		extra_row.add_child(btn)
+		if slot_idx == 3:
+			skill_slot_3_button = btn
+		else:
+			skill_slot_4_button = btn
 
 
 func _setup_skill_tree_button() -> void:
@@ -106,6 +142,23 @@ func _process(_delta: float) -> void:
 			aoe_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	if skill_button:
 		skill_button.modulate.a = 1.0 if target_player.can_ranged_skill() else 0.54
+	var csm: ClassSkillManager = target_player.class_skill_manager if target_player.class_skill_manager else ClassSkillManager.get_default()
+	if skill_slot_3_button:
+		var s3: SkillData = csm.get_equipped_active_skill(3) if csm else null
+		skill_slot_3_button.visible = (s3 != null)
+		if s3:
+			if s3.icon and skill_slot_3_button.icon != s3.icon:
+				skill_slot_3_button.icon = s3.icon
+				skill_slot_3_button.text = ""
+			skill_slot_3_button.modulate.a = 1.0 if target_player.can_active_skill_slot(3) else 0.50
+	if skill_slot_4_button:
+		var s4: SkillData = csm.get_equipped_active_skill(4) if csm else null
+		skill_slot_4_button.visible = (s4 != null)
+		if s4:
+			if s4.icon and skill_slot_4_button.icon != s4.icon:
+				skill_slot_4_button.icon = s4.icon
+				skill_slot_4_button.text = ""
+			skill_slot_4_button.modulate.a = 1.0 if target_player.can_active_skill_slot(4) else 0.50
 	if heavy_button:
 		heavy_button.modulate.a = 1.0 if target_player.can_heavy_attack() else 0.54
 	if dodge_button:

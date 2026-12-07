@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_passive_guard.png" id="1_ajvf1"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_0puk4"]
+
+[resource]
+script = ExtResource("2_0puk4")
+skill_id = &"shield_stance"
+skill_name = "Shield Stance"
+description = "Kuda-kuda kokoh: +12 Max HP & -8% biaya Stamina Guard [F] per Lv."
+icon = ExtResource("1_ajvf1")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.44, 0.84, 0.96, 1)
+passive_bonuses = {
+"guard_stamina_mult": -0.08,
+"hp": 12
+}

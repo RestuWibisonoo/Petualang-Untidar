@@ -7,10 +7,11 @@
 script = ExtResource("2_6jpn0")
 item_id = &"book_vampiric_edge"
 item_name = "Grimoire: Vampiric Edge"
-description = "Buku Skill Pasif [Assassin / Swordsman]: Mengajarkan Vampiric Edge — pulihkan +6 HP setiap Critical hit atau mengalahkan musuh. Pasang di Passive Socket [T]!"
+description = "Mengajarkan skill pasif Vampiric Edge (+3 HP/Lv tiap Critical atau membunuh musuh). Bebas dipasang di Socket [SWAP] Pasif!"
 icon = ExtResource("1_bvkaf")
 item_type = 6
 rarity = 3
-max_stack = 5
+max_stack = 1
 sell_value = 80
+is_stackable = false
 teaches_skill_id = &"vampiric_edge"

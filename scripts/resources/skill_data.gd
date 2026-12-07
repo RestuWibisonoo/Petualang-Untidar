@@ -32,7 +32,8 @@ enum SkillCategory {
 # stamina, stamina_regen_mult, dash_cd_mult, skill_cd_mult, skill_damage_mult,
 # skill_cost_mult, guard_stamina_mult, guard_damage_reduction_bonus, heavy_damage_mult,
 # heavy_radius_bonus, aoe_radius_bonus, parry_crit_bonus, parry_heal, ambush_crit_bonus,
-# arcane_hit_stamina_restore, twin_cast_bonus, lifesteal_on_crit_or_kill, gold_mult, exp_mult
+# arcane_hit_stamina_restore, twin_cast_bonus, lifesteal_on_crit_or_kill, gold_mult, exp_mult,
+# drop_rate_bonus
 @export var passive_bonuses: Dictionary = {}
 @export var is_book_skill: bool = false
 

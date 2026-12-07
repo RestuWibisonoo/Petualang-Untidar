@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_lucky_strike.png" id="1_3gbt3"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_cuudo"]
+
+[resource]
+script = ExtResource("2_cuudo")
+skill_id = &"jackpot_mastery"
+skill_name = "Jackpot Mastery"
+description = "Kejayaan emas: +10% Crit DMG, +10% Koin, & +8% Drop Rate Bonus per Lv."
+icon = ExtResource("1_3gbt3")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(1, 0.9, 0.36, 1)
+passive_bonuses = {
+"crit_damage_mult": 0.1,
+"drop_rate_bonus": 0.08,
+"gold_mult": 0.1
+}

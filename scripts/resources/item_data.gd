@@ -87,7 +87,7 @@ func get_type_name() -> String:
 		ItemType.QUEST_ITEM:
 			return "Quest Item"
 		ItemType.CLASS_EMBLEM:
-			return "Class Emblem"
+			return "Tome Pohon Skill"
 		ItemType.SKILL_BOOK:
 			return "Buku Skill"
 		_:

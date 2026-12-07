@@ -247,9 +247,51 @@ def make_skill_icon(kind: str) -> Image.Image:
     elif kind == "passive_arcane":
         d.polygon([(8, 2), (13, 8), (8, 14), (3, 8)], fill=(138, 108, 255, 255), outline=(34, 28, 78, 255))
         d.polygon([(8, 4), (11, 8), (8, 12), (5, 8)], fill=(146, 232, 255, 255))
+    elif kind == "brave_aura":
+        d.ellipse([1, 1, 14, 14], outline=(255, 198, 56, 255), width=2)
+        d.polygon([(8, 2), (12, 8), (10, 8), (10, 13), (6, 13), (6, 8), (4, 8)], fill=(255, 224, 96, 255), outline=(112, 54, 16, 255))
+    elif kind == "swift_aura":
+        d.arc([1, 2, 14, 13], 180, 360, fill=(84, 236, 255, 255), width=2)
+        d.arc([2, 5, 13, 14], 0, 180, fill=(132, 255, 226, 255), width=2)
+        d.polygon([(4, 10), (11, 4), (13, 7), (7, 12)], fill=(224, 252, 255, 255))
+    elif kind == "barrier_aura":
+        d.ellipse([1, 1, 14, 14], fill=(66, 148, 236, 110), outline=(146, 224, 255, 255), width=2)
+        d.polygon([(8, 3), (12, 5), (11, 10), (8, 13), (5, 10), (4, 5)], fill=(198, 238, 255, 255), outline=(38, 78, 138, 255))
+    elif kind == "lucky_strike":
+        d.polygon([(8, 1), (10, 6), (15, 8), (10, 10), (8, 15), (6, 10), (1, 8), (6, 6)], fill=(255, 214, 54, 255), outline=(118, 66, 12, 255))
+        d.rectangle([7, 7, 8, 8], fill=(255, 255, 232, 255))
+    elif kind == "execution_slash":
+        d.arc([1, 1, 14, 14], 210, 45, fill=(236, 36, 56, 255), width=4)
+        d.line([(2, 13), (13, 2)], fill=(255, 226, 148, 255), width=2)
+        d.point((12, 4), fill=(255, 86, 98, 255))
     else:  # passive_vitality
         d.polygon([(8, 13), (3, 7), (4, 4), (7, 4), (8, 6), (9, 4), (12, 4), (13, 7)], fill=(232, 68, 86, 255), outline=(66, 18, 26, 255))
         d.point((6, 6), fill=(255, 196, 206, 255))
+    return im
+
+
+def make_tree_icon(kind: str) -> Image.Image:
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    palettes = {
+        "tree_attack": ((186, 52, 52, 255), (255, 204, 72, 255), "passive_blade"),
+        "tree_magic": ((52, 76, 188, 255), (124, 232, 255, 255), "passive_arcane"),
+        "tree_defense": ((48, 114, 166, 255), (218, 238, 255, 255), "passive_guard"),
+        "tree_agility": ((44, 138, 112, 255), (174, 255, 226, 255), "passive_speed"),
+        "tree_vitality": ((46, 148, 82, 255), (255, 134, 146, 255), "passive_vitality"),
+        "tree_battle": ((176, 44, 74, 255), (255, 214, 78, 255), "passive_crit"),
+        "tree_support": ((58, 126, 192, 255), (255, 228, 118, 255), "brave_aura"),
+        "tree_luck": ((184, 134, 32, 255), (255, 242, 132, 255), "fortune_seeker"),
+        "tome_pyromancer": ((196, 56, 32, 255), (255, 206, 66, 255), "flame_cleave"),
+        "tome_cryomancer": ((42, 126, 198, 255), (206, 248, 255, 255), "frost_lance"),
+        "tome_nightblade": ((96, 42, 152, 255), (96, 244, 186, 255), "mirage_strike"),
+        "tome_vanguard": ((166, 108, 36, 255), (255, 232, 122, 255), "aegis_shockwave"),
+    }
+    bg, rim, glyph = palettes[kind]
+    d.rounded_rectangle([1, 1, 14, 14], radius=3, fill=bg, outline=(18, 22, 34, 255))
+    d.rounded_rectangle([2, 2, 13, 13], radius=2, outline=rim)
+    inner = make_skill_icon(glyph).resize((10, 10), Image.NEAREST)
+    im.alpha_composite(inner, (3, 3))
     return im
 
 
@@ -288,22 +330,38 @@ def main() -> None:
         ("book_vampiric_edge", (134, 26, 46, 255), (232, 168, 178, 255), (255, 62, 88, 255)),
         ("book_overcharge", (54, 68, 164, 255), (118, 228, 255, 255), (156, 244, 255, 255)),
         ("book_fortune_seeker", (174, 128, 36, 255), (255, 234, 112, 255), (255, 214, 68, 255)),
+        ("book_brave_aura", (184, 106, 28, 255), (255, 228, 96, 255), (255, 186, 56, 255)),
+        ("book_swift_aura", (36, 132, 166, 255), (178, 252, 255, 255), (92, 242, 255, 255)),
+        ("book_barrier_aura", (44, 96, 174, 255), (206, 238, 255, 255), (134, 216, 255, 255)),
+        ("book_lucky_strike", (186, 146, 32, 255), (255, 246, 138, 255), (255, 226, 68, 255)),
+        ("book_execution_slash", (152, 24, 44, 255), (255, 192, 76, 255), (255, 58, 76, 255)),
+        ("tome_cryomancer", (36, 106, 184, 255), (192, 244, 255, 255), (118, 236, 255, 255)),
     ]
     for bname, cov, trim, gem in books:
         save(make_grimoire_book(cov, trim, gem), f"assets/items/{bname}.png")
 
-    # 5. 22 Skill Icons (13 Active + 9 Passive)
+    # 5. 27 Skill Icons (18 Active + 9 Passive)
     skill_kinds = [
         "arcane_bolt", "whirlwind_slash", "sword_wave", "shadow_step", "phantom_flurry",
         "arcane_nova", "flame_cleave", "aegis_shockwave", "venom_kunai", "mirage_strike",
-        "meteor_flare", "frost_lance", "second_wind", "vampiric_edge", "overcharge_mastery",
+        "meteor_flare", "frost_lance", "second_wind", "brave_aura", "swift_aura",
+        "barrier_aura", "lucky_strike", "execution_slash", "vampiric_edge", "overcharge_mastery",
         "fortune_seeker", "passive_guard", "passive_blade", "passive_crit", "passive_speed",
         "passive_arcane", "passive_vitality",
     ]
     for sk in skill_kinds:
         save(make_skill_icon(sk), f"assets/skills/skill_{sk}.png")
 
-    print(f"[ClassSkillArt] Generated 4 class badges, 3 emblems, 4 weapons (+sheets), 10 books, & {len(skill_kinds)} skill icons!")
+    # 6. 8 Base Tree Domain Icons + 4 Alternate Secret Tree Tome Icons
+    tree_icons = [
+        "tree_attack", "tree_magic", "tree_defense", "tree_agility",
+        "tree_vitality", "tree_battle", "tree_support", "tree_luck",
+        "tome_pyromancer", "tome_cryomancer", "tome_nightblade", "tome_vanguard",
+    ]
+    for ti in tree_icons:
+        save(make_tree_icon(ti), f"assets/ui/{ti}.png")
+
+    print(f"[ClassSkillArt] Generated badges, emblems, 4 weapons (+sheets), {len(books)} books/tomes, {len(skill_kinds)} skill icons & {len(tree_icons)} tree icons!")
 
 
 if __name__ == "__main__":

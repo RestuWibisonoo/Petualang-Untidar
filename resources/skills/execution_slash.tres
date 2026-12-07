@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_execution_slash.png" id="1_vnrmw"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_wkohu"]
+
+[resource]
+script = ExtResource("2_wkohu")
+skill_id = &"execution_slash"
+skill_name = "Execution Slash"
+description = "Tebasan crimson mematikan: +50% bonus damage ke musuh dengan HP <= 50% + lifesteal +6..+14 HP!"
+icon = ExtResource("1_vnrmw")
+stamina_cost = 22.0
+cooldown = 2.5
+damage_multiplier = 1.55
+knockback = 180.0
+range_or_radius = 64.0
+effect_id = &"execution_slash"
+accent_color = Color(1, 0.28, 0.36, 1)
+is_book_skill = true

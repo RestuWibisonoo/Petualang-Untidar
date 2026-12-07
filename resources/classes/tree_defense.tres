@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tree_defense.png" id="1_gkh5f"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_dt642"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_5vcpq"]
+
+[sub_resource type="Resource" id="Resource_8eyro"]
+script = ExtResource("3_5vcpq")
+node_id = &"def_iron_guard"
+default_skill_id = &"iron_guard"
+
+[sub_resource type="Resource" id="Resource_587jv"]
+script = ExtResource("3_5vcpq")
+node_id = &"def_shield_stance"
+column = 1
+default_skill_id = &"shield_stance"
+
+[sub_resource type="Resource" id="Resource_4pl0h"]
+script = ExtResource("3_5vcpq")
+node_id = &"def_aegis_slam"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"def_iron_guard"])
+default_skill_id = &"aegis_shockwave"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_r8hih"]
+script = ExtResource("3_5vcpq")
+node_id = &"def_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"def_shield_stance"])
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_0b731"]
+script = ExtResource("3_5vcpq")
+node_id = &"def_riposte"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"def_aegis_slam"])
+default_skill_id = &"riposte_mastery"
+
+[sub_resource type="Resource" id="Resource_p4nnx"]
+script = ExtResource("3_5vcpq")
+node_id = &"def_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"def_active_socket"])
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_dt642")
+class_id = &"defense"
+display_name = "Defense Arts"
+short_tag = "DEF"
+role_tag = "Guard & Counter"
+single_build_title = "Iron Guardian"
+description = "Fokus pada ketahanan baja, Guard [F], Perfect Parry counter, dan gelombang stun perisai."
+accent_color = Color(0.52, 0.84, 0.96, 1)
+badge_icon = ExtResource("1_gkh5f")
+tree_nodes = Array[ExtResource("3_5vcpq")]([SubResource("Resource_8eyro"), SubResource("Resource_587jv"), SubResource("Resource_4pl0h"), SubResource("Resource_r8hih"), SubResource("Resource_0b731"), SubResource("Resource_p4nnx")])

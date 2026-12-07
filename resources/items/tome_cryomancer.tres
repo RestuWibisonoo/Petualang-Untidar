@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/tome_cryomancer.png" id="1_a7sjf"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_vd4pq"]
+
+[resource]
+script = ExtResource("2_vd4pq")
+item_id = &"tome_cryomancer"
+item_name = "Tome of Cryomancy"
+description = "Kitab rahasia sihir es. Pelajari di Tas [I] untuk membuka Pohon Cryomancer Arts (+1 SP) — dapat menggantikan slot Magic atau Defense di Skill Tree [T]!"
+icon = ExtResource("1_a7sjf")
+item_type = 5
+rarity = 2
+max_stack = 1
+sell_value = 60
+is_stackable = false
+unlocks_class_id = &"tome_cryomancer"

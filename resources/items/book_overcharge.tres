@@ -7,10 +7,11 @@
 script = ExtResource("2_yj5yy")
 item_id = &"book_overcharge"
 item_name = "Grimoire: Overcharge Mastery"
-description = "Buku Skill Pasif [Mage / Universal]: Mengajarkan Overcharge Mastery — Cooldown semua skill -20% & +15% Skill Damage. Pasang di Passive Socket [T]!"
+description = "Mengajarkan skill pasif Overcharge Mastery (-6% Cooldown & +8% Skill DMG per Lv). Bebas dipasang di Socket [SWAP] Pasif!"
 icon = ExtResource("1_w543b")
 item_type = 6
 rarity = 3
-max_stack = 5
-sell_value = 85
+max_stack = 1
+sell_value = 80
+is_stackable = false
 teaches_skill_id = &"overcharge_mastery"

@@ -52,6 +52,14 @@ func physics_update(delta: float) -> void:
 			if player.trigger_whirlwind_skill():
 				return
 
+		if (InputMap.has_action("skill_slot_3") and Input.is_action_just_pressed("skill_slot_3")):
+			if player.trigger_active_skill_slot(3):
+				return
+
+		if (InputMap.has_action("skill_slot_4") and Input.is_action_just_pressed("skill_slot_4")):
+			if player.trigger_active_skill_slot(4):
+				return
+
 	if player.current_input_direction == Vector2.ZERO:
 		player.is_sprinting = false
 		state_machine.transition_to(&"idle")

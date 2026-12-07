@@ -379,12 +379,8 @@ func refresh_stats() -> void:
 		level_label.text = "Level %d" % stats.level
 	if _gold_rank_label:
 		var csm := ClassSkillManager.get_default()
-		var cname: String = "Novice"
-		if csm:
-			var cdata := csm.get_class_data()
-			if cdata:
-				cname = cdata.display_name
-		_gold_rank_label.text = "%s | Rank %s | %dG" % [cname, String(stats.guild_rank), stats.gold]
+		var bname: String = csm.get_dynamic_build_title() if csm else "Adventurer"
+		_gold_rank_label.text = "%s | Rank %s | %dG" % [bname, String(stats.guild_rank), stats.gold]
 	if exp_bar:
 		exp_bar.max_value = stats.exp_to_next_level
 		exp_bar.value = stats.current_exp
@@ -446,7 +442,7 @@ func _update_detail_panel() -> void:
 		if item is EquipmentData:
 			var eq := item as EquipmentData
 			var stat_txt := ""
-			if eq.slot == EquipmentData.EquipmentSlot.WEAPON:
+			if eq.equipment_slot == EquipmentData.EquipmentSlot.WEAPON:
 				var w_lbl: String = "Pedang"
 				match eq.weapon_style:
 					&"dagger":
@@ -463,20 +459,21 @@ func _update_detail_panel() -> void:
 			item_stats_label.text = stat_txt
 		elif item.item_type == ItemData.ItemType.CLASS_EMBLEM:
 			var csm := ClassSkillManager.get_default()
-			var cdata: ClassData = csm.get_class_data(item.unlocks_class_id) if csm else null
-			if cdata:
-				var st_flag: String = "Sudah Terbuka" if (csm and csm.is_class_unlocked(cdata.class_id)) else "Membuka Class Baru!"
-				item_stats_label.text = "%s (%s) — %s" % [cdata.display_name, cdata.role_tag, st_flag]
+			var tid: StringName = csm.resolve_tome_id(item.unlocks_class_id) if csm else item.unlocks_class_id
+			var tdata: ClassData = csm.get_tree_data(tid) if csm else null
+			if tdata:
+				var st_flag: String = "Tome Terbuka (Pasang di [T])" if (csm and csm.is_tome_unlocked(tid)) else "Membuka Pohon Rahasia +1 SP!"
+				item_stats_label.text = "%s [%s] — %s" % [tdata.display_name, tdata.short_tag, st_flag]
 			else:
-				item_stats_label.text = "Membuka Class Baru."
+				item_stats_label.text = "Membuka Tome Pohon Skill Rahasia (+1 SP)."
 		elif item.item_type == ItemData.ItemType.SKILL_BOOK:
 			var csm_b := ClassSkillManager.get_default()
 			var sdata: SkillData = csm_b.get_skill_data(item.teaches_skill_id) if csm_b else null
 			if sdata:
 				var learned_txt: String = " • Sudah Dipelajari" if (csm_b and csm_b.is_skill_learned(sdata.skill_id)) else ""
-				item_stats_label.text = "%s (%s)%s" % [sdata.get_category_label(), sdata.get_compatible_classes_label(), learned_txt]
+				item_stats_label.text = "%s (Bebas Lintas Pohon)%s" % [sdata.get_category_label(), learned_txt]
 			else:
-				item_stats_label.text = "Buku Skill untuk dipasang di Skill Tree [T]."
+				item_stats_label.text = "Buku Skill untuk dipasang di Socket [SWAP] Skill Tree [T]."
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
 			match item.item_id:
 				&"stamina_tonic":
@@ -499,9 +496,9 @@ func _update_detail_panel() -> void:
 			equip_button.disabled = false
 		elif item.item_type == ItemData.ItemType.CLASS_EMBLEM:
 			var csm_e := ClassSkillManager.get_default()
-			var already_u: bool = csm_e != null and csm_e.is_class_unlocked(item.unlocks_class_id)
-			equip_button.text = "Aktifkan Class" if already_u else "Buka Class"
-			equip_button.disabled = false
+			var already_u: bool = csm_e != null and csm_e.is_tome_unlocked(item.unlocks_class_id)
+			equip_button.text = "Tome Terbuka" if already_u else "Pelajari Tome"
+			equip_button.disabled = already_u
 		elif item.item_type == ItemData.ItemType.SKILL_BOOK:
 			var csm_s := ClassSkillManager.get_default()
 			var already_l: bool = csm_s != null and csm_s.is_skill_learned(item.teaches_skill_id)
@@ -563,20 +560,18 @@ func _on_equip_pressed() -> void:
 		var pl := players[0] as Player if not players.is_empty() else null
 		var toast_pos: Vector2 = pl.global_position + Vector2(0.0, -28.0) if pl else Vector2(320.0, 120.0)
 		if csm and item.unlocks_class_id != &"":
-			var cdata := csm.get_class_data(item.unlocks_class_id)
-			var cname: String = cdata.display_name if cdata else String(item.unlocks_class_id).capitalize()
-			if csm.is_class_unlocked(item.unlocks_class_id):
-				csm.switch_class(item.unlocks_class_id)
-				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-					audio_mgr.play_sfx_by_id(&"ui_confirm", 0.04)
+			var tid: StringName = csm.resolve_tome_id(item.unlocks_class_id)
+			var tdata := csm.get_tree_data(tid)
+			var tname: String = tdata.display_name if tdata else String(tid).capitalize()
+			if csm.is_tome_unlocked(tid):
 				if eb and eb.has_signal("show_floating_text"):
-					eb.show_floating_text.emit("Class Aktif: %s! (Emblem utuh)" % cname, toast_pos, Color(0.56, 0.96, 1.0))
-			elif csm.unlock_class(item.unlocks_class_id, true):
+					eb.show_floating_text.emit("Tome %s sudah terbuka! Pasang di Skill Tree [T]" % tname, toast_pos, Color(0.56, 0.96, 1.0))
+			elif csm.unlock_tome(tid, true):
 				inv.remove_item_from_slot(_selected_slot_index, 1)
 				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
 					audio_mgr.play_sfx_by_id(&"level_up", 0.03)
 				if eb and eb.has_signal("show_floating_text"):
-					eb.show_floating_text.emit("CLASS BARU: %s! Buka Skill Tree [T]" % cname, toast_pos, Color(1.0, 0.90, 0.34))
+					eb.show_floating_text.emit("TOME BARU: %s! (+1 SP) Pasang di [T]" % tname, toast_pos, Color(1.0, 0.90, 0.34))
 	elif item.item_type == ItemData.ItemType.SKILL_BOOK:
 		var csm_b := ClassSkillManager.get_default()
 		var audio_mgr_b := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
@@ -702,4 +697,3 @@ func _get_stats() -> CharacterStats:
 	if character_stats:
 		return character_stats
 	return CharacterStats.get_default()
-

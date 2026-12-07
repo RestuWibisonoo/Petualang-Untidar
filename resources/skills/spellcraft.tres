@@ -7,17 +7,16 @@
 script = ExtResource("2_rln0l")
 skill_id = &"spellcraft"
 skill_name = "Spellcraft"
-description = "Konstruksi mantra tingkat lanjut: +18% Skill Damage & +4 Skill Power."
+description = "Penguatan mantra: +3 Skill Power & +6% Skill Damage per Lv."
 icon = ExtResource("1_adu1b")
 skill_category = 2
-compatible_classes = Array[StringName]([&"mage"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
 knockback = 0.0
 range_or_radius = 0.0
-accent_color = Color(0.72, 0.56, 1, 1)
+accent_color = Color(0.68, 0.52, 1, 1)
 passive_bonuses = {
-"skill_damage_mult": 0.18,
-"skill_power": 4
+"skill_damage_mult": 0.06,
+"skill_power": 3
 }

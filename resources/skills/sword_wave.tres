@@ -9,7 +9,6 @@ skill_id = &"sword_wave"
 skill_name = "Sword Wave"
 description = "Mengayunkan gelombang sabit energi pedang ke depan yang menembus banyak musuh sekaligus."
 icon = ExtResource("1_1rkw0")
-compatible_classes = Array[StringName]([&"swordsman"])
 stamina_cost = 20.0
 cooldown = 1.6
 damage_multiplier = 1.45

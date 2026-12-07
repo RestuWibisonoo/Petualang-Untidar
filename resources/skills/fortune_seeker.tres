@@ -7,7 +7,7 @@
 script = ExtResource("2_4a8hu")
 skill_id = &"fortune_seeker"
 skill_name = "Fortune Seeker"
-description = "Pasif Universal: Meningkatkan perolehan +30% Koin & +20% EXP dari musuh dan peti harta."
+description = "Pasif Buku: +12% Koin, +10% EXP, & +8% Drop Rate Bonus per Lv."
 icon = ExtResource("1_scaww")
 skill_category = 2
 stamina_cost = 0.0
@@ -17,7 +17,8 @@ knockback = 0.0
 range_or_radius = 0.0
 accent_color = Color(1, 0.86, 0.28, 1)
 passive_bonuses = {
-"exp_mult": 0.2,
-"gold_mult": 0.3
+"drop_rate_bonus": 0.08,
+"exp_mult": 0.1,
+"gold_mult": 0.12
 }
 is_book_skill = true

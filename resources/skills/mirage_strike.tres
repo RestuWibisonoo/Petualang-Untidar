@@ -9,7 +9,6 @@ skill_id = &"mirage_strike"
 skill_name = "Mirage Strike"
 description = "Melesat menembus musuh lalu memicu ledakan tebasan silang tertunda 0.25 detik kemudian!"
 icon = ExtResource("1_xlg7s")
-compatible_classes = Array[StringName]([&"assassin", &"swordsman"])
 stamina_cost = 24.0
 cooldown = 2.8
 damage_multiplier = 1.75

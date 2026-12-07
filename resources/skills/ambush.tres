@@ -7,10 +7,9 @@
 script = ExtResource("2_3u64o")
 skill_id = &"ambush"
 skill_name = "Ambush"
-description = "Serangan dalam 2.5 detik setelah Dash [Spasi] atau Shadow Step mendapat bonus +35% Crit Chance!"
+description = "Sergapan bayangan: +14% Crit Chance selama 2.5d usai Dash/Shadow Step per Lv."
 icon = ExtResource("1_1xgno")
 skill_category = 2
-compatible_classes = Array[StringName]([&"assassin"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
@@ -18,5 +17,5 @@ knockback = 0.0
 range_or_radius = 0.0
 accent_color = Color(0.8, 0.5, 1, 1)
 passive_bonuses = {
-"ambush_crit_bonus": 0.35
+"ambush_crit_bonus": 0.14
 }

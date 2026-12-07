@@ -7,10 +7,9 @@
 script = ExtResource("2_3ltne")
 skill_id = &"mana_flow"
 skill_name = "Mana Flow"
-description = "Aliran mana harmonis: -20% biaya Stamina/Mana semua skill & +25% regenerasi Stamina."
+description = "Aliran mana: +10 Max Stamina & +12% Regen Stamina per Lv."
 icon = ExtResource("1_dmyty")
 skill_category = 2
-compatible_classes = Array[StringName]([&"mage"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
@@ -18,6 +17,6 @@ knockback = 0.0
 range_or_radius = 0.0
 accent_color = Color(0.46, 0.86, 1, 1)
 passive_bonuses = {
-"skill_cost_mult": -0.2,
-"stamina_regen_mult": 0.25
+"stamina": 10.0,
+"stamina_regen_mult": 0.12
 }

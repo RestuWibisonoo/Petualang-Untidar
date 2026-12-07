@@ -2,14 +2,16 @@ class_name SkillTreeNodeData
 extends Resource
 
 ## SkillTreeNodeData.gd
-## Represents a single node in a ClassData Skill Tree (3 Tiers x 3 Columns).
-## Supports customizable [SWAP] sockets that can be freely replaced with compatible
-## skills learned from Collectible Skill Books (Grimoire Tomes).
+## Represents a single investable node (Lv.0 -> Lv.5) inside a Toram-style Skill Tree.
+## Supports Point-Threshold Unlock per tree (Tier 1 = 0 SP, Tier 2 = 3 SP, Tier 3 = 6 SP)
+## and customizable [SWAP] sockets replaceable with learned Collectible Skill Books.
 
 @export var node_id: StringName = &""
 @export_range(1, 3) var tier: int = 1
 @export_range(0, 2) var column: int = 0
 @export var sp_cost: int = 1
+@export_range(1, 10) var max_level: int = 5
+@export var required_tree_sp: int = 0
 @export var prerequisite_node_ids: Array[StringName] = []
 @export var default_skill_id: StringName = &""
 @export var is_customizable_socket: bool = false

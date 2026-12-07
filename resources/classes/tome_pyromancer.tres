@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tome_pyromancer.png" id="1_ndwol"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_tncmk"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_tq8px"]
+
+[sub_resource type="Resource" id="Resource_y0tc0"]
+script = ExtResource("3_tq8px")
+node_id = &"pyro_ember"
+default_skill_id = &"ember_mastery"
+
+[sub_resource type="Resource" id="Resource_a2s1x"]
+script = ExtResource("3_tq8px")
+node_id = &"pyro_searing"
+column = 1
+default_skill_id = &"searing_focus"
+
+[sub_resource type="Resource" id="Resource_5uf0w"]
+script = ExtResource("3_tq8px")
+node_id = &"pyro_flame_cleave"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"pyro_ember"])
+default_skill_id = &"flame_cleave"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_og0bk"]
+script = ExtResource("3_tq8px")
+node_id = &"pyro_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"pyro_searing"])
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_6ox8n"]
+script = ExtResource("3_tq8px")
+node_id = &"pyro_meteor_flare"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"pyro_flame_cleave"])
+default_skill_id = &"meteor_flare"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_bxshc"]
+script = ExtResource("3_tq8px")
+node_id = &"pyro_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"pyro_active_socket"])
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_tncmk")
+class_id = &"tome_pyromancer"
+display_name = "Pyromancer Arts"
+short_tag = "PYRO"
+role_tag = "Flame & Burn"
+single_build_title = "Pyromancer"
+description = "Pohon rahasia elemen api! Mengganti slot Attack atau Magic dengan tebasan api & ledakan meteor Burn."
+accent_color = Color(1, 0.42, 0.2, 1)
+badge_icon = ExtResource("1_ndwol")
+is_alternate_tome = true
+replaceable_slots = Array[StringName]([&"attack", &"magic"])
+tree_nodes = Array[ExtResource("3_tq8px")]([SubResource("Resource_y0tc0"), SubResource("Resource_a2s1x"), SubResource("Resource_5uf0w"), SubResource("Resource_og0bk"), SubResource("Resource_6ox8n"), SubResource("Resource_bxshc")])

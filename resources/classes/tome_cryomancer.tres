@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tome_cryomancer.png" id="1_2hvws"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_0xh75"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_mw0a5"]
+
+[sub_resource type="Resource" id="Resource_q8mcr"]
+script = ExtResource("3_mw0a5")
+node_id = &"cryo_frost"
+default_skill_id = &"frost_mastery"
+
+[sub_resource type="Resource" id="Resource_fpb57"]
+script = ExtResource("3_mw0a5")
+node_id = &"cryo_chill"
+column = 1
+default_skill_id = &"chill_flow"
+
+[sub_resource type="Resource" id="Resource_rredd"]
+script = ExtResource("3_mw0a5")
+node_id = &"cryo_frost_lance"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"cryo_frost"])
+default_skill_id = &"frost_lance"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_e83l4"]
+script = ExtResource("3_mw0a5")
+node_id = &"cryo_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"cryo_chill"])
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_lvtyr"]
+script = ExtResource("3_mw0a5")
+node_id = &"cryo_barrier"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"cryo_frost_lance"])
+default_skill_id = &"barrier_aura"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_meddf"]
+script = ExtResource("3_mw0a5")
+node_id = &"cryo_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"cryo_active_socket"])
+default_skill_id = &"overcharge_mastery"
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_0xh75")
+class_id = &"tome_cryomancer"
+display_name = "Cryomancer Arts"
+short_tag = "ICE"
+role_tag = "Frost & Shield"
+single_build_title = "Cryomancer"
+description = "Pohon rahasia elemen es! Mengganti slot Magic atau Defense dengan tombak es penembus Slow & perisai dingin."
+accent_color = Color(0.46, 0.88, 1, 1)
+badge_icon = ExtResource("1_2hvws")
+is_alternate_tome = true
+replaceable_slots = Array[StringName]([&"magic", &"defense"])
+tree_nodes = Array[ExtResource("3_mw0a5")]([SubResource("Resource_q8mcr"), SubResource("Resource_fpb57"), SubResource("Resource_rredd"), SubResource("Resource_e83l4"), SubResource("Resource_lvtyr"), SubResource("Resource_meddf")])

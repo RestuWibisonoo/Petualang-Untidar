@@ -856,9 +856,23 @@ func _build_dungeon_floor_1(ts: TileSet) -> void:
 	flame_chest.set("reward_item_id", &"book_flame_cleave")
 	flame_chest.set("reward_quantity", 1)
 	flame_chest.set("reward_gold", 45)
-	flame_chest.set("reward_text", "Mendapatkan Grimoire: Flame Cleave (Skill Api Swordsman)! Pelajari di Tas [I]!")
+	flame_chest.set("reward_text", "Mendapatkan Grimoire: Flame Cleave! Pelajari di Tas [I]!")
 	interactables.add_child(flame_chest)
 	flame_chest.owner = root
+
+	# East Wing Grimoire Chest (Execution Slash Skill Book!)
+	var exec_chest := (load(CHEST_SCENE) as PackedScene).instantiate() as StaticBody2D
+	exec_chest.name = "Floor1ExecutionBookChest"
+	exec_chest.position = Vector2(486.0, 248.0)
+	exec_chest.y_sort_enabled = true
+	exec_chest.collision_mask = 0
+	exec_chest.set("chest_id", &"floor1_execution_book_chest")
+	exec_chest.set("reward_item_id", &"book_execution_slash")
+	exec_chest.set("reward_quantity", 1)
+	exec_chest.set("reward_gold", 45)
+	exec_chest.set("reward_text", "Mendapatkan Grimoire: Execution Slash! Pelajari di Tas [I]!")
+	interactables.add_child(exec_chest)
+	exec_chest.owner = root
 
 	# Dungeon Lore Hint Tablet near Entrance
 	var tablet := (load(BOARD_SCENE) as PackedScene).instantiate() as StaticBody2D

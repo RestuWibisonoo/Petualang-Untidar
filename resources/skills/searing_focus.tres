@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_meteor_flare.png" id="1_lwr5d"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_rp51a"]
+
+[resource]
+script = ExtResource("2_rp51a")
+skill_id = &"searing_focus"
+skill_name = "Searing Focus"
+description = "Fokus membakar: +8% Skill Damage & +5% Crit Chance per Lv."
+icon = ExtResource("1_lwr5d")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(1, 0.56, 0.26, 1)
+passive_bonuses = {
+"crit_chance": 0.05,
+"skill_damage_mult": 0.08
+}

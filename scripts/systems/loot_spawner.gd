@@ -142,6 +142,22 @@ func spawn_loot_from_table(enemy_id: StringName, world_pos: Vector2, table: Loot
 		return spawned_items
 
 	var drops := table.roll_loot(rng)
+
+	# LUCK Tree Bonus Drop Roll (drop_rate_bonus from Fortune Arts!)
+	var stats_luck := CharacterStats.get_default()
+	var drop_bonus: float = stats_luck.get_drop_rate_bonus() if (stats_luck and stats_luck.has_method("get_drop_rate_bonus")) else 0.0
+	if drop_bonus > 0.001 and rng.randf() < drop_bonus:
+		var bonus_drops := table.roll_loot(rng)
+		if not bonus_drops.is_empty():
+			for bd in bonus_drops:
+				drops.append(bd)
+		elif stats_luck:
+			stats_luck.add_gold(12)
+		if is_inside_tree():
+			var eb_l := get_node_or_null("/root/EventBus")
+			if eb_l and eb_l.has_signal("show_floating_text"):
+				eb_l.show_floating_text.emit("LUCKY DROP!", world_pos + Vector2(0.0, -24.0), Color(1.0, 0.92, 0.30))
+
 	if drops.is_empty():
 		return spawned_items
 

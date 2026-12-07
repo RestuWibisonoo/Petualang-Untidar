@@ -7,11 +7,9 @@
 script = ExtResource("2_pukap")
 skill_id = &"arcane_bolt"
 skill_name = "Arcane Bolt"
-description = "Menembakkan proyektil energi sihir cepat yang mengincar musuh & saklar kristal jarak jauh."
+description = "Menembakkan proyektil energi arcane jarak jauh yang menarget musuh dan mengaktifkan saklar kristal."
 icon = ExtResource("1_1l1rq")
-cooldown = 1.1
-damage_multiplier = 1.2
+cooldown = 1.35
 knockback = 130.0
 range_or_radius = 240.0
 effect_id = &"arcane_bolt"
-accent_color = Color(0.56, 0.88, 1, 1)

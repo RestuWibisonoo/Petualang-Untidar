@@ -10,7 +10,6 @@ skill_name = "Meteor Flare"
 description = "Menembakkan bola api raksasa yang meledak AoE saat mengenai target & meninggalkan Burn DoT 3 detik."
 icon = ExtResource("1_fjxmy")
 skill_category = 1
-compatible_classes = Array[StringName]([&"mage"])
 stamina_cost = 32.0
 cooldown = 3.8
 damage_multiplier = 1.9

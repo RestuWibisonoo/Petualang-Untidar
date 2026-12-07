@@ -7,10 +7,11 @@
 script = ExtResource("2_8rpvq")
 item_id = &"book_meteor_flare"
 item_name = "Grimoire: Meteor Flare"
-description = "Buku Skill Aktif [Mage]: Mengajarkan Meteor Flare — bola api raksasa berledakan AoE + Burn DoT 3 detik!"
+description = "Mengajarkan skill aktif Meteor Flare (bola api ledakan AoE + Burn DoT 3d). Bebas dipasang di Socket [SWAP] Aktif!"
 icon = ExtResource("1_kstdi")
 item_type = 6
 rarity = 4
-max_stack = 5
+max_stack = 1
 sell_value = 110
+is_stackable = false
 teaches_skill_id = &"meteor_flare"

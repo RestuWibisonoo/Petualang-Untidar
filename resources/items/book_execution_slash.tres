@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_execution_slash.png" id="1_uy04h"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_8n3ea"]
+
+[resource]
+script = ExtResource("2_8n3ea")
+item_id = &"book_execution_slash"
+item_name = "Grimoire: Execution Slash"
+description = "Mengajarkan skill aktif Execution Slash (+50% damage eksekusi pada target <= 50% HP + lifesteal!). Bebas dipasang di Socket [SWAP] Aktif!"
+icon = ExtResource("1_uy04h")
+item_type = 6
+rarity = 3
+max_stack = 1
+sell_value = 70
+is_stackable = false
+teaches_skill_id = &"execution_slash"

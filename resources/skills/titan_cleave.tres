@@ -7,17 +7,17 @@
 script = ExtResource("2_kakp5")
 skill_id = &"titan_cleave"
 skill_name = "Titan Cleave"
-description = "Memperkuat Heavy Cleave [L]: +28% damage & +8 px jangkauan tebasan berat."
+description = "Tebasan raksasa: +10% Heavy DMG, +3 px radius Heavy & +4 px AoE per Lv."
 icon = ExtResource("1_p5t5n")
 skill_category = 2
-compatible_classes = Array[StringName]([&"swordsman"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
 knockback = 0.0
 range_or_radius = 0.0
-accent_color = Color(1, 0.5, 0.28, 1)
+accent_color = Color(1, 0.46, 0.26, 1)
 passive_bonuses = {
-"heavy_damage_mult": 0.28,
-"heavy_radius_bonus": 8.0
+"aoe_radius_bonus": 4.0,
+"heavy_damage_mult": 0.1,
+"heavy_radius_bonus": 3.0
 }

@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tome_nightblade.png" id="1_si1i2"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_a0whh"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_l2lr3"]
+
+[sub_resource type="Resource" id="Resource_lil1f"]
+script = ExtResource("3_l2lr3")
+node_id = &"shd_reflex"
+default_skill_id = &"shadow_reflex"
+
+[sub_resource type="Resource" id="Resource_n4w42"]
+script = ExtResource("3_l2lr3")
+node_id = &"shd_venom"
+column = 1
+default_skill_id = &"venom_mastery"
+
+[sub_resource type="Resource" id="Resource_41oex"]
+script = ExtResource("3_l2lr3")
+node_id = &"shd_venom_kunai"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"shd_reflex"])
+default_skill_id = &"venom_kunai"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_nqyv5"]
+script = ExtResource("3_l2lr3")
+node_id = &"shd_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"shd_venom"])
+default_skill_id = &"shadow_step"
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_3li1c"]
+script = ExtResource("3_l2lr3")
+node_id = &"shd_mirage"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"shd_venom_kunai"])
+default_skill_id = &"mirage_strike"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_l467n"]
+script = ExtResource("3_l2lr3")
+node_id = &"shd_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"shd_active_socket"])
+default_skill_id = &"lethal_precision"
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_a0whh")
+class_id = &"tome_nightblade"
+display_name = "Nightblade Arts"
+short_tag = "SHD"
+role_tag = "Venom & Shadow"
+single_build_title = "Nightblade"
+description = "Pohon rahasia pemburu malam! Mengganti slot Agility atau Battle dengan kunai racun, Shadow Step & Mirage Strike."
+accent_color = Color(0.72, 0.44, 1, 1)
+badge_icon = ExtResource("1_si1i2")
+is_alternate_tome = true
+replaceable_slots = Array[StringName]([&"agility", &"battle"])
+tree_nodes = Array[ExtResource("3_l2lr3")]([SubResource("Resource_lil1f"), SubResource("Resource_n4w42"), SubResource("Resource_41oex"), SubResource("Resource_nqyv5"), SubResource("Resource_3li1c"), SubResource("Resource_l467n")])

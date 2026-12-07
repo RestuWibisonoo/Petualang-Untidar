@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_venom_kunai.png" id="1_d7eqn"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_at86y"]
+
+[resource]
+script = ExtResource("2_at86y")
+skill_id = &"venom_mastery"
+skill_name = "Venom Mastery"
+description = "Penguasaan bisa: +3 ATK & +6% Attack Speed per Lv."
+icon = ExtResource("1_d7eqn")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.38, 0.94, 0.56, 1)
+passive_bonuses = {
+"atk": 3,
+"attack_speed_mult": 0.06
+}

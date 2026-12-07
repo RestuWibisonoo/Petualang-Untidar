@@ -58,6 +58,7 @@ var crit_damage_mult: float = 1.5
 var attack_speed_mult: float = 1.0
 var max_stamina_bonus: float = 0.0
 var skill_power: int = 0
+var drop_rate_bonus: float = 0.0
 
 var _last_equipment_bonuses: Dictionary = {}
 var _last_class_skill_bonuses: Dictionary = {}
@@ -122,6 +123,7 @@ func recalculate(equipment_bonuses: Dictionary = {}) -> void:
 	var cs_atk_spd_mult: float = float(_last_class_skill_bonuses.get("attack_speed_mult", 1.0))
 	var cs_sta: float = float(_last_class_skill_bonuses.get("stamina", 0.0))
 	var cs_spow: int = int(_last_class_skill_bonuses.get("skill_power", 0))
+	var cs_drop: float = float(_last_class_skill_bonuses.get("drop_rate_bonus", 0.0))
 
 	var b_tot: Dictionary = get_buff_totals()
 	var b_atk: int = int(b_tot["atk"])
@@ -137,6 +139,7 @@ func recalculate(equipment_bonuses: Dictionary = {}) -> void:
 	attack_speed_mult = clampf(cs_atk_spd_mult + eq_atk_spd, 0.65, 2.0)
 	max_stamina_bonus = maxf(0.0, cs_sta)
 	skill_power = maxi(0, cs_spow)
+	drop_rate_bonus = clampf(cs_drop, 0.0, 1.0)
 
 	# Current health must never exceed max_health
 	if health_component_ref and is_instance_valid(health_component_ref):
@@ -478,6 +481,10 @@ func get_gold_multiplier() -> float:
 
 func get_exp_multiplier() -> float:
 	return float(_last_class_skill_bonuses.get("exp_mult", 1.0))
+
+
+func get_drop_rate_bonus() -> float:
+	return drop_rate_bonus
 
 
 func get_active_buffs() -> Array[Dictionary]:

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_barrier_aura.png" id="1_quktx"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_wfgh1"]
+
+[resource]
+script = ExtResource("2_wfgh1")
+skill_id = &"barrier_aura"
+skill_name = "Barrier Aura"
+description = "Aura perisai pelindung: memulihkan 15..35 HP & memberi buff +5..+13 DEF selama 20+ detik!"
+icon = ExtResource("1_quktx")
+skill_category = 1
+cooldown = 10.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 46.0
+effect_id = &"barrier_aura"
+accent_color = Color(0.56, 0.84, 1, 1)
+is_book_skill = true

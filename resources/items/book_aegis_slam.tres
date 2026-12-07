@@ -7,10 +7,11 @@
 script = ExtResource("2_ua4vp")
 item_id = &"book_aegis_slam"
 item_name = "Grimoire: Aegis Shockwave"
-description = "Buku Skill Aktif [Swordsman]: Mengajarkan Aegis Shockwave — hantaman perisai 360° yang memicu STUN 1.0 detik."
+description = "Mengajarkan skill aktif Aegis Shockwave (hentakan perisai 360 derajat + STUN). Bebas dipasang di Socket [SWAP] Aktif!"
 icon = ExtResource("1_g7oqu")
 item_type = 6
 rarity = 3
-max_stack = 5
-sell_value = 70
+max_stack = 1
+sell_value = 75
+is_stackable = false
 teaches_skill_id = &"aegis_shockwave"

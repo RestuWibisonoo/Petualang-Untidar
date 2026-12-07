@@ -251,19 +251,23 @@ func physics_update(delta: float) -> void:
 
 	# Phase 2: Active Hit Window
 	elif _attack_elapsed < (_stage_startup + _stage_active):
-		if hitbox and not hitbox.is_active:
+		var is_staff_ranged: bool = (not is_heavy_attack and player.get_equipped_weapon_style() == &"staff")
+		if hitbox and not hitbox.is_active and not is_staff_ranged:
 			hitbox.is_active = true
 			# Crisp forward micro-lunge momentum on blade release!
 			if player.velocity_component and _stage_lunge > 0.0:
 				player.velocity_component.velocity = _attack_direction * _stage_lunge
 		if not _slash_spawned:
 			_slash_spawned = true
-			_spawn_slash_vfx()
-			if not is_heavy_attack and player.get_equipped_weapon_style() == &"staff":
+			if is_staff_ranged:
 				var staff_dmg: int = player.hitbox_component.damage if player.hitbox_component else stage_1_damage
 				var staff_crit: bool = player.hitbox_component.is_critical if player.hitbox_component else false
 				player.fire_staff_basic_bolt(_attack_direction, staff_dmg, staff_crit)
+				if player.velocity_component and _stage_lunge > 0.0:
+					player.velocity_component.velocity = _attack_direction * (_stage_lunge * 0.25)
+				_spawn_staff_cast_vfx()
 			else:
+				_spawn_slash_vfx()
 				var audio_mgr := player.get_node_or_null("/root/AudioManager") if player.is_inside_tree() else null
 				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
 					var pitch_jitter: float = 0.04 if is_heavy_attack else (0.08 + combo_stage * 0.03)
@@ -408,3 +412,30 @@ func _spawn_single_arc(host: Node, world_pos: Vector2, rot: float, flip_v: bool,
 	tw.tween_property(fx, "frame", 3, maxf(0.08, dur * 0.72))
 	tw.parallel().tween_property(fx, "modulate:a", 0.0, maxf(0.11, dur))
 	tw.tween_callback(fx.queue_free)
+
+
+func _spawn_staff_cast_vfx() -> void:
+	if not player or not player.is_inside_tree():
+		return
+	var host := player.get_parent()
+	if not host:
+		return
+	var ring := Line2D.new()
+	ring.global_position = player.global_position + _attack_direction * 10.0 + Vector2(0.0, -3.0)
+	ring.z_index = 10
+	ring.width = 1.8
+	ring.closed = true
+	ring.default_color = Color(0.56, 0.90, 1.0, 0.92) if combo_stage < 3 else Color(0.84, 0.56, 1.0, 0.96)
+	var pts := PackedVector2Array()
+	var r: float = 7.0 if combo_stage < 3 else 10.0
+	for i in range(10):
+		var a: float = TAU * float(i) / 10.0
+		pts.append(Vector2(cos(a), sin(a)) * r)
+	ring.points = pts
+	ring.scale = Vector2(0.35, 0.35)
+	host.add_child(ring)
+	var tw := ring.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ring, "scale", Vector2(1.25, 1.25), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ring, "modulate:a", 0.0, 0.16)
+	tw.chain().tween_callback(ring.queue_free)

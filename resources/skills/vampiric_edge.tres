@@ -7,10 +7,9 @@
 script = ExtResource("2_jw23q")
 skill_id = &"vampiric_edge"
 skill_name = "Vampiric Edge"
-description = "Pasif Grimoire: Memulihkan +6 HP setiap mendaratkan Critical hit atau mengalahkan musuh."
+description = "Pasif Buku: Memulihkan +3 HP per Lv setiap mendaratkan Critical hit atau mengalahkan musuh."
 icon = ExtResource("1_ohkmg")
 skill_category = 2
-compatible_classes = Array[StringName]([&"assassin", &"swordsman"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
@@ -18,6 +17,6 @@ knockback = 0.0
 range_or_radius = 0.0
 accent_color = Color(0.96, 0.28, 0.42, 1)
 passive_bonuses = {
-"lifesteal_on_crit_or_kill": 6
+"lifesteal_on_crit_or_kill": 3
 }
 is_book_skill = true

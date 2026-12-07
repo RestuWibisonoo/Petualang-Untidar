@@ -9,7 +9,6 @@ skill_id = &"frost_lance"
 skill_name = "Frost Lance"
 description = "Tombak es berkecepatan tinggi yang menembus banyak musuh (piercing) & memperlambat 45% selama 3 detik."
 icon = ExtResource("1_kj0h5")
-compatible_classes = Array[StringName]([&"mage"])
 stamina_cost = 20.0
 cooldown = 2.0
 damage_multiplier = 1.5

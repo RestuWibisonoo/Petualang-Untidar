@@ -6,12 +6,12 @@
 [resource]
 script = ExtResource("2_d3s7y")
 item_id = &"emblem_swordsman"
-item_name = "Emblem of the Swordsman"
-description = "Lencana ksatria sejati. Gunakan dari Tas untuk membuka Class Swordsman (+20 HP, +3 ATK, +2 DEF, Sword Wave & Skill Tree Vanguard)!"
+item_name = "Tome of the Vanguard"
+description = "Kitab rahasia garda depan. Pelajari di Tas [I] untuk membuka Pohon Vanguard Arts (+1 SP) — dapat menggantikan slot Attack atau Defense di Skill Tree [T]!"
 icon = ExtResource("1_1g4d6")
 item_type = 5
 rarity = 2
 max_stack = 1
-sell_value = 60
+sell_value = 40
 is_stackable = false
-unlocks_class_id = &"swordsman"
+unlocks_class_id = &"tome_vanguard"

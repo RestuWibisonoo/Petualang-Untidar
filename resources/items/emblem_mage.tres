@@ -6,12 +6,12 @@
 [resource]
 script = ExtResource("2_blpmi")
 item_id = &"emblem_mage"
-item_name = "Emblem of the Mage"
-description = "Lencana kristal penyihir. Gunakan dari Tas untuk membuka Class Mage (+20 Stamina, +40% Regen, +6 Skill Power, Arcane Nova & Staff Magic Bolt)!"
+item_name = "Tome of Pyromancy"
+description = "Kitab rahasia sihir api. Pelajari di Tas [I] untuk membuka Pohon Pyromancer Arts (+1 SP) — dapat menggantikan slot Attack atau Magic di Skill Tree [T]!"
 icon = ExtResource("1_pl5js")
 item_type = 5
 rarity = 2
 max_stack = 1
-sell_value = 80
+sell_value = 60
 is_stackable = false
-unlocks_class_id = &"mage"
+unlocks_class_id = &"tome_pyromancer"

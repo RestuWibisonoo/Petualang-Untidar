@@ -7,10 +7,9 @@
 script = ExtResource("2_x6dol")
 skill_id = &"arcane_nova"
 skill_name = "Arcane Nova"
-description = "Ledakan cincin sihir 360° berkekuatan tinggi yang menghempaskan musuh & mengaktifkan kristal sekitar."
+description = "Ledakan cincin sihir 360 derajat berkekuatan tinggi yang menghempaskan musuh & memicu kristal sekitar."
 icon = ExtResource("1_5w01j")
 skill_category = 1
-compatible_classes = Array[StringName]([&"mage"])
 stamina_cost = 30.0
 cooldown = 3.4
 damage_multiplier = 1.65

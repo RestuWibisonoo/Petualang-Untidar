@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tree_battle.png" id="1_gcfjn"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_skh0c"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_bsn38"]
+
+[sub_resource type="Resource" id="Resource_lw85j"]
+script = ExtResource("3_bsn38")
+node_id = &"bat_critical_up"
+default_skill_id = &"critical_up"
+
+[sub_resource type="Resource" id="Resource_e4igl"]
+script = ExtResource("3_bsn38")
+node_id = &"bat_lethal_edge"
+column = 1
+default_skill_id = &"lethal_edge"
+
+[sub_resource type="Resource" id="Resource_ajtx1"]
+script = ExtResource("3_bsn38")
+node_id = &"bat_execution"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"bat_critical_up"])
+default_skill_id = &"execution_slash"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_2fe56"]
+script = ExtResource("3_bsn38")
+node_id = &"bat_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"bat_lethal_edge"])
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_qow4p"]
+script = ExtResource("3_bsn38")
+node_id = &"bat_trance"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"bat_execution"])
+default_skill_id = &"battle_trance"
+
+[sub_resource type="Resource" id="Resource_fqyu5"]
+script = ExtResource("3_bsn38")
+node_id = &"bat_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"bat_active_socket"])
+default_skill_id = &"keen_instinct"
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_skh0c")
+class_id = &"battle"
+display_name = "Battle Arts"
+short_tag = "CRT"
+role_tag = "Critical & Execute"
+single_build_title = "Battle Berserker"
+description = "Fokus pada Critical Rate, Critical Damage tinggi, eksekusi musuh sekarat, dan lifesteal."
+accent_color = Color(1, 0.36, 0.46, 1)
+badge_icon = ExtResource("1_gcfjn")
+tree_nodes = Array[ExtResource("3_bsn38")]([SubResource("Resource_lw85j"), SubResource("Resource_e4igl"), SubResource("Resource_ajtx1"), SubResource("Resource_2fe56"), SubResource("Resource_qow4p"), SubResource("Resource_fqyu5")])

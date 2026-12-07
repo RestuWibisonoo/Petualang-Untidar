@@ -7,10 +7,9 @@
 script = ExtResource("2_2fnvi")
 skill_id = &"aegis_shockwave"
 skill_name = "Aegis Shockwave"
-description = "Hantaman perisai 360° yang menggetarkan tanah & memicu STUN 1.0 detik pada musuh sekitar!"
+description = "Hantaman perisai 360 derajat yang menggetarkan tanah & memicu STUN 1.0 detik pada musuh sekitar!"
 icon = ExtResource("1_35dm5")
 skill_category = 1
-compatible_classes = Array[StringName]([&"swordsman"])
 stamina_cost = 28.0
 cooldown = 4.2
 damage_multiplier = 1.4

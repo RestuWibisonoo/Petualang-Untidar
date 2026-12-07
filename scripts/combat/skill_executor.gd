@@ -22,6 +22,10 @@ static func get_effective_cooldown(player: Player, skill: SkillData) -> float:
 	if not skill:
 		return 1.2
 	var cd: float = skill.cooldown
+	var skill_lv: int = 1
+	if player and player.class_skill_manager:
+		skill_lv = maxi(1, player.class_skill_manager.get_skill_effective_level(skill.skill_id))
+	cd *= maxf(0.75, 1.0 - float(skill_lv - 1) * 0.04)
 	if player and player.character_stats:
 		var bonuses: Dictionary = player.character_stats.get_class_skill_bonuses()
 		cd *= float(bonuses.get("skill_cd_mult", 1.0))
@@ -44,25 +48,38 @@ static func execute_skill(player: Player, skill_id: StringName, slot_index: int 
 	player.stop_guard()
 	player.is_sprinting = false
 	var cd: float = get_effective_cooldown(player, skill)
-	if slot_index == 1:
-		player.ranged_cooldown_timer = cd
-	else:
-		player.aoe_cooldown_timer = cd
+	match slot_index:
+		1:
+			player.ranged_cooldown_timer = cd
+		2:
+			player.aoe_cooldown_timer = cd
+		3:
+			player.skill_slot_3_cooldown_timer = cd
+		4:
+			player.skill_slot_4_cooldown_timer = cd
+		_:
+			player.ranged_cooldown_timer = cd
 
 	var dir: Vector2 = _resolve_aim_dir(player, skill.range_or_radius)
 	player.last_movement_direction = dir
 
+	var skill_lv: int = maxi(1, csm.get_skill_effective_level(skill_id)) if csm else 1
+	var lv_dmg_scale: float = 1.0 + float(skill_lv - 1) * 0.10
+
 	var bonuses: Dictionary = player.character_stats.get_class_skill_bonuses() if player.character_stats else {}
 	var atk_val: int = (player.character_stats.attack if player.character_stats else 15) + int(bonuses.get("skill_power", 0))
-	var dmg_mult: float = skill.damage_multiplier * float(bonuses.get("skill_damage_mult", 1.0))
+	var dmg_mult: float = skill.damage_multiplier * lv_dmg_scale * float(bonuses.get("skill_damage_mult", 1.0))
 	var aoe_bonus: float = float(bonuses.get("aoe_radius_bonus", 0.0))
 	var twin_bonus: int = int(bonuses.get("twin_cast_bonus", 0))
 
-	var roll: Dictionary = _roll_damage(player, atk_val, dmg_mult, skill_id == &"shadow_step")
+	var bonus_crit_for_skill: float = 0.0
+	if skill_id == &"lucky_strike":
+		bonus_crit_for_skill = 0.35 + float(skill_lv - 1) * 0.10
+	var roll: Dictionary = _roll_damage(player, atk_val, dmg_mult, skill_id == &"shadow_step", bonus_crit_for_skill)
 	var final_dmg: int = int(roll["damage"])
 	var is_crit: bool = bool(roll["is_crit"])
 
-	var result: Dictionary = {"ok": true, "skill_id": skill_id, "hits": 0, "projectile": null}
+	var result: Dictionary = {"ok": true, "skill_id": skill_id, "skill_level": skill_lv, "hits": 0, "projectile": null}
 	match skill_id:
 		&"arcane_bolt":
 			result = _cast_arcane_bolt(player, skill, dir, final_dmg, is_crit, twin_bonus)
@@ -92,10 +109,21 @@ static func execute_skill(player: Player, skill_id: StringName, slot_index: int 
 		&"frost_lance":
 			result = _cast_frost_lance(player, skill, dir, final_dmg, is_crit, twin_bonus)
 		&"second_wind":
-			result = _cast_second_wind(player, skill)
+			result = _cast_second_wind(player, skill, skill_lv)
+		&"brave_aura":
+			result = _cast_brave_aura(player, skill, skill_lv)
+		&"swift_aura":
+			result = _cast_swift_aura(player, skill, skill_lv)
+		&"barrier_aura":
+			result = _cast_barrier_aura(player, skill, skill_lv)
+		&"lucky_strike":
+			result = _cast_lucky_strike(player, skill, dir, final_dmg, is_crit, skill_lv)
+		&"execution_slash":
+			result = _cast_execution_slash(player, skill, dir, final_dmg, is_crit, skill_lv)
 		_:
 			result = _cast_arcane_bolt(player, skill, dir, final_dmg, is_crit, twin_bonus)
 
+	result["skill_level"] = skill_lv
 	if player.modular_visuals:
 		player.modular_visuals.play_animation(&"attack", player.get_facing_direction_name())
 	return result
@@ -108,12 +136,12 @@ static func _resolve_aim_dir(player: Player, max_range: float) -> Vector2:
 	return player.resolve_ranged_aim_direction(dir.normalized(), 24.0, maxf(120.0, max_range))
 
 
-static func _roll_damage(player: Player, atk_val: int, dmg_mult: float, force_crit: bool = false) -> Dictionary:
+static func _roll_damage(player: Player, atk_val: int, dmg_mult: float, force_crit: bool = false, extra_skill_crit: float = 0.0) -> Dictionary:
 	var base_dmg: int = maxi(8, int(round(float(atk_val) * maxf(0.1, dmg_mult))))
 	var crit_chance: float = player.character_stats.crit_chance if player.character_stats else 0.05
 	var crit_mult: float = player.character_stats.crit_damage_mult if player.character_stats else 1.5
 	var bonus_crit: float = player.consume_bonus_crit_chance() if player.has_method("consume_bonus_crit_chance") else 0.0
-	var is_crit: bool = force_crit or (randf() < clampf(crit_chance + bonus_crit, 0.0, 1.0))
+	var is_crit: bool = force_crit or (randf() < clampf(crit_chance + bonus_crit + extra_skill_crit, 0.0, 1.0))
 	if is_crit:
 		base_dmg = maxi(base_dmg + 2, int(round(float(base_dmg) * crit_mult)))
 	return {"damage": base_dmg, "is_crit": is_crit}
@@ -246,14 +274,15 @@ static func _cast_phantom_flurry(player: Player, skill: SkillData, dir: Vector2,
 	_play_sfx(player, &"sword_swing", 0.24)
 
 	if player.is_inside_tree():
+		var p_wref: WeakRef = weakref(player)
 		for step_i in range(1, 4):
 			var delay: float = float(step_i) * 0.065
 			var is_finisher: bool = (step_i == 3)
 			var step_ang: float = dir.angle() + (0.45 if step_i % 2 == 1 else -0.45)
-			var p_ref: Player = player
 			var t := player.get_tree().create_timer(delay)
 			t.timeout.connect(func() -> void:
-				if not p_ref or not is_instance_valid(p_ref) or p_ref.is_dead:
+				var p_ref := p_wref.get_ref() as Player
+				if not p_ref or not is_instance_valid(p_ref) or not p_ref.is_inside_tree() or p_ref.is_dead:
 					return
 				var c_now: Vector2 = p_ref.global_position + dir * 26.0
 				var d_now: int = maxi(8, int(round(float(strike_dmg) * (1.35 if is_finisher else 1.0))))
@@ -323,17 +352,22 @@ static func _cast_mirage_strike(player: Player, skill: SkillData, dir: Vector2, 
 
 	# Delayed 0.25s anime cross-slash burst on every struck enemy (or midpoint if whiffed for crisp visual!)
 	if player.is_inside_tree():
-		var p_ref: Player = player
+		var p_wref: WeakRef = weakref(player)
+		var struck_wrefs: Array[WeakRef] = []
+		for tgt_n in struck_nodes:
+			struck_wrefs.append(weakref(tgt_n))
 		var fallback_pt: Vector2 = start_pos.lerp(moved_pos, 0.55)
 		var t := player.get_tree().create_timer(0.25)
 		t.timeout.connect(func() -> void:
-			if not p_ref or not is_instance_valid(p_ref):
+			var p_ref := p_wref.get_ref() as Player
+			if not p_ref or not is_instance_valid(p_ref) or not p_ref.is_inside_tree():
 				return
-			if struck_nodes.is_empty():
+			if struck_wrefs.is_empty():
 				_spawn_cross_slash_vfx(p_ref, fallback_pt, Color(0.84, 0.50, 1.0), Color(0.46, 0.94, 1.0), 30.0)
 				return
-			for tgt in struck_nodes:
-				if not tgt or not is_instance_valid(tgt):
+			for wref in struck_wrefs:
+				var tgt := wref.get_ref() as Node2D
+				if not tgt or not is_instance_valid(tgt) or not tgt.is_inside_tree():
 					continue
 				if tgt is BaseEnemy and (tgt as BaseEnemy).is_dead:
 					continue
@@ -379,20 +413,145 @@ static func _cast_frost_lance(player: Player, skill: SkillData, dir: Vector2, dm
 	return {"ok": true, "skill_id": skill.skill_id, "hits": 0, "projectile": lance}
 
 
-# --- 10. SECOND WIND (UNIVERSAL HEAL 35% MAX HP + 40 STAMINA) ---
-static func _cast_second_wind(player: Player, skill: SkillData) -> Dictionary:
+# --- 10. SECOND WIND (UNIVERSAL HEAL 35%+ MAX HP + 40+ STAMINA) ---
+static func _cast_second_wind(player: Player, skill: SkillData, skill_lv: int = 1) -> Dictionary:
 	var max_hp: int = player.health_component.max_health if player.health_component else (player.character_stats.max_health if player.character_stats else 100)
-	var heal_amt: int = maxi(15, int(round(float(max_hp) * 0.35)))
+	var pct: float = 0.35 + float(skill_lv - 1) * 0.04
+	var heal_amt: int = maxi(15, int(round(float(max_hp) * pct)))
+	var sta_amt: float = 40.0 + float(skill_lv - 1) * 5.0
 	player.heal(heal_amt)
-	player.current_stamina = minf(player.max_stamina, player.current_stamina + 40.0)
+	player.current_stamina = minf(player.max_stamina, player.current_stamina + sta_amt)
 	if player.is_inside_tree():
 		var eb := player.get_node_or_null("/root/EventBus")
 		if eb and eb.has_signal("player_stamina_changed"):
 			eb.player_stamina_changed.emit(player.current_stamina, player.max_stamina)
-	_emit_toast(player, "SECOND WIND! +%d HP +40 STA" % heal_amt, Color(0.38, 1.0, 0.66))
+	_emit_toast(player, "SECOND WIND! +%d HP +%d STA" % [heal_amt, int(sta_amt)], Color(0.38, 1.0, 0.66))
 	_spawn_radial_vfx(player, player.global_position, 36.0, Color(0.36, 0.98, 0.62), Color(1.0, 0.94, 0.56))
 	_play_sfx(player, &"potion_heal", 0.05)
 	return {"ok": true, "skill_id": skill.skill_id, "hits": 0, "projectile": null}
+
+
+# --- 11. BRAVE AURA (SUPPORT BUFF +6..+14 ATK FOR 20s) ---
+static func _cast_brave_aura(player: Player, skill: SkillData, skill_lv: int = 1) -> Dictionary:
+	var atk_val: int = 6 + (skill_lv - 1) * 2
+	var dur: float = 20.0 + float(skill_lv - 1) * 2.0
+	if player.character_stats:
+		player.character_stats.apply_timed_buff(
+			&"skill_brave_aura", "BRAVE +%d" % atk_val, dur,
+			atk_val, 0, 0.0, 0.0, Color(1.0, 0.78, 0.28)
+		)
+	_emit_toast(player, "BRAVE AURA! +%d ATK (%dd)" % [atk_val, int(dur)], Color(1.0, 0.84, 0.34))
+	_spawn_radial_vfx(player, player.global_position, 42.0, Color(1.0, 0.66, 0.22), Color(1.0, 0.94, 0.54))
+	_play_sfx(player, &"level_up", 0.14)
+	player.apply_camera_shake(2.0, 0.10)
+	return {"ok": true, "skill_id": skill.skill_id, "hits": 0, "projectile": null}
+
+
+# --- 12. SWIFT AURA (SUPPORT BUFF +18..+30% SPD & +40..+64% STA REGEN FOR 20s) ---
+static func _cast_swift_aura(player: Player, skill: SkillData, skill_lv: int = 1) -> Dictionary:
+	var spd_bonus: float = 0.18 + float(skill_lv - 1) * 0.03
+	var sta_regen: float = 0.40 + float(skill_lv - 1) * 0.06
+	var dur: float = 20.0 + float(skill_lv - 1) * 2.0
+	if player.character_stats:
+		player.character_stats.apply_timed_buff(
+			&"skill_swift_aura", "SWIFT +%d%%" % int(round(spd_bonus * 100.0)), dur,
+			0, 0, spd_bonus, sta_regen, Color(0.42, 0.94, 1.0)
+		)
+	_emit_toast(player, "SWIFT AURA! +%d%% SPD (%dd)" % [int(round(spd_bonus * 100.0)), int(dur)], Color(0.46, 0.96, 1.0))
+	_spawn_radial_vfx(player, player.global_position, 40.0, Color(0.36, 0.90, 1.0), Color(0.84, 0.98, 1.0))
+	_play_sfx(player, &"dash", 0.16)
+	return {"ok": true, "skill_id": skill.skill_id, "hits": 0, "projectile": null}
+
+
+# --- 13. BARRIER AURA (SUPPORT HEAL +15..35 HP & +5..+13 DEF BUFF FOR 20s) ---
+static func _cast_barrier_aura(player: Player, skill: SkillData, skill_lv: int = 1) -> Dictionary:
+	var heal_amt: int = 15 + (skill_lv - 1) * 5
+	var def_val: int = 5 + (skill_lv - 1) * 2
+	var dur: float = 20.0 + float(skill_lv - 1) * 2.0
+	player.heal(heal_amt)
+	if player.character_stats:
+		player.character_stats.apply_timed_buff(
+			&"skill_barrier_aura", "BARRIER +%d" % def_val, dur,
+			0, def_val, 0.0, 0.0, Color(0.56, 0.84, 1.0)
+		)
+	_emit_toast(player, "BARRIER AURA! +%d HP +%d DEF" % [heal_amt, def_val], Color(0.60, 0.88, 1.0))
+	_spawn_radial_vfx(player, player.global_position, 44.0, Color(0.44, 0.78, 1.0), Color(0.92, 0.98, 1.0))
+	_play_sfx(player, &"parry_clang", 0.14)
+	return {"ok": true, "skill_id": skill.skill_id, "hits": 0, "projectile": null}
+
+
+# --- 14. LUCKY STRIKE (FORTUNE HIGH-CRIT GOLD BURST + INSTANT JACKPOT COINS) ---
+static func _cast_lucky_strike(player: Player, skill: SkillData, dir: Vector2, dmg: int, is_crit: bool, skill_lv: int = 1) -> Dictionary:
+	var radius: float = maxf(44.0, skill.range_or_radius * 0.76)
+	var center: Vector2 = player.global_position + dir * 24.0
+	var hits: int = _apply_area_hit(
+		player, center, radius, dmg, skill.knockback, is_crit, "LUCKY STRIKE!",
+		&"", 0.0, 0.0, 0.0
+	)
+	_spawn_cross_slash_vfx(player, center, Color(1.0, 0.88, 0.24), Color(1.0, 0.98, 0.72), 34.0)
+	_spawn_radial_vfx(player, center, radius * 0.65, Color(1.0, 0.84, 0.22), Color(1.0, 0.96, 0.62))
+	var bonus_gold: int = 0
+	if hits > 0 and player.character_stats:
+		var raw_gold: int = 8 + (skill_lv - 1) * 3 + (4 if is_crit else 0)
+		var gmult: float = player.character_stats.get_gold_multiplier()
+		bonus_gold = maxi(6, int(round(float(raw_gold) * gmult)))
+		player.character_stats.add_gold(bonus_gold)
+		_emit_toast(player, "JACKPOT! +%d Koin!" % bonus_gold, Color(1.0, 0.92, 0.28))
+		_play_sfx(player, &"coin_pickup", 0.08)
+	_play_sfx(player, &"sword_swing", 0.18)
+	player.apply_camera_shake(3.4 if is_crit else 2.2, 0.14)
+	return {"ok": true, "skill_id": skill.skill_id, "hits": hits, "bonus_gold": bonus_gold, "projectile": null}
+
+
+# --- 15. EXECUTION SLASH (BATTLE FINISHER: +50% BONUS DMG IF TARGET <= 50% HP + HEAL!) ---
+static func _cast_execution_slash(player: Player, skill: SkillData, dir: Vector2, dmg: int, is_crit: bool, skill_lv: int = 1) -> Dictionary:
+	var radius: float = maxf(46.0, skill.range_or_radius * 0.78)
+	var center: Vector2 = player.global_position + dir * 24.0
+	var hits: int = 0
+	var executed_any: bool = false
+	if player.is_inside_tree():
+		var tree := player.get_tree()
+		var visited: Dictionary = {}
+		for grp in [&"enemy", &"training_dummy", &"breakable_prop", &"dungeon_switch"]:
+			for node in tree.get_nodes_in_group(grp):
+				if not (node is Node2D) or not is_instance_valid(node):
+					continue
+				var nid: int = node.get_instance_id()
+				if visited.has(nid):
+					continue
+				visited[nid] = true
+				if center.distance_to((node as Node2D).global_position) > radius + 10.0:
+					continue
+				var strike_dmg: int = dmg
+				var strike_crit: bool = is_crit
+				var strike_lbl: String = "EXECUTION!"
+				var is_low_hp: bool = false
+				if node is BaseEnemy:
+					var be := node as BaseEnemy
+					if be.health_component and be.health_component.max_health > 0:
+						is_low_hp = float(be.health_component.current_health) <= float(be.health_component.max_health) * 0.50
+				elif node is TrainingDummy:
+					var td := node as TrainingDummy
+					if td.health_component and td.health_component.max_health > 0:
+						is_low_hp = float(td.health_component.current_health) <= float(td.health_component.max_health) * 0.50
+				if is_low_hp:
+					strike_dmg = maxi(dmg + 6, int(round(float(dmg) * 1.50)))
+					strike_crit = true
+					executed_any = true
+					strike_lbl = "EXECUTE!"
+				if _deliver_direct_hit(player, node as Node2D, strike_dmg, skill.knockback, strike_crit, strike_lbl, &"", 0.0, 0.0, 0.0):
+					hits += 1
+	if executed_any:
+		var heal_amt: int = 6 + (skill_lv - 1) * 2
+		player.heal(heal_amt)
+		_emit_toast(player, "EXECUTE! +%d HP" % heal_amt, Color(1.0, 0.34, 0.38))
+	_spawn_arc_vfx(player, center, dir.angle(), radius * 0.88, Color(0.96, 0.18, 0.28), Color(1.0, 0.80, 0.36))
+	_spawn_cross_slash_vfx(player, center, Color(1.0, 0.24, 0.32), Color(1.0, 0.88, 0.44), 32.0)
+	_play_sfx(player, &"sword_swing", -0.08)
+	player.apply_camera_shake(4.4 if executed_any else 3.0, 0.16)
+	if hits > 0:
+		player.trigger_hitstop(0.048 if executed_any else 0.032)
+	return {"ok": true, "skill_id": skill.skill_id, "hits": hits, "executed": executed_any, "projectile": null}
 
 
 # --- SHARED RADIAL / AREA / LINE HIT HELPERS ---

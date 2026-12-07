@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/book_lucky_strike.png" id="1_fogho"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_54lip"]
+
+[resource]
+script = ExtResource("2_54lip")
+item_id = &"book_lucky_strike"
+item_name = "Grimoire: Lucky Strike"
+description = "Mengajarkan skill aktif Lucky Strike (serangan bintang Crit tinggi + bonus Koin JACKPOT!). Bebas dipasang di Socket [SWAP] Aktif!"
+icon = ExtResource("1_fogho")
+item_type = 6
+rarity = 2
+max_stack = 1
+sell_value = 55
+is_stackable = false
+teaches_skill_id = &"lucky_strike"

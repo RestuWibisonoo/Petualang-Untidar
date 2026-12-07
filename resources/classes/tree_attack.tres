@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tree_attack.png" id="1_rkncn"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_rcx08"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_4agbl"]
+
+[sub_resource type="Resource" id="Resource_70dew"]
+script = ExtResource("3_4agbl")
+node_id = &"atk_power_strike"
+default_skill_id = &"power_strike"
+
+[sub_resource type="Resource" id="Resource_vy5x2"]
+script = ExtResource("3_4agbl")
+node_id = &"atk_blade_mastery"
+column = 1
+default_skill_id = &"blade_mastery"
+
+[sub_resource type="Resource" id="Resource_pit10"]
+script = ExtResource("3_4agbl")
+node_id = &"atk_sword_wave"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"atk_power_strike"])
+default_skill_id = &"sword_wave"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_u648x"]
+script = ExtResource("3_4agbl")
+node_id = &"atk_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"atk_blade_mastery"])
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_8gm6f"]
+script = ExtResource("3_4agbl")
+node_id = &"atk_whirlwind"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"atk_sword_wave"])
+default_skill_id = &"whirlwind_slash"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_xept5"]
+script = ExtResource("3_4agbl")
+node_id = &"atk_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"atk_active_socket"])
+default_skill_id = &"titan_cleave"
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_rcx08")
+description = "Fokus pada damage fisik, penguatan combo 3-hit, heavy cleave, dan gelombang pedang."
+accent_color = Color(1, 0.46, 0.34, 1)
+badge_icon = ExtResource("1_rkncn")
+tree_nodes = Array[ExtResource("3_4agbl")]([SubResource("Resource_70dew"), SubResource("Resource_vy5x2"), SubResource("Resource_pit10"), SubResource("Resource_u648x"), SubResource("Resource_8gm6f"), SubResource("Resource_xept5")])

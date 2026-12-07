@@ -7,17 +7,16 @@
 script = ExtResource("2_q3ydl")
 skill_id = &"keen_instinct"
 skill_name = "Keen Instinct"
-description = "Naluri pembidik titik lemah: +10% Crit Chance & +2 ATK."
+description = "Naluri pemburu: +5% Crit Chance & +2 ATK per Lv."
 icon = ExtResource("1_lley7")
 skill_category = 2
-compatible_classes = Array[StringName]([&"assassin"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
 knockback = 0.0
 range_or_radius = 0.0
-accent_color = Color(1, 0.44, 0.56, 1)
+accent_color = Color(1, 0.46, 0.56, 1)
 passive_bonuses = {
 "atk": 2,
-"crit_chance": 0.1
+"crit_chance": 0.05
 }

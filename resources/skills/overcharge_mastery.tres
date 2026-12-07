@@ -7,17 +7,16 @@
 script = ExtResource("2_vxfcs")
 skill_id = &"overcharge_mastery"
 skill_name = "Overcharge Mastery"
-description = "Pasif Grimoire: Mengurangi Cooldown semua skill -20% & meningkatkan +15% Skill Damage."
+description = "Pasif Buku: Mengurangi Cooldown skill -6% & +8% Skill Damage per Lv."
 icon = ExtResource("1_3bhh3")
 skill_category = 2
-compatible_classes = Array[StringName]([&"mage", &"any"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
 knockback = 0.0
 range_or_radius = 0.0
 passive_bonuses = {
-"skill_cd_mult": -0.2,
-"skill_damage_mult": 0.15
+"skill_cd_mult": -0.06,
+"skill_damage_mult": 0.08
 }
 is_book_skill = true

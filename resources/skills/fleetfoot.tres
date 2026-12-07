@@ -7,10 +7,9 @@
 script = ExtResource("2_p4kfe")
 skill_id = &"fleetfoot"
 skill_name = "Fleetfoot"
-description = "Langkah secepat angin: Cooldown Dash [Spasi] -25%, hemat 25% stamina Dash, & +8 SPD."
+description = "Langkah kilat: +6 Move Speed & -7% Cooldown Dash [Spasi] per Lv."
 icon = ExtResource("1_nergs")
 skill_category = 2
-compatible_classes = Array[StringName]([&"assassin"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
@@ -18,7 +17,6 @@ knockback = 0.0
 range_or_radius = 0.0
 accent_color = Color(0.42, 0.94, 0.78, 1)
 passive_bonuses = {
-"dash_cd_mult": -0.25,
-"dash_stamina_mult": -0.25,
-"speed": 8.0
+"dash_cd_mult": -0.07,
+"speed": 6.0
 }

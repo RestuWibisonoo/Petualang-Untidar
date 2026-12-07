@@ -140,6 +140,7 @@ var _item_registry: Dictionary = {
 	&"emblem_swordsman": "res://resources/items/emblem_swordsman.tres",
 	&"emblem_assassin": "res://resources/items/emblem_assassin.tres",
 	&"emblem_mage": "res://resources/items/emblem_mage.tres",
+	&"tome_cryomancer": "res://resources/items/tome_cryomancer.tres",
 	&"book_flame_cleave": "res://resources/items/book_flame_cleave.tres",
 	&"book_aegis_slam": "res://resources/items/book_aegis_slam.tres",
 	&"book_venom_kunai": "res://resources/items/book_venom_kunai.tres",
@@ -150,6 +151,11 @@ var _item_registry: Dictionary = {
 	&"book_vampiric_edge": "res://resources/items/book_vampiric_edge.tres",
 	&"book_overcharge": "res://resources/items/book_overcharge.tres",
 	&"book_fortune_seeker": "res://resources/items/book_fortune_seeker.tres",
+	&"book_brave_aura": "res://resources/items/book_brave_aura.tres",
+	&"book_swift_aura": "res://resources/items/book_swift_aura.tres",
+	&"book_barrier_aura": "res://resources/items/book_barrier_aura.tres",
+	&"book_lucky_strike": "res://resources/items/book_lucky_strike.tres",
+	&"book_execution_slash": "res://resources/items/book_execution_slash.tres",
 }
 
 # Persistent world state across scenes and saves

@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tree_support.png" id="1_lktw1"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_gwqyo"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_ykw3d"]
+
+[sub_resource type="Resource" id="Resource_hmuib"]
+script = ExtResource("3_ykw3d")
+node_id = &"sup_quick_cast"
+default_skill_id = &"quick_cast"
+
+[sub_resource type="Resource" id="Resource_ke250"]
+script = ExtResource("3_ykw3d")
+node_id = &"sup_arcane_flow"
+column = 1
+default_skill_id = &"arcane_flow"
+
+[sub_resource type="Resource" id="Resource_5dyhw"]
+script = ExtResource("3_ykw3d")
+node_id = &"sup_brave_aura"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"sup_quick_cast"])
+default_skill_id = &"brave_aura"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_d026s"]
+script = ExtResource("3_ykw3d")
+node_id = &"sup_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"sup_arcane_flow"])
+default_skill_id = &"swift_aura"
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_uia4u"]
+script = ExtResource("3_ykw3d")
+node_id = &"sup_barrier_aura"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"sup_brave_aura"])
+default_skill_id = &"barrier_aura"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_6wa3x"]
+script = ExtResource("3_ykw3d")
+node_id = &"sup_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"sup_active_socket"])
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_gwqyo")
+class_id = &"support"
+display_name = "Support Arts"
+short_tag = "BUF"
+role_tag = "Auras & Cooldown"
+single_build_title = "Grand Enchanter"
+description = "Fokus pada skill aktif Aura/Buff tempur (Brave, Swift, Barrier) serta efisiensi cooldown."
+accent_color = Color(0.46, 0.86, 1, 1)
+badge_icon = ExtResource("1_lktw1")
+tree_nodes = Array[ExtResource("3_ykw3d")]([SubResource("Resource_hmuib"), SubResource("Resource_ke250"), SubResource("Resource_5dyhw"), SubResource("Resource_d026s"), SubResource("Resource_uia4u"), SubResource("Resource_6wa3x")])

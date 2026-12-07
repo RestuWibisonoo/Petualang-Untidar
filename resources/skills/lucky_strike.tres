@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_lucky_strike.png" id="1_jj6tg"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_ghb4c"]
+
+[resource]
+script = ExtResource("2_ghb4c")
+skill_id = &"lucky_strike"
+skill_name = "Lucky Strike"
+description = "Serangan bintang emas dengan bonus +35%..+75% Crit! Mengena musuh menjatuhkan bonus Koin JACKPOT instan!"
+icon = ExtResource("1_jj6tg")
+stamina_cost = 20.0
+cooldown = 2.6
+damage_multiplier = 1.45
+knockback = 160.0
+range_or_radius = 66.0
+effect_id = &"lucky_strike"
+accent_color = Color(1, 0.88, 0.26, 1)
+is_book_skill = true

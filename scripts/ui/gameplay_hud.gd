@@ -86,6 +86,7 @@ var _class_badge_icon: TextureRect = null
 var _class_badge_label: Label = null
 var _class_badge_sp_label: Label = null
 var _bound_csm: ClassSkillManager = null
+var _active_skill_bar: HBoxContainer = null
 
 # Compact 22x22 skill icon slots: { "panel", "style", "icon_rect", "dim", "cd_label", "ready_col", "active_col" }
 var _skill_slots: Dictionary = {}
@@ -215,7 +216,7 @@ func _setup_class_badge() -> void:
 		_class_badge_label.add_theme_font_override("font", _font_bold)
 	_class_badge_label.add_theme_font_size_override("font_size", 8)
 	_class_badge_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-	_class_badge_label.text = "Novice"
+	_class_badge_label.text = "Adventurer"
 	hb.add_child(_class_badge_label)
 
 	_class_badge_sp_label = Label.new()
@@ -276,15 +277,17 @@ func _refresh_class_and_active_slots() -> void:
 	if not csm:
 		return
 
-	var cdata: ClassData = csm.get_class_data()
-	if cdata and _class_badge_panel:
-		if _class_badge_icon and cdata.badge_icon:
-			_class_badge_icon.texture = cdata.badge_icon
+	var b_title: String = csm.get_dynamic_build_title()
+	var b_col: Color = csm.get_dynamic_build_color()
+	var b_icon: Texture2D = csm.get_dynamic_build_icon()
+	if _class_badge_panel:
+		if _class_badge_icon and b_icon:
+			_class_badge_icon.texture = b_icon
 		if _class_badge_label:
-			_class_badge_label.text = cdata.display_name
-			_class_badge_label.add_theme_color_override("font_color", cdata.accent_color.lerp(Color.WHITE, 0.35))
+			_class_badge_label.text = b_title
+			_class_badge_label.add_theme_color_override("font_color", b_col.lerp(Color.WHITE, 0.35))
 		if _class_badge_style:
-			_class_badge_style.border_color = Color(cdata.accent_color.r, cdata.accent_color.g, cdata.accent_color.b, 0.94)
+			_class_badge_style.border_color = Color(b_col.r, b_col.g, b_col.b, 0.94)
 		if _class_badge_sp_label:
 			var avail_sp: int = csm.get_available_skill_points()
 			if avail_sp > 0:
@@ -295,31 +298,42 @@ func _refresh_class_and_active_slots() -> void:
 				_class_badge_sp_label.add_theme_color_override("font_color", Color(0.72, 0.84, 0.96))
 		_class_badge_panel.reset_size()
 
-	# Dynamically sync [R] (Slot 1) and [V] (Slot 2) skill icons and border accents
-	var s1: SkillData = csm.get_equipped_active_skill(1)
-	if _skill_slots.has(&"ranged"):
-		var slot1: Dictionary = _skill_slots[&"ranged"]
-		var ir1 := slot1.get("icon_rect") as TextureRect
-		if ir1 and s1 and s1.icon:
-			ir1.texture = s1.icon
-		if cdata:
-			slot1["ready_col"] = Color(cdata.accent_color.r, cdata.accent_color.g, cdata.accent_color.b, 0.92)
-
-	var s2: SkillData = csm.get_equipped_active_skill(2)
-	if _skill_slots.has(&"aoe"):
-		var slot2: Dictionary = _skill_slots[&"aoe"]
-		var ir2 := slot2.get("icon_rect") as TextureRect
-		if ir2 and s2 and s2.icon:
-			ir2.texture = s2.icon
-		if cdata:
-			slot2["ready_col"] = Color(cdata.accent_color.r, cdata.accent_color.g, cdata.accent_color.b, 0.94)
+	# Dynamically sync all 4 Bottom-Center Active Skill Slots: [R], [V], [1], [2]
+	var slot_map := [
+		{"idx": 1, "key": &"ranged", "fallback_icon": "res://assets/ui/icon_bolt_hud.png"},
+		{"idx": 2, "key": &"aoe", "fallback_icon": "res://assets/ui/icon_whirlwind_hud.png"},
+		{"idx": 3, "key": &"slot3", "fallback_icon": ""},
+		{"idx": 4, "key": &"slot4", "fallback_icon": ""},
+	]
+	for sm in slot_map:
+		var s_key: StringName = sm["key"] as StringName
+		if not _skill_slots.has(s_key):
+			continue
+		var slot_d: Dictionary = _skill_slots[s_key]
+		var ir := slot_d.get("icon_rect") as TextureRect
+		var sd: SkillData = csm.get_equipped_active_skill(int(sm["idx"]))
+		if ir:
+			if sd and sd.icon:
+				ir.texture = sd.icon
+				ir.visible = true
+			elif not String(sm["fallback_icon"]).is_empty() and ResourceLoader.exists(String(sm["fallback_icon"])):
+				ir.texture = load(String(sm["fallback_icon"])) as Texture2D
+				ir.visible = true
+			else:
+				ir.texture = null
+				ir.visible = false
+		if sd:
+			slot_d["ready_col"] = Color(sd.accent_color.r, sd.accent_color.g, sd.accent_color.b, 0.94)
+		else:
+			slot_d["ready_col"] = Color(0.32, 0.38, 0.50, 0.70)
 
 
 func _setup_compact_skill_hotbar() -> void:
 	if not left_action_dock:
 		return
 
-	var slot_specs := [
+	# LeftActionDock stays super compact: QuickPotion [K] (scene) + Dash [SPC], Heavy [L], Guard [F]
+	var left_specs := [
 		{
 			"id": &"dash",
 			"key": "SPC",
@@ -341,103 +355,60 @@ func _setup_compact_skill_hotbar() -> void:
 			"ready_col": Color(0.46, 0.76, 1.0, 0.88),
 			"active_col": Color(0.50, 0.98, 1.0, 1.0),
 		},
-		{
-			"id": &"ranged",
-			"key": "R",
-			"icon": "res://assets/ui/icon_bolt_hud.png",
-			"ready_col": Color(0.76, 0.50, 1.0, 0.90),
-			"active_col": Color(0.54, 0.96, 1.0, 1.0),
-		},
-		{
-			"id": &"aoe",
-			"key": "V",
-			"icon": "res://assets/ui/icon_whirlwind_hud.png",
-			"ready_col": Color(0.36, 0.92, 1.0, 0.92),
-			"active_col": Color(1.0, 0.90, 0.36, 1.0),
-		},
 	]
+	for spec in left_specs:
+		_create_hud_skill_slot(left_action_dock, spec)
 
-	for spec in slot_specs:
-		var slot_id: StringName = spec["id"]
-		var slot := PanelContainer.new()
-		slot.name = "SkillSlot_%s" % String(slot_id)
-		slot.custom_minimum_size = Vector2(22.0, 22.0)
-		slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.05, 0.08, 0.15, 0.86)
-		sb.border_color = spec["ready_col"]
-		sb.set_border_width_all(1)
-		sb.content_margin_left = 2.0
-		sb.content_margin_right = 2.0
-		sb.content_margin_top = 2.0
-		sb.content_margin_bottom = 2.0
-		slot.add_theme_stylebox_override("panel", sb)
-
-		var holder := Control.new()
-		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.add_child(holder)
-
-		var icon_rect := TextureRect.new()
-		icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if ResourceLoader.exists(String(spec["icon"])):
-			icon_rect.texture = load(String(spec["icon"])) as Texture2D
-		holder.add_child(icon_rect)
-
-		var dim := ColorRect.new()
-		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-		dim.color = Color(0.02, 0.04, 0.08, 0.68)
-		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dim.visible = false
-		holder.add_child(dim)
-
-		var key_lbl := Label.new()
-		key_lbl.text = String(spec["key"])
-		key_lbl.position = Vector2(0.0, -2.0)
-		key_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		key_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if _font_compact:
-			key_lbl.add_theme_font_override("font", _font_compact)
-		key_lbl.add_theme_font_size_override("font_size", 8)
-		key_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62))
-		key_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12))
-		key_lbl.add_theme_constant_override("outline_size", 2)
-		holder.add_child(key_lbl)
-
-		var cd_lbl := Label.new()
-		cd_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-		cd_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cd_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		cd_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		cd_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if _font_bold:
-			cd_lbl.add_theme_font_override("font", _font_bold)
-		cd_lbl.add_theme_font_size_override("font_size", 8)
-		cd_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.86))
-		cd_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.10))
-		cd_lbl.add_theme_constant_override("outline_size", 2)
-		cd_lbl.visible = false
-		holder.add_child(cd_lbl)
-
-		left_action_dock.add_child(slot)
-		_skill_slots[slot_id] = {
-			"panel": slot,
-			"style": sb,
-			"icon_rect": icon_rect,
-			"dim": dim,
-			"cd_label": cd_lbl,
-			"ready_col": spec["ready_col"],
-			"active_col": spec["active_col"],
-		}
-
-	# Compact Combo Badge directly at top-center under interaction prompt
+	# Bottom-Center 4-Slot Active Skill Bar: [R], [V], [1], [2]
 	var layout_root := get_node_or_null("RootMargin/LayoutRoot") as Control
 	if layout_root:
+		_active_skill_bar = HBoxContainer.new()
+		_active_skill_bar.name = "BottomActiveSkillBar"
+		_active_skill_bar.add_theme_constant_override("separation", 4)
+		_active_skill_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_active_skill_bar.anchor_left = 0.5
+		_active_skill_bar.anchor_right = 0.5
+		_active_skill_bar.anchor_top = 1.0
+		_active_skill_bar.anchor_bottom = 1.0
+		_active_skill_bar.offset_left = -50.0
+		_active_skill_bar.offset_right = 50.0
+		_active_skill_bar.offset_top = -24.0
+		_active_skill_bar.offset_bottom = -2.0
+		layout_root.add_child(_active_skill_bar)
+
+		var active_specs := [
+			{
+				"id": &"ranged",
+				"key": "R",
+				"icon": "res://assets/ui/icon_bolt_hud.png",
+				"ready_col": Color(0.76, 0.50, 1.0, 0.90),
+				"active_col": Color(0.54, 0.96, 1.0, 1.0),
+			},
+			{
+				"id": &"aoe",
+				"key": "V",
+				"icon": "res://assets/ui/icon_whirlwind_hud.png",
+				"ready_col": Color(0.36, 0.92, 1.0, 0.92),
+				"active_col": Color(1.0, 0.90, 0.36, 1.0),
+			},
+			{
+				"id": &"slot3",
+				"key": "1",
+				"icon": "",
+				"ready_col": Color(0.32, 0.38, 0.50, 0.72),
+				"active_col": Color(1.0, 0.90, 0.36, 1.0),
+			},
+			{
+				"id": &"slot4",
+				"key": "2",
+				"icon": "",
+				"ready_col": Color(0.32, 0.38, 0.50, 0.72),
+				"active_col": Color(1.0, 0.90, 0.36, 1.0),
+			},
+		]
+		for spec in active_specs:
+			_create_hud_skill_slot(_active_skill_bar, spec)
+
 		_combo_badge = PanelContainer.new()
 		_combo_badge.name = "CombatComboBadge"
 		_combo_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -463,6 +434,86 @@ func _setup_compact_skill_hotbar() -> void:
 		_combo_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.42))
 		_combo_badge.add_child(_combo_label)
 		layout_root.add_child(_combo_badge)
+
+
+func _create_hud_skill_slot(parent: Control, spec: Dictionary) -> void:
+	var slot_id: StringName = spec["id"]
+	var slot := PanelContainer.new()
+	slot.name = "SkillSlot_%s" % String(slot_id)
+	slot.custom_minimum_size = Vector2(22.0, 22.0)
+	slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.08, 0.15, 0.86)
+	sb.border_color = spec["ready_col"]
+	sb.set_border_width_all(1)
+	sb.content_margin_left = 2.0
+	sb.content_margin_right = 2.0
+	sb.content_margin_top = 2.0
+	sb.content_margin_bottom = 2.0
+	slot.add_theme_stylebox_override("panel", sb)
+
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(holder)
+
+	var icon_rect := TextureRect.new()
+	icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ipath: String = String(spec["icon"])
+	if not ipath.is_empty() and ResourceLoader.exists(ipath):
+		icon_rect.texture = load(ipath) as Texture2D
+	holder.add_child(icon_rect)
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.02, 0.04, 0.08, 0.68)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.visible = false
+	holder.add_child(dim)
+
+	var key_lbl := Label.new()
+	key_lbl.text = String(spec["key"])
+	key_lbl.position = Vector2(0.0, -2.0)
+	key_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	key_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _font_compact:
+		key_lbl.add_theme_font_override("font", _font_compact)
+	key_lbl.add_theme_font_size_override("font_size", 8)
+	key_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62))
+	key_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12))
+	key_lbl.add_theme_constant_override("outline_size", 2)
+	holder.add_child(key_lbl)
+
+	var cd_lbl := Label.new()
+	cd_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cd_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cd_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cd_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	cd_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _font_bold:
+		cd_lbl.add_theme_font_override("font", _font_bold)
+	cd_lbl.add_theme_font_size_override("font_size", 8)
+	cd_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.86))
+	cd_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.10))
+	cd_lbl.add_theme_constant_override("outline_size", 2)
+	cd_lbl.visible = false
+	holder.add_child(cd_lbl)
+
+	parent.add_child(slot)
+	_skill_slots[slot_id] = {
+		"panel": slot,
+		"style": sb,
+		"icon_rect": icon_rect,
+		"dim": dim,
+		"cd_label": cd_lbl,
+		"ready_col": spec["ready_col"],
+		"active_col": spec["active_col"],
+	}
 
 
 func _setup_buff_pills_bar() -> void:
@@ -657,17 +708,38 @@ func _refresh_combat_cooldowns() -> void:
 	# Active Skill Slot 1 [R]
 	var csm: ClassSkillManager = pl.class_skill_manager if pl.class_skill_manager else ClassSkillManager.get_default()
 	var s1: SkillData = csm.get_equipped_active_skill(1) if csm else null
-	var r_cost: float = SkillExecutor.get_effective_stamina_cost(pl, s1) if s1 else (pl.combat_config.ranged_stamina_cost if pl.combat_config else 18.0)
-	_update_skill_slot(&"ranged", pl.ranged_cooldown_timer, pl.current_stamina < r_cost, false)
+	if not s1:
+		_update_skill_slot(&"ranged", 0.0, true, false, "-")
+	else:
+		var r_cost: float = SkillExecutor.get_effective_stamina_cost(pl, s1)
+		_update_skill_slot(&"ranged", pl.ranged_cooldown_timer, pl.current_stamina < r_cost, false)
 
 	# Active Skill Slot 2 [V]
 	var aoe_unlocked: bool = pl.is_whirlwind_unlocked()
+	var s2: SkillData = csm.get_equipped_active_skill(2) if csm else null
 	if not aoe_unlocked:
 		_update_skill_slot(&"aoe", 0.0, true, false, "L2")
+	elif not s2:
+		_update_skill_slot(&"aoe", 0.0, true, false, "-")
 	else:
-		var s2: SkillData = csm.get_equipped_active_skill(2) if csm else null
-		var a_cost: float = SkillExecutor.get_effective_stamina_cost(pl, s2) if s2 else (pl.combat_config.aoe_stamina_cost if pl.combat_config else 28.0)
+		var a_cost: float = SkillExecutor.get_effective_stamina_cost(pl, s2)
 		_update_skill_slot(&"aoe", pl.aoe_cooldown_timer, pl.current_stamina < a_cost, false)
+
+	# Active Skill Slot 3 [1]
+	var s3: SkillData = csm.get_equipped_active_skill(3) if csm else null
+	if not s3:
+		_update_skill_slot(&"slot3", 0.0, true, false, "-")
+	else:
+		var c3: float = SkillExecutor.get_effective_stamina_cost(pl, s3)
+		_update_skill_slot(&"slot3", pl.skill_slot_3_cooldown_timer, pl.current_stamina < c3, false)
+
+	# Active Skill Slot 4 [2]
+	var s4: SkillData = csm.get_equipped_active_skill(4) if csm else null
+	if not s4:
+		_update_skill_slot(&"slot4", 0.0, true, false, "-")
+	else:
+		var c4: float = SkillExecutor.get_effective_stamina_cost(pl, s4)
+		_update_skill_slot(&"slot4", pl.skill_slot_4_cooldown_timer, pl.current_stamina < c4, false)
 
 
 func _update_skill_slot(slot_id: StringName, cd_remaining: float, low_stamina: bool, is_active: bool, locked_badge: String = "") -> void:
@@ -714,7 +786,7 @@ func _update_proximity_hud_fade(delta: float) -> void:
 	var screen_pos: Vector2 = vp.get_canvas_transform() * pl.global_position
 	var blend: float = clampf(delta * PROXIMITY_FADE_SPEED, 0.0, 1.0)
 
-	for cluster in [status_panel, _class_badge_panel, left_action_dock, top_right_box, _buff_pills_row]:
+	for cluster in [status_panel, _class_badge_panel, left_action_dock, _active_skill_bar, top_right_box, _buff_pills_row]:
 		if not cluster or not is_instance_valid(cluster) or not cluster.visible:
 			continue
 		var grect: Rect2 = cluster.get_global_rect().grow(PROXIMITY_FADE_MARGIN)

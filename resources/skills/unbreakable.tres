@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_aegis_shockwave.png" id="1_h5e7t"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_a4m5c"]
+
+[resource]
+script = ExtResource("2_a4m5c")
+skill_id = &"unbreakable"
+skill_name = "Unbreakable"
+description = "Benteng tak tergoyahkan: +3 DEF & +4% reduksi damage Guard [F] per Lv."
+icon = ExtResource("1_h5e7t")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(1, 0.84, 0.38, 1)
+passive_bonuses = {
+"def": 3,
+"guard_damage_reduction_bonus": 0.04
+}

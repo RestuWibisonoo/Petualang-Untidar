@@ -6,12 +6,12 @@
 [resource]
 script = ExtResource("2_0lt0s")
 item_id = &"emblem_assassin"
-item_name = "Emblem of the Assassin"
-description = "Lencana bayangan malam. Gunakan dari Tas untuk membuka Class Assassin (+18 SPD, +15% Crit, +18% ATK SPD, Shadow Step & Phantom Flurry)!"
+item_name = "Tome of the Nightblade"
+description = "Kitab rahasia pemburu malam. Pelajari di Tas [I] untuk membuka Pohon Nightblade Arts (+1 SP) — dapat menggantikan slot Agility atau Battle di Skill Tree [T]!"
 icon = ExtResource("1_4ernv")
 item_type = 5
 rarity = 2
 max_stack = 1
-sell_value = 80
+sell_value = 60
 is_stackable = false
-unlocks_class_id = &"assassin"
+unlocks_class_id = &"tome_nightblade"

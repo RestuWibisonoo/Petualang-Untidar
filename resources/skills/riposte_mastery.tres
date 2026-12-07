@@ -7,10 +7,9 @@
 script = ExtResource("2_cpuq2")
 skill_id = &"riposte_mastery"
 skill_name = "Riposte Mastery"
-description = "Setelah mendaratkan Perfect Parry [F], serangan berikutnya dijamin Critical (+100% Crit) & pulihkan +10 HP!"
+description = "Balasan Parry [F]: +25% bonus Crit serangan berikutnya & +6 HP pulih per Lv."
 icon = ExtResource("1_kufag")
 skill_category = 2
-compatible_classes = Array[StringName]([&"swordsman"])
 stamina_cost = 0.0
 cooldown = 0.0
 damage_multiplier = 0.0
@@ -18,6 +17,6 @@ knockback = 0.0
 range_or_radius = 0.0
 accent_color = Color(1, 0.86, 0.38, 1)
 passive_bonuses = {
-"parry_crit_bonus": 1.0,
-"parry_heal": 10
+"parry_crit_bonus": 0.25,
+"parry_heal": 6
 }

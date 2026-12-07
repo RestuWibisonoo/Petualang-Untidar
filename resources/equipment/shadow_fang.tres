@@ -6,19 +6,19 @@
 
 [resource]
 script = ExtResource("2_4ptjx")
-attack_bonus = 19
-movement_speed_bonus = 14.0
+attack_bonus = 15
+movement_speed_bonus = 12.0
 weapon_style = &"dagger"
 bonus_crit_chance = 0.18
-attack_speed_bonus = 0.2
-visual_layer = &"Weapon"
+attack_speed_bonus = 0.25
+visual_layer = &"weapon"
 visual_texture = ExtResource("3_26joq")
 item_id = &"shadow_fang"
 item_name = "Shadow Fang"
-description = "Belati kembar ditempa dari Taring Liar & Inti Kristal. Mematikan di tangan Assassin (+18% Crit, +20% ATK SPD)."
+description = "Belati ungu berkilau tempaan Bengkel FT dengan rasio Crit tajam & kecepatan tebasan ekstrem."
 icon = ExtResource("1_wcum0")
 item_type = 2
 rarity = 3
 max_stack = 1
-sell_value = 165
+sell_value = 95
 is_stackable = false

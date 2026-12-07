@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tome_vanguard.png" id="1_k2yl5"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_5ptax"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_tn4up"]
+
+[sub_resource type="Resource" id="Resource_msxrk"]
+script = ExtResource("3_tn4up")
+node_id = &"vgd_might"
+default_skill_id = &"vanguard_might"
+
+[sub_resource type="Resource" id="Resource_oo64w"]
+script = ExtResource("3_tn4up")
+node_id = &"vgd_unbreakable"
+column = 1
+default_skill_id = &"unbreakable"
+
+[sub_resource type="Resource" id="Resource_rklw5"]
+script = ExtResource("3_tn4up")
+node_id = &"vgd_sword_wave"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"vgd_might"])
+default_skill_id = &"sword_wave"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_f05dl"]
+script = ExtResource("3_tn4up")
+node_id = &"vgd_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"vgd_unbreakable"])
+default_skill_id = &"aegis_shockwave"
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_5r83p"]
+script = ExtResource("3_tn4up")
+node_id = &"vgd_whirlwind"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"vgd_sword_wave"])
+default_skill_id = &"whirlwind_slash"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_3fdkx"]
+script = ExtResource("3_tn4up")
+node_id = &"vgd_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"vgd_active_socket"])
+default_skill_id = &"riposte_mastery"
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_5ptax")
+class_id = &"tome_vanguard"
+display_name = "Vanguard Arts"
+short_tag = "VGD"
+role_tag = "Heavy Guard & Blade"
+single_build_title = "Vanguard"
+description = "Pohon rahasia garda depan! Mengganti slot Attack atau Defense dengan kombinasi Sword Wave, Aegis Shockwave & Riposte."
+accent_color = Color(1, 0.78, 0.32, 1)
+badge_icon = ExtResource("1_k2yl5")
+is_alternate_tome = true
+replaceable_slots = Array[StringName]([&"attack", &"defense"])
+tree_nodes = Array[ExtResource("3_tn4up")]([SubResource("Resource_msxrk"), SubResource("Resource_oo64w"), SubResource("Resource_rklw5"), SubResource("Resource_f05dl"), SubResource("Resource_5r83p"), SubResource("Resource_3fdkx")])

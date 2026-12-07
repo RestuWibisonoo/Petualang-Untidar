@@ -55,6 +55,8 @@ var dash_cooldown_timer: float = 0.0
 var heavy_cooldown_timer: float = 0.0
 var ranged_cooldown_timer: float = 0.0
 var aoe_cooldown_timer: float = 0.0
+var skill_slot_3_cooldown_timer: float = 0.0
+var skill_slot_4_cooldown_timer: float = 0.0
 var stamina_boost_timer: float = 0.0
 var combo_hit_count: int = 0
 var combo_total_damage: int = 0
@@ -132,6 +134,10 @@ func _physics_process(delta: float) -> void:
 		ranged_cooldown_timer = maxf(0.0, ranged_cooldown_timer - delta)
 	if aoe_cooldown_timer > 0.0:
 		aoe_cooldown_timer = maxf(0.0, aoe_cooldown_timer - delta)
+	if skill_slot_3_cooldown_timer > 0.0:
+		skill_slot_3_cooldown_timer = maxf(0.0, skill_slot_3_cooldown_timer - delta)
+	if skill_slot_4_cooldown_timer > 0.0:
+		skill_slot_4_cooldown_timer = maxf(0.0, skill_slot_4_cooldown_timer - delta)
 	if stamina_boost_timer > 0.0:
 		stamina_boost_timer = maxf(0.0, stamina_boost_timer - delta)
 	if _ambush_timer > 0.0:
@@ -577,13 +583,14 @@ func fire_staff_basic_bolt(dir: Vector2, bolt_dmg: int, is_crit: bool) -> void:
 	bolt.is_critical = is_crit
 	bolt.is_skill_hit = false
 	bolt.hit_label = "MAGIC BOLT"
+	bolt.hitbox_radius = 8.0
 	bolt.visual_scale = Vector2(0.86, 0.86)
 	bolt.projectile_color = Color(0.68, 0.90, 1.0)
 	bolt.trail_color_a = Color(0.52, 0.88, 1.0, 0.85)
 	bolt.trail_color_b = Color(0.76, 0.50, 1.0, 0.80)
-	bolt.global_position = global_position + aim_dir * 12.0 + Vector2(0.0, -2.0)
+	bolt.global_position = global_position + aim_dir * 8.0 + Vector2(0.0, -2.0)
 	var host: Node = get_parent() if get_parent() else self
-	host.add_child(bolt)
+	host.add_child(bolt, true)
 	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
 	if am and am.has_method("play_sfx_by_id"):
 		am.play_sfx_by_id(&"arcane_bolt", 0.16)
@@ -596,24 +603,30 @@ func can_heavy_attack() -> bool:
 	return current_stamina >= cost
 
 
+func get_active_skill_cooldown(slot_index: int) -> float:
+	match slot_index:
+		1:
+			return ranged_cooldown_timer
+		2:
+			return aoe_cooldown_timer
+		3:
+			return skill_slot_3_cooldown_timer
+		4:
+			return skill_slot_4_cooldown_timer
+		_:
+			return 0.0
+
+
 func can_ranged_skill() -> bool:
-	if is_action_input_blocked() or ranged_cooldown_timer > 0.0:
-		return false
-	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(1) if class_skill_manager else &"arcane_bolt"
-	var skill: SkillData = class_skill_manager.get_skill_data(sid) if class_skill_manager else null
-	var cost: float = SkillExecutor.get_effective_stamina_cost(self, skill) if skill else (combat_config.ranged_stamina_cost if combat_config else 18.0)
-	return current_stamina >= cost
+	return can_active_skill_slot(1)
 
 
 func is_whirlwind_unlocked() -> bool:
 	if training_no_gameover:
 		return true
-	# Switching to an advanced Class (Swordsman / Assassin / Mage) or equipping a non-default skill unlocks Slot 2 [V] immediately!
-	if class_skill_manager:
-		if class_skill_manager.active_class_id != &"novice":
-			return true
-		if class_skill_manager.get_equipped_active_skill_id(2) != &"whirlwind_slash":
-			return true
+	# Investing into Whirlwind / custom Skill Tree skill in Slot 2 [V] unlocks it immediately!
+	if class_skill_manager and class_skill_manager.has_any_invested_skill_in_slot_2():
+		return true
 	if character_stats:
 		if character_stats.level >= 2:
 			return true
@@ -623,47 +636,55 @@ func is_whirlwind_unlocked() -> bool:
 
 
 func can_whirlwind_skill() -> bool:
-	if is_action_input_blocked() or not is_whirlwind_unlocked() or aoe_cooldown_timer > 0.0:
+	return can_active_skill_slot(2)
+
+
+func can_active_skill_slot(slot_index: int) -> bool:
+	if is_action_input_blocked() or slot_index < 1 or slot_index > 4:
 		return false
-	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(2) if class_skill_manager else &"whirlwind_slash"
+	if slot_index == 2 and not is_whirlwind_unlocked():
+		return false
+	if get_active_skill_cooldown(slot_index) > 0.0:
+		return false
+	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(slot_index) if class_skill_manager else (&"arcane_bolt" if slot_index == 1 else (&"whirlwind_slash" if slot_index == 2 else &""))
+	if sid == &"":
+		return false
 	var skill: SkillData = class_skill_manager.get_skill_data(sid) if class_skill_manager else null
-	var cost: float = SkillExecutor.get_effective_stamina_cost(self, skill) if skill else (combat_config.aoe_stamina_cost if combat_config else 28.0)
+	if not skill:
+		return false
+	var cost: float = SkillExecutor.get_effective_stamina_cost(self, skill)
 	return current_stamina >= cost
 
 
-func trigger_whirlwind_skill() -> bool:
-	if is_action_input_blocked() or not state_machine:
+func trigger_active_skill_slot(slot_index: int) -> bool:
+	if is_action_input_blocked() or not state_machine or slot_index < 1 or slot_index > 4:
 		return false
 	var cur := state_machine.get_current_state_name()
 	if cur != &"idle" and cur != &"move":
 		return false
-	if not is_whirlwind_unlocked():
+	if slot_index == 2 and not is_whirlwind_unlocked():
 		if is_inside_tree():
 			var eb_l := get_node_or_null("/root/EventBus")
 			if eb_l and eb_l.has_signal("show_floating_text"):
-				eb_l.show_floating_text.emit("Skill [V]: Lv.2 / Rank D / Class", global_position + Vector2(0, -20), Color(1.0, 0.82, 0.44))
+				eb_l.show_floating_text.emit("Skill [V]: Lv.2 / Rank D / Skill Tree [T]", global_position + Vector2(0, -20), Color(1.0, 0.82, 0.44))
 		return false
-	if aoe_cooldown_timer > 0.0:
+	if get_active_skill_cooldown(slot_index) > 0.0:
 		return false
-
-	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(2) if class_skill_manager else &"whirlwind_slash"
+	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(slot_index) if class_skill_manager else (&"arcane_bolt" if slot_index == 1 else (&"whirlwind_slash" if slot_index == 2 else &""))
+	if sid == &"":
+		return false
 	if class_skill_manager and class_skill_manager.get_skill_data(sid) != null:
-		var res := SkillExecutor.execute_skill(self, sid, 2)
+		var res := SkillExecutor.execute_skill(self, sid, slot_index)
 		return bool(res.get("ok", false))
 	return false
+
+
+func trigger_whirlwind_skill() -> bool:
+	return trigger_active_skill_slot(2)
 
 
 func trigger_ranged_skill() -> bool:
-	if is_action_input_blocked() or ranged_cooldown_timer > 0.0 or not state_machine:
-		return false
-	var cur := state_machine.get_current_state_name()
-	if cur != &"idle" and cur != &"move":
-		return false
-	var sid: StringName = class_skill_manager.get_equipped_active_skill_id(1) if class_skill_manager else &"arcane_bolt"
-	if class_skill_manager and class_skill_manager.get_skill_data(sid) != null:
-		var res := SkillExecutor.execute_skill(self, sid, 1)
-		return bool(res.get("ok", false))
-	return false
+	return trigger_active_skill_slot(1)
 
 
 ## Subtle ~20-degree forward cone soft-aim assist for Arcane Bolt ([R]):

@@ -460,6 +460,10 @@ func _build_gku_interior(ts: TileSet) -> void:
 		inter, root, "GKUAulaChest", &"gku_aula_hidden_chest", Vector2(344.0, 92.0),
 		&"stamina_tonic", 1, 25, "Mendapatkan Tonik Stamina (Arsip GKU)!"
 	)
+	_add_chest(
+		inter, root, "GKUBarrierBookChest", &"gku_barrier_book_chest", Vector2(44.0, 92.0),
+		&"book_barrier_aura", 1, 30, "Mendapatkan Grimoire: Barrier Aura! Pelajari di Tas [I] lalu pasang di Skill Tree [T]!"
+	)
 
 	var packed := PackedScene.new()
 	packed.pack(root)
@@ -659,7 +663,11 @@ func _build_perpus_interior(ts: TileSet) -> void:
 	)
 	_add_chest(
 		inter, root, "PerpusMageEmblemChest", &"perpus_mage_emblem_chest", Vector2(48.0, 148.0),
-		&"emblem_mage", 1, 30, "Mendapatkan Mage Emblem (Arsip Rahasia Grimoire)! Buka Tas [I] untuk membuka Class Mage!"
+		&"emblem_mage", 1, 30, "Mendapatkan Tome of Pyromancy (+1 SP)! Buka Tas [I] untuk mempelajari pohon rahasia!"
+	)
+	_add_chest(
+		inter, root, "PerpusCryoTomeChest", &"perpus_cryo_tome_chest", Vector2(372.0, 200.0),
+		&"tome_cryomancer", 1, 30, "Mendapatkan Tome of Cryomancy (+1 SP)! Buka Tas [I] untuk mempelajari pohon rahasia!"
 	)
 
 	var packed := PackedScene.new()

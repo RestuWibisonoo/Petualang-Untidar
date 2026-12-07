@@ -1,35 +1,36 @@
 extends SceneTree
 
 ## build_class_skill_resources.gd
-## Generates all data-driven .tres resources for the Class, Collectible Skill Book,
-## Customizable Skill Tree, and Class Weapon systems cleanly via ResourceSaver:
-## - 34 SkillData resources in resources/skills/
-## - 4 ClassData resources in resources/classes/
-## - 3 Class Emblem ItemData resources in resources/items/
-## - 10 Collectible Skill Book ItemData resources in resources/items/
-## - 4 Class Weapon EquipmentData resources in resources/equipment/
+## Generates ALL data-driven .tres resources for the Toram-style Classless Free-Build Skill Tree system:
+## - 51 SkillData resources (18 Active Skills + 33 Tree/Book Passives, all Lv.1..5 scaling!)
+## - 8 Base Skill Trees (attack, magic, defense, agility, vitality, battle, support, luck)
+## - 4 Alternate Secret Tree Tomes (tome_pyromancer, tome_cryomancer, tome_nightblade, tome_vanguard)
+## - 4 Tree Tome Items (emblem_swordsman, emblem_assassin, emblem_mage, tome_cryomancer)
+## - 15 Collectible Skill Book (Grimoire) Items (book_*)
+## - 4 Class-Affinity Weapons (twin_daggers, shadow_fang, apprentice_staff, astral_grimoire)
 ##
-## Run via: godot --headless --path . --script scripts/tools/build_class_skill_resources.gd
+## Run via: godot --headless --script scripts/tools/build_class_skill_resources.gd
+
 
 func _init() -> void:
 	_ensure_dirs()
 	_build_all_skills()
-	_build_all_classes()
-	_build_emblem_and_book_items()
-	_build_class_weapons()
-	print("[ClassSkillBuilder] Completed generating all Class, Skill, Book, Emblem, & Weapon .tres resources!")
-	quit(0)
+	_build_all_trees()
+	_build_all_tomes_and_books()
+	_build_all_weapons()
+	print("[ClassSkillResources] ALL Toram 8-Tree, 4-Tome, 15-Book, 51-Skill & 4-Weapon .tres generated!")
+	quit()
 
 
 func _ensure_dirs() -> void:
-	for rel in ["resources/skills", "resources/classes", "resources/items", "resources/equipment"]:
+	for rel in ["resources/classes", "resources/skills", "resources/items", "resources/equipment"]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + rel))
 
 
 func _save_res(res: Resource, path: String) -> void:
-	var err: Error = ResourceSaver.save(res, path)
+	var err := ResourceSaver.save(res, path)
 	if err != OK:
-		printerr("[ClassSkillBuilder] Failed saving %s (err=%d)" % [path, err])
+		printerr("[ClassSkillResources] FAILED saving %s (err=%d)" % [path, err])
 
 
 func _mk_skill(
@@ -37,16 +38,16 @@ func _mk_skill(
 	sname: String,
 	desc: String,
 	icon_path: String,
-	cat: SkillData.SkillCategory,
+	category: SkillData.SkillCategory,
 	compat: Array[StringName],
 	is_book: bool,
-	cost: float = 0.0,
-	cd: float = 0.0,
-	dmg_mult: float = 1.0,
-	kb: float = 0.0,
-	rng: float = 0.0,
-	eff: StringName = &"",
-	accent: Color = Color(0.46, 0.88, 1.0),
+	sta_cost: float,
+	cd: float,
+	dmg_mult: float,
+	kb: float,
+	rng: float,
+	fx_id: StringName,
+	col: Color,
 	passives: Dictionary = {}
 ) -> void:
 	var s := SkillData.new()
@@ -55,16 +56,16 @@ func _mk_skill(
 	s.description = desc
 	if ResourceLoader.exists(icon_path):
 		s.icon = load(icon_path) as Texture2D
-	s.skill_category = cat
+	s.skill_category = category
 	s.compatible_classes = compat
 	s.is_book_skill = is_book
-	s.stamina_cost = cost
+	s.stamina_cost = sta_cost
 	s.cooldown = cd
 	s.damage_multiplier = dmg_mult
 	s.knockback = kb
 	s.range_or_radius = rng
-	s.effect_id = eff
-	s.accent_color = accent
+	s.effect_id = fx_id
+	s.accent_color = col
 	s.passive_bonuses = passives
 	_save_res(s, "res://resources/skills/%s.tres" % String(sid))
 
@@ -73,252 +74,201 @@ func _build_all_skills() -> void:
 	var AP := SkillData.SkillCategory.ACTIVE_PRIMARY
 	var AU := SkillData.SkillCategory.ACTIVE_ULTIMATE
 	var PS := SkillData.SkillCategory.PASSIVE
+	var ANY: Array[StringName] = [&"any"]
 
-	# --- 6 CORE CLASS ACTIVE SKILLS ---
+	# --- 18 ACTIVE SKILLS (6 Foundational/Tree Core + 12 Collectible Book Actives) ---
 	_mk_skill(
 		&"arcane_bolt", "Arcane Bolt",
-		"Menembakkan proyektil energi sihir cepat yang mengincar musuh & saklar kristal jarak jauh.",
-		"res://assets/skills/skill_arcane_bolt.png", AP, [&"any"], false,
-		18.0, 1.1, 1.2, 130.0, 240.0, &"arcane_bolt", Color(0.56, 0.88, 1.0)
+		"Menembakkan proyektil energi arcane jarak jauh yang menarget musuh dan mengaktifkan saklar kristal.",
+		"res://assets/skills/skill_arcane_bolt.png", AP, ANY, false,
+		18.0, 1.35, 1.25, 130.0, 240.0, &"arcane_bolt", Color(0.46, 0.88, 1.0)
 	)
 	_mk_skill(
 		&"whirlwind_slash", "Whirlwind Slash",
-		"Tebasan pedang berputar 360° yang menyapu seluruh musuh di sekitar dengan knockback kuat.",
-		"res://assets/skills/skill_whirlwind_slash.png", AU, [&"novice", &"swordsman"], false,
-		28.0, 3.2, 1.45, 240.0, 56.0, &"whirlwind_slash", Color(0.38, 0.92, 1.0)
+		"Putaran tebasan badai 360 derajat yang menghantam seluruh musuh di sekeliling.",
+		"res://assets/skills/skill_whirlwind_slash.png", AU, ANY, false,
+		26.0, 3.2, 1.65, 220.0, 58.0, &"whirlwind_slash", Color(0.36, 0.90, 1.0)
 	)
 	_mk_skill(
 		&"sword_wave", "Sword Wave",
 		"Mengayunkan gelombang sabit energi pedang ke depan yang menembus banyak musuh sekaligus.",
-		"res://assets/skills/skill_sword_wave.png", AP, [&"swordsman"], false,
+		"res://assets/skills/skill_sword_wave.png", AP, ANY, false,
 		20.0, 1.6, 1.45, 165.0, 190.0, &"sword_wave", Color(1.0, 0.78, 0.30)
 	)
 	_mk_skill(
 		&"shadow_step", "Shadow Step",
 		"Blink bayangan secepat kilat menembus ke sisi target dengan i-frame singkat & tebasan kritikal instan!",
-		"res://assets/skills/skill_shadow_step.png", AP, [&"assassin"], false,
+		"res://assets/skills/skill_shadow_step.png", AP, ANY, false,
 		18.0, 2.2, 1.55, 110.0, 125.0, &"shadow_step", Color(0.72, 0.44, 1.0)
 	)
 	_mk_skill(
 		&"phantom_flurry", "Phantom Flurry",
 		"Melepaskan 4 tebasan bayangan beruntun super cepat di area depan dengan peluang Critical tinggi!",
-		"res://assets/skills/skill_phantom_flurry.png", AU, [&"assassin"], false,
+		"res://assets/skills/skill_phantom_flurry.png", AU, ANY, false,
 		26.0, 3.4, 1.85, 150.0, 62.0, &"phantom_flurry", Color(0.46, 0.96, 0.78)
 	)
 	_mk_skill(
 		&"arcane_nova", "Arcane Nova",
-		"Ledakan cincin sihir 360° berkekuatan tinggi yang menghempaskan musuh & mengaktifkan kristal sekitar.",
-		"res://assets/skills/skill_arcane_nova.png", AU, [&"mage"], false,
+		"Ledakan cincin sihir 360 derajat berkekuatan tinggi yang menghempaskan musuh & memicu kristal sekitar.",
+		"res://assets/skills/skill_arcane_nova.png", AU, ANY, false,
 		30.0, 3.4, 1.65, 270.0, 68.0, &"arcane_nova", Color(0.68, 0.50, 1.0)
 	)
 
-	# --- 7 ACTIVE BOOK SKILLS (GRIMOIRE TOMES) ---
+	# 12 Collectible Book Actives (all Universal so players can freely customize any [SWAP] Active Socket!)
 	_mk_skill(
 		&"flame_cleave", "Flame Cleave",
 		"Tebasan api raksasa berbentuk sabit ke depan yang membakar musuh (Burn DoT 3 detik).",
-		"res://assets/skills/skill_flame_cleave.png", AP, [&"swordsman"], true,
+		"res://assets/skills/skill_flame_cleave.png", AP, ANY, true,
 		22.0, 2.4, 1.65, 190.0, 72.0, &"flame_cleave", Color(1.0, 0.48, 0.22)
 	)
 	_mk_skill(
 		&"aegis_shockwave", "Aegis Shockwave",
-		"Hantaman perisai 360° yang menggetarkan tanah & memicu STUN 1.0 detik pada musuh sekitar!",
-		"res://assets/skills/skill_aegis_shockwave.png", AU, [&"swordsman"], true,
+		"Hantaman perisai 360 derajat yang menggetarkan tanah & memicu STUN 1.0 detik pada musuh sekitar!",
+		"res://assets/skills/skill_aegis_shockwave.png", AU, ANY, true,
 		28.0, 4.2, 1.40, 250.0, 66.0, &"aegis_shockwave", Color(1.0, 0.84, 0.34)
 	)
 	_mk_skill(
 		&"venom_kunai", "Venom Kunai",
 		"Melempar 3 kunai kipas berlapis racun (Poison DoT 3 detik) yang dapat memicu saklar kristal.",
-		"res://assets/skills/skill_venom_kunai.png", AP, [&"assassin"], true,
+		"res://assets/skills/skill_venom_kunai.png", AP, ANY, true,
 		18.0, 1.8, 0.92, 95.0, 210.0, &"venom_kunai", Color(0.36, 0.94, 0.46)
 	)
 	_mk_skill(
 		&"mirage_strike", "Mirage Strike",
 		"Melesat menembus musuh lalu memicu ledakan tebasan silang tertunda 0.25 detik kemudian!",
-		"res://assets/skills/skill_mirage_strike.png", AP, [&"assassin", &"swordsman"], true,
+		"res://assets/skills/skill_mirage_strike.png", AP, ANY, true,
 		24.0, 2.8, 1.75, 170.0, 118.0, &"mirage_strike", Color(0.80, 0.52, 1.0)
 	)
 	_mk_skill(
 		&"meteor_flare", "Meteor Flare",
 		"Menembakkan bola api raksasa yang meledak AoE saat mengenai target & meninggalkan Burn DoT 3 detik.",
-		"res://assets/skills/skill_meteor_flare.png", AU, [&"mage"], true,
+		"res://assets/skills/skill_meteor_flare.png", AU, ANY, true,
 		32.0, 3.8, 1.90, 230.0, 220.0, &"meteor_flare", Color(1.0, 0.42, 0.22)
 	)
 	_mk_skill(
 		&"frost_lance", "Frost Lance",
 		"Tombak es berkecepatan tinggi yang menembus banyak musuh (piercing) & memperlambat 45% selama 3 detik.",
-		"res://assets/skills/skill_frost_lance.png", AP, [&"mage"], true,
+		"res://assets/skills/skill_frost_lance.png", AP, ANY, true,
 		20.0, 2.0, 1.50, 120.0, 270.0, &"frost_lance", Color(0.46, 0.88, 1.0)
 	)
 	_mk_skill(
 		&"second_wind", "Second Wind",
-		"Skill Universal: memancarkan aura pemulihan yang mengembalikan 35% Max HP & +40 Stamina seketika!",
-		"res://assets/skills/skill_second_wind.png", AP, [&"any"], true,
+		"Aura pemulihan yang mengembalikan 35%+ Max HP & +40+ Stamina seketika (skala per Lv)!",
+		"res://assets/skills/skill_second_wind.png", AP, ANY, true,
 		10.0, 8.0, 0.0, 0.0, 48.0, &"second_wind", Color(0.36, 0.98, 0.62)
 	)
+	_mk_skill(
+		&"brave_aura", "Brave Aura",
+		"Aura tempur emas: memberi buff +6 s/d +14 ATK selama 20+ detik (skala per Lv)!",
+		"res://assets/skills/skill_brave_aura.png", AP, ANY, true,
+		16.0, 9.0, 0.0, 0.0, 44.0, &"brave_aura", Color(1.0, 0.78, 0.28)
+	)
+	_mk_skill(
+		&"swift_aura", "Swift Aura",
+		"Aura angin cepat: memberi buff +18%..+30% Move Speed & +40%..+64% Regen Stamina selama 20+ detik!",
+		"res://assets/skills/skill_swift_aura.png", AP, ANY, true,
+		14.0, 9.0, 0.0, 0.0, 44.0, &"swift_aura", Color(0.42, 0.94, 1.0)
+	)
+	_mk_skill(
+		&"barrier_aura", "Barrier Aura",
+		"Aura perisai pelindung: memulihkan 15..35 HP & memberi buff +5..+13 DEF selama 20+ detik!",
+		"res://assets/skills/skill_barrier_aura.png", AU, ANY, true,
+		18.0, 10.0, 0.0, 0.0, 46.0, &"barrier_aura", Color(0.56, 0.84, 1.0)
+	)
+	_mk_skill(
+		&"lucky_strike", "Lucky Strike",
+		"Serangan bintang emas dengan bonus +35%..+75% Crit! Mengena musuh menjatuhkan bonus Koin JACKPOT instan!",
+		"res://assets/skills/skill_lucky_strike.png", AP, ANY, true,
+		20.0, 2.6, 1.45, 160.0, 66.0, &"lucky_strike", Color(1.0, 0.88, 0.26)
+	)
+	_mk_skill(
+		&"execution_slash", "Execution Slash",
+		"Tebasan crimson mematikan: +50% bonus damage ke musuh dengan HP <= 50% + lifesteal +6..+14 HP!",
+		"res://assets/skills/skill_execution_slash.png", AP, ANY, true,
+		22.0, 2.5, 1.55, 180.0, 64.0, &"execution_slash", Color(1.0, 0.28, 0.36)
+	)
 
-	# --- 3 PASSIVE BOOK SKILLS (GRIMOIRE TOMES) ---
+	# --- 3 PASSIVE COLLECTIBLE SKILL BOOKS (Per-Level Scaled Lv.1..5!) ---
 	_mk_skill(
 		&"vampiric_edge", "Vampiric Edge",
-		"Pasif Grimoire: Memulihkan +6 HP setiap mendaratkan Critical hit atau mengalahkan musuh.",
-		"res://assets/skills/skill_vampiric_edge.png", PS, [&"assassin", &"swordsman"], true,
+		"Pasif Buku: Memulihkan +3 HP per Lv setiap mendaratkan Critical hit atau mengalahkan musuh.",
+		"res://assets/skills/skill_vampiric_edge.png", PS, ANY, true,
 		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.96, 0.28, 0.42),
-		{"lifesteal_on_crit_or_kill": 6}
+		{"lifesteal_on_crit_or_kill": 3}
 	)
 	_mk_skill(
 		&"overcharge_mastery", "Overcharge Mastery",
-		"Pasif Grimoire: Mengurangi Cooldown semua skill -20% & meningkatkan +15% Skill Damage.",
-		"res://assets/skills/skill_overcharge_mastery.png", PS, [&"mage", &"any"], true,
+		"Pasif Buku: Mengurangi Cooldown skill -6% & +8% Skill Damage per Lv.",
+		"res://assets/skills/skill_overcharge_mastery.png", PS, ANY, true,
 		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.46, 0.88, 1.0),
-		{"skill_cd_mult": -0.20, "skill_damage_mult": 0.15}
+		{"skill_cd_mult": -0.06, "skill_damage_mult": 0.08}
 	)
 	_mk_skill(
 		&"fortune_seeker", "Fortune Seeker",
-		"Pasif Universal: Meningkatkan perolehan +30% Koin & +20% EXP dari musuh dan peti harta.",
-		"res://assets/skills/skill_fortune_seeker.png", PS, [&"any"], true,
+		"Pasif Buku: +12% Koin, +10% EXP, & +8% Drop Rate Bonus per Lv.",
+		"res://assets/skills/skill_fortune_seeker.png", PS, ANY, true,
 		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(1.0, 0.86, 0.28),
-		{"gold_mult": 0.30, "exp_mult": 0.20}
+		{"gold_mult": 0.12, "exp_mult": 0.10, "drop_rate_bonus": 0.08}
 	)
 
-	# --- NOVICE STARTER TREE PASSIVES (3) ---
-	_mk_skill(
-		&"novice_vitality", "Adventurer Vitality",
-		"Latihan fisik dasar petualang: +15 Max HP & +1 DEF.",
-		"res://assets/skills/skill_passive_vitality.png", PS, [&"novice"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.94, 0.42, 0.48),
-		{"hp": 15, "def": 1}
-	)
-	_mk_skill(
-		&"novice_strength", "Basic Swordsmanship",
-		"Dasar ayunan senjata yang presisi: +3 ATK & +5% Crit Chance.",
-		"res://assets/skills/skill_passive_blade.png", PS, [&"novice"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(1.0, 0.72, 0.36),
-		{"atk": 3, "crit_chance": 0.05}
-	)
-	_mk_skill(
-		&"novice_endurance", "Swift Footwork",
-		"Kelincahan dasar: +15 Max Stamina & +8 Kecepatan Gerak.",
-		"res://assets/skills/skill_passive_speed.png", PS, [&"novice"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.46, 0.92, 0.76),
-		{"stamina": 15.0, "speed": 8.0}
-	)
+	# --- TREE PASSIVES (Per-Level Scaled Lv.1..5!) ---
+	# 1. Attack Arts
+	_mk_skill(&"power_strike", "Power Strike", "Latihan kekuatan fisik: +3 ATK per Lv.", "res://assets/skills/skill_passive_blade.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.56, 0.34), {"atk": 3})
+	_mk_skill(&"blade_mastery", "Blade Mastery", "Penguasaan bilah: +6% Combo DMG & +7% Heavy DMG per Lv.", "res://assets/skills/skill_passive_blade.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.68, 0.36), {"combo_damage_mult": 0.06, "heavy_damage_mult": 0.07})
+	_mk_skill(&"titan_cleave", "Titan Cleave", "Tebasan raksasa: +10% Heavy DMG, +3 px radius Heavy & +4 px AoE per Lv.", "res://assets/skills/skill_passive_blade.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.46, 0.26), {"heavy_damage_mult": 0.10, "heavy_radius_bonus": 3.0, "aoe_radius_bonus": 4.0})
 
-	# --- SWORDSMAN TREE PASSIVES (5) ---
-	_mk_skill(
-		&"iron_guard", "Iron Guard",
-		"Posisi bertahan baja: Guard [F] -30% biaya stamina, +12% reduksi damage, & +2 DEF.",
-		"res://assets/skills/skill_passive_guard.png", PS, [&"swordsman"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.56, 0.78, 1.0),
-		{"def": 2, "guard_stamina_mult": -0.30, "guard_damage_reduction_bonus": 0.12}
-	)
-	_mk_skill(
-		&"blade_edge", "Blade Edge",
-		"Mengasah ketajaman bilah: +4 ATK & +12% damage serangan Combo 3-Hit.",
-		"res://assets/skills/skill_passive_blade.png", PS, [&"swordsman"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(1.0, 0.62, 0.34),
-		{"atk": 4, "combo_damage_mult": 0.12}
-	)
-	_mk_skill(
-		&"riposte_mastery", "Riposte Mastery",
-		"Setelah mendaratkan Perfect Parry [F], serangan berikutnya dijamin Critical (+100% Crit) & pulihkan +10 HP!",
-		"res://assets/skills/skill_passive_guard.png", PS, [&"swordsman"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(1.0, 0.86, 0.38),
-		{"parry_crit_bonus": 1.0, "parry_heal": 10}
-	)
-	_mk_skill(
-		&"titan_cleave", "Titan Cleave",
-		"Memperkuat Heavy Cleave [L]: +28% damage & +8 px jangkauan tebasan berat.",
-		"res://assets/skills/skill_passive_blade.png", PS, [&"swordsman"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(1.0, 0.50, 0.28),
-		{"heavy_damage_mult": 0.28, "heavy_radius_bonus": 8.0}
-	)
-	_mk_skill(
-		&"blade_tempest", "Blade Tempest",
-		"Penguasaan pusaran pedang: +14 px radius AoE Whirlwind/Ultimate & -18% Cooldown skill.",
-		"res://assets/skills/skill_whirlwind_slash.png", PS, [&"swordsman"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.46, 0.94, 1.0),
-		{"aoe_radius_bonus": 14.0, "skill_cd_mult": -0.18}
-	)
+	# 2. Magic Arts
+	_mk_skill(&"spellcraft", "Spellcraft", "Penguatan mantra: +3 Skill Power & +6% Skill Damage per Lv.", "res://assets/skills/skill_passive_arcane.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.68, 0.52, 1.0), {"skill_power": 3, "skill_damage_mult": 0.06})
+	_mk_skill(&"mana_flow", "Mana Flow", "Aliran mana: +10 Max Stamina & +12% Regen Stamina per Lv.", "res://assets/skills/skill_passive_arcane.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.46, 0.86, 1.0), {"stamina": 10.0, "stamina_regen_mult": 0.12})
+	_mk_skill(&"twin_cast_mastery", "Twin Cast Mastery", "Mantra ganda: +1 proyektil ekstra (+2 di Lv.4+) & +4 px radius AoE per Lv.", "res://assets/skills/skill_arcane_bolt.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.56, 0.88, 1.0), {"twin_cast_bonus": 1, "aoe_radius_bonus": 4.0})
 
-	# --- ASSASSIN TREE PASSIVES (5) ---
-	_mk_skill(
-		&"fleetfoot", "Fleetfoot",
-		"Langkah secepat angin: Cooldown Dash [Spasi] -25%, hemat 25% stamina Dash, & +8 SPD.",
-		"res://assets/skills/skill_passive_speed.png", PS, [&"assassin"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.42, 0.94, 0.78),
-		{"dash_cd_mult": -0.25, "dash_stamina_mult": -0.25, "speed": 8.0}
-	)
-	_mk_skill(
-		&"keen_instinct", "Keen Instinct",
-		"Naluri pembidik titik lemah: +10% Crit Chance & +2 ATK.",
-		"res://assets/skills/skill_passive_crit.png", PS, [&"assassin"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(1.0, 0.44, 0.56),
-		{"crit_chance": 0.10, "atk": 2}
-	)
-	_mk_skill(
-		&"ambush", "Ambush",
-		"Serangan dalam 2.5 detik setelah Dash [Spasi] atau Shadow Step mendapat bonus +35% Crit Chance!",
-		"res://assets/skills/skill_passive_crit.png", PS, [&"assassin"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.80, 0.50, 1.0),
-		{"ambush_crit_bonus": 0.35}
-	)
-	_mk_skill(
-		&"lethal_precision", "Lethal Precision",
-		"Ketepatan mematikan: +30% Critical Damage Multiplier & +5% Crit Chance.",
-		"res://assets/skills/skill_passive_crit.png", PS, [&"assassin"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(1.0, 0.38, 0.48),
-		{"crit_damage_mult": 0.30, "crit_chance": 0.05}
-	)
-	_mk_skill(
-		&"nightblade_dance", "Nightblade Dance",
-		"Tarian bilah malam: +18% Skill Damage, +10% Attack Speed, & -15% Cooldown skill.",
-		"res://assets/skills/skill_phantom_flurry.png", PS, [&"assassin"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.62, 0.96, 0.82),
-		{"skill_damage_mult": 0.18, "attack_speed_mult": 0.10, "skill_cd_mult": -0.15}
-	)
+	# 3. Defense Arts
+	_mk_skill(&"iron_guard", "Iron Guard", "Pertahanan baja: +2 DEF & +4% reduksi damage Guard [F] per Lv.", "res://assets/skills/skill_passive_guard.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.54, 0.78, 1.0), {"def": 2, "guard_damage_reduction_bonus": 0.04})
+	_mk_skill(&"shield_stance", "Shield Stance", "Kuda-kuda kokoh: +12 Max HP & -8% biaya Stamina Guard [F] per Lv.", "res://assets/skills/skill_passive_guard.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.44, 0.84, 0.96), {"hp": 12, "guard_stamina_mult": -0.08})
+	_mk_skill(&"riposte_mastery", "Riposte Mastery", "Balasan Parry [F]: +25% bonus Crit serangan berikutnya & +6 HP pulih per Lv.", "res://assets/skills/skill_passive_guard.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.86, 0.38), {"parry_crit_bonus": 0.25, "parry_heal": 6})
 
-	# --- MAGE TREE PASSIVES (5) ---
-	_mk_skill(
-		&"mana_flow", "Mana Flow",
-		"Aliran mana harmonis: -20% biaya Stamina/Mana semua skill & +25% regenerasi Stamina.",
-		"res://assets/skills/skill_passive_arcane.png", PS, [&"mage"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.46, 0.86, 1.0),
-		{"skill_cost_mult": -0.20, "stamina_regen_mult": 0.25}
-	)
-	_mk_skill(
-		&"spellcraft", "Spellcraft",
-		"Konstruksi mantra tingkat lanjut: +18% Skill Damage & +4 Skill Power.",
-		"res://assets/skills/skill_passive_arcane.png", PS, [&"mage"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.72, 0.56, 1.0),
-		{"skill_damage_mult": 0.18, "skill_power": 4}
-	)
-	_mk_skill(
-		&"arcane_resonance", "Arcane Resonance",
-		"Setiap serangan skill aktif yang mengenai musuh memulihkan +8 Stamina/Mana seketika!",
-		"res://assets/skills/skill_passive_arcane.png", PS, [&"mage"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.50, 0.94, 1.0),
-		{"arcane_hit_stamina_restore": 8.0}
-	)
-	_mk_skill(
-		&"twin_cast_mastery", "Twin Cast Mastery",
-		"Mantra ganda: Menambah +1 proyektil ekstra pada skill proyektil & +12 px radius ledakan AoE!",
-		"res://assets/skills/skill_arcane_bolt.png", PS, [&"mage"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.58, 0.88, 1.0),
-		{"twin_cast_bonus": 1, "aoe_radius_bonus": 12.0}
-	)
-	_mk_skill(
-		&"astral_overload", "Astral Overload",
-		"Puncak kekuatan astral: +22% Skill Damage, +14 px radius Arcane Nova/Meteor, & -15% Cooldown.",
-		"res://assets/skills/skill_arcane_nova.png", PS, [&"mage"], false,
-		0.0, 0.0, 0.0, 0.0, 0.0, &"", Color(0.84, 0.54, 1.0),
-		{"skill_damage_mult": 0.22, "aoe_radius_bonus": 14.0, "skill_cd_mult": -0.15}
-	)
+	# 4. Agility Arts
+	_mk_skill(&"fleetfoot", "Fleetfoot", "Langkah kilat: +6 Move Speed & -7% Cooldown Dash [Spasi] per Lv.", "res://assets/skills/skill_passive_speed.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.42, 0.94, 0.78), {"speed": 6.0, "dash_cd_mult": -0.07})
+	_mk_skill(&"quick_hands", "Quick Hands", "Tangan cekatan: +6% Attack Speed & -8% biaya Stamina Dash per Lv.", "res://assets/skills/skill_passive_speed.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.58, 0.96, 0.86), {"attack_speed_mult": 0.06, "dash_stamina_mult": -0.08})
+	_mk_skill(&"ambush", "Ambush", "Sergapan bayangan: +14% Crit Chance selama 2.5d usai Dash/Shadow Step per Lv.", "res://assets/skills/skill_passive_crit.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.80, 0.50, 1.0), {"ambush_crit_bonus": 0.14})
+
+	# 5. Vitality Arts
+	_mk_skill(&"vitality_up", "Vitality Up", "Daya hidup kuat: +18 Max HP per Lv.", "res://assets/skills/skill_passive_vitality.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.36, 0.94, 0.56), {"hp": 18})
+	_mk_skill(&"safe_rest", "Safe Rest", "Pemulihan napas: +12 Max Stamina & +14% Regen Stamina per Lv.", "res://assets/skills/skill_passive_vitality.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.46, 0.96, 0.72), {"stamina": 12.0, "stamina_regen_mult": 0.14})
+	_mk_skill(&"iron_will", "Iron Will", "Tekad baja: +14 Max HP, +2 DEF, & -6% biaya Stamina semua skill per Lv.", "res://assets/skills/skill_passive_guard.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.54, 0.98, 0.66), {"hp": 14, "def": 2, "skill_cost_mult": -0.06})
+
+	# 6. Battle Arts
+	_mk_skill(&"critical_up", "Critical Up", "Mata tajam petarung: +6% Crit Chance per Lv.", "res://assets/skills/skill_passive_crit.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.42, 0.50), {"crit_chance": 0.06})
+	_mk_skill(&"lethal_edge", "Lethal Edge", "Tebasan fatal: +12% Crit Damage Multiplier & +2 ATK per Lv.", "res://assets/skills/skill_passive_crit.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.34, 0.42), {"crit_damage_mult": 0.12, "atk": 2})
+	_mk_skill(&"battle_trance", "Battle Trance", "Fokus tempur: +7% Skill Damage & +5% Attack Speed per Lv.", "res://assets/skills/skill_passive_blade.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.56, 0.34), {"skill_damage_mult": 0.07, "attack_speed_mult": 0.05})
+	_mk_skill(&"keen_instinct", "Keen Instinct", "Naluri pemburu: +5% Crit Chance & +2 ATK per Lv.", "res://assets/skills/skill_passive_crit.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.46, 0.56), {"crit_chance": 0.05, "atk": 2})
+
+	# 7. Support Arts
+	_mk_skill(&"quick_cast", "Quick Cast", "Pelafalan cepat: -7% Cooldown semua skill aktif per Lv.", "res://assets/skills/skill_passive_arcane.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.46, 0.88, 1.0), {"skill_cd_mult": -0.07})
+	_mk_skill(&"arcane_flow", "Arcane Flow", "Aliran energi: pulihkan +3 Stamina saat skill mengenai musuh & +10% Regen Stamina per Lv.", "res://assets/skills/skill_passive_arcane.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.54, 0.94, 1.0), {"arcane_hit_stamina_restore": 3.0, "stamina_regen_mult": 0.10})
+
+	# 8. Fortune Arts (LUCK)
+	_mk_skill(&"golden_touch", "Golden Touch", "Sentuhan emas: +12% Koin & +10% EXP dari musuh dan peti per Lv.", "res://assets/skills/skill_fortune_seeker.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.88, 0.30), {"gold_mult": 0.12, "exp_mult": 0.10})
+	_mk_skill(&"treasure_sense", "Treasure Sense", "Indra harta: +12% Drop Rate Bonus (peluang LUCKY DROP!) & +4% Crit Chance per Lv.", "res://assets/skills/skill_fortune_seeker.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.82, 0.34), {"drop_rate_bonus": 0.12, "crit_chance": 0.04})
+	_mk_skill(&"jackpot_mastery", "Jackpot Mastery", "Kejayaan emas: +10% Crit DMG, +10% Koin, & +8% Drop Rate Bonus per Lv.", "res://assets/skills/skill_lucky_strike.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.90, 0.36), {"crit_damage_mult": 0.10, "gold_mult": 0.10, "drop_rate_bonus": 0.08})
+
+	# 9. Alternate Tree Tome Passives (Pyromancer, Cryomancer, Nightblade, Vanguard)
+	_mk_skill(&"ember_mastery", "Ember Mastery", "Penguasaan bara api: +3 ATK & +3 Skill Power per Lv.", "res://assets/skills/skill_flame_cleave.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.48, 0.22), {"atk": 3, "skill_power": 3})
+	_mk_skill(&"searing_focus", "Searing Focus", "Fokus membakar: +8% Skill Damage & +5% Crit Chance per Lv.", "res://assets/skills/skill_meteor_flare.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.56, 0.26), {"skill_damage_mult": 0.08, "crit_chance": 0.05})
+	_mk_skill(&"frost_mastery", "Frost Mastery", "Penguasaan es abadi: +3 Skill Power & +2 DEF per Lv.", "res://assets/skills/skill_frost_lance.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.46, 0.88, 1.0), {"skill_power": 3, "def": 2})
+	_mk_skill(&"chill_flow", "Chill Flow", "Aliran dingin: -6% Cooldown skill & +12% Regen Stamina per Lv.", "res://assets/skills/skill_passive_arcane.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.58, 0.94, 1.0), {"skill_cd_mult": -0.06, "stamina_regen_mult": 0.12})
+	_mk_skill(&"shadow_reflex", "Shadow Reflex", "Reflek bayangan: +6% Crit Chance & +6 Move Speed per Lv.", "res://assets/skills/skill_shadow_step.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.68, 0.46, 1.0), {"crit_chance": 0.06, "speed": 6.0})
+	_mk_skill(&"venom_mastery", "Venom Mastery", "Penguasaan bisa: +3 ATK & +6% Attack Speed per Lv.", "res://assets/skills/skill_venom_kunai.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(0.38, 0.94, 0.56), {"atk": 3, "attack_speed_mult": 0.06})
+	_mk_skill(&"lethal_precision", "Lethal Precision", "Presisi maut: +14% Crit DMG & +4% Crit Chance per Lv.", "res://assets/skills/skill_passive_crit.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.38, 0.50), {"crit_damage_mult": 0.14, "crit_chance": 0.04})
+	_mk_skill(&"vanguard_might", "Vanguard Might", "Kekuatan garda depan: +3 ATK & +14 Max HP per Lv.", "res://assets/skills/skill_sword_wave.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.72, 0.32), {"atk": 3, "hp": 14})
+	_mk_skill(&"unbreakable", "Unbreakable", "Benteng tak tergoyahkan: +3 DEF & +4% reduksi damage Guard [F] per Lv.", "res://assets/skills/skill_aegis_shockwave.png", PS, ANY, false, 0, 0, 0, 0, 0, &"", Color(1.0, 0.84, 0.38), {"def": 3, "guard_damage_reduction_bonus": 0.04})
 
 
 func _mk_node(
 	nid: StringName,
 	tier: int,
 	col: int,
-	cost: int,
+	req_sp: int,
 	prereqs: Array[StringName],
 	def_skill: StringName,
 	is_socket: bool,
@@ -329,7 +279,9 @@ func _mk_node(
 	n.node_id = nid
 	n.tier = tier
 	n.column = col
-	n.sp_cost = cost
+	n.sp_cost = 1
+	n.max_level = 5
+	n.required_tree_sp = req_sp
 	n.prerequisite_node_ids = prereqs
 	n.default_skill_id = def_skill
 	n.is_customizable_socket = is_socket
@@ -338,116 +290,250 @@ func _mk_node(
 	return n
 
 
-func _build_all_classes() -> void:
+func _mk_tree(
+	tid: StringName,
+	dname: String,
+	stag: String,
+	rtag: String,
+	btitle: String,
+	desc: String,
+	accent: Color,
+	icon_path: String,
+	is_tome: bool,
+	rep_slots: Array[StringName],
+	nodes: Array[SkillTreeNodeData],
+	save_path: String
+) -> void:
+	var t := ClassData.new()
+	t.class_id = tid
+	t.display_name = dname
+	t.short_tag = stag
+	t.role_tag = rtag
+	t.single_build_title = btitle
+	t.description = desc
+	t.accent_color = accent
+	if ResourceLoader.exists(icon_path):
+		t.badge_icon = load(icon_path) as Texture2D
+	t.is_alternate_tome = is_tome
+	t.replaceable_slots = rep_slots
+	t.tree_nodes = nodes
+	_save_res(t, save_path)
+
+
+func _build_all_trees() -> void:
 	var AP := SkillData.SkillCategory.ACTIVE_PRIMARY
 	var PS := SkillData.SkillCategory.PASSIVE
 
-	# 1. NOVICE (Starter All-Rounder — 0 bonus overhead so Phase 1-8 default stats stay 100% identical!)
-	var novice := ClassData.new()
-	novice.class_id = &"novice"
-	novice.display_name = "Novice"
-	novice.role_tag = "All-Rounder"
-	novice.description = "Petualang pemula serba bisa. Gunakan Class Emblem (Swordsman, Assassin, atau Mage) untuk membuka gaya bertarung dan Skill Tree lanjutan!"
-	novice.accent_color = Color(0.84, 0.88, 0.96, 1.0)
-	novice.badge_icon = load("res://assets/ui/class_novice.png") as Texture2D
-	novice.preferred_weapon_style = &"sword"
-	novice.default_skill_slot_1 = &"arcane_bolt"
-	novice.default_skill_slot_2 = &"whirlwind_slash"
-	novice.tree_nodes = [
-		_mk_node(&"nov_vitality", 1, 0, 1, [], &"novice_vitality", false, PS),
-		_mk_node(&"nov_strength", 1, 1, 1, [], &"novice_strength", false, PS),
-		_mk_node(&"nov_endurance", 1, 2, 1, [], &"novice_endurance", false, PS),
-	]
-	_save_res(novice, "res://resources/classes/novice.tres")
+	# === 8 OPEN BASE SKILL TREES (Each: 6 Nodes across 3 Tiers: T1=0SP, T2=3SP, T3=6SP) ===
 
-	# 2. SWORDSMAN (Vanguard / Heavy Cleave & Parry Fighter — 7 Nodes across 3 Tiers)
-	var sw := ClassData.new()
-	sw.class_id = &"swordsman"
-	sw.display_name = "Swordsman"
-	sw.role_tag = "Vanguard Fighter"
-	sw.description = "Ksatria garda depan tangguh dengan HP & DEF tinggi, ahli Perfect Parry serta gelombang tebasan pedang yang kuat."
-	sw.accent_color = Color(1.0, 0.56, 0.34, 1.0)
-	sw.badge_icon = load("res://assets/ui/class_swordsman.png") as Texture2D
-	sw.bonus_hp = 20
-	sw.bonus_atk = 3
-	sw.bonus_def = 2
-	sw.preferred_weapon_style = &"sword"
-	sw.default_skill_slot_1 = &"sword_wave"
-	sw.default_skill_slot_2 = &"whirlwind_slash"
-	sw.tree_nodes = [
-		_mk_node(&"sw_iron_guard", 1, 0, 1, [], &"iron_guard", false, PS),
-		_mk_node(&"sw_blade_edge", 1, 2, 1, [], &"blade_edge", false, PS),
-		_mk_node(&"sw_active_socket", 2, 0, 1, [&"sw_iron_guard"], &"sword_wave", true, AP, "Active Socket"),
-		_mk_node(&"sw_passive_socket_1", 2, 2, 1, [&"sw_blade_edge"], &"riposte_mastery", true, PS, "Passive Socket 1"),
-		_mk_node(&"sw_titan_cleave", 3, 0, 1, [&"sw_active_socket"], &"titan_cleave", false, PS),
-		_mk_node(&"sw_passive_socket_2", 3, 1, 1, [&"sw_active_socket"], &"", true, PS, "Passive Socket 2"),
-		_mk_node(&"sw_blade_tempest", 3, 2, 1, [&"sw_passive_socket_1"], &"blade_tempest", false, PS),
-	]
-	_save_res(sw, "res://resources/classes/swordsman.tres")
+	# 1. ATTACK ARTS (ATK)
+	_mk_tree(
+		&"attack", "Attack Arts", "ATK", "Physical Damage", "Blade Master",
+		"Fokus pada damage fisik, penguatan combo 3-hit, heavy cleave, dan gelombang pedang.",
+		Color(1.0, 0.46, 0.34), "res://assets/ui/tree_attack.png", false, [],
+		[
+			_mk_node(&"atk_power_strike", 1, 0, 0, [], &"power_strike", false, PS),
+			_mk_node(&"atk_blade_mastery", 1, 1, 0, [], &"blade_mastery", false, PS),
+			_mk_node(&"atk_sword_wave", 2, 0, 3, [&"atk_power_strike"], &"sword_wave", false, AP),
+			_mk_node(&"atk_active_socket", 2, 1, 3, [&"atk_blade_mastery"], &"", true, AP, "Active Socket"),
+			_mk_node(&"atk_whirlwind", 3, 0, 6, [&"atk_sword_wave"], &"whirlwind_slash", false, AP),
+			_mk_node(&"atk_passive_socket", 3, 1, 6, [&"atk_active_socket"], &"titan_cleave", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tree_attack.tres"
+	)
 
-	# 3. ASSASSIN (High-Speed Critical Striker — 7 Nodes across 3 Tiers)
-	var asn := ClassData.new()
-	asn.class_id = &"assassin"
-	asn.display_name = "Assassin"
-	asn.role_tag = "Shadow Striker"
-	asn.description = "Pemburu bayangan super cepat dengan Crit Chance & Attack Speed tinggi. Blink lewat Shadow Step lalu habisi musuh dengan Phantom Flurry!"
-	asn.accent_color = Color(0.56, 0.94, 0.78, 1.0)
-	asn.badge_icon = load("res://assets/ui/class_assassin.png") as Texture2D
-	asn.bonus_speed = 18.0
-	asn.bonus_crit_chance = 0.15
-	asn.attack_speed_mult = 1.18
-	asn.preferred_weapon_style = &"dagger"
-	asn.default_skill_slot_1 = &"shadow_step"
-	asn.default_skill_slot_2 = &"phantom_flurry"
-	asn.tree_nodes = [
-		_mk_node(&"asn_fleetfoot", 1, 0, 1, [], &"fleetfoot", false, PS),
-		_mk_node(&"asn_keen_instinct", 1, 2, 1, [], &"keen_instinct", false, PS),
-		_mk_node(&"asn_active_socket", 2, 0, 1, [&"asn_fleetfoot"], &"shadow_step", true, AP, "Active Socket"),
-		_mk_node(&"asn_passive_socket_1", 2, 2, 1, [&"asn_keen_instinct"], &"ambush", true, PS, "Passive Socket 1"),
-		_mk_node(&"asn_lethal_precision", 3, 0, 1, [&"asn_active_socket"], &"lethal_precision", false, PS),
-		_mk_node(&"asn_passive_socket_2", 3, 1, 1, [&"asn_active_socket"], &"", true, PS, "Passive Socket 2"),
-		_mk_node(&"asn_nightblade_dance", 3, 2, 1, [&"asn_passive_socket_1"], &"nightblade_dance", false, PS),
-	]
-	_save_res(asn, "res://resources/classes/assassin.tres")
+	# 2. MAGIC ARTS (MAG)
+	_mk_tree(
+		&"magic", "Magic Arts", "MAG", "Arcane Sorcery", "Arcane Mage",
+		"Fokus pada sihir proyektil, Skill Power, ledakan AoE arcane, hemat stamina, dan Twin Cast.",
+		Color(0.46, 0.78, 1.0), "res://assets/ui/tree_magic.png", false, [],
+		[
+			_mk_node(&"mag_spellcraft", 1, 0, 0, [], &"spellcraft", false, PS),
+			_mk_node(&"mag_mana_flow", 1, 1, 0, [], &"mana_flow", false, PS),
+			_mk_node(&"mag_arcane_bolt", 2, 0, 3, [&"mag_spellcraft"], &"arcane_bolt", false, AP),
+			_mk_node(&"mag_active_socket", 2, 1, 3, [&"mag_mana_flow"], &"", true, AP, "Active Socket"),
+			_mk_node(&"mag_arcane_nova", 3, 0, 6, [&"mag_arcane_bolt"], &"arcane_nova", false, AP),
+			_mk_node(&"mag_passive_socket", 3, 1, 6, [&"mag_active_socket"], &"twin_cast_mastery", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tree_magic.tres"
+	)
 
-	# 4. MAGE (Elemental & Arcane Spellcaster — 7 Nodes across 3 Tiers)
-	var mage := ClassData.new()
-	mage.class_id = &"mage"
-	mage.display_name = "Mage"
-	mage.role_tag = "Arcane Caster"
-	mage.description = "Penyihir elemen dengan Stamina/Mana tinggi & regenerasi cepat. Memakai Staff mengubah serangan dasar menjadi tembakan bolt sihir jarak menengah!"
-	mage.accent_color = Color(0.46, 0.82, 1.0, 1.0)
-	mage.badge_icon = load("res://assets/ui/class_mage.png") as Texture2D
-	mage.bonus_stamina = 20.0
-	mage.stamina_regen_mult = 1.40
-	mage.bonus_skill_power = 6
-	mage.preferred_weapon_style = &"staff"
-	mage.default_skill_slot_1 = &"arcane_bolt"
-	mage.default_skill_slot_2 = &"arcane_nova"
-	mage.tree_nodes = [
-		_mk_node(&"mg_mana_flow", 1, 0, 1, [], &"mana_flow", false, PS),
-		_mk_node(&"mg_spellcraft", 1, 2, 1, [], &"spellcraft", false, PS),
-		_mk_node(&"mg_active_socket", 2, 0, 1, [&"mg_mana_flow"], &"arcane_bolt", true, AP, "Active Socket"),
-		_mk_node(&"mg_passive_socket_1", 2, 2, 1, [&"mg_spellcraft"], &"arcane_resonance", true, PS, "Passive Socket 1"),
-		_mk_node(&"mg_twin_cast", 3, 0, 1, [&"mg_active_socket"], &"twin_cast_mastery", false, PS),
-		_mk_node(&"mg_passive_socket_2", 3, 1, 1, [&"mg_active_socket"], &"", true, PS, "Passive Socket 2"),
-		_mk_node(&"mg_astral_overload", 3, 2, 1, [&"mg_passive_socket_1"], &"astral_overload", false, PS),
-	]
-	_save_res(mage, "res://resources/classes/mage.tres")
+	# 3. DEFENSE ARTS (DEF)
+	_mk_tree(
+		&"defense", "Defense Arts", "DEF", "Guard & Counter", "Iron Guardian",
+		"Fokus pada ketahanan baja, Guard [F], Perfect Parry counter, dan gelombang stun perisai.",
+		Color(0.52, 0.84, 0.96), "res://assets/ui/tree_defense.png", false, [],
+		[
+			_mk_node(&"def_iron_guard", 1, 0, 0, [], &"iron_guard", false, PS),
+			_mk_node(&"def_shield_stance", 1, 1, 0, [], &"shield_stance", false, PS),
+			_mk_node(&"def_aegis_slam", 2, 0, 3, [&"def_iron_guard"], &"aegis_shockwave", false, AP),
+			_mk_node(&"def_active_socket", 2, 1, 3, [&"def_shield_stance"], &"", true, AP, "Active Socket"),
+			_mk_node(&"def_riposte", 3, 0, 6, [&"def_aegis_slam"], &"riposte_mastery", false, PS),
+			_mk_node(&"def_passive_socket", 3, 1, 6, [&"def_active_socket"], &"", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tree_defense.tres"
+	)
+
+	# 4. AGILITY ARTS (AGI)
+	_mk_tree(
+		&"agility", "Agility Arts", "AGI", "Speed & Shadow", "Shadow Strider",
+		"Fokus pada kecepatan gerak, Attack Speed, Dash cooldown cepat, dan teknik bayangan kilat.",
+		Color(0.42, 0.94, 0.78), "res://assets/ui/tree_agility.png", false, [],
+		[
+			_mk_node(&"agi_fleetfoot", 1, 0, 0, [], &"fleetfoot", false, PS),
+			_mk_node(&"agi_quick_hands", 1, 1, 0, [], &"quick_hands", false, PS),
+			_mk_node(&"agi_shadow_step", 2, 0, 3, [&"agi_fleetfoot"], &"shadow_step", false, AP),
+			_mk_node(&"agi_active_socket", 2, 1, 3, [&"agi_quick_hands"], &"", true, AP, "Active Socket"),
+			_mk_node(&"agi_phantom_flurry", 3, 0, 6, [&"agi_shadow_step"], &"phantom_flurry", false, AP),
+			_mk_node(&"agi_passive_socket", 3, 1, 6, [&"agi_active_socket"], &"ambush", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tree_agility.tres"
+	)
+
+	# 5. VITALITY ARTS (VIT)
+	_mk_tree(
+		&"vitality", "Vitality Arts", "VIT", "Survival & Regen", "Vital Warden",
+		"Fokus pada survival, Max HP raksasa, regenerasi stamina cepat, dan pemulihan tempur instan.",
+		Color(0.36, 0.94, 0.56), "res://assets/ui/tree_vitality.png", false, [],
+		[
+			_mk_node(&"vit_vitality_up", 1, 0, 0, [], &"vitality_up", false, PS),
+			_mk_node(&"vit_safe_rest", 1, 1, 0, [], &"safe_rest", false, PS),
+			_mk_node(&"vit_second_wind", 2, 0, 3, [&"vit_vitality_up"], &"second_wind", false, AP),
+			_mk_node(&"vit_active_socket", 2, 1, 3, [&"vit_safe_rest"], &"", true, AP, "Active Socket"),
+			_mk_node(&"vit_iron_will", 3, 0, 6, [&"vit_second_wind"], &"iron_will", false, PS),
+			_mk_node(&"vit_passive_socket", 3, 1, 6, [&"vit_active_socket"], &"", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tree_vitality.tres"
+	)
+
+	# 6. BATTLE ARTS (CRT)
+	_mk_tree(
+		&"battle", "Battle Arts", "CRT", "Critical & Execute", "Battle Berserker",
+		"Fokus pada Critical Rate, Critical Damage tinggi, eksekusi musuh sekarat, dan lifesteal.",
+		Color(1.0, 0.36, 0.46), "res://assets/ui/tree_battle.png", false, [],
+		[
+			_mk_node(&"bat_critical_up", 1, 0, 0, [], &"critical_up", false, PS),
+			_mk_node(&"bat_lethal_edge", 1, 1, 0, [], &"lethal_edge", false, PS),
+			_mk_node(&"bat_execution", 2, 0, 3, [&"bat_critical_up"], &"execution_slash", false, AP),
+			_mk_node(&"bat_active_socket", 2, 1, 3, [&"bat_lethal_edge"], &"", true, AP, "Active Socket"),
+			_mk_node(&"bat_trance", 3, 0, 6, [&"bat_execution"], &"battle_trance", false, PS),
+			_mk_node(&"bat_passive_socket", 3, 1, 6, [&"bat_active_socket"], &"keen_instinct", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tree_battle.tres"
+	)
+
+	# 7. SUPPORT ARTS (BUF)
+	_mk_tree(
+		&"support", "Support Arts", "BUF", "Auras & Cooldown", "Grand Enchanter",
+		"Fokus pada skill aktif Aura/Buff tempur (Brave, Swift, Barrier) serta efisiensi cooldown.",
+		Color(0.46, 0.86, 1.0), "res://assets/ui/tree_support.png", false, [],
+		[
+			_mk_node(&"sup_quick_cast", 1, 0, 0, [], &"quick_cast", false, PS),
+			_mk_node(&"sup_arcane_flow", 1, 1, 0, [], &"arcane_flow", false, PS),
+			_mk_node(&"sup_brave_aura", 2, 0, 3, [&"sup_quick_cast"], &"brave_aura", false, AP),
+			_mk_node(&"sup_active_socket", 2, 1, 3, [&"sup_arcane_flow"], &"swift_aura", true, AP, "Active Socket"),
+			_mk_node(&"sup_barrier_aura", 3, 0, 6, [&"sup_brave_aura"], &"barrier_aura", false, AP),
+			_mk_node(&"sup_passive_socket", 3, 1, 6, [&"sup_active_socket"], &"", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tree_support.tres"
+	)
+
+	# 8. FORTUNE ARTS (LUK)
+	_mk_tree(
+		&"luck", "Fortune Arts", "LUK", "Gold, EXP & Drops", "Fortune Hunter",
+		"Fokus pada perolehan Koin, EXP, Drop Rate Bonus (LUCKY DROP!), dan serangan Jackpot Crit.",
+		Color(1.0, 0.86, 0.28), "res://assets/ui/tree_luck.png", false, [],
+		[
+			_mk_node(&"luk_golden_touch", 1, 0, 0, [], &"golden_touch", false, PS),
+			_mk_node(&"luk_treasure_sense", 1, 1, 0, [], &"treasure_sense", false, PS),
+			_mk_node(&"luk_lucky_strike", 2, 0, 3, [&"luk_golden_touch"], &"lucky_strike", false, AP),
+			_mk_node(&"luk_active_socket", 2, 1, 3, [&"luk_treasure_sense"], &"", true, AP, "Active Socket"),
+			_mk_node(&"luk_jackpot", 3, 0, 6, [&"luk_lucky_strike"], &"jackpot_mastery", false, PS),
+			_mk_node(&"luk_passive_socket", 3, 1, 6, [&"luk_active_socket"], &"", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tree_luck.tres"
+	)
+
+	# === 4 ALTERNATE SECRET SKILL TREE TOMES ===
+
+	# TOME 1: PYROMANCER ARTS (replaces attack or magic)
+	_mk_tree(
+		&"tome_pyromancer", "Pyromancer Arts", "PYRO", "Flame & Burn", "Pyromancer",
+		"Pohon rahasia elemen api! Mengganti slot Attack atau Magic dengan tebasan api & ledakan meteor Burn.",
+		Color(1.0, 0.42, 0.20), "res://assets/ui/tome_pyromancer.png", true, [&"attack", &"magic"],
+		[
+			_mk_node(&"pyro_ember", 1, 0, 0, [], &"ember_mastery", false, PS),
+			_mk_node(&"pyro_searing", 1, 1, 0, [], &"searing_focus", false, PS),
+			_mk_node(&"pyro_flame_cleave", 2, 0, 3, [&"pyro_ember"], &"flame_cleave", false, AP),
+			_mk_node(&"pyro_active_socket", 2, 1, 3, [&"pyro_searing"], &"", true, AP, "Active Socket"),
+			_mk_node(&"pyro_meteor_flare", 3, 0, 6, [&"pyro_flame_cleave"], &"meteor_flare", false, AP),
+			_mk_node(&"pyro_passive_socket", 3, 1, 6, [&"pyro_active_socket"], &"", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tome_pyromancer.tres"
+	)
+
+	# TOME 2: CRYOMANCER ARTS (replaces magic or defense)
+	_mk_tree(
+		&"tome_cryomancer", "Cryomancer Arts", "ICE", "Frost & Shield", "Cryomancer",
+		"Pohon rahasia elemen es! Mengganti slot Magic atau Defense dengan tombak es penembus Slow & perisai dingin.",
+		Color(0.46, 0.88, 1.0), "res://assets/ui/tome_cryomancer.png", true, [&"magic", &"defense"],
+		[
+			_mk_node(&"cryo_frost", 1, 0, 0, [], &"frost_mastery", false, PS),
+			_mk_node(&"cryo_chill", 1, 1, 0, [], &"chill_flow", false, PS),
+			_mk_node(&"cryo_frost_lance", 2, 0, 3, [&"cryo_frost"], &"frost_lance", false, AP),
+			_mk_node(&"cryo_active_socket", 2, 1, 3, [&"cryo_chill"], &"", true, AP, "Active Socket"),
+			_mk_node(&"cryo_barrier", 3, 0, 6, [&"cryo_frost_lance"], &"barrier_aura", false, AP),
+			_mk_node(&"cryo_passive_socket", 3, 1, 6, [&"cryo_active_socket"], &"overcharge_mastery", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tome_cryomancer.tres"
+	)
+
+	# TOME 3: NIGHTBLADE ARTS (replaces agility or battle)
+	_mk_tree(
+		&"tome_nightblade", "Nightblade Arts", "SHD", "Venom & Shadow", "Nightblade",
+		"Pohon rahasia pemburu malam! Mengganti slot Agility atau Battle dengan kunai racun, Shadow Step & Mirage Strike.",
+		Color(0.72, 0.44, 1.0), "res://assets/ui/tome_nightblade.png", true, [&"agility", &"battle"],
+		[
+			_mk_node(&"shd_reflex", 1, 0, 0, [], &"shadow_reflex", false, PS),
+			_mk_node(&"shd_venom", 1, 1, 0, [], &"venom_mastery", false, PS),
+			_mk_node(&"shd_venom_kunai", 2, 0, 3, [&"shd_reflex"], &"venom_kunai", false, AP),
+			_mk_node(&"shd_active_socket", 2, 1, 3, [&"shd_venom"], &"shadow_step", true, AP, "Active Socket"),
+			_mk_node(&"shd_mirage", 3, 0, 6, [&"shd_venom_kunai"], &"mirage_strike", false, AP),
+			_mk_node(&"shd_passive_socket", 3, 1, 6, [&"shd_active_socket"], &"lethal_precision", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tome_nightblade.tres"
+	)
+
+	# TOME 4: VANGUARD ARTS (replaces attack or defense)
+	_mk_tree(
+		&"tome_vanguard", "Vanguard Arts", "VGD", "Heavy Guard & Blade", "Vanguard",
+		"Pohon rahasia garda depan! Mengganti slot Attack atau Defense dengan kombinasi Sword Wave, Aegis Shockwave & Riposte.",
+		Color(1.0, 0.78, 0.32), "res://assets/ui/tome_vanguard.png", true, [&"attack", &"defense"],
+		[
+			_mk_node(&"vgd_might", 1, 0, 0, [], &"vanguard_might", false, PS),
+			_mk_node(&"vgd_unbreakable", 1, 1, 0, [], &"unbreakable", false, PS),
+			_mk_node(&"vgd_sword_wave", 2, 0, 3, [&"vgd_might"], &"sword_wave", false, AP),
+			_mk_node(&"vgd_active_socket", 2, 1, 3, [&"vgd_unbreakable"], &"aegis_shockwave", true, AP, "Active Socket"),
+			_mk_node(&"vgd_whirlwind", 3, 0, 6, [&"vgd_sword_wave"], &"whirlwind_slash", false, AP),
+			_mk_node(&"vgd_passive_socket", 3, 1, 6, [&"vgd_active_socket"], &"riposte_mastery", true, PS, "Passive Socket"),
+		],
+		"res://resources/classes/tome_vanguard.tres"
+	)
 
 
-func _mk_emblem(iid: StringName, iname: String, desc: String, icon_path: String, class_id: StringName, rarity: ItemData.Rarity, val: int) -> void:
+func _mk_tome_item(iid: StringName, iname: String, desc: String, icon_path: String, tome_id: StringName, rarity: ItemData.Rarity, val: int) -> void:
 	var it := ItemData.new()
 	it.item_id = iid
 	it.item_name = iname
 	it.description = desc
-	it.icon = load(icon_path) as Texture2D
+	if ResourceLoader.exists(icon_path):
+		it.icon = load(icon_path) as Texture2D
 	it.item_type = ItemData.ItemType.CLASS_EMBLEM
 	it.rarity = rarity
 	it.max_stack = 1
 	it.is_stackable = false
 	it.sell_value = val
-	it.unlocks_class_id = class_id
+	it.unlocks_class_id = tome_id
 	_save_res(it, "res://resources/items/%s.tres" % String(iid))
 
 
@@ -456,85 +542,56 @@ func _mk_book(iid: StringName, iname: String, desc: String, icon_path: String, s
 	it.item_id = iid
 	it.item_name = iname
 	it.description = desc
-	it.icon = load(icon_path) as Texture2D
+	if ResourceLoader.exists(icon_path):
+		it.icon = load(icon_path) as Texture2D
 	it.item_type = ItemData.ItemType.SKILL_BOOK
 	it.rarity = rarity
-	it.max_stack = 5
-	it.is_stackable = true
+	it.max_stack = 1
+	it.is_stackable = false
 	it.sell_value = val
 	it.teaches_skill_id = skill_id
 	_save_res(it, "res://resources/items/%s.tres" % String(iid))
 
 
-func _build_emblem_and_book_items() -> void:
-	# 3 Class Emblems
-	_mk_emblem(
-		&"emblem_swordsman", "Emblem of the Swordsman",
-		"Lencana ksatria sejati. Gunakan dari Tas untuk membuka Class Swordsman (+20 HP, +3 ATK, +2 DEF, Sword Wave & Skill Tree Vanguard)!",
-		"res://assets/items/emblem_swordsman.png", &"swordsman", ItemData.Rarity.RARE, 60
+func _build_all_tomes_and_books() -> void:
+	# 4 Alternate Tree Tomes (preserving Wave 10 emblem_* item IDs for 100% compatibility!)
+	_mk_tome_item(
+		&"emblem_swordsman", "Tome of the Vanguard",
+		"Kitab rahasia garda depan. Pelajari di Tas [I] untuk membuka Pohon Vanguard Arts (+1 SP) — dapat menggantikan slot Attack atau Defense di Skill Tree [T]!",
+		"res://assets/items/emblem_swordsman.png", &"tome_vanguard", ItemData.Rarity.RARE, 40
 	)
-	_mk_emblem(
-		&"emblem_assassin", "Emblem of the Assassin",
-		"Lencana bayangan malam. Gunakan dari Tas untuk membuka Class Assassin (+18 SPD, +15% Crit, +18% ATK SPD, Shadow Step & Phantom Flurry)!",
-		"res://assets/items/emblem_assassin.png", &"assassin", ItemData.Rarity.RARE, 80
+	_mk_tome_item(
+		&"emblem_assassin", "Tome of the Nightblade",
+		"Kitab rahasia pemburu malam. Pelajari di Tas [I] untuk membuka Pohon Nightblade Arts (+1 SP) — dapat menggantikan slot Agility atau Battle di Skill Tree [T]!",
+		"res://assets/items/emblem_assassin.png", &"tome_nightblade", ItemData.Rarity.RARE, 60
 	)
-	_mk_emblem(
-		&"emblem_mage", "Emblem of the Mage",
-		"Lencana kristal penyihir. Gunakan dari Tas untuk membuka Class Mage (+20 Stamina, +40% Regen, +6 Skill Power, Arcane Nova & Staff Magic Bolt)!",
-		"res://assets/items/emblem_mage.png", &"mage", ItemData.Rarity.RARE, 80
+	_mk_tome_item(
+		&"emblem_mage", "Tome of Pyromancy",
+		"Kitab rahasia sihir api. Pelajari di Tas [I] untuk membuka Pohon Pyromancer Arts (+1 SP) — dapat menggantikan slot Attack atau Magic di Skill Tree [T]!",
+		"res://assets/items/emblem_mage.png", &"tome_pyromancer", ItemData.Rarity.RARE, 60
+	)
+	_mk_tome_item(
+		&"tome_cryomancer", "Tome of Cryomancy",
+		"Kitab rahasia sihir es. Pelajari di Tas [I] untuk membuka Pohon Cryomancer Arts (+1 SP) — dapat menggantikan slot Magic atau Defense di Skill Tree [T]!",
+		"res://assets/items/tome_cryomancer.png", &"tome_cryomancer", ItemData.Rarity.RARE, 60
 	)
 
-	# 10 Collectible Skill Books (Grimoire Tomes)
-	_mk_book(
-		&"book_flame_cleave", "Grimoire: Flame Cleave",
-		"Buku Skill Aktif [Swordsman]: Mengajarkan Flame Cleave — tebasan api raksasa yang memberi Burn DoT selama 3 detik.",
-		"res://assets/items/book_flame_cleave.png", &"flame_cleave", ItemData.Rarity.RARE, 55
-	)
-	_mk_book(
-		&"book_aegis_slam", "Grimoire: Aegis Shockwave",
-		"Buku Skill Aktif [Swordsman]: Mengajarkan Aegis Shockwave — hantaman perisai 360° yang memicu STUN 1.0 detik.",
-		"res://assets/items/book_aegis_slam.png", &"aegis_shockwave", ItemData.Rarity.EPIC, 70
-	)
-	_mk_book(
-		&"book_venom_kunai", "Grimoire: Venom Kunai",
-		"Buku Skill Aktif [Assassin]: Mengajarkan Venom Kunai — lempar 3 kunai kipas beracun (Poison DoT 3 detik).",
-		"res://assets/items/book_venom_kunai.png", &"venom_kunai", ItemData.Rarity.UNCOMMON, 50
-	)
-	_mk_book(
-		&"book_mirage_strike", "Grimoire: Mirage Strike",
-		"Buku Skill Aktif [Assassin / Swordsman]: Mengajarkan Mirage Strike — dash menembus target + ledakan tebasan silang tertunda 0.25 detik!",
-		"res://assets/items/book_mirage_strike.png", &"mirage_strike", ItemData.Rarity.EPIC, 75
-	)
-	_mk_book(
-		&"book_meteor_flare", "Grimoire: Meteor Flare",
-		"Buku Skill Aktif [Mage]: Mengajarkan Meteor Flare — bola api raksasa berledakan AoE + Burn DoT 3 detik!",
-		"res://assets/items/book_meteor_flare.png", &"meteor_flare", ItemData.Rarity.LEGENDARY, 110
-	)
-	_mk_book(
-		&"book_frost_lance", "Grimoire: Frost Lance",
-		"Buku Skill Aktif [Mage]: Mengajarkan Frost Lance — tombak es piercing super cepat + Slow 45% selama 3 detik.",
-		"res://assets/items/book_frost_lance.png", &"frost_lance", ItemData.Rarity.RARE, 60
-	)
-	_mk_book(
-		&"book_second_wind", "Grimoire: Second Wind",
-		"Buku Skill Aktif [Universal]: Mengajarkan Second Wind — memulihkan 35% Max HP & +40 Stamina seketika!",
-		"res://assets/items/book_second_wind.png", &"second_wind", ItemData.Rarity.UNCOMMON, 45
-	)
-	_mk_book(
-		&"book_vampiric_edge", "Grimoire: Vampiric Edge",
-		"Buku Skill Pasif [Assassin / Swordsman]: Mengajarkan Vampiric Edge — pulihkan +6 HP setiap Critical hit atau mengalahkan musuh. Pasang di Passive Socket [T]!",
-		"res://assets/items/book_vampiric_edge.png", &"vampiric_edge", ItemData.Rarity.EPIC, 80
-	)
-	_mk_book(
-		&"book_overcharge", "Grimoire: Overcharge Mastery",
-		"Buku Skill Pasif [Mage / Universal]: Mengajarkan Overcharge Mastery — Cooldown semua skill -20% & +15% Skill Damage. Pasang di Passive Socket [T]!",
-		"res://assets/items/book_overcharge.png", &"overcharge_mastery", ItemData.Rarity.EPIC, 85
-	)
-	_mk_book(
-		&"book_fortune_seeker", "Grimoire: Fortune Seeker",
-		"Buku Skill Pasif [Universal]: Mengajarkan Fortune Seeker — +30% Koin & +20% EXP dari musuh dan peti harta. Pasang di Passive Socket [T]!",
-		"res://assets/items/book_fortune_seeker.png", &"fortune_seeker", ItemData.Rarity.RARE, 65
-	)
+	# 15 Collectible Skill Books (Grimoire Tomes — bebas dipasang di [SWAP] Socket pohon mana pun!)
+	_mk_book(&"book_flame_cleave", "Grimoire: Flame Cleave", "Mengajarkan skill aktif Flame Cleave (tebasan api + Burn DoT 3d). Bebas dipasang di Socket [SWAP] Aktif pohon mana pun!", "res://assets/items/book_flame_cleave.png", &"flame_cleave", ItemData.Rarity.RARE, 55)
+	_mk_book(&"book_aegis_slam", "Grimoire: Aegis Shockwave", "Mengajarkan skill aktif Aegis Shockwave (hentakan perisai 360 derajat + STUN). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_aegis_slam.png", &"aegis_shockwave", ItemData.Rarity.EPIC, 75)
+	_mk_book(&"book_venom_kunai", "Grimoire: Venom Kunai", "Mengajarkan skill aktif Venom Kunai (3 kunai kipas beracun Poison DoT 3d). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_venom_kunai.png", &"venom_kunai", ItemData.Rarity.RARE, 50)
+	_mk_book(&"book_mirage_strike", "Grimoire: Mirage Strike", "Mengajarkan skill aktif Mirage Strike (dash tembus + ledakan tebasan silang tertunda). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_mirage_strike.png", &"mirage_strike", ItemData.Rarity.EPIC, 75)
+	_mk_book(&"book_meteor_flare", "Grimoire: Meteor Flare", "Mengajarkan skill aktif Meteor Flare (bola api ledakan AoE + Burn DoT 3d). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_meteor_flare.png", &"meteor_flare", ItemData.Rarity.LEGENDARY, 110)
+	_mk_book(&"book_frost_lance", "Grimoire: Frost Lance", "Mengajarkan skill aktif Frost Lance (tombak es menembus + Slow 45%). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_frost_lance.png", &"frost_lance", ItemData.Rarity.RARE, 55)
+	_mk_book(&"book_second_wind", "Grimoire: Second Wind", "Mengajarkan skill aktif Second Wind (pulihkan 35%+ HP & +40+ Stamina instan). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_second_wind.png", &"second_wind", ItemData.Rarity.UNCOMMON, 45)
+	_mk_book(&"book_brave_aura", "Grimoire: Brave Aura", "Mengajarkan skill aktif Brave Aura (buff +6..+14 ATK selama 20+ detik). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_brave_aura.png", &"brave_aura", ItemData.Rarity.UNCOMMON, 50)
+	_mk_book(&"book_swift_aura", "Grimoire: Swift Aura", "Mengajarkan skill aktif Swift Aura (buff +18..+30% SPD & Regen Stamina 20+ detik). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_swift_aura.png", &"swift_aura", ItemData.Rarity.RARE, 55)
+	_mk_book(&"book_barrier_aura", "Grimoire: Barrier Aura", "Mengajarkan skill aktif Barrier Aura (pulihkan HP & buff +5..+13 DEF 20+ detik). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_barrier_aura.png", &"barrier_aura", ItemData.Rarity.RARE, 60)
+	_mk_book(&"book_lucky_strike", "Grimoire: Lucky Strike", "Mengajarkan skill aktif Lucky Strike (serangan bintang Crit tinggi + bonus Koin JACKPOT!). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_lucky_strike.png", &"lucky_strike", ItemData.Rarity.RARE, 55)
+	_mk_book(&"book_execution_slash", "Grimoire: Execution Slash", "Mengajarkan skill aktif Execution Slash (+50% damage eksekusi pada target <= 50% HP + lifesteal!). Bebas dipasang di Socket [SWAP] Aktif!", "res://assets/items/book_execution_slash.png", &"execution_slash", ItemData.Rarity.EPIC, 70)
+	_mk_book(&"book_vampiric_edge", "Grimoire: Vampiric Edge", "Mengajarkan skill pasif Vampiric Edge (+3 HP/Lv tiap Critical atau membunuh musuh). Bebas dipasang di Socket [SWAP] Pasif!", "res://assets/items/book_vampiric_edge.png", &"vampiric_edge", ItemData.Rarity.EPIC, 80)
+	_mk_book(&"book_overcharge", "Grimoire: Overcharge Mastery", "Mengajarkan skill pasif Overcharge Mastery (-6% Cooldown & +8% Skill DMG per Lv). Bebas dipasang di Socket [SWAP] Pasif!", "res://assets/items/book_overcharge.png", &"overcharge_mastery", ItemData.Rarity.EPIC, 80)
+	_mk_book(&"book_fortune_seeker", "Grimoire: Fortune Seeker", "Mengajarkan skill pasif Fortune Seeker (+12% Koin, +10% EXP, & +8% Drop Bonus per Lv). Bebas dipasang di Socket [SWAP] Pasif!", "res://assets/items/book_fortune_seeker.png", &"fortune_seeker", ItemData.Rarity.RARE, 65)
 
 
 func _mk_weapon(
@@ -543,13 +600,14 @@ func _mk_weapon(
 	desc: String,
 	icon_path: String,
 	sheet_path: String,
-	rarity: ItemData.Rarity,
-	sell_val: int,
-	atk: int,
-	spd: float,
 	style: StringName,
+	rarity: ItemData.Rarity,
+	atk: int,
+	hp: int,
+	spd: float,
 	crit: float,
-	atk_spd: float
+	aspd: float,
+	val: int
 ) -> void:
 	var eq := EquipmentData.new()
 	eq.item_id = iid
@@ -557,44 +615,44 @@ func _mk_weapon(
 	eq.description = desc
 	eq.icon = load(icon_path) as Texture2D
 	eq.item_type = ItemData.ItemType.WEAPON
-	eq.equipment_slot = EquipmentData.EquipmentSlot.WEAPON
 	eq.rarity = rarity
-	eq.is_stackable = false
 	eq.max_stack = 1
-	eq.sell_value = sell_val
-	eq.attack_bonus = atk
-	eq.movement_speed_bonus = spd
+	eq.is_stackable = false
+	eq.sell_value = val
+	eq.equipment_slot = EquipmentData.EquipmentSlot.WEAPON
 	eq.weapon_style = style
+	eq.attack_bonus = atk
+	eq.health_bonus = hp
+	eq.movement_speed_bonus = spd
 	eq.bonus_crit_chance = crit
-	eq.attack_speed_bonus = atk_spd
-	eq.visual_layer = &"Weapon"
-	if ResourceLoader.exists(sheet_path):
-		eq.visual_texture = load(sheet_path) as Texture2D
+	eq.attack_speed_bonus = aspd
+	eq.visual_layer = &"weapon"
+	eq.visual_texture = load(sheet_path) as Texture2D
 	_save_res(eq, "res://resources/equipment/%s.tres" % String(iid))
 
 
-func _build_class_weapons() -> void:
+func _build_all_weapons() -> void:
 	_mk_weapon(
 		&"twin_daggers", "Twin Daggers",
-		"Sepasang belati baja ringan favorit Assassin. Serangan lebih cepat (+12% ATK SPD) dengan +10% Crit Chance.",
+		"Sepasang belati ringan super cepat dengan bonus Crit & Attack Speed. Cocok untuk build Agility & Battle!",
 		"res://assets/items/twin_daggers.png", "res://assets/characters/equipment/twin_daggers_sheet.png",
-		ItemData.Rarity.UNCOMMON, 55, 9, 8.0, &"dagger", 0.10, 0.12
+		&"dagger", ItemData.Rarity.UNCOMMON, 9, 0, 8.0, 0.10, 0.18, 38
 	)
 	_mk_weapon(
 		&"shadow_fang", "Shadow Fang",
-		"Belati kembar ditempa dari Taring Liar & Inti Kristal. Mematikan di tangan Assassin (+18% Crit, +20% ATK SPD).",
+		"Belati ungu berkilau tempaan Bengkel FT dengan rasio Crit tajam & kecepatan tebasan ekstrem.",
 		"res://assets/items/shadow_fang.png", "res://assets/characters/equipment/shadow_fang_sheet.png",
-		ItemData.Rarity.EPIC, 165, 19, 14.0, &"dagger", 0.18, 0.20
+		&"dagger", ItemData.Rarity.EPIC, 15, 0, 12.0, 0.18, 0.25, 95
 	)
 	_mk_weapon(
 		&"apprentice_staff", "Apprentice Staff",
-		"Tongkat sihir bermahkota kristal biru. Serangan dasar melepaskan bolt sihir jarak menengah!",
+		"Tongkat sihir berujung kristal biru. Memasang Tongkat mengubah serangan dasar [J] menjadi tembakan Magic Bolt jarak menengah!",
 		"res://assets/items/apprentice_staff.png", "res://assets/characters/equipment/apprentice_staff_sheet.png",
-		ItemData.Rarity.UNCOMMON, 55, 10, 4.0, &"staff", 0.05, 0.0
+		&"staff", ItemData.Rarity.UNCOMMON, 10, 10, 0.0, 0.08, 0.0, 38
 	)
 	_mk_weapon(
 		&"astral_grimoire", "Astral Grimoire",
-		"Tongkat & Grimoire astral berpendar ungu. Melepaskan bolt sihir kuat jarak menengah dengan akurasi tinggi!",
+		"Tongkat astral berkristal ungu tempaan Bengkel FT. Menembakkan Magic Bolt jarak menengah dengan daya hancur & Crit tinggi!",
 		"res://assets/items/astral_grimoire.png", "res://assets/characters/equipment/astral_grimoire_sheet.png",
-		ItemData.Rarity.EPIC, 175, 22, 8.0, &"staff", 0.12, 0.08
+		&"staff", ItemData.Rarity.EPIC, 16, 20, 4.0, 0.15, 0.05, 95
 	)

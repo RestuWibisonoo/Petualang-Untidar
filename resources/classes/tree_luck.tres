@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tree_luck.png" id="1_yelqp"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_oi2cc"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_jkqx5"]
+
+[sub_resource type="Resource" id="Resource_dolai"]
+script = ExtResource("3_jkqx5")
+node_id = &"luk_golden_touch"
+default_skill_id = &"golden_touch"
+
+[sub_resource type="Resource" id="Resource_ma36a"]
+script = ExtResource("3_jkqx5")
+node_id = &"luk_treasure_sense"
+column = 1
+default_skill_id = &"treasure_sense"
+
+[sub_resource type="Resource" id="Resource_dhv65"]
+script = ExtResource("3_jkqx5")
+node_id = &"luk_lucky_strike"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"luk_golden_touch"])
+default_skill_id = &"lucky_strike"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_6juid"]
+script = ExtResource("3_jkqx5")
+node_id = &"luk_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"luk_treasure_sense"])
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_8cojl"]
+script = ExtResource("3_jkqx5")
+node_id = &"luk_jackpot"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"luk_lucky_strike"])
+default_skill_id = &"jackpot_mastery"
+
+[sub_resource type="Resource" id="Resource_78mh8"]
+script = ExtResource("3_jkqx5")
+node_id = &"luk_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"luk_active_socket"])
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_oi2cc")
+class_id = &"luck"
+display_name = "Fortune Arts"
+short_tag = "LUK"
+role_tag = "Gold, EXP & Drops"
+single_build_title = "Fortune Hunter"
+description = "Fokus pada perolehan Koin, EXP, Drop Rate Bonus (LUCKY DROP!), dan serangan Jackpot Crit."
+accent_color = Color(1, 0.86, 0.28, 1)
+badge_icon = ExtResource("1_yelqp")
+tree_nodes = Array[ExtResource("3_jkqx5")]([SubResource("Resource_dolai"), SubResource("Resource_ma36a"), SubResource("Resource_dhv65"), SubResource("Resource_6juid"), SubResource("Resource_8cojl"), SubResource("Resource_78mh8")])

@@ -7,10 +7,11 @@
 script = ExtResource("2_sofsn")
 item_id = &"book_flame_cleave"
 item_name = "Grimoire: Flame Cleave"
-description = "Buku Skill Aktif [Swordsman]: Mengajarkan Flame Cleave — tebasan api raksasa yang memberi Burn DoT selama 3 detik."
+description = "Mengajarkan skill aktif Flame Cleave (tebasan api + Burn DoT 3d). Bebas dipasang di Socket [SWAP] Aktif pohon mana pun!"
 icon = ExtResource("1_2pb5p")
 item_type = 6
 rarity = 2
-max_stack = 5
+max_stack = 1
 sell_value = 55
+is_stackable = false
 teaches_skill_id = &"flame_cleave"

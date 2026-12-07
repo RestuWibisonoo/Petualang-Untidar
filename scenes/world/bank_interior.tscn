@@ -78,14 +78,14 @@ size = Vector2(16, 288)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6k713"]
 size = Vector2(16, 288)
 
-[node name="BankInterior" type="Node2D" unique_id=202385313]
+[node name="BankInterior" type="Node2D" unique_id=1079778301]
 script = ExtResource("1_2asn5")
 level_name = "Bank Kampus — Brankas Penyimpanan"
 bgm_track_id = &"campus"
 map_bounds = Rect2(0, 0, 384, 288)
 clamp_camera_to_bounds = true
 
-[node name="Backdrop" type="ColorRect" parent="." unique_id=1347799614]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1549336919]
 z_index = -20
 offset_left = -360.0
 offset_top = -240.0
@@ -94,12 +94,12 @@ offset_bottom = 528.0
 mouse_filter = 2
 color = Color(0.06, 0.07, 0.11, 1)
 
-[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=1589328783]
+[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=760844469]
 texture_filter = 1
 tile_map_data = PackedByteArray("AAAAAAAAAAAGAAEAAAABAAAAAAAGAAEAAAACAAAAAAAGAAEAAAADAAAAAAAGAAEAAAAEAAAAAAAGAAEAAAAFAAAAAAAGAAEAAAAGAAAAAAAGAAEAAAAHAAAAAAAGAAEAAAAIAAAAAAAGAAEAAAAJAAAAAAAGAAEAAAAKAAAAAAAGAAEAAAALAAAAAAAGAAEAAAAMAAAAAAAGAAEAAAANAAAAAAAGAAEAAAAOAAAAAAAGAAEAAAAPAAAAAAAGAAEAAAAQAAAAAAAGAAEAAAARAAAAAAAGAAEAAAASAAAAAAAGAAEAAAATAAAAAAAGAAEAAAAUAAAAAAAGAAEAAAAVAAAAAAAGAAEAAAAWAAAAAAAGAAEAAAAXAAAAAAAGAAEAAAAAAAEAAAAGAAEAAAABAAEAAAAAAAEAAAACAAEAAAAAAAEAAAADAAEAAAAAAAEAAAAEAAEAAAABAAEAAAAFAAEAAAABAAEAAAAGAAEAAAAAAAEAAAAHAAEAAAAAAAEAAAAIAAEAAAAFAAEAAAAJAAEAAAAAAAEAAAAKAAEAAAAAAAEAAAALAAEAAAACAAEAAAAMAAEAAAACAAEAAAANAAEAAAAAAAEAAAAOAAEAAAAAAAEAAAAPAAEAAAAFAAEAAAAQAAEAAAAAAAEAAAARAAEAAAAAAAEAAAASAAEAAAABAAEAAAATAAEAAAABAAEAAAAUAAEAAAAAAAEAAAAVAAEAAAAAAAEAAAAWAAEAAAAAAAEAAAAXAAEAAAAGAAEAAAAAAAIAAAAGAAEAAAABAAIAAAAAAAAAAAACAAIAAAAGAAIAAAADAAIAAAAAAAAAAAAEAAIAAAAGAAIAAAAFAAIAAAAAAAAAAAAGAAIAAAAGAAIAAAAHAAIAAAAAAAAAAAAIAAIAAAAGAAIAAAAJAAIAAAAAAAAAAAAKAAIAAAAGAAIAAAALAAIAAAAAAAAAAAAMAAIAAAAGAAIAAAANAAIAAAAAAAAAAAAOAAIAAAAGAAIAAAAPAAIAAAAAAAAAAAAQAAIAAAAGAAIAAAARAAIAAAAAAAAAAAASAAIAAAAGAAIAAAATAAIAAAAAAAAAAAAUAAIAAAAGAAIAAAAVAAIAAAAAAAAAAAAWAAIAAAAGAAIAAAAXAAIAAAAGAAEAAAAAAAMAAAAGAAEAAAABAAMAAAAGAAIAAAACAAMAAAAAAAAAAAADAAMAAAAGAAIAAAAEAAMAAAAAAAAAAAAFAAMAAAAGAAIAAAAGAAMAAAAAAAAAAAAHAAMAAAAGAAIAAAAIAAMAAAAAAAAAAAAJAAMAAAAGAAIAAAAKAAMAAAAAAAAAAAALAAMAAAAGAAIAAAAMAAMAAAAAAAAAAAANAAMAAAAGAAIAAAAOAAMAAAAAAAAAAAAPAAMAAAAGAAIAAAAQAAMAAAAAAAAAAAARAAMAAAAGAAIAAAASAAMAAAAAAAAAAAATAAMAAAAGAAIAAAAUAAMAAAAAAAAAAAAVAAMAAAAGAAIAAAAWAAMAAAAAAAAAAAAXAAMAAAAGAAEAAAAAAAQAAAAGAAEAAAABAAQAAAAAAAAAAAACAAQAAAAGAAIAAAADAAQAAAAAAAAAAAAEAAQAAAAGAAIAAAAFAAQAAAAAAAAAAAAGAAQAAAAGAAIAAAAHAAQAAAAAAAAAAAAIAAQAAAAGAAIAAAAJAAQAAAAAAAAAAAAKAAQAAAAGAAIAAAALAAQAAAAAAAAAAAAMAAQAAAAGAAIAAAANAAQAAAAAAAAAAAAOAAQAAAAGAAIAAAAPAAQAAAAAAAAAAAAQAAQAAAAGAAIAAAARAAQAAAAAAAAAAAASAAQAAAAGAAIAAAATAAQAAAAAAAAAAAAUAAQAAAAGAAIAAAAVAAQAAAAAAAAAAAAWAAQAAAAGAAIAAAAXAAQAAAAGAAEAAAAAAAUAAAAGAAEAAAABAAUAAAAGAAIAAAACAAUAAAAAAAAAAAADAAUAAAAGAAIAAAAEAAUAAAAAAAAAAAAFAAUAAAAGAAIAAAAGAAUAAAAAAAAAAAAHAAUAAAAGAAIAAAAIAAUAAAAAAAAAAAAJAAUAAAAGAAIAAAAKAAUAAAAAAAAAAAALAAUAAAAGAAIAAAAMAAUAAAAAAAAAAAANAAUAAAAGAAIAAAAOAAUAAAAAAAAAAAAPAAUAAAAGAAIAAAAQAAUAAAAAAAAAAAARAAUAAAAGAAIAAAASAAUAAAAAAAAAAAATAAUAAAAGAAIAAAAUAAUAAAAAAAAAAAAVAAUAAAAGAAIAAAAWAAUAAAAAAAAAAAAXAAUAAAAGAAEAAAAAAAYAAAAGAAEAAAABAAYAAAAAAAAAAAACAAYAAAAGAAIAAAADAAYAAAAAAAAAAAAEAAYAAAAGAAIAAAAFAAYAAAAAAAAAAAAGAAYAAAAGAAIAAAAHAAYAAAAAAAAAAAAIAAYAAAAGAAIAAAAJAAYAAAAAAAAAAAAKAAYAAAAGAAIAAAALAAYAAAAAAAAAAAAMAAYAAAAGAAIAAAANAAYAAAAAAAAAAAAOAAYAAAAGAAIAAAAPAAYAAAAAAAAAAAAQAAYAAAAGAAIAAAARAAYAAAAAAAAAAAASAAYAAAAGAAIAAAATAAYAAAAAAAAAAAAUAAYAAAAGAAIAAAAVAAYAAAAAAAAAAAAWAAYAAAAGAAIAAAAXAAYAAAAGAAEAAAAAAAcAAAAGAAEAAAABAAcAAAAGAAIAAAACAAcAAAAAAAAAAAADAAcAAAAGAAIAAAAEAAcAAAAAAAAAAAAFAAcAAAAGAAIAAAAGAAcAAAAAAAAAAAAHAAcAAAAGAAIAAAAIAAcAAAAAAAAAAAAJAAcAAAAGAAIAAAAKAAcAAAAAAAAAAAALAAcAAAAEAAAAAAAMAAcAAAAEAAAAAAANAAcAAAAGAAIAAAAOAAcAAAAAAAAAAAAPAAcAAAAGAAIAAAAQAAcAAAAAAAAAAAARAAcAAAAGAAIAAAASAAcAAAAAAAAAAAATAAcAAAAGAAIAAAAUAAcAAAAAAAAAAAAVAAcAAAAGAAIAAAAWAAcAAAAAAAAAAAAXAAcAAAAGAAEAAAAAAAgAAAAGAAEAAAABAAgAAAAAAAAAAAACAAgAAAAGAAIAAAADAAgAAAAAAAAAAAAEAAgAAAAGAAIAAAAFAAgAAAAAAAAAAAAGAAgAAAAGAAIAAAAHAAgAAAAAAAAAAAAIAAgAAAAEAAAAAAAJAAgAAAAEAAAAAAAKAAgAAAAEAAAAAAALAAgAAAAEAAAAAAAMAAgAAAAEAAAAAAANAAgAAAAEAAAAAAAOAAgAAAAEAAAAAAAPAAgAAAAEAAAAAAAQAAgAAAAGAAIAAAARAAgAAAAAAAAAAAASAAgAAAAGAAIAAAATAAgAAAAAAAAAAAAUAAgAAAAGAAIAAAAVAAgAAAAAAAAAAAAWAAgAAAAGAAIAAAAXAAgAAAAGAAEAAAAAAAkAAAAGAAEAAAABAAkAAAAGAAIAAAACAAkAAAAAAAAAAAADAAkAAAAGAAIAAAAEAAkAAAAAAAAAAAAFAAkAAAAGAAIAAAAGAAkAAAAAAAAAAAAHAAkAAAAGAAIAAAAIAAkAAAAEAAAAAAAJAAkAAAAEAAAAAAAKAAkAAAAEAAAAAAALAAkAAAAEAAAAAAAMAAkAAAAEAAAAAAANAAkAAAAEAAAAAAAOAAkAAAAEAAAAAAAPAAkAAAAEAAAAAAAQAAkAAAAAAAAAAAARAAkAAAAGAAIAAAASAAkAAAAAAAAAAAATAAkAAAAGAAIAAAAUAAkAAAAAAAAAAAAVAAkAAAAGAAIAAAAWAAkAAAAAAAAAAAAXAAkAAAAGAAEAAAAAAAoAAAAGAAEAAAABAAoAAAAAAAAAAAACAAoAAAAGAAIAAAADAAoAAAAAAAAAAAAEAAoAAAAGAAIAAAAFAAoAAAAAAAAAAAAGAAoAAAAGAAIAAAAHAAoAAAAAAAAAAAAIAAoAAAAEAAAAAAAJAAoAAAAEAAAAAAAKAAoAAAAEAAAAAAALAAoAAAAEAAAAAAAMAAoAAAAEAAAAAAANAAoAAAAEAAAAAAAOAAoAAAAEAAAAAAAPAAoAAAAEAAAAAAAQAAoAAAAGAAIAAAARAAoAAAAAAAAAAAASAAoAAAAGAAIAAAATAAoAAAAAAAAAAAAUAAoAAAAGAAIAAAAVAAoAAAAAAAAAAAAWAAoAAAAGAAIAAAAXAAoAAAAGAAEAAAAAAAsAAAAGAAEAAAABAAsAAAAGAAIAAAACAAsAAAAAAAAAAAADAAsAAAAGAAIAAAAEAAsAAAAAAAAAAAAFAAsAAAAGAAIAAAAGAAsAAAAAAAAAAAAHAAsAAAAGAAIAAAAIAAsAAAAEAAAAAAAJAAsAAAAEAAAAAAAKAAsAAAAEAAAAAAALAAsAAAAEAAAAAAAMAAsAAAAEAAAAAAANAAsAAAAEAAAAAAAOAAsAAAAEAAAAAAAPAAsAAAAEAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAGAAIAAAASAAsAAAAAAAAAAAATAAsAAAAGAAIAAAAUAAsAAAAAAAAAAAAVAAsAAAAGAAIAAAAWAAsAAAAAAAAAAAAXAAsAAAAGAAEAAAAAAAwAAAAGAAEAAAABAAwAAAAAAAAAAAACAAwAAAAGAAIAAAADAAwAAAAAAAAAAAAEAAwAAAAGAAIAAAAFAAwAAAAAAAAAAAAGAAwAAAAGAAIAAAAHAAwAAAAAAAAAAAAIAAwAAAAGAAIAAAAJAAwAAAAAAAAAAAAKAAwAAAAGAAIAAAALAAwAAAAEAAAAAAAMAAwAAAAEAAAAAAANAAwAAAAAAAAAAAAOAAwAAAAGAAIAAAAPAAwAAAAAAAAAAAAQAAwAAAAGAAIAAAARAAwAAAAAAAAAAAASAAwAAAAGAAIAAAATAAwAAAAAAAAAAAAUAAwAAAAGAAIAAAAVAAwAAAAAAAAAAAAWAAwAAAAGAAIAAAAXAAwAAAAGAAEAAAAAAA0AAAAGAAEAAAABAA0AAAAGAAIAAAACAA0AAAAAAAAAAAADAA0AAAAGAAIAAAAEAA0AAAAAAAAAAAAFAA0AAAAGAAIAAAAGAA0AAAAAAAAAAAAHAA0AAAAGAAIAAAAIAA0AAAAAAAAAAAAJAA0AAAAGAAIAAAAKAA0AAAAAAAAAAAALAA0AAAAEAAAAAAAMAA0AAAAEAAAAAAANAA0AAAAGAAIAAAAOAA0AAAAAAAAAAAAPAA0AAAAGAAIAAAAQAA0AAAAAAAAAAAARAA0AAAAGAAIAAAASAA0AAAAAAAAAAAATAA0AAAAGAAIAAAAUAA0AAAAAAAAAAAAVAA0AAAAGAAIAAAAWAA0AAAAAAAAAAAAXAA0AAAAGAAEAAAAAAA4AAAAGAAEAAAABAA4AAAAAAAAAAAACAA4AAAAGAAIAAAADAA4AAAAAAAAAAAAEAA4AAAAGAAIAAAAFAA4AAAAAAAAAAAAGAA4AAAAGAAIAAAAHAA4AAAAAAAAAAAAIAA4AAAAGAAIAAAAJAA4AAAAAAAAAAAAKAA4AAAAGAAIAAAALAA4AAAAEAAAAAAAMAA4AAAAEAAAAAAANAA4AAAAAAAAAAAAOAA4AAAAGAAIAAAAPAA4AAAAAAAAAAAAQAA4AAAAGAAIAAAARAA4AAAAAAAAAAAASAA4AAAAGAAIAAAATAA4AAAAAAAAAAAAUAA4AAAAGAAIAAAAVAA4AAAAAAAAAAAAWAA4AAAAGAAIAAAAXAA4AAAAGAAEAAAAAAA8AAAAGAAEAAAABAA8AAAAGAAIAAAACAA8AAAAAAAAAAAADAA8AAAAGAAIAAAAEAA8AAAAAAAAAAAAFAA8AAAAGAAIAAAAGAA8AAAAAAAAAAAAHAA8AAAAGAAIAAAAIAA8AAAAAAAAAAAAJAA8AAAAGAAIAAAAKAA8AAAAAAAAAAAALAA8AAAAEAAAAAAAMAA8AAAAEAAAAAAANAA8AAAAGAAIAAAAOAA8AAAAAAAAAAAAPAA8AAAAGAAIAAAAQAA8AAAAAAAAAAAARAA8AAAAGAAIAAAASAA8AAAAAAAAAAAATAA8AAAAGAAIAAAAUAA8AAAAAAAAAAAAVAA8AAAAGAAIAAAAWAA8AAAAAAAAAAAAXAA8AAAAGAAEAAAAAABAAAAAGAAEAAAABABAAAAAAAAAAAAACABAAAAAGAAIAAAADABAAAAAAAAAAAAAEABAAAAAGAAIAAAAFABAAAAAAAAAAAAAGABAAAAAGAAIAAAAHABAAAAAAAAAAAAAIABAAAAAGAAIAAAAJABAAAAAAAAAAAAAKABAAAAAGAAIAAAALABAAAAAEAAAAAAAMABAAAAAEAAAAAAANABAAAAAAAAAAAAAOABAAAAAGAAIAAAAPABAAAAAAAAAAAAAQABAAAAAGAAIAAAARABAAAAAAAAAAAAASABAAAAAGAAIAAAATABAAAAAAAAAAAAAUABAAAAAGAAIAAAAVABAAAAAAAAAAAAAWABAAAAAGAAIAAAAXABAAAAAGAAEAAAAAABEAAAAHAAEAAAABABEAAAAHAAEAAAACABEAAAAHAAEAAAADABEAAAAHAAEAAAAEABEAAAAHAAEAAAAFABEAAAAHAAEAAAAGABEAAAAHAAEAAAAHABEAAAAHAAEAAAAIABEAAAAHAAEAAAAJABEAAAAHAAEAAAAKABEAAAAHAAEAAAALABEAAAAEAAAAAAAMABEAAAAEAAAAAAANABEAAAAHAAEAAAAOABEAAAAHAAEAAAAPABEAAAAHAAEAAAAQABEAAAAHAAEAAAARABEAAAAHAAEAAAASABEAAAAHAAEAAAATABEAAAAHAAEAAAAUABEAAAAHAAEAAAAVABEAAAAHAAEAAAAWABEAAAAHAAEAAAAXABEAAAAHAAEAAAA=")
 tile_set = ExtResource("2_4gn65")
 
-[node name="YSortEntities" type="Node2D" parent="." unique_id=83723966]
+[node name="YSortEntities" type="Node2D" parent="." unique_id=753834506]
 y_sort_enabled = true
 
 [node name="Player" type="CharacterBody2D" parent="YSortEntities" unique_id=108551166 instance=ExtResource("3_5uqol")]
@@ -109,10 +109,10 @@ collision_mask = 17
 motion_mode = 1
 script = ExtResource("4_ansqm")
 
-[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=1447439884]
+[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=365580289]
 y_sort_enabled = true
 
-[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=932383147 instance=ExtResource("5_05osw")]
+[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=1710046480 instance=ExtResource("5_05osw")]
 y_sort_enabled = true
 position = Vector2(192, 272)
 script = ExtResource("6_t73om")
@@ -121,23 +121,23 @@ target_spawn_id = &"from_bank"
 door_label = "Keluar ke Depan Bank Kampus"
 is_interior_exit = true
 
-[node name="BankVaultDoor" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=165963649]
+[node name="BankVaultDoor" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1774816809]
 y_sort_enabled = true
 position = Vector2(80, 66)
 collision_mask = 0
 script = ExtResource("7_ln5sn")
 station_label = "Buka Brankas Penyimpanan (20 Slot)"
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/Interactables/BankVaultDoor" unique_id=359591216]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/Interactables/BankVaultDoor" unique_id=1060955056]
 texture_filter = 1
 texture = ExtResource("8_6uds5")
 offset = Vector2(0, -20)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/Interactables/BankVaultDoor" unique_id=536567668]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/Interactables/BankVaultDoor" unique_id=1374051831]
 position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_l20eu")
 
-[node name="BankIndoorATM" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=1387535318 instance=ExtResource("9_64kky")]
+[node name="BankIndoorATM" type="StaticBody2D" parent="YSortEntities/Interactables" unique_id=2132662451 instance=ExtResource("9_64kky")]
 y_sort_enabled = true
 position = Vector2(304, 66)
 collision_mask = 0
@@ -149,7 +149,7 @@ board_content = "LAYANAN PENYIMPANAN PETUALANG UNTIDAR:
 • Seluruh isi brankas otomatis tersimpan aman di Save Data kamu."
 custom_texture = ExtResource("11_2sekj")
 
-[node name="TellerBankNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1928865504 instance=ExtResource("12_7q3f2")]
+[node name="TellerBankNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1879000334 instance=ExtResource("12_7q3f2")]
 position = Vector2(192, 66)
 collision_layer = 16
 collision_mask = 3
@@ -161,7 +161,7 @@ default_dialogue = SubResource("Resource_gtl5b")
 opens_bank_after_dialogue = true
 interact_radius = 52.0
 
-[node name="NasabahBankNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=519697341 instance=ExtResource("12_7q3f2")]
+[node name="NasabahBankNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1083472416 instance=ExtResource("12_7q3f2")]
 position = Vector2(268, 178)
 collision_layer = 16
 collision_mask = 3
@@ -171,173 +171,173 @@ npc_name = "Arif (Mahasiswa Ekonomi)"
 sprite_texture = ExtResource("16_7uab3")
 default_dialogue = SubResource("Resource_msjfb")
 
-[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=417541071]
+[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=1555158293]
 y_sort_enabled = true
 
-[node name="BankTellerCounter" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=495070939]
+[node name="BankTellerCounter" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1059559985]
 y_sort_enabled = true
 position = Vector2(192, 96)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankTellerCounter" unique_id=1228869492]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankTellerCounter" unique_id=1409133513]
 texture_filter = 1
 texture = ExtResource("17_crqma")
 offset = Vector2(0, -15)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankTellerCounter" unique_id=165109276]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankTellerCounter" unique_id=1664149276]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_dtqd4")
 
-[node name="QueuePostW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1367810704]
+[node name="QueuePostW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=109605892]
 y_sort_enabled = true
 position = Vector2(142, 146)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/QueuePostW" unique_id=1999092496]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/QueuePostW" unique_id=1741540581]
 texture_filter = 1
 texture = ExtResource("18_5ug4y")
 offset = Vector2(0, -10)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/QueuePostW" unique_id=1305964165]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/QueuePostW" unique_id=666329699]
 position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_u6ffq")
 
-[node name="QueuePostE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=919406440]
+[node name="QueuePostE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=849627646]
 y_sort_enabled = true
 position = Vector2(242, 146)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/QueuePostE" unique_id=680008224]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/QueuePostE" unique_id=735175864]
 texture_filter = 1
 texture = ExtResource("18_5ug4y")
 offset = Vector2(0, -10)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/QueuePostE" unique_id=656130049]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/QueuePostE" unique_id=535222559]
 position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_oydq6")
 
-[node name="BankDeskW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=2067935927]
+[node name="BankDeskW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=967106640]
 y_sort_enabled = true
 position = Vector2(82, 206)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankDeskW" unique_id=1422446914]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankDeskW" unique_id=1921984570]
 texture_filter = 1
 texture = ExtResource("19_f02ir")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankDeskW" unique_id=2136570458]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankDeskW" unique_id=1145691689]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_ubocv")
 
-[node name="BankDeskE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=935916644]
+[node name="BankDeskE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1284359341]
 y_sort_enabled = true
 position = Vector2(302, 206)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankDeskE" unique_id=1631506192]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankDeskE" unique_id=1911753469]
 texture_filter = 1
 texture = ExtResource("19_f02ir")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankDeskE" unique_id=1549060169]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankDeskE" unique_id=2104972274]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_3anc6")
 
-[node name="BankPlant_36_62" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1777447677]
+[node name="BankPlant_36_62" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=2076651831]
 y_sort_enabled = true
 position = Vector2(36, 62)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankPlant_36_62" unique_id=1877347730]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankPlant_36_62" unique_id=2020921479]
 texture_filter = 1
 texture = ExtResource("20_qsaxe")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankPlant_36_62" unique_id=38530622]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankPlant_36_62" unique_id=1430269698]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_1s0wh")
 
-[node name="BankPlant_348_62" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=250596729]
+[node name="BankPlant_348_62" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1711038812]
 y_sort_enabled = true
 position = Vector2(348, 62)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankPlant_348_62" unique_id=1208117447]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankPlant_348_62" unique_id=488606950]
 texture_filter = 1
 texture = ExtResource("20_qsaxe")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankPlant_348_62" unique_id=54921871]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankPlant_348_62" unique_id=605426635]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_inyn5")
 
-[node name="BankPlant_36_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=974528090]
+[node name="BankPlant_36_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1620079729]
 y_sort_enabled = true
 position = Vector2(36, 250)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankPlant_36_250" unique_id=106266951]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankPlant_36_250" unique_id=1145744173]
 texture_filter = 1
 texture = ExtResource("20_qsaxe")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankPlant_36_250" unique_id=672554887]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankPlant_36_250" unique_id=67201035]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_0gbu0")
 
-[node name="BankPlant_348_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1449812479]
+[node name="BankPlant_348_250" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1632030243]
 y_sort_enabled = true
 position = Vector2(348, 250)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankPlant_348_250" unique_id=2115182995]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/BankPlant_348_250" unique_id=476233543]
 texture_filter = 1
 texture = ExtResource("20_qsaxe")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankPlant_348_250" unique_id=1095430330]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/BankPlant_348_250" unique_id=449530423]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_40ome")
 
-[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=752728601]
+[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1550621596]
 collision_mask = 0
 
-[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1859642561]
+[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1073982904]
 position = Vector2(192, 8)
 shape = SubResource("RectangleShape2D_1sq8j")
 
-[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1734145650]
+[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=826591048]
 position = Vector2(192, 284)
 shape = SubResource("RectangleShape2D_tvix6")
 
-[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=91460561]
+[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=465373384]
 position = Vector2(8, 144)
 shape = SubResource("RectangleShape2D_pl4r3")
 
-[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=2073915324]
+[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1327715576]
 position = Vector2(376, 144)
 shape = SubResource("RectangleShape2D_6k713")
 
-[node name="SpawnPoints" type="Node2D" parent="." unique_id=254515985]
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=607394012]
 
-[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=523872313]
+[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=287370487]
 position = Vector2(192, 234)
 
-[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=2046507960]
+[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=304507119]
 position = Vector2(192, 234)
 
-[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=1559094623]
+[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=1469938135]
 position = Vector2(192, 234)
 
-[node name="TouchControls" type="CanvasLayer" parent="." unique_id=59336969 instance=ExtResource("21_sku07")]
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=970967050 instance=ExtResource("21_sku07")]
 layer = 10
 script = ExtResource("22_aingg")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=243289572]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=61158726]
 layer = 5
 
-[node name="PromptLabel" type="Label" parent="HUD" unique_id=107881579]
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=1965388023]
 visible = false
 texture_filter = 1
 anchors_preset = 5
@@ -350,7 +350,7 @@ theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.92, 0.38, 1)
 horizontal_alignment = 1
 
-[node name="ZoneLabel" type="Label" parent="HUD" unique_id=1094852387]
+[node name="ZoneLabel" type="Label" parent="HUD" unique_id=231787955]
 texture_filter = 1
 offset_left = 8.0
 offset_top = 70.0

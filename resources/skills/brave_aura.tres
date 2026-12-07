@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_brave_aura.png" id="1_wjt0t"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_i34t6"]
+
+[resource]
+script = ExtResource("2_i34t6")
+skill_id = &"brave_aura"
+skill_name = "Brave Aura"
+description = "Aura tempur emas: memberi buff +6 s/d +14 ATK selama 20+ detik (skala per Lv)!"
+icon = ExtResource("1_wjt0t")
+stamina_cost = 16.0
+cooldown = 9.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 44.0
+effect_id = &"brave_aura"
+accent_color = Color(1, 0.78, 0.28, 1)
+is_book_skill = true

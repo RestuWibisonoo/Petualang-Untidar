@@ -7,10 +7,11 @@
 script = ExtResource("2_6dm22")
 item_id = &"book_frost_lance"
 item_name = "Grimoire: Frost Lance"
-description = "Buku Skill Aktif [Mage]: Mengajarkan Frost Lance — tombak es piercing super cepat + Slow 45% selama 3 detik."
+description = "Mengajarkan skill aktif Frost Lance (tombak es menembus + Slow 45%). Bebas dipasang di Socket [SWAP] Aktif!"
 icon = ExtResource("1_eqn54")
 item_type = 6
 rarity = 2
-max_stack = 5
-sell_value = 60
+max_stack = 1
+sell_value = 55
+is_stackable = false
 teaches_skill_id = &"frost_lance"

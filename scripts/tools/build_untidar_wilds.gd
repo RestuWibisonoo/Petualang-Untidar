@@ -427,11 +427,12 @@ func _build_wilds_scene(ts: TileSet) -> void:
 	wts_col.owner = root
 	wts_stop.owner = root
 
-	# 4 Hidden Open-World Treasure Chests (including Assassin Grimoire: Mirage Strike)!
+	# 5 Hidden Open-World Treasure Chests (including Mirage Strike & Swift Aura Grimoires!)
 	for ch_spec in [
 		["WildsForestChest", &"wilds_forest_chest", Vector2(176.0, 144.0), &"stamina_tonic", 2, 45, "Mendapatkan 2x Tonik Stamina (Harta Hutan Utara)!"],
+		["WildsSwiftBookChest", &"wilds_swift_book_chest", Vector2(256.0, 148.0), &"book_swift_aura", 1, 35, "Mendapatkan Grimoire: Swift Aura! Pelajari di Tas [I] lalu pasang di Skill Tree [T]!"],
 		["WildsRuinsChest", &"wilds_ruins_chest", Vector2(984.0, 176.0), &"health_potion", 3, 75, "Mendapatkan 3x Ramuan Pemulih (Harta Reruntuhan Timur)!"],
-		["WildsMirageBookChest", &"wilds_mirage_book_chest", Vector2(916.0, 168.0), &"book_mirage_strike", 1, 40, "Mendapatkan Grimoire: Mirage Strike (Skill Assassin)! Pelajari di Tas [I]!"],
+		["WildsMirageBookChest", &"wilds_mirage_book_chest", Vector2(916.0, 168.0), &"book_mirage_strike", 1, 40, "Mendapatkan Grimoire: Mirage Strike! Pelajari di Tas [I]!"],
 		["WildsRiversideChest", &"wilds_riverside_chest", Vector2(968.0, 636.0), &"stamina_tonic", 2, 60, "Mendapatkan 2x Tonik Stamina (Harta Tepi Sungai)!"],
 	]:
 		var ch := (load(CHEST_SCENE) as PackedScene).instantiate() as StaticBody2D

@@ -9,7 +9,6 @@ skill_id = &"shadow_step"
 skill_name = "Shadow Step"
 description = "Blink bayangan secepat kilat menembus ke sisi target dengan i-frame singkat & tebasan kritikal instan!"
 icon = ExtResource("1_gwbs3")
-compatible_classes = Array[StringName]([&"assassin"])
 cooldown = 2.2
 damage_multiplier = 1.55
 knockback = 110.0

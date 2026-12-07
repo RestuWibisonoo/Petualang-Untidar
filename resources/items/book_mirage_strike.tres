@@ -7,10 +7,11 @@
 script = ExtResource("2_5pspp")
 item_id = &"book_mirage_strike"
 item_name = "Grimoire: Mirage Strike"
-description = "Buku Skill Aktif [Assassin / Swordsman]: Mengajarkan Mirage Strike — dash menembus target + ledakan tebasan silang tertunda 0.25 detik!"
+description = "Mengajarkan skill aktif Mirage Strike (dash tembus + ledakan tebasan silang tertunda). Bebas dipasang di Socket [SWAP] Aktif!"
 icon = ExtResource("1_3t8q4")
 item_type = 6
 rarity = 3
-max_stack = 5
+max_stack = 1
 sell_value = 75
+is_stackable = false
 teaches_skill_id = &"mirage_strike"

@@ -10,7 +10,6 @@ skill_name = "Phantom Flurry"
 description = "Melepaskan 4 tebasan bayangan beruntun super cepat di area depan dengan peluang Critical tinggi!"
 icon = ExtResource("1_32qyp")
 skill_category = 1
-compatible_classes = Array[StringName]([&"assassin"])
 stamina_cost = 26.0
 cooldown = 3.4
 damage_multiplier = 1.85

@@ -26,14 +26,17 @@ const SHOP_CATALOG: Array[Dictionary] = [
 	{"item_id": &"jimat_untidar", "price": 180, "min_rank": &"C", "category": &"gear", "summary": "+4 ATK, +25 HP (Accessory)"},
 	{"item_id": &"steel_blade", "price": 240, "min_rank": &"B", "category": &"gear", "summary": "+18 ATK, +5 SPD (Weapon)"},
 	{"item_id": &"knight_vest", "price": 260, "min_rank": &"B", "category": &"gear", "summary": "+8 DEF, +40 HP (Body)"},
-	{"item_id": &"emblem_swordsman", "price": 80, "min_rank": &"E", "category": &"class", "summary": "Membuka Class Swordsman (Pedang & Pertahanan)"},
-	{"item_id": &"emblem_assassin", "price": 130, "min_rank": &"D", "category": &"class", "summary": "Membuka Class Assassin (Crit & Kecepatan)"},
-	{"item_id": &"emblem_mage", "price": 130, "min_rank": &"D", "category": &"class", "summary": "Membuka Class Mage (Sihir Jarak Jauh & AoE)"},
+	{"item_id": &"emblem_swordsman", "price": 80, "min_rank": &"E", "category": &"class", "summary": "[Tome Pohon +1 SP] Vanguard Arts (Ganti slot ATK / DEF)"},
+	{"item_id": &"emblem_assassin", "price": 130, "min_rank": &"D", "category": &"class", "summary": "[Tome Pohon +1 SP] Nightblade Arts (Ganti slot AGI / CRT)"},
+	{"item_id": &"emblem_mage", "price": 130, "min_rank": &"D", "category": &"class", "summary": "[Tome Pohon +1 SP] Pyromancer Arts (Ganti slot ATK / MAG)"},
+	{"item_id": &"tome_cryomancer", "price": 130, "min_rank": &"D", "category": &"class", "summary": "[Tome Pohon +1 SP] Cryomancer Arts (Ganti slot MAG / DEF)"},
 	{"item_id": &"twin_daggers", "price": 75, "min_rank": &"E", "category": &"class", "summary": "[Belati] +9 ATK, +10% Crit, +18% ASPD"},
 	{"item_id": &"apprentice_staff", "price": 75, "min_rank": &"E", "category": &"class", "summary": "[Tongkat] +10 ATK, +8% Crit • Serangan Jarak Jauh"},
-	{"item_id": &"book_second_wind", "price": 90, "min_rank": &"E", "category": &"class", "summary": "[Buku Universal] Skill Second Wind (+35% HP & +45 STA)"},
-	{"item_id": &"book_venom_kunai", "price": 100, "min_rank": &"E", "category": &"class", "summary": "[Buku Assassin] Skill 3x Kunai Racun (Poison)"},
-	{"item_id": &"book_fortune_seeker", "price": 140, "min_rank": &"D", "category": &"class", "summary": "[Buku Pasif Universal] +25% Koin & +20% EXP"},
+	{"item_id": &"book_second_wind", "price": 90, "min_rank": &"E", "category": &"class", "summary": "[Buku Aktif] Second Wind (+35%+ HP & +40+ STA)"},
+	{"item_id": &"book_brave_aura", "price": 95, "min_rank": &"E", "category": &"class", "summary": "[Buku Aktif] Brave Aura (Buff +6..+14 ATK 20d)"},
+	{"item_id": &"book_lucky_strike", "price": 100, "min_rank": &"E", "category": &"class", "summary": "[Buku Aktif] Lucky Strike (Crit Tinggi + Koin JACKPOT)"},
+	{"item_id": &"book_venom_kunai", "price": 100, "min_rank": &"E", "category": &"class", "summary": "[Buku Aktif] Venom Kunai (3x Kunai Poison DoT)"},
+	{"item_id": &"book_fortune_seeker", "price": 140, "min_rank": &"D", "category": &"class", "summary": "[Buku Pasif] +12% Koin, +10% EXP & +8% Drop per Lv"},
 ]
 
 var _active_tab: StringName = &"buy"
@@ -218,7 +221,7 @@ func _build_ui() -> void:
 	if _font_bold:
 		_class_tab_btn.add_theme_font_override("font", _font_bold)
 	_class_tab_btn.add_theme_font_size_override("font_size", 8)
-	_class_tab_btn.text = "CLASS & BUKU"
+	_class_tab_btn.text = "BUKU & TOME"
 	_class_tab_btn.pressed.connect(func(): _switch_tab(&"class"))
 	tab_row.add_child(_class_tab_btn)
 

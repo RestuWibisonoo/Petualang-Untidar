@@ -7,7 +7,7 @@
 script = ExtResource("2_tt32j")
 skill_id = &"second_wind"
 skill_name = "Second Wind"
-description = "Skill Universal: memancarkan aura pemulihan yang mengembalikan 35% Max HP & +40 Stamina seketika!"
+description = "Aura pemulihan yang mengembalikan 35%+ Max HP & +40+ Stamina seketika (skala per Lv)!"
 icon = ExtResource("1_rg6x2")
 stamina_cost = 10.0
 cooldown = 8.0

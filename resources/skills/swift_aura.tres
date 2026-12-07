@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_swift_aura.png" id="1_x7d4k"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_ckden"]
+
+[resource]
+script = ExtResource("2_ckden")
+skill_id = &"swift_aura"
+skill_name = "Swift Aura"
+description = "Aura angin cepat: memberi buff +18%..+30% Move Speed & +40%..+64% Regen Stamina selama 20+ detik!"
+icon = ExtResource("1_x7d4k")
+stamina_cost = 14.0
+cooldown = 9.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 44.0
+effect_id = &"swift_aura"
+accent_color = Color(0.42, 0.94, 1, 1)
+is_book_skill = true

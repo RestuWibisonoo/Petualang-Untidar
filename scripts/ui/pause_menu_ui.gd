@@ -113,7 +113,7 @@ func _setup_skill_tree_button() -> void:
 		return
 	var btn := Button.new()
 	btn.name = "SkillTreeMenuButton"
-	btn.text = "Skill Tree & Class [T]"
+	btn.text = "Skill Tree & Build [T]"
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	btn.pressed.connect(func() -> void:
 		_on_resume_pressed()

@@ -72,14 +72,14 @@ blend_mode = 1
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_3blv0"]
 blend_mode = 1
 
-[node name="MasjidInterior" type="Node2D" unique_id=2024165160]
+[node name="MasjidInterior" type="Node2D" unique_id=1538083732]
 script = ExtResource("1_tjbxe")
 level_name = "Masjid Kampus — Sanctuary"
 bgm_track_id = &"campus"
 map_bounds = Rect2(0, 0, 384, 288)
 clamp_camera_to_bounds = true
 
-[node name="Backdrop" type="ColorRect" parent="." unique_id=525191188]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1511967272]
 z_index = -20
 offset_left = -360.0
 offset_top = -240.0
@@ -88,17 +88,17 @@ offset_bottom = 528.0
 mouse_filter = 2
 color = Color(0.06, 0.07, 0.11, 1)
 
-[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=149251342]
+[node name="GroundLayer" type="TileMapLayer" parent="." unique_id=680954960]
 texture_filter = 1
 tile_map_data = PackedByteArray("AAAAAAAAAAAGAAEAAAABAAAAAAAGAAEAAAACAAAAAAAGAAEAAAADAAAAAAAGAAEAAAAEAAAAAAAGAAEAAAAFAAAAAAAGAAEAAAAGAAAAAAAGAAEAAAAHAAAAAAAGAAEAAAAIAAAAAAAGAAEAAAAJAAAAAAAGAAEAAAAKAAAAAAAGAAEAAAALAAAAAAAGAAEAAAAMAAAAAAAGAAEAAAANAAAAAAAGAAEAAAAOAAAAAAAGAAEAAAAPAAAAAAAGAAEAAAAQAAAAAAAGAAEAAAARAAAAAAAGAAEAAAASAAAAAAAGAAEAAAATAAAAAAAGAAEAAAAUAAAAAAAGAAEAAAAVAAAAAAAGAAEAAAAWAAAAAAAGAAEAAAAXAAAAAAAGAAEAAAAAAAEAAAAGAAEAAAABAAEAAAAAAAEAAAACAAEAAAAAAAEAAAADAAEAAAAAAAEAAAAEAAEAAAABAAEAAAAFAAEAAAABAAEAAAAGAAEAAAAAAAEAAAAHAAEAAAAAAAEAAAAIAAEAAAAFAAEAAAAJAAEAAAAAAAEAAAAKAAEAAAAAAAEAAAALAAEAAAAAAAEAAAAMAAEAAAAAAAEAAAANAAEAAAAAAAEAAAAOAAEAAAAAAAEAAAAPAAEAAAAFAAEAAAAQAAEAAAAAAAEAAAARAAEAAAAAAAEAAAASAAEAAAABAAEAAAATAAEAAAABAAEAAAAUAAEAAAAAAAEAAAAVAAEAAAAAAAEAAAAWAAEAAAAAAAEAAAAXAAEAAAAGAAEAAAAAAAIAAAAGAAEAAAABAAIAAAABAAAAAAACAAIAAAAAAAAAAAADAAIAAAABAAAAAAAEAAIAAAAAAAIAAAAFAAIAAAAAAAIAAAAGAAIAAAAAAAAAAAAHAAIAAAABAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAACAAIAAAAKAAIAAAACAAIAAAALAAIAAAACAAIAAAAMAAIAAAACAAIAAAANAAIAAAACAAIAAAAOAAIAAAACAAIAAAAPAAIAAAABAAAAAAAQAAIAAAAAAAAAAAARAAIAAAABAAAAAAASAAIAAAAAAAIAAAATAAIAAAAAAAIAAAAUAAIAAAAAAAAAAAAVAAIAAAABAAAAAAAWAAIAAAAAAAAAAAAXAAIAAAAGAAEAAAAAAAMAAAAGAAEAAAABAAMAAAAAAAAAAAACAAMAAAABAAAAAAADAAMAAAAAAAAAAAAEAAMAAAABAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAABAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAABAAAAAAAJAAMAAAACAAIAAAAKAAMAAAACAAIAAAALAAMAAAACAAIAAAAMAAMAAAACAAIAAAANAAMAAAACAAIAAAAOAAMAAAACAAIAAAAPAAMAAAAAAAAAAAAQAAMAAAABAAAAAAARAAMAAAAAAAAAAAASAAMAAAABAAAAAAATAAMAAAAAAAAAAAAUAAMAAAABAAAAAAAVAAMAAAAAAAAAAAAWAAMAAAABAAAAAAAXAAMAAAAGAAEAAAAAAAQAAAAGAAEAAAABAAQAAAABAAAAAAACAAQAAAAAAAAAAAADAAQAAAAHAAIAAAAEAAQAAAAHAAIAAAAFAAQAAAAHAAIAAAAGAAQAAAAHAAIAAAAHAAQAAAAHAAIAAAAIAAQAAAAHAAIAAAAJAAQAAAAHAAIAAAAKAAQAAAAHAAIAAAALAAQAAAAHAAIAAAAMAAQAAAAHAAIAAAANAAQAAAAHAAIAAAAOAAQAAAAHAAIAAAAPAAQAAAAHAAIAAAAQAAQAAAAHAAIAAAARAAQAAAAHAAIAAAASAAQAAAAHAAIAAAATAAQAAAAHAAIAAAAUAAQAAAAHAAIAAAAVAAQAAAABAAAAAAAWAAQAAAAAAAAAAAAXAAQAAAAGAAEAAAAAAAUAAAAGAAEAAAABAAUAAAAAAAAAAAACAAUAAAABAAAAAAADAAUAAAAHAAIAAAAEAAUAAAAHAAIAAAAFAAUAAAAHAAIAAAAGAAUAAAAHAAIAAAAHAAUAAAAHAAIAAAAIAAUAAAAHAAIAAAAJAAUAAAAHAAIAAAAKAAUAAAAHAAIAAAALAAUAAAAHAAIAAAAMAAUAAAAHAAIAAAANAAUAAAAHAAIAAAAOAAUAAAAHAAIAAAAPAAUAAAAHAAIAAAAQAAUAAAAHAAIAAAARAAUAAAAHAAIAAAASAAUAAAAHAAIAAAATAAUAAAAHAAIAAAAUAAUAAAAHAAIAAAAVAAUAAAAAAAAAAAAWAAUAAAABAAAAAAAXAAUAAAAGAAEAAAAAAAYAAAAGAAEAAAABAAYAAAABAAAAAAACAAYAAAAAAAAAAAADAAYAAAAHAAIAAAAEAAYAAAAHAAIAAAAFAAYAAAAHAAIAAAAGAAYAAAAHAAIAAAAHAAYAAAAHAAIAAAAIAAYAAAAHAAIAAAAJAAYAAAAHAAIAAAAKAAYAAAAHAAIAAAALAAYAAAAHAAIAAAAMAAYAAAAHAAIAAAANAAYAAAAHAAIAAAAOAAYAAAAHAAIAAAAPAAYAAAAHAAIAAAAQAAYAAAAHAAIAAAARAAYAAAAHAAIAAAASAAYAAAAHAAIAAAATAAYAAAAHAAIAAAAUAAYAAAAHAAIAAAAVAAYAAAABAAAAAAAWAAYAAAAAAAAAAAAXAAYAAAAGAAEAAAAAAAcAAAAGAAEAAAABAAcAAAAAAAAAAAACAAcAAAABAAAAAAADAAcAAAAHAAIAAAAEAAcAAAAHAAIAAAAFAAcAAAAHAAIAAAAGAAcAAAAHAAIAAAAHAAcAAAAHAAIAAAAIAAcAAAAHAAIAAAAJAAcAAAAHAAIAAAAKAAcAAAAHAAIAAAALAAcAAAAHAAIAAAAMAAcAAAAHAAIAAAANAAcAAAAHAAIAAAAOAAcAAAAHAAIAAAAPAAcAAAAHAAIAAAAQAAcAAAAHAAIAAAARAAcAAAAHAAIAAAASAAcAAAAHAAIAAAATAAcAAAAHAAIAAAAUAAcAAAAHAAIAAAAVAAcAAAAAAAAAAAAWAAcAAAABAAAAAAAXAAcAAAAGAAEAAAAAAAgAAAAGAAEAAAABAAgAAAABAAAAAAACAAgAAAAAAAAAAAADAAgAAAAHAAIAAAAEAAgAAAAHAAIAAAAFAAgAAAAHAAIAAAAGAAgAAAAHAAIAAAAHAAgAAAAHAAIAAAAIAAgAAAAHAAIAAAAJAAgAAAAHAAIAAAAKAAgAAAAHAAIAAAALAAgAAAAHAAIAAAAMAAgAAAAHAAIAAAANAAgAAAAHAAIAAAAOAAgAAAAHAAIAAAAPAAgAAAAHAAIAAAAQAAgAAAAHAAIAAAARAAgAAAAHAAIAAAASAAgAAAAHAAIAAAATAAgAAAAHAAIAAAAUAAgAAAAHAAIAAAAVAAgAAAABAAAAAAAWAAgAAAAAAAAAAAAXAAgAAAAGAAEAAAAAAAkAAAAGAAEAAAABAAkAAAAAAAAAAAACAAkAAAABAAAAAAADAAkAAAAHAAIAAAAEAAkAAAAHAAIAAAAFAAkAAAAHAAIAAAAGAAkAAAAHAAIAAAAHAAkAAAAHAAIAAAAIAAkAAAAHAAIAAAAJAAkAAAAHAAIAAAAKAAkAAAAHAAIAAAALAAkAAAAHAAIAAAAMAAkAAAAHAAIAAAANAAkAAAAHAAIAAAAOAAkAAAAHAAIAAAAPAAkAAAAHAAIAAAAQAAkAAAAHAAIAAAARAAkAAAAHAAIAAAASAAkAAAAHAAIAAAATAAkAAAAHAAIAAAAUAAkAAAAHAAIAAAAVAAkAAAAAAAAAAAAWAAkAAAABAAAAAAAXAAkAAAAGAAEAAAAAAAoAAAAGAAEAAAABAAoAAAABAAAAAAACAAoAAAAAAAAAAAADAAoAAAAHAAIAAAAEAAoAAAAHAAIAAAAFAAoAAAAHAAIAAAAGAAoAAAAHAAIAAAAHAAoAAAAHAAIAAAAIAAoAAAAHAAIAAAAJAAoAAAAHAAIAAAAKAAoAAAAHAAIAAAALAAoAAAAHAAIAAAAMAAoAAAAHAAIAAAANAAoAAAAHAAIAAAAOAAoAAAAHAAIAAAAPAAoAAAAHAAIAAAAQAAoAAAAHAAIAAAARAAoAAAAHAAIAAAASAAoAAAAHAAIAAAATAAoAAAAHAAIAAAAUAAoAAAAHAAIAAAAVAAoAAAABAAAAAAAWAAoAAAAAAAAAAAAXAAoAAAAGAAEAAAAAAAsAAAAGAAEAAAABAAsAAAAAAAAAAAACAAsAAAABAAAAAAADAAsAAAAHAAIAAAAEAAsAAAAHAAIAAAAFAAsAAAAHAAIAAAAGAAsAAAAHAAIAAAAHAAsAAAAHAAIAAAAIAAsAAAAHAAIAAAAJAAsAAAAHAAIAAAAKAAsAAAAHAAIAAAALAAsAAAAHAAIAAAAMAAsAAAAHAAIAAAANAAsAAAAHAAIAAAAOAAsAAAAHAAIAAAAPAAsAAAAHAAIAAAAQAAsAAAAHAAIAAAARAAsAAAAHAAIAAAASAAsAAAAHAAIAAAATAAsAAAAHAAIAAAAUAAsAAAAHAAIAAAAVAAsAAAAAAAAAAAAWAAsAAAABAAAAAAAXAAsAAAAGAAEAAAAAAAwAAAAGAAEAAAABAAwAAAABAAAAAAACAAwAAAAAAAAAAAADAAwAAAAHAAIAAAAEAAwAAAAHAAIAAAAFAAwAAAAHAAIAAAAGAAwAAAAHAAIAAAAHAAwAAAAHAAIAAAAIAAwAAAAHAAIAAAAJAAwAAAAHAAIAAAAKAAwAAAAHAAIAAAALAAwAAAAHAAIAAAAMAAwAAAAHAAIAAAANAAwAAAAHAAIAAAAOAAwAAAAHAAIAAAAPAAwAAAAHAAIAAAAQAAwAAAAHAAIAAAARAAwAAAAHAAIAAAASAAwAAAAHAAIAAAATAAwAAAAHAAIAAAAUAAwAAAAHAAIAAAAVAAwAAAABAAAAAAAWAAwAAAAAAAAAAAAXAAwAAAAGAAEAAAAAAA0AAAAGAAEAAAABAA0AAAAAAAAAAAACAA0AAAABAAAAAAADAA0AAAAHAAIAAAAEAA0AAAAHAAIAAAAFAA0AAAAHAAIAAAAGAA0AAAAHAAIAAAAHAA0AAAAHAAIAAAAIAA0AAAAHAAIAAAAJAA0AAAAHAAIAAAAKAA0AAAAHAAIAAAALAA0AAAAHAAIAAAAMAA0AAAAHAAIAAAANAA0AAAAHAAIAAAAOAA0AAAAHAAIAAAAPAA0AAAAHAAIAAAAQAA0AAAAHAAIAAAARAA0AAAAHAAIAAAASAA0AAAAHAAIAAAATAA0AAAAHAAIAAAAUAA0AAAAHAAIAAAAVAA0AAAAAAAAAAAAWAA0AAAABAAAAAAAXAA0AAAAGAAEAAAAAAA4AAAAGAAEAAAABAA4AAAABAAAAAAACAA4AAAAAAAAAAAADAA4AAAABAAAAAAAEAA4AAAAAAAAAAAAFAA4AAAABAAAAAAAGAA4AAAAAAAAAAAAHAA4AAAABAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAABAAAAAAAKAA4AAAAAAAAAAAALAA4AAAABAAAAAAAMAA4AAAAAAAAAAAANAA4AAAABAAAAAAAOAA4AAAAAAAAAAAAPAA4AAAABAAAAAAAQAA4AAAAAAAAAAAARAA4AAAABAAAAAAASAA4AAAAAAAAAAAATAA4AAAABAAAAAAAUAA4AAAAAAAAAAAAVAA4AAAABAAAAAAAWAA4AAAAAAAAAAAAXAA4AAAAGAAEAAAAAAA8AAAAGAAEAAAABAA8AAAAAAAAAAAACAA8AAAABAAAAAAADAA8AAAAAAAAAAAAEAA8AAAABAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAABAAAAAAAHAA8AAAAAAAAAAAAIAA8AAAABAAAAAAAJAA8AAAAAAAAAAAAKAA8AAAABAAAAAAALAA8AAAAAAAAAAAAMAA8AAAABAAAAAAANAA8AAAAAAAAAAAAOAA8AAAABAAAAAAAPAA8AAAAAAAAAAAAQAA8AAAABAAAAAAARAA8AAAAAAAAAAAASAA8AAAABAAAAAAATAA8AAAAAAAAAAAAUAA8AAAABAAAAAAAVAA8AAAAAAAAAAAAWAA8AAAABAAAAAAAXAA8AAAAGAAEAAAAAABAAAAAGAAEAAAABABAAAAABAAAAAAACABAAAAAAAAAAAAADABAAAAABAAAAAAAEABAAAAAAAAAAAAAFABAAAAABAAAAAAAGABAAAAAAAAAAAAAHABAAAAABAAAAAAAIABAAAAAAAAAAAAAJABAAAAABAAAAAAAKABAAAAAAAAAAAAALABAAAAABAAAAAAAMABAAAAAAAAAAAAANABAAAAABAAAAAAAOABAAAAAAAAAAAAAPABAAAAABAAAAAAAQABAAAAAAAAAAAAARABAAAAABAAAAAAASABAAAAAAAAAAAAATABAAAAABAAAAAAAUABAAAAAAAAAAAAAVABAAAAABAAAAAAAWABAAAAAAAAAAAAAXABAAAAAGAAEAAAAAABEAAAAHAAEAAAABABEAAAAHAAEAAAACABEAAAAHAAEAAAADABEAAAAHAAEAAAAEABEAAAAHAAEAAAAFABEAAAAHAAEAAAAGABEAAAAHAAEAAAAHABEAAAAHAAEAAAAIABEAAAAHAAEAAAAJABEAAAAHAAEAAAAKABEAAAAHAAEAAAALABEAAAAHAAAAAAAMABEAAAAHAAAAAAANABEAAAAHAAEAAAAOABEAAAAHAAEAAAAPABEAAAAHAAEAAAAQABEAAAAHAAEAAAARABEAAAAHAAEAAAASABEAAAAHAAEAAAATABEAAAAHAAEAAAAUABEAAAAHAAEAAAAVABEAAAAHAAEAAAAWABEAAAAHAAEAAAAXABEAAAAHAAEAAAA=")
 tile_set = ExtResource("2_sity0")
 
-[node name="SanctuarySajadahMat" type="Sprite2D" parent="." unique_id=1802238506]
+[node name="SanctuarySajadahMat" type="Sprite2D" parent="." unique_id=90095898]
 texture_filter = 1
 position = Vector2(192, 108)
 texture = ExtResource("3_j4pl6")
 
-[node name="YSortEntities" type="Node2D" parent="." unique_id=1747061608]
+[node name="YSortEntities" type="Node2D" parent="." unique_id=1668921808]
 y_sort_enabled = true
 
 [node name="Player" type="CharacterBody2D" parent="YSortEntities" unique_id=108551166 instance=ExtResource("4_2cw40")]
@@ -108,10 +108,10 @@ collision_mask = 17
 motion_mode = 1
 script = ExtResource("5_lvdio")
 
-[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=677029673]
+[node name="Interactables" type="Node2D" parent="YSortEntities" unique_id=577503383]
 y_sort_enabled = true
 
-[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=1031674833 instance=ExtResource("6_r4j4p")]
+[node name="ExitDoor" type="Node2D" parent="YSortEntities/Interactables" unique_id=1283745515 instance=ExtResource("6_r4j4p")]
 y_sort_enabled = true
 position = Vector2(192, 272)
 script = ExtResource("7_6e45y")
@@ -120,12 +120,12 @@ target_spawn_id = &"from_masjid"
 door_label = "Keluar ke Halaman Masjid"
 is_interior_exit = true
 
-[node name="MasjidRecoverShrine" type="Node2D" parent="YSortEntities/Interactables" unique_id=1795501064]
+[node name="MasjidRecoverShrine" type="Node2D" parent="YSortEntities/Interactables" unique_id=2078479626]
 position = Vector2(192, 108)
 script = ExtResource("8_r0rfn")
 shrine_label = "Berdoa & Istirahat (Pulih 100% HP/STA + Simpan)"
 
-[node name="TakmirMasjidNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1671882655 instance=ExtResource("9_2oayj")]
+[node name="TakmirMasjidNPC" type="CharacterBody2D" parent="YSortEntities/Interactables" unique_id=1119096181 instance=ExtResource("9_2oayj")]
 position = Vector2(280, 88)
 collision_layer = 16
 collision_mask = 3
@@ -135,145 +135,145 @@ npc_name = "Ustadz Hasan (Takmir Masjid)"
 sprite_texture = ExtResource("11_wyht2")
 default_dialogue = SubResource("Resource_kc8k0")
 
-[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=971554955]
+[node name="InteriorProps" type="Node2D" parent="YSortEntities" unique_id=213751666]
 y_sort_enabled = true
 
-[node name="MasjidMihrab" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1905757232]
+[node name="MasjidMihrab" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1566298814]
 y_sort_enabled = true
 position = Vector2(192, 62)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidMihrab" unique_id=1885962764]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidMihrab" unique_id=1027045777]
 texture_filter = 1
 texture = ExtResource("13_c2jb2")
 offset = Vector2(0, -22)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidMihrab" unique_id=931813804]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidMihrab" unique_id=745990146]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_je0tq")
 
-[node name="MasjidLanternW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1311631200]
+[node name="MasjidLanternW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=2068130743]
 y_sort_enabled = true
 position = Vector2(144, 66)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidLanternW" unique_id=285885982]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidLanternW" unique_id=1827722579]
 texture_filter = 1
 texture = ExtResource("14_hgeox")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidLanternW" unique_id=1566062568]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidLanternW" unique_id=538383341]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_kx2xj")
 
-[node name="MasjidLanternE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1251678150]
+[node name="MasjidLanternE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1242945390]
 y_sort_enabled = true
 position = Vector2(240, 66)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidLanternE" unique_id=1068926155]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidLanternE" unique_id=881309859]
 texture_filter = 1
 texture = ExtResource("14_hgeox")
 offset = Vector2(0, -14)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidLanternE" unique_id=964711201]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidLanternE" unique_id=169648111]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_665gk")
 
-[node name="MasjidBookRackW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1545129864]
+[node name="MasjidBookRackW" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=144334620]
 y_sort_enabled = true
 position = Vector2(44, 112)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidBookRackW" unique_id=213140431]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidBookRackW" unique_id=60998613]
 texture_filter = 1
 texture = ExtResource("15_40l44")
 offset = Vector2(0, -17)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidBookRackW" unique_id=689337334]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidBookRackW" unique_id=857293262]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_p3d6o")
 
-[node name="MasjidBookRackE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1231238790]
+[node name="MasjidBookRackE" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=871848136]
 y_sort_enabled = true
 position = Vector2(340, 112)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidBookRackE" unique_id=646964452]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidBookRackE" unique_id=1009441688]
 texture_filter = 1
 texture = ExtResource("15_40l44")
 offset = Vector2(0, -17)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidBookRackE" unique_id=1148046307]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidBookRackE" unique_id=1772350317]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_qwask")
 
-[node name="MasjidPlant_36" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1835788122]
+[node name="MasjidPlant_36" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1384150780]
 y_sort_enabled = true
 position = Vector2(36, 248)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidPlant_36" unique_id=2032919948]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidPlant_36" unique_id=244935477]
 texture_filter = 1
 texture = ExtResource("16_ua6fn")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidPlant_36" unique_id=862751054]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidPlant_36" unique_id=2141762155]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_og53r")
 
-[node name="MasjidPlant_348" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=1598155774]
+[node name="MasjidPlant_348" type="StaticBody2D" parent="YSortEntities/InteriorProps" unique_id=541399524]
 y_sort_enabled = true
 position = Vector2(348, 248)
 collision_mask = 0
 
-[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidPlant_348" unique_id=1178979225]
+[node name="Sprite2D" type="Sprite2D" parent="YSortEntities/InteriorProps/MasjidPlant_348" unique_id=1537544844]
 texture_filter = 1
 texture = ExtResource("16_ua6fn")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidPlant_348" unique_id=152148504]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSortEntities/InteriorProps/MasjidPlant_348" unique_id=1401137220]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_jdlib")
 
-[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1402670358]
+[node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=757467594]
 collision_mask = 0
 
-[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1690367234]
+[node name="Top" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1617387075]
 position = Vector2(192, 8)
 shape = SubResource("RectangleShape2D_ofqs6")
 
-[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1340163316]
+[node name="Bottom" type="CollisionShape2D" parent="WorldBoundaries" unique_id=992253182]
 position = Vector2(192, 284)
 shape = SubResource("RectangleShape2D_jiefs")
 
-[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=568861536]
+[node name="Left" type="CollisionShape2D" parent="WorldBoundaries" unique_id=414363328]
 position = Vector2(8, 144)
 shape = SubResource("RectangleShape2D_r8iju")
 
-[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=1274886266]
+[node name="Right" type="CollisionShape2D" parent="WorldBoundaries" unique_id=734668931]
 position = Vector2(376, 144)
 shape = SubResource("RectangleShape2D_ofh2e")
 
-[node name="SpawnPoints" type="Node2D" parent="." unique_id=281884362]
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=194583181]
 
-[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=1462274127]
+[node name="default" type="Marker2D" parent="SpawnPoints" unique_id=244978440]
 position = Vector2(192, 234)
 
-[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=552614163]
+[node name="from_outdoor" type="Marker2D" parent="SpawnPoints" unique_id=1662039104]
 position = Vector2(192, 234)
 
-[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=853929959]
+[node name="from_campus" type="Marker2D" parent="SpawnPoints" unique_id=1940869632]
 position = Vector2(192, 234)
 
-[node name="TouchControls" type="CanvasLayer" parent="." unique_id=318137601 instance=ExtResource("17_mq0gm")]
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=659987656 instance=ExtResource("17_mq0gm")]
 layer = 10
 script = ExtResource("18_kvkiv")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1235863467]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=63314987]
 layer = 5
 
-[node name="PromptLabel" type="Label" parent="HUD" unique_id=1769869513]
+[node name="PromptLabel" type="Label" parent="HUD" unique_id=183848098]
 visible = false
 texture_filter = 1
 anchors_preset = 5
@@ -286,7 +286,7 @@ theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.92, 0.38, 1)
 horizontal_alignment = 1
 
-[node name="ZoneLabel" type="Label" parent="HUD" unique_id=784585497]
+[node name="ZoneLabel" type="Label" parent="HUD" unique_id=1651500489]
 texture_filter = 1
 offset_left = 8.0
 offset_top = 70.0
@@ -297,9 +297,9 @@ theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.94, 0.66, 1)
 text = "Masjid Kampus — Sanctuary"
 
-[node name="SanctuaryGlows" type="Node2D" parent="." unique_id=455378285]
+[node name="SanctuaryGlows" type="Node2D" parent="." unique_id=448404590]
 
-[node name="SGlow_192_56" type="Sprite2D" parent="SanctuaryGlows" unique_id=1278124110]
+[node name="SGlow_192_56" type="Sprite2D" parent="SanctuaryGlows" unique_id=1862918862]
 modulate = Color(1, 0.9, 0.56, 0.42)
 z_index = 6
 material = SubResource("CanvasItemMaterial_ic1jy")
@@ -307,7 +307,7 @@ position = Vector2(192, 56)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("20_fgscd")
 
-[node name="SGlow_144_58" type="Sprite2D" parent="SanctuaryGlows" unique_id=346410267]
+[node name="SGlow_144_58" type="Sprite2D" parent="SanctuaryGlows" unique_id=425209915]
 modulate = Color(1, 0.86, 0.46, 0.34)
 z_index = 6
 material = SubResource("CanvasItemMaterial_jiq8k")
@@ -315,7 +315,7 @@ position = Vector2(144, 58)
 scale = Vector2(1.3, 1.3)
 texture = ExtResource("20_fgscd")
 
-[node name="SGlow_240_58" type="Sprite2D" parent="SanctuaryGlows" unique_id=1174155945]
+[node name="SGlow_240_58" type="Sprite2D" parent="SanctuaryGlows" unique_id=967974669]
 modulate = Color(1, 0.86, 0.46, 0.34)
 z_index = 6
 material = SubResource("CanvasItemMaterial_p3bgw")
@@ -323,7 +323,7 @@ position = Vector2(240, 58)
 scale = Vector2(1.3, 1.3)
 texture = ExtResource("20_fgscd")
 
-[node name="SGlow_192_108" type="Sprite2D" parent="SanctuaryGlows" unique_id=1241692591]
+[node name="SGlow_192_108" type="Sprite2D" parent="SanctuaryGlows" unique_id=1557475642]
 modulate = Color(0.45, 1, 0.78, 0.24)
 z_index = 6
 material = SubResource("CanvasItemMaterial_3blv0")

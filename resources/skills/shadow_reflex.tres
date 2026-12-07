@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/skills/skill_shadow_step.png" id="1_rx05j"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_705je"]
+
+[resource]
+script = ExtResource("2_705je")
+skill_id = &"shadow_reflex"
+skill_name = "Shadow Reflex"
+description = "Reflek bayangan: +6% Crit Chance & +6 Move Speed per Lv."
+icon = ExtResource("1_rx05j")
+skill_category = 2
+stamina_cost = 0.0
+cooldown = 0.0
+damage_multiplier = 0.0
+knockback = 0.0
+range_or_radius = 0.0
+accent_color = Color(0.68, 0.46, 1, 1)
+passive_bonuses = {
+"crit_chance": 0.06,
+"speed": 6.0
+}

@@ -39,13 +39,14 @@
 - **Sistem Combat Action-RPG Responsif:**
   - **3-Hit Combo `[J]` / Klik Kiri**, **Heavy Cleave `[L]` / Klik Kanan**, **Dash / Dodge Roll `[Spasi]`** dengan *i-frame*, **Sprint `[Shift]`**.
   - **Guard & Perfect Parry `[F]`**: menahan serangan (~70% reduksi) atau menangkis tepat waktu (0 damage, *hitstop*, refund stamina, langsung **STUN** musuh!).
-  - **Active Skill Slot 1 `[R]` & Slot 2 `[V]`**: secara dinamis mengikuti Class aktif & kustomisasi Skill Tree/Grimoire (termasuk *Arcane Bolt*, *Whirlwind Slash 360°*, *Sword Wave*, *Shadow Step*, *Phantom Flurry*, *Arcane Nova*, serta 7 skill aktif dari Buku Skill!).
-  - **Efek Status Tempur (`Burn`, `Poison`, `Slow`):** DoT api/racun berkala dan efek perlambatan gerak es pada musuh maupun `TrainingDummy`.
-- **Sistem Class (Job), 10 Buku Skill (Grimoire) & Customizable Skill Tree `[T]`:**
-  - **4 Class RPG Klasik:** `Novice` (All-Rounder), `Swordsman` (Vanguard Pedang & Parry), `Assassin` (High-Speed Crit & Shadow Blink), dan `Mage` (Arcane Caster — memakai *Staff* mengubah serangan dasar menjadi proyektil *Magic Bolt* jarak jauh!). Buka Class baru dengan menggunakan **Class Emblem** dari Tas `[I]`.
-  - **10 Collectible Skill Books (Grimoire Tomes):** tersebar di Toko (`CLASS & BUKU`), Peti Rahasia (Lembah Tidar, Zona Gerbang Dungeon, Dungeon Lt. 1 & Lt. 2), Ujian 3 Wave Arena, Mini-Boss Sentinel, dan Boss Gorgon (`Flame Cleave`, `Aegis Shockwave`, `Venom Kunai`, `Mirage Strike`, `Meteor Flare`, `Frost Lance`, `Second Wind`, `Vampiric Edge`, `Overcharge Mastery`, `Fortune Seeker`).
-  - **Skill Tree 3-Tier dengan `[SWAP]` Socket Nodes:** setiap Class lanjutan memiliki diagram Skill Tree 3-tier berisi node pasif & **3 Socket `[SWAP]`** (Active Socket + 2 Passive Socket) yang dapat ditukar bebas dengan skill kompatibel dari Buku Skill yang sudah dipelajari, lengkap dengan tombol **Respec (50 Koin)** dan **Class Badge** hidup di HUD.
-  - **4 Senjata Khusus Class:** *Twin Daggers* & *Apprentice Staff* (Toko) serta *Shadow Fang* & *Astral Grimoire* (crafting di Bengkel Fakultas Teknik).
+  - **4 Active Skill Slots Bebas (`[R]`, `[V]`, `[1]`, `[2]`):** terpasang di **Bottom-Center Active Skill Bar** pada HUD (dengan *auto-fade* saat pemain mendekat) dan dapat diisi bebas dengan **18 Active Skill** dari pohon mana pun maupun Buku Skill yang telah dipelajari (termasuk *Arcane Bolt*, *Whirlwind Slash*, *Sword Wave*, *Shadow Step*, *Phantom Flurry*, *Arcane Nova*, *Flame Cleave*, *Aegis Shockwave*, *Venom Kunai*, *Mirage Strike*, *Meteor Flare*, *Frost Lance*, *Second Wind*, *Brave Aura*, *Swift Aura*, *Barrier Aura*, *Lucky Strike*, dan *Execution Slash*).
+  - **Efek Status & Buff Tempur (`Burn`, `Poison`, `Slow`, `Aura Buffs`):** DoT api/racun berkala, perlambatan es, aura buff `+ATK` / `+SPD` / `+DEF` + Heal, serta serangan *Execute* & *Jackpot Gold*.
+- **Sistem Skill Tree Bebas ala Toram Online (Classless Free-Build) `[T]`:**
+  - **8 Pohon Skill Terbuka Sejak Awal (`1 Shared SP Pool`, mulai 2 SP di Lv.1 & +2 SP tiap naik level):** `Attack Arts`, `Magic Arts`, `Defense Arts`, `Agility Arts`, `Vitality Arts`, `Battle Arts`, `Support Arts`, dan `Fortune Arts` (meningkatkan Gold/EXP sekaligus **Luck Drop Bonus (`LUCKY DROP!`)**).
+  - **Point-Threshold Progression & Leveling `Lv.0 → Lv.5`:** setiap pohon memiliki 6 node across 3 tier (*Tier 1 = 0 SP*, *Tier 2 = 3 SP di pohon*, *Tier 3 = 6 SP di pohon*) yang dapat ditingkatkan hingga `Lv.5` (menskalakan pasif serta `+10%` damage / `-4%` cooldown skill aktif tiap level).
+  - **4 Alternate Secret Tree Tomes (`Pyromancer Arts`, `Cryomancer Arts`, `Nightblade Arts`, `Vanguard Arts`):** diperoleh lewat Toko (`BUKU & TOME`), Quest, dan Peti Rahasia Perpustakaan; memberikan bonus `+1 SP` saat dipelajari dan dapat mengganti slot pohon dasar kompatibel kapan saja dengan **auto-refund 100% SP**!
+  - **15 Collectible Skill Books (Grimoire) & `[SWAP]` Socket Nodes:** tersebar di Toko, Peti Rahasia (GKU, Lembah Tidar, Zona Gerbang Dungeon, Dungeon Lt. 1 & Lt. 2), Ujian 3 Wave Arena, Mini-Boss Sentinel, dan Boss Gorgon; bebas ditukar ke **Socket `[SWAP]`** lintas pohon mana pun sambil **mempertahankan level node (`Lv.1..5`)**, lengkap dengan **Dynamic Build Title** otomatis (*Adventurer*, *Spellblade*, *Iron Paladin*, *Fortune Hunter*, *Grand Freelancer*, dll.) dan tombol **Respec Semua Pohon (50 Koin)**.
+  - **4 Senjata Bergaya Khusus:** *Twin Daggers* & *Apprentice Staff* (Toko) serta *Shadow Fang* & *Astral Grimoire* (crafting di Bengkel Fakultas Teknik) — memakai *Staff* mengubah serangan dasar menjadi tembakan proyektil *Magic Bolt* jarak jauh!
 - **Progresi RPG, Kuliner Buff, Ekonomi & Crafting:**
   - Leveling EXP, alokasi stat (`HP`, `ATK`, `DEF`), **Guild Rank E → D → C → B → A → S**, dan 6 rangkaian Quest utama & sampingan.
   - **Kantin Mbak Sari & Pak Jono (Kuliner Khas Magelang)**: jual-beli perlengkapan Guild, loot monster, serta 3 makanan/minuman buff temporer (*Kupat Tahu Magelang* `+5 ATK`, *Es Kopi Susu Kampus* `+20% SPD & +50% Regen STA`, *Nasi Rames Komplit* `+4 ATK & +4 DEF`) dengan pill timer aktif di HUD & persisten lintas scene/save!
@@ -76,13 +77,13 @@
 | Dash / Dodge Roll | `Spasi` |
 | Sprint | Tahan `Shift` |
 | Guard / Perfect Parry | Tahan / Tap `F` |
-| Active Skill Slot 1 (Default: Arcane Bolt / Skill Class) | `R` |
-| Active Skill Slot 2 (Default: Whirlwind / Ultimate Class) | `V` *(Lv.2 / Rank D / Class)* |
+| Active Skill Slot 1 & 2 (Kustom di `[T]`) | `R` / `V` |
+| Active Skill Slot 3 & 4 (Kustom di `[T]`) | `1` / `2` |
 | Quick Health Potion | `K` |
 | Quick Stamina Tonic | `G` |
 | Interaksi (NPC / Pintu / Peti / Altar) | `E` atau `Enter` |
-| Inventaris & Equipment (Emblem / Buku Skill / Makanan) | `I` atau `C` |
-| Skill Tree, Ganti Class & Socket `[SWAP]` | `T` |
+| Inventaris & Equipment (Tome / Buku Skill / Makanan) | `I` atau `C` |
+| Skill Tree 8-Pohon, Ganti Tome & Socket `[SWAP]` | `T` |
 | Jurnal Quest | `Q` |
 | Peta Penuh / Minimap | `M` |
 | Pause / Pengaturan | `ESC` |
@@ -90,7 +91,7 @@
 ### Layar Sentuh (Android / Mobile Web)
 - `TouchControls` otomatis aktif pada perangkat layar sentuh dengan tata letak aman (*safe-area padding* untuk layar 16:9 hingga 20:9 ber-notch):
   - **Kiri bawah:** Virtual Joystick 8-arah.
-  - **Kanan bawah (2 baris):** Baris atas (`Skill [V]`, `Skill [R]`, `Guard/Parry`, `Heavy Cleave`) dan baris utama (`Attack`, `Interact`, `Dodge`), dengan indikator opasitas cooldown/stamina langsung.
+  - **Kanan bawah (2 baris + slot ekstra dinamis):** Baris atas (`Skill [V]`, `Skill [R]`, `Guard/Parry`, `Heavy Cleave`), slot ekstra dinamis (`Skill [1]`, `Skill [2]` muncul otomatis saat terisi di `[T]`), dan baris utama (`Attack`, `Interact`, `Dodge`), dengan indikator opasitas cooldown/stamina langsung.
   - **Kanan atas:** Tombol cepat `SKILL`, `QUEST`, `TAS`, dan tombol `Pause` di samping Minimap.
 
 ---

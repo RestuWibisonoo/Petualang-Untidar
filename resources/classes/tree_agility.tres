@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="ClassData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/tree_agility.png" id="1_mvf2o"]
+[ext_resource type="Script" path="res://scripts/resources/class_data.gd" id="2_1ydsk"]
+[ext_resource type="Script" path="res://scripts/resources/skill_tree_node_data.gd" id="3_fi7gd"]
+
+[sub_resource type="Resource" id="Resource_tl4oh"]
+script = ExtResource("3_fi7gd")
+node_id = &"agi_fleetfoot"
+default_skill_id = &"fleetfoot"
+
+[sub_resource type="Resource" id="Resource_ak717"]
+script = ExtResource("3_fi7gd")
+node_id = &"agi_quick_hands"
+column = 1
+default_skill_id = &"quick_hands"
+
+[sub_resource type="Resource" id="Resource_84be8"]
+script = ExtResource("3_fi7gd")
+node_id = &"agi_shadow_step"
+tier = 2
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"agi_fleetfoot"])
+default_skill_id = &"shadow_step"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_ncfpd"]
+script = ExtResource("3_fi7gd")
+node_id = &"agi_active_socket"
+tier = 2
+column = 1
+required_tree_sp = 3
+prerequisite_node_ids = Array[StringName]([&"agi_quick_hands"])
+is_customizable_socket = true
+allowed_category = 0
+socket_label = "Active Socket"
+
+[sub_resource type="Resource" id="Resource_t3d2m"]
+script = ExtResource("3_fi7gd")
+node_id = &"agi_phantom_flurry"
+tier = 3
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"agi_shadow_step"])
+default_skill_id = &"phantom_flurry"
+allowed_category = 0
+
+[sub_resource type="Resource" id="Resource_mmmjt"]
+script = ExtResource("3_fi7gd")
+node_id = &"agi_passive_socket"
+tier = 3
+column = 1
+required_tree_sp = 6
+prerequisite_node_ids = Array[StringName]([&"agi_active_socket"])
+default_skill_id = &"ambush"
+is_customizable_socket = true
+socket_label = "Passive Socket"
+
+[resource]
+script = ExtResource("2_1ydsk")
+class_id = &"agility"
+display_name = "Agility Arts"
+short_tag = "AGI"
+role_tag = "Speed & Shadow"
+single_build_title = "Shadow Strider"
+description = "Fokus pada kecepatan gerak, Attack Speed, Dash cooldown cepat, dan teknik bayangan kilat."
+accent_color = Color(0.42, 0.94, 0.78, 1)
+badge_icon = ExtResource("1_mvf2o")
+tree_nodes = Array[ExtResource("3_fi7gd")]([SubResource("Resource_tl4oh"), SubResource("Resource_ak717"), SubResource("Resource_84be8"), SubResource("Resource_ncfpd"), SubResource("Resource_t3d2m"), SubResource("Resource_mmmjt")])

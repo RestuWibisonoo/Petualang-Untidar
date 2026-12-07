@@ -9,7 +9,6 @@ skill_id = &"venom_kunai"
 skill_name = "Venom Kunai"
 description = "Melempar 3 kunai kipas berlapis racun (Poison DoT 3 detik) yang dapat memicu saklar kristal."
 icon = ExtResource("1_4hq4m")
-compatible_classes = Array[StringName]([&"assassin"])
 cooldown = 1.8
 damage_multiplier = 0.92
 knockback = 95.0

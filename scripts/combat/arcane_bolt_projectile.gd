@@ -35,6 +35,17 @@ var _impacted: bool = false
 var _sprite: Sprite2D = null
 var _hitbox: HitboxComponent = null
 
+static var _bolt_tex_loaded: bool = false
+static var _bolt_tex_cache: Texture2D = null
+
+
+static func _get_bolt_texture() -> Texture2D:
+	if not _bolt_tex_loaded:
+		_bolt_tex_loaded = true
+		if ResourceLoader.exists("res://assets/effects/arcane_bolt.png"):
+			_bolt_tex_cache = load("res://assets/effects/arcane_bolt.png") as Texture2D
+	return _bolt_tex_cache
+
 
 func _ready() -> void:
 	z_index = 8
@@ -52,8 +63,7 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.name = "Sprite2D"
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if ResourceLoader.exists("res://assets/effects/arcane_bolt.png"):
-		_sprite.texture = load("res://assets/effects/arcane_bolt.png") as Texture2D
+	_sprite.texture = _get_bolt_texture()
 	_sprite.rotation = direction.normalized().angle()
 	_sprite.modulate = projectile_color
 	_sprite.scale = visual_scale
@@ -95,7 +105,7 @@ func _physics_process(delta: float) -> void:
 
 	_trail_timer -= delta
 	if _trail_timer <= 0.0:
-		_trail_timer = 0.032
+		_trail_timer = 0.045
 		_spawn_trail_mote()
 
 
@@ -238,6 +248,7 @@ func _spawn_trail_mote() -> void:
 	if not is_inside_tree() or not get_parent():
 		return
 	var mote := ColorRect.new()
+	mote.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mote.size = Vector2(3.0, 3.0)
 	mote.color = trail_color_a if randf() > 0.4 else trail_color_b
 	mote.top_level = true
@@ -254,6 +265,7 @@ func _spawn_trail_mote() -> void:
 func _spawn_impact_sparks(host: Node, origin: Vector2) -> void:
 	for i in range(8):
 		var dot := ColorRect.new()
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dot.size = Vector2(2.0, 2.0)
 		dot.color = Color(trail_color_a.r, trail_color_a.g, trail_color_a.b, 1.0) if i % 2 == 0 else Color(trail_color_b.r, trail_color_b.g, trail_color_b.b, 1.0)
 		dot.top_level = true

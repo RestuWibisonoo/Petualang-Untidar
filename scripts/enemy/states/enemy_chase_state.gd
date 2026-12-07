@@ -43,10 +43,17 @@ func physics_update(delta: float) -> void:
 		state_machine.transition_to(&"attack")
 		return
 
-	# 3. Pursue target
-	var dir: Vector2 = (target.global_position - enemy.global_position).normalized()
+	# 3. Pursue target cleanly without shoving/locking onto the Player's body collider
+	var diff: Vector2 = target.global_position - enemy.global_position
+	var dir: Vector2 = diff.normalized() if diff.length_squared() > 0.001 else Vector2.DOWN
 	if enemy.velocity_component:
-		enemy.velocity_component.accelerate_in_direction(dir, delta)
+		if dist < 14.5:
+			# Softly hold spacing during cooldown instead of pushing into Player
+			enemy.velocity_component.accelerate_in_direction(-dir * 0.45, delta)
+		elif dist < 17.5:
+			enemy.velocity_component.decelerate(delta)
+		else:
+			enemy.velocity_component.accelerate_in_direction(dir, delta)
 		enemy.velocity_component.apply_to_body(enemy, delta)
 
 	if enemy.sprite and absf(dir.x) > 0.05:

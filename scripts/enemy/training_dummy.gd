@@ -32,6 +32,7 @@ var stats_label: Label = null
 
 func _ready() -> void:
 	add_to_group(&"training_dummy")
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	y_sort_enabled = true
 	collision_layer = 16
 	collision_mask = 19

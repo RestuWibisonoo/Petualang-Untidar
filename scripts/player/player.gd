@@ -69,6 +69,7 @@ var _action_suppress_until_physics_frame: int = -1
 
 func _ready() -> void:
 	add_to_group(&"player")
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
 	if not combat_config and ResourceLoader.exists("res://resources/combat/player_combat_config.tres"):
 		combat_config = load("res://resources/combat/player_combat_config.tres") as CombatConfig
@@ -275,9 +276,11 @@ func _setup_combat_nodes() -> void:
 		elif "states" in state_machine:
 			state_machine.states[&"dead"] = dead_state
 
-	if hurtbox_component and combat_config:
-		hurtbox_component.invulnerability_duration = combat_config.hurt_iframe_duration
-		hurtbox_component.flash_duration = combat_config.hit_flash_duration
+	if hurtbox_component:
+		hurtbox_component.min_damage_floor = 1
+		if combat_config:
+			hurtbox_component.invulnerability_duration = combat_config.hurt_iframe_duration
+			hurtbox_component.flash_duration = combat_config.hit_flash_duration
 
 	if hurtbox_component and not hurtbox_component.hit_received.is_connected(_on_hurtbox_hit_received):
 		hurtbox_component.hit_received.connect(_on_hurtbox_hit_received)
@@ -775,6 +778,28 @@ func use_quickslot_potion() -> bool:
 	var event_bus := get_node_or_null("/root/EventBus") if is_inside_tree() else null
 	if event_bus and event_bus.has_signal("show_floating_text"):
 		event_bus.show_floating_text.emit("+%d HP" % potion_heal_amount, global_position + Vector2(0, -18), Color(0.3, 1.0, 0.45))
+	return true
+
+
+func use_quickslot_stamina_tonic() -> bool:
+	if is_action_input_blocked() or not inventory_manager:
+		return false
+	if not inventory_manager.has_item(&"stamina_tonic", 1):
+		var eb_m := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+		if eb_m and eb_m.has_signal("show_floating_text"):
+			eb_m.show_floating_text.emit("Stamina Tonic habis!", global_position + Vector2(0, -18), Color(0.96, 0.72, 0.42))
+		return false
+	if current_stamina >= max_stamina - 0.5 and stamina_boost_timer > 1.5:
+		var eb_f := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+		if eb_f and eb_f.has_signal("show_floating_text"):
+			eb_f.show_floating_text.emit("Stamina sudah penuh!", global_position + Vector2(0, -18), Color(0.70, 0.94, 1.0))
+		return false
+	if not inventory_manager.remove_item(&"stamina_tonic", 1):
+		return false
+	apply_stamina_boost(6.0)
+	var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+		audio_mgr.play_sfx_by_id(&"potion_heal", 0.14)
 	return true
 
 

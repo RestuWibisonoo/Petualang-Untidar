@@ -177,6 +177,10 @@ func _apply_mode_tuning() -> void:
 		hitbox_component.damage = base_damage
 
 
+func _should_apply_soft_separation() -> bool:
+	return _ai_phase != &"lunge"
+
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_dead:
@@ -308,9 +312,10 @@ func _enter_lunge() -> void:
 	if hitbox_component:
 		hitbox_component.damage = base_damage
 		hitbox_component.knockback_force = knockback_force
-		hitbox_component.position = _attack_dir * 16.0
+		hitbox_component.position = Vector2(0.0, 4.0) + _attack_dir * 15.0
 		hitbox_component.reset_hit_targets()
 		hitbox_component.is_active = true
+		hitbox_component.sweep_overlapping_targets()
 	_spawn_enemy_slash_vfx()
 	start_attack_cooldown()
 

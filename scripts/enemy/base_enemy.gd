@@ -49,6 +49,7 @@ var _world_hp_trail_tween: Tween = null
 
 func _ready() -> void:
 	add_to_group(&"enemy")
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	home_position = global_position
 
 	# Physics Layer: Layer 5 (Enemy Body: 16), Mask 1 (World: 1) | 2 (Player Body: 2) | 16 (Enemy Body: 16) = 19
@@ -91,6 +92,35 @@ func _physics_process(delta: float) -> void:
 			velocity_component.apply_to_body(self, delta)
 		if parry_stun_timer <= 0.0:
 			_on_parry_stun_ended()
+		return
+
+	_apply_soft_separation(delta)
+
+
+func _should_apply_soft_separation() -> bool:
+	return true
+
+
+func _apply_soft_separation(delta: float) -> void:
+	if is_dead or not _should_apply_soft_separation():
+		return
+	var pl := find_target_player()
+	if not pl or not is_instance_valid(pl):
+		return
+	if pl is Player and (pl as Player).is_dead:
+		return
+	var diff: Vector2 = global_position - pl.global_position
+	var dist: float = diff.length()
+	const MIN_SEP_DIST: float = 13.5
+	if dist < MIN_SEP_DIST:
+		var push_dir: Vector2 = (diff / dist) if dist > 0.01 else Vector2.RIGHT
+		var push_strength: float = lerpf(85.0, 28.0, clampf(dist / MIN_SEP_DIST, 0.0, 1.0))
+		var saved_vel: Vector2 = velocity
+		velocity = push_dir * push_strength
+		move_and_slide()
+		velocity = saved_vel
+		if velocity_component and dist < 11.0:
+			velocity_component.velocity = velocity_component.velocity.move_toward(push_dir * 30.0, 220.0 * delta)
 
 
 func _setup_components() -> void:
@@ -140,7 +170,7 @@ func _setup_components() -> void:
 		hitbox_component.is_active = false
 		var a_shape := CollisionShape2D.new()
 		var a_circle := CircleShape2D.new()
-		a_circle.radius = 8.0
+		a_circle.radius = 11.0
 		a_shape.shape = a_circle
 		hitbox_component.add_child(a_shape)
 		add_child(hitbox_component)

@@ -20,11 +20,12 @@ radius = 7.0
 radius = 9.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
-radius = 8.0
+radius = 11.0
 
 [node name="BaseEnemy" type="CharacterBody2D"]
 collision_layer = 16
 collision_mask = 19
+motion_mode = 1
 script = ExtResource("1_enemy")
 exp_reward = 35
 loot_table = ExtResource("12_loot")

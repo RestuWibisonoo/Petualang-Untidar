@@ -40,7 +40,7 @@ func _init() -> void:
 	deaggro_radius = 235.0
 	attack_range = 116.0
 	attack_cooldown = 1.65
-	base_damage = 16
+	base_damage = 20
 	knockback_force = 145.0
 	exp_reward = 60
 	gold_reward = 28
@@ -80,10 +80,11 @@ func _ready() -> void:
 	if hitbox_component:
 		hitbox_component.damage = base_damage
 		hitbox_component.knockback_force = knockback_force
+		hitbox_component.position = Vector2(0.0, 4.0)
 		hitbox_component.is_active = false
 		for ch in hitbox_component.get_children():
 			if ch is CollisionShape2D and ch.shape is CircleShape2D:
-				(ch.shape as CircleShape2D).radius = 11.0
+				(ch.shape as CircleShape2D).radius = 13.0
 
 	_setup_telegraph_visuals()
 
@@ -123,6 +124,10 @@ func _setup_telegraph_visuals() -> void:
 	_warn_label.text = "! SERUDUK !"
 	_warn_label.visible = false
 	add_child(_warn_label)
+
+
+func _should_apply_soft_separation() -> bool:
+	return ai_phase != &"charge"
 
 
 func _physics_process(delta: float) -> void:
@@ -197,7 +202,10 @@ func _physics_process(delta: float) -> void:
 			if sprite and absf(dir_to_player.x) > 0.05:
 				sprite.flip_h = dir_to_player.x < 0.0
 			if velocity_component:
-				velocity_component.accelerate_in_direction(dir_to_player, delta)
+				if dist_to_player < 16.0:
+					velocity_component.decelerate(delta)
+				else:
+					velocity_component.accelerate_in_direction(dir_to_player, delta)
 				velocity_component.apply_to_body(self, delta)
 			if attack_cooldown_timer <= 0.0 and dist_to_player <= charge_trigger_range:
 				_begin_telegraph(dir_to_player)
@@ -220,13 +228,30 @@ func _physics_process(delta: float) -> void:
 
 		&"charge":
 			_phase_timer += delta
+			if hitbox_component:
+				hitbox_component.position = Vector2(0.0, 4.0) + _charge_dir * 6.0
 			velocity = _charge_dir * charge_speed
 			move_and_slide()
 			_dust_timer -= delta
 			if _dust_timer <= 0.0:
 				_dust_timer = 0.055
 				_spawn_charge_dust()
-			if get_slide_collision_count() > 0 or _phase_timer >= charge_duration:
+			var hit_wall_or_player: bool = false
+			for ci in range(get_slide_collision_count()):
+				var col := get_slide_collision(ci)
+				var collider: Object = col.get_collider()
+				if collider is Player:
+					var target_pl := collider as Player
+					if hitbox_component and hitbox_component.is_active and target_pl.hurtbox_component:
+						target_pl.hurtbox_component.receive_hit(hitbox_component)
+					hit_wall_or_player = true
+				elif collider is StaticBody2D or collider is TileMapLayer:
+					hit_wall_or_player = true
+			if hitbox_component and hitbox_component.is_active:
+				hitbox_component.sweep_overlapping_targets()
+			if parry_stun_timer > 0.0:
+				return
+			if hit_wall_or_player or _phase_timer >= charge_duration:
 				_end_charge()
 
 		&"recovery":
@@ -284,6 +309,7 @@ func _begin_charge() -> void:
 	if sprite:
 		sprite.scale = Vector2(1.14, 0.90)
 	if hitbox_component:
+		hitbox_component.position = Vector2(0.0, 4.0) + _charge_dir * 6.0
 		hitbox_component.reset_hit_targets()
 		hitbox_component.damage = base_damage
 		hitbox_component.knockback_force = knockback_force

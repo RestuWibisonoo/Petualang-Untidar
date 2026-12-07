@@ -30,6 +30,7 @@ var _tex_quest_turnin: Texture2D = null
 
 func _ready() -> void:
 	add_to_group(&"npc")
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	y_sort_enabled = true
 
 	# Layer 5 (NPC/Enemy Body: 16), Mask 1 (World) | 2 (Player)

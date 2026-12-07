@@ -7,11 +7,13 @@ extends State
 @export var startup_duration: float = 0.15
 @export var active_duration: float = 0.15
 @export var recovery_duration: float = 0.20
-@export var attack_reach: float = 14.0
+@export var attack_reach: float = 15.0
 
 var enemy: BaseEnemy
 var _attack_elapsed: float = 0.0
 var _attack_direction: Vector2 = Vector2.DOWN
+var _base_sprite_modulate: Color = Color.WHITE
+var _telegraph_active: bool = false
 
 
 func _ready() -> void:
@@ -47,12 +49,17 @@ func enter(_msg: Dictionary = {}) -> void:
 	else:
 		_attack_direction = Vector2.DOWN
 
-	if enemy.sprite and absf(_attack_direction.x) > 0.05:
-		enemy.sprite.flip_h = _attack_direction.x < 0.0
+	if enemy.sprite:
+		if absf(_attack_direction.x) > 0.05:
+			enemy.sprite.flip_h = _attack_direction.x < 0.0
+		_base_sprite_modulate = enemy.sprite.modulate
+		_telegraph_active = not (enemy is BossEnemy)
 
-	# 3. Position and configure enemy Hitbox
+	# 3. Position and configure enemy Hitbox (aligned vertically with Player Hurtbox at y=+4)
 	if enemy.hitbox_component:
-		enemy.hitbox_component.position = _attack_direction * attack_reach
+		enemy.hitbox_component.damage = enemy.base_damage
+		enemy.hitbox_component.knockback_force = enemy.knockback_force
+		enemy.hitbox_component.position = Vector2(0.0, 4.0) + _attack_direction * attack_reach
 		enemy.hitbox_component.reset_hit_targets()
 		enemy.hitbox_component.is_active = false
 
@@ -73,18 +80,30 @@ func physics_update(delta: float) -> void:
 	var hitbox := enemy.hitbox_component
 	var total_duration: float = startup_duration + active_duration + recovery_duration
 
-	# Phase 1: Startup
+	# Phase 1: Startup (with crisp squash + crimson-orange telegraph wind-up for basic melee enemies!)
 	if _attack_elapsed < startup_duration:
 		if hitbox and hitbox.is_active:
 			hitbox.is_active = false
+		if _telegraph_active and enemy.sprite and enemy.parry_stun_timer <= 0.0:
+			var prog: float = clampf(_attack_elapsed / maxf(0.01, startup_duration), 0.0, 1.0)
+			enemy.sprite.scale = Vector2(1.0 + prog * 0.22, 1.0 - prog * 0.20)
+			enemy.sprite.modulate = _base_sprite_modulate.lerp(Color(1.48, 0.50, 0.30, 1.0), prog)
 
 	# Phase 2: Active Window
 	elif _attack_elapsed < (startup_duration + active_duration):
-		if hitbox and not hitbox.is_active:
-			hitbox.is_active = true
+		if _telegraph_active and enemy.sprite and enemy.parry_stun_timer <= 0.0:
+			enemy.sprite.scale = Vector2(1.16, 0.88)
+			enemy.sprite.modulate = _base_sprite_modulate
+		if hitbox:
+			if not hitbox.is_active:
+				hitbox.is_active = true
+			hitbox.sweep_overlapping_targets()
 
 	# Phase 3: Recovery
 	elif _attack_elapsed < total_duration:
+		if _telegraph_active and enemy.sprite and enemy.parry_stun_timer <= 0.0:
+			enemy.sprite.scale = Vector2.ONE
+			enemy.sprite.modulate = _base_sprite_modulate
 		if hitbox and hitbox.is_active:
 			hitbox.is_active = false
 
@@ -106,6 +125,11 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
+	if _telegraph_active and enemy and enemy.sprite:
+		enemy.sprite.scale = Vector2.ONE
+		if enemy.parry_stun_timer <= 0.0:
+			enemy.sprite.modulate = _base_sprite_modulate
+	_telegraph_active = false
 	if enemy and enemy.hitbox_component:
 		enemy.hitbox_component.is_active = false
 		enemy.hitbox_component.reset_hit_targets()

@@ -875,7 +875,7 @@ func _build_scene() -> void:
 	# Direct Dojo Portal Gate right along the first-spawn boulevard for instant Combat Training access!
 	var dojo_door := door_scene.instantiate() as Node2D
 	dojo_door.name = "TrainingArenaDoor"
-	dojo_door.position = Vector2(302.0, 312.0)
+	dojo_door.position = Vector2(302.0, 310.0)
 	dojo_door.set("target_scene_path", "res://scenes/world/training_arena.tscn")
 	dojo_door.set("target_spawn_id", &"from_campus")
 	dojo_door.set("door_label", "Masuk Arena Training Combat")
@@ -886,7 +886,7 @@ func _build_scene() -> void:
 	# Combat Arena Portal right east of Rektorat / Prof. Untidar for Quest 1 (Slime Hunt)!
 	var combat_door := door_scene.instantiate() as Node2D
 	combat_door.name = "CombatArenaDoor"
-	combat_door.position = Vector2(1018.0, 646.0)
+	combat_door.position = Vector2(1018.0, 644.0)
 	combat_door.set("target_scene_path", "res://scenes/world/combat_arena.tscn")
 	combat_door.set("target_spawn_id", &"from_outdoor")
 	combat_door.set("door_label", "Masuk Arena Tempur (Quest Slime)")
@@ -1009,7 +1009,7 @@ func _build_scene() -> void:
 	_add_solid_prop(props, root, "GerbangPillarSouth", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(44, 316), Vector2(30, 18), -6.0)
 
 	# Combat Training Dojo Gate right beside first-spawn welcoming boulevard!
-	_add_solid_prop(props, root, "DojoPortalGate", "res://assets/objects/dojo_portal_gate.png", Vector2(302, 320), Vector2(46, 14), -24.0, 1, 0.0, true)
+	_add_solid_prop(props, root, "DojoPortalGate", "res://assets/objects/dojo_portal_gate.png", Vector2(302, 320), Vector2(44, 16), -4.0)
 	var dojo_lbl := Label.new()
 	dojo_lbl.name = "DojoGateLabel"
 	dojo_lbl.text = "Arena Training"
@@ -1028,7 +1028,7 @@ func _build_scene() -> void:
 	dojo_lbl.owner = root
 
 	# Combat Arena Gate visual arch + crisp nameplate east of Rektorat
-	var combat_gate := _add_solid_prop(props, root, "CombatPortalGate", "res://assets/objects/dojo_portal_gate.png", Vector2(1018, 654), Vector2(46, 14), -24.0, 1, 0.0, true)
+	var combat_gate := _add_solid_prop(props, root, "CombatPortalGate", "res://assets/objects/dojo_portal_gate.png", Vector2(1018, 654), Vector2(44, 16), -4.0)
 	var combat_spr := combat_gate.get_node_or_null("Sprite2D") as Sprite2D
 	if combat_spr:
 		combat_spr.modulate = Color(1.0, 0.86, 0.78, 1.0)
@@ -1077,8 +1077,8 @@ func _build_scene() -> void:
 	_add_solid_prop(props, root, "SignpostMasjid", "res://assets/objects/campus/prop_signpost_rpg.png", Vector2(1374, 1114), Vector2(16, 10), -3.0)
 	_add_solid_prop(props, root, "SignpostDungeonTimur", "res://assets/objects/campus/prop_signpost_rpg.png", Vector2(1636, 314), Vector2(16, 10), -3.0)
 	_add_solid_prop(props, root, "SignpostWildsSE", "res://assets/objects/campus/prop_signpost_rpg.png", Vector2(1642, 1056), Vector2(16, 10), -3.0)
-	_add_solid_prop(props, root, "WildsGatePillarN", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(1682, 982), Vector2(20, 14), -4.0)
-	_add_solid_prop(props, root, "WildsGatePillarS", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(1682, 1054), Vector2(20, 14), -4.0)
+	_add_solid_prop(props, root, "WildsGatePillarN", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(1682, 982), Vector2(30, 18), -6.0)
+	_add_solid_prop(props, root, "WildsGatePillarS", "res://assets/objects/campus/prop_gerbang_pillar.png", Vector2(1682, 1054), Vector2(30, 18), -6.0)
 
 	var wilds_gate_lbl := Label.new()
 	wilds_gate_lbl.name = "WildsGateLabel"

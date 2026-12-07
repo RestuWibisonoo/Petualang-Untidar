@@ -19,6 +19,7 @@ enum Faction {
 @export var health_component: HealthComponent
 @export var velocity_component: VelocityComponent
 @export var defense: int = 0
+@export var min_damage_floor: int = 0
 @export var invulnerability_duration: float = 0.5
 @export var flash_duration: float = 0.11
 @export var show_damage_numbers: bool = true
@@ -88,6 +89,8 @@ func receive_hit(hitbox: HitboxComponent) -> void:
 		effective_defense = int(get_parent().defense)
 
 	var final_damage: int = raw_damage - effective_defense
+	if min_damage_floor > 0 and raw_damage > 0:
+		final_damage = maxi(min_damage_floor, final_damage)
 	if dmg_mult < 0.999 and final_damage > 0:
 		final_damage = maxi(1, int(round(float(final_damage) * dmg_mult)))
 	if final_damage <= 0:

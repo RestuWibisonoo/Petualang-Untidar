@@ -12,7 +12,7 @@ extends BaseEnemy
 @export var shot_cooldown: float = 1.65
 @export var initial_attack_delay: float = 1.35
 @export var projectile_speed: float = 148.0
-@export var projectile_damage: int = 12
+@export var projectile_damage: int = 15
 
 var _ai_phase: StringName = &"idle"
 var _phase_timer: float = 0.0
@@ -35,7 +35,7 @@ func _init() -> void:
 	deaggro_radius = 250.0
 	attack_range = 138.0
 	attack_cooldown = 1.65
-	base_damage = 12
+	base_damage = 15
 	knockback_force = 85.0
 	exp_reward = 45
 	gold_reward = 18

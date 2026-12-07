@@ -597,6 +597,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		_on_quick_potion_pressed()
 		get_viewport().set_input_as_handled()
+	elif (InputMap.has_action("skill_tonic") and event.is_action_pressed("skill_tonic")) or (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).physical_keycode == KEY_G):
+		if FullMapOverlay.is_any_open():
+			return
+		var pl_t := _resolve_player()
+		if pl_t and pl_t.has_method("use_quickslot_stamina_tonic"):
+			pl_t.use_quickslot_stamina_tonic()
+			_refresh_potion_count()
+		get_viewport().set_input_as_handled()
 
 
 func toggle_minimap() -> void:

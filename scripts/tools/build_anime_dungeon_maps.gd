@@ -996,28 +996,29 @@ func _build_dungeon_floor_2(ts: TileSet) -> void:
 	root.add_child(ground)
 	ground.owner = root
 
-	# Multi-wing Floor 2 layout (44x34):
+	# Multi-wing Floor 2 layout (44x34) — 100% sealed perimeter & partition walls:
 	# - South Entrance Hall:   x 17..26, y 25..32 (recessed exit notch x 21..22, y 33)
 	# - Central Hub Hall:      x 16..27, y 16..24 (spike gauntlet & slime guard)
-	# - West Spike Corridor:   x 11..15, y 18..20 -> West Switch Room: x 3..10, y 15..23
-	# - East Puzzle Doorway:   x 28..29, y 18..20 -> East Chasm Room: x 28..40, y 15..23
-	#     (Chasm Barrier spans x 34..35, y 15..23 -> player shoots CrystalSwitchRemote at x=38 with [R] Arcane Bolt!)
-	# - North Portcullis Gate: x 20..22, y 15 (unlocked when BOTH switches activate!)
+	# - West Spike Corridor:   x 11..15, y 18..20 -> West Switch Room: x 3..10, y 16..23
+	# - East Puzzle Doorway:   x 28..29, y 18..20 -> East Chasm Room: x 30..40, y 16..23
+	#     (Chasm Barrier spans x 34..35, y 16..23 -> player shoots CrystalSwitchRemote at x=38 with [R] Arcane Bolt!)
+	# - Row y == 15 is a FULL solid wall across the entire floor EXCEPT North Portcullis Gate (x 20..22, y 15)!
 	# - North Mini-Boss Arena: x 11..32, y 3..14 (DungeonSentinel + Knight Vest Chest + BossSanctumDoor!)
 	for y in range(h_t):
 		for x in range(w_t):
 			var in_south := (x >= 17 and x <= 26 and y >= 25 and y <= 32)
 			var in_center := (x >= 16 and x <= 27 and y >= 16 and y <= 24)
 			var in_west_corr := (x >= 11 and x <= 15 and y >= 18 and y <= 20)
-			var in_west_room := (x >= 3 and x <= 10 and y >= 15 and y <= 23)
-			var in_east_room := (x >= 28 and x <= 40 and y >= 15 and y <= 23)
+			var in_west_room := (x >= 3 and x <= 10 and y >= 16 and y <= 23)
+			var in_east_corr := (x >= 28 and x <= 29 and y >= 18 and y <= 20)
+			var in_east_room := (x >= 30 and x <= 40 and y >= 16 and y <= 23)
 			var in_north_gate := (x >= 20 and x <= 22 and y == 15)
 			var in_north := (x >= 11 and x <= 32 and y >= 3 and y <= 14)
 			var in_south_exit_notch := (y == 33 and (x == 21 or x == 22))
 
 			var walkable := (
 				in_south or in_center or in_west_corr or in_west_room
-				or in_east_room or in_north_gate or in_north
+				or in_east_corr or in_east_room or in_north_gate or in_north
 			)
 
 			if in_south_exit_notch:
@@ -1025,10 +1026,9 @@ func _build_dungeon_floor_2(ts: TileSet) -> void:
 			elif not walkable:
 				var is_north_wall := (
 					(y == 2 and x >= 11 and x <= 32)
-					or (y == 14 and ((x >= 3 and x <= 10) or (x >= 28 and x <= 40)))
-					or (y == 15 and ((x >= 16 and x <= 19) or (x >= 23 and x <= 27)))
+					or (y == 15 and ((x >= 3 and x <= 10) or (x >= 16 and x <= 19) or (x >= 23 and x <= 27) or (x >= 30 and x <= 40)))
 				)
-				var is_sconce := is_north_wall and (x in [5, 8, 14, 18, 25, 29, 31, 38])
+				var is_sconce := is_north_wall and (x in [5, 8, 14, 18, 25, 29, 32, 38])
 				if y == 33 and x >= 16 and x <= 27:
 					ground.set_cell(Vector2i(x, y), 0, Vector2i(3, 2))
 				else:
@@ -1073,11 +1073,11 @@ func _build_dungeon_floor_2(ts: TileSet) -> void:
 		for ty in range(18, 21):
 			_add_spike_trap(hazards, root, "WestSpike_%d_%d" % [tx, ty], Vector2(float(tx) * 16.0 + 8.0, float(ty) * 16.0 + 8.0), offset)
 
-	# 3) East Abyssal Chasm Barrier (x = 34..35, y = 15..23)
+	# 3) East Abyssal Chasm Barrier (x = 34..35, y = 16..23 -> 8 tiles = 128 px tall, center y = 20*16 = 320)
 	#    Blocks player walking (Layer 1) while ArcaneBoltProjectile ignores &"ranged_passthrough"!
 	var chasm := StaticBody2D.new()
 	chasm.name = "EastAbyssalChasm"
-	chasm.position = Vector2(35.0 * 16.0, 19.5 * 16.0)
+	chasm.position = Vector2(35.0 * 16.0, 20.0 * 16.0)
 	chasm.collision_layer = 1
 	chasm.collision_mask = 0
 	chasm.add_to_group(&"ranged_passthrough", true)
@@ -1085,7 +1085,7 @@ func _build_dungeon_floor_2(ts: TileSet) -> void:
 	chasm.owner = root
 
 	var chasm_tex := load("res://assets/objects/chasm_barrier.png") as Texture2D
-	for cy in range(15, 24):
+	for cy in range(16, 24):
 		for cx in range(34, 36):
 			var cspr := Sprite2D.new()
 			cspr.name = "ChasmTile_%d_%d" % [cx, cy]
@@ -1098,7 +1098,7 @@ func _build_dungeon_floor_2(ts: TileSet) -> void:
 	var chasm_col := CollisionShape2D.new()
 	chasm_col.name = "CollisionShape2D"
 	var chasm_rect := RectangleShape2D.new()
-	chasm_rect.size = Vector2(32.0, 144.0)
+	chasm_rect.size = Vector2(32.0, 128.0)
 	chasm_col.shape = chasm_rect
 	chasm.add_child(chasm_col)
 	chasm_col.owner = root
@@ -1272,13 +1272,13 @@ func _build_dungeon_floor_2(ts: TileSet) -> void:
 	_add_breakable(props, root, "CrystalStart2", &"crystal", Vector2(420.0, 468.0), 15)
 	_add_breakable(props, root, "CrystalWest1", &"crystal", Vector2(76.0, 276.0), 15)
 	_add_breakable(props, root, "BarrelWest2", &"barrel", Vector2(76.0, 356.0), 10)
-	_add_breakable(props, root, "CrateEast1", &"crate", Vector2(484.0, 354.0), 12)
+	_add_breakable(props, root, "CrateEast1", &"crate", Vector2(500.0, 354.0), 12)
 	_add_breakable(props, root, "CrystalBossW", &"crystal", Vector2(204.0, 152.0), 15)
 	_add_breakable(props, root, "BarrelBossE", &"barrel", Vector2(488.0, 176.0), 10)
 
 	_add_label(props, root, "BossDoorLabel", "Ruang Boss Gorgon", Vector2(284.0, 30.0), 120.0, Color(1.0, 0.68, 0.56))
 	_add_label(props, root, "WestSwitchLabel", "Kristal 1/2", Vector2(60.0, 278.0), 88.0, Color(0.56, 0.94, 1.0))
-	_add_label(props, root, "EastPuzzleHint", "Tembak [R]!", Vector2(468.0, 278.0), 76.0, Color(0.54, 0.96, 1.0))
+	_add_label(props, root, "EastPuzzleHint", "Tembak [R]!", Vector2(480.0, 278.0), 76.0, Color(0.54, 0.96, 1.0))
 	_add_label(props, root, "EastSwitchLabel", "Kristal 2/2", Vector2(572.0, 278.0), 88.0, Color(0.56, 0.94, 1.0))
 
 	var mod := CanvasModulate.new()

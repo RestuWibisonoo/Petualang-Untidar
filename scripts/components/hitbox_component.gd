@@ -21,11 +21,14 @@ enum Faction {
 @export var screen_shake_strength: float = 0.0
 @export var is_active: bool = true:
 	set(val):
+		var was_active: bool = is_active
 		is_active = val
 		set_deferred("monitoring", val)
 		set_deferred("monitorable", val)
 		if not val:
 			_hit_targets.clear()
+		elif not was_active and is_inside_tree():
+			call_deferred("sweep_overlapping_targets")
 
 var _hit_targets: Array[Area2D] = []
 
@@ -34,6 +37,21 @@ func _ready() -> void:
 	monitoring = is_active
 	monitorable = is_active
 	area_entered.connect(_on_area_entered)
+
+
+func _physics_process(_delta: float) -> void:
+	if is_active and monitoring:
+		sweep_overlapping_targets()
+
+
+func sweep_overlapping_targets() -> void:
+	if not is_active or not monitoring:
+		return
+	for area in get_overlapping_areas():
+		if area is HurtboxComponent and not _hit_targets.has(area):
+			var hurtbox: HurtboxComponent = area as HurtboxComponent
+			if int(hurtbox.faction) != int(faction):
+				hurtbox.receive_hit(self)
 
 
 func get_damage() -> int:

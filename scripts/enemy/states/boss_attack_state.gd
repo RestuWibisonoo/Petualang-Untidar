@@ -130,11 +130,12 @@ func physics_update(delta: float) -> void:
 			_boss.velocity_component.velocity = _attack_direction * _boss.phase_2_lunge_speed
 			_boss.velocity_component.apply_to_body(_boss, delta)
 		if hitbox:
-			hitbox.position = _attack_direction * attack_reach
+			hitbox.position = Vector2(0.0, 4.0) + _attack_direction * attack_reach
 			hitbox.damage = _boss.phase_2_damage
 			hitbox.knockback_force = _boss.knockback_force
 			if not hitbox.is_active:
 				hitbox.is_active = true
+			hitbox.sweep_overlapping_targets()
 
 	# Mid-Combo Pause & Radial Slam Telegraph Preview (360° Red Ring on Floor!)
 	elif _attack_elapsed < t_pause_end:
@@ -158,13 +159,15 @@ func physics_update(delta: float) -> void:
 		if not _slam_triggered:
 			_slam_triggered = true
 			if hitbox:
-				hitbox.position = Vector2.ZERO
+				hitbox.position = Vector2(0.0, 4.0)
 				_set_hitbox_radius(_boss.phase_2_slam_radius)
 				hitbox.damage = _boss.phase_2_slam_damage
 				hitbox.knockback_force = _boss.phase_2_slam_knockback
 				hitbox.reset_hit_targets()
 				hitbox.is_active = true
 			_boss.slam_shockwave_triggered.emit(_boss.global_position, _boss.phase_2_slam_radius)
+		elif hitbox and hitbox.is_active:
+			hitbox.sweep_overlapping_targets()
 
 	# Recovery
 	elif _attack_elapsed < t_total:

@@ -22,7 +22,7 @@
 | **GKU dr. H. R. Suparsono** | Interior aula kuliah umum dengan papan informasi, Dr. Hendra, dan peti rahasia. |
 | **Rektorat — Ruang Guild** | Markas Guild Petualang UNTIDAR: resepsionis Luna, Papan Misi & Peringkat Guild (E–S), **Cermin Gaya** (kustomisasi karakter), dan **Lemari Trofi & Pencapaian**. |
 | **Perpustakaan UNTIDAR** | Interior ruang baca & **Arsip Bestiary** hidup yang mencatat monster yang telah dikalahkan beserta tips tempurnya. |
-| **Arena Training (Dojo)** | Zona latihan aman dekat gerbang utama untuk melatih kombo, Heavy Cleave, Dodge, Guard/Parry, Arcane Bolt, dan Whirlwind Slash. |
+| **Arena Training (Dojo) & Arena Tempur** | Zona latihan aman dekat gerbang utama serta Arena Tempur lengkap dengan **Mode Tantangan 3 Gelombang (*Wave Survival Trial*)** yang dapat diulang untuk farming Koin, EXP, dan Guild Points. |
 | **Lembah & Hutan Tidar** | Peta **Open-World** di timur-selatan kampus untuk eksplorasi bebas & berburu Slime, Slime Peludah, dan **Babi Hutan Tidar** (`WildCharger`), dilengkapi sungai berjembatan, kemah pedagang pengembara Bima, api unggun pemulihan, dan Halte Bus. |
 | **Zona Gerbang Dungeon** | Pos ekspedisi Guild di timur-laut kampus: Pengintai Kael, api unggun pemulihan, Halte Bus, dan Gerbang Rift menuju Labirin. |
 | **Dungeon Lantai 1** | Ruang labirin bawah tanah dengan tembok fisik solid, peti harta, dan penjaga Slime. |
@@ -70,6 +70,7 @@
 | Arcane Bolt (Jarak Jauh) | `R` |
 | Whirlwind Slash 360° | `V` *(Lv.2 / Rank D)* |
 | Quick Health Potion | `K` |
+| Quick Stamina Tonic | `G` |
 | Interaksi (NPC / Pintu / Peti / Altar) | `E` atau `Enter` |
 | Inventaris & Equipment | `I` atau `C` |
 | Jurnal Quest | `Q` |

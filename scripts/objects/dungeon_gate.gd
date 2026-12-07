@@ -48,7 +48,7 @@ func _setup_nodes() -> void:
 		_col = CollisionShape2D.new()
 		_col.name = "CollisionShape2D"
 		var shape := RectangleShape2D.new()
-		shape.size = Vector2(46.0, 14.0)
+		shape.size = Vector2(52.0, 16.0)
 		_col.shape = shape
 		_col.position = Vector2(0.0, -4.0)
 		add_child(_col)

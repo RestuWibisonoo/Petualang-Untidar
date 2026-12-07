@@ -135,6 +135,8 @@ func _setup_gold_rank_label() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if IntroCutsceneUI.is_any_open():
+		return
 	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
 		return
 	if event.is_action_pressed("inventory") or event.is_action_pressed("character"):

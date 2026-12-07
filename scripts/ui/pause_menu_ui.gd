@@ -25,6 +25,7 @@ signal main_menu_requested
 @onready var backup_status_label: Label = %BackupStatusLabel
 
 var target_world: WorldBase = null
+var watch_intro_btn: Button = null
 
 
 func _ready() -> void:
@@ -45,6 +46,7 @@ func _ready() -> void:
 		backup_btn.pressed.connect(_on_open_backup_panel)
 	if settings_btn:
 		settings_btn.pressed.connect(_on_settings_pressed)
+		_setup_watch_intro_button()
 	if main_menu_btn:
 		main_menu_btn.pressed.connect(_on_main_menu_pressed)
 
@@ -114,6 +116,8 @@ func _setup_skill_tree_button() -> void:
 	var btn := Button.new()
 	btn.name = "SkillTreeMenuButton"
 	btn.text = "Skill Tree & Build [T]"
+	btn.custom_minimum_size = Vector2(0.0, 22.0)
+	btn.add_theme_font_size_override("font_size", 8)
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	btn.pressed.connect(func() -> void:
 		_on_resume_pressed()
@@ -122,6 +126,46 @@ func _setup_skill_tree_button() -> void:
 	var p := resume_btn.get_parent()
 	p.add_child(btn)
 	p.move_child(btn, resume_btn.get_index() + 1)
+
+
+func _setup_watch_intro_button() -> void:
+	if not settings_btn or not settings_btn.get_parent():
+		return
+	watch_intro_btn = Button.new()
+	watch_intro_btn.name = "WatchIntroPauseButton"
+	watch_intro_btn.text = "Tonton Intro"
+	watch_intro_btn.custom_minimum_size = Vector2(0.0, 22.0)
+	watch_intro_btn.add_theme_font_size_override("font_size", 8)
+	watch_intro_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	watch_intro_btn.pressed.connect(_on_watch_intro_pressed)
+	var p := settings_btn.get_parent()
+	p.add_child(watch_intro_btn)
+	p.move_child(watch_intro_btn, settings_btn.get_index() + 1)
+
+
+func _on_watch_intro_pressed() -> void:
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"ui_click", 0.04)
+	var intro_ui := IntroCutsceneUI.get_default()
+	if not intro_ui:
+		return
+	visible = false
+	var world := _resolve_world()
+	var pl: Player = world.player if world else null
+	if not intro_ui.intro_finished.is_connected(_on_replay_intro_finished_pause):
+		intro_ui.intro_finished.connect(_on_replay_intro_finished_pause, CONNECT_ONE_SHOT)
+	intro_ui.play_intro(pl, true)
+
+
+func _on_replay_intro_finished_pause(_was_skipped: bool) -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and "current_state" in gm and int(gm.current_state) == 3: # GameState.PAUSED
+		visible = true
+		if watch_intro_btn and is_instance_valid(watch_intro_btn):
+			watch_intro_btn.call_deferred("grab_focus")
 
 
 func _on_save_pressed() -> void:

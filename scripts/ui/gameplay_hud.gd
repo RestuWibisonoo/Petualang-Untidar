@@ -919,7 +919,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ShopUI.is_any_open() or InventoryUI.is_any_open() or QuestUI.is_any_open() or VictoryUI.is_any_open():
 		return
 	if is_inside_tree():
-		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui", &"skill_tree_ui"]:
+		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui", &"skill_tree_ui", &"intro_cutscene_ui"]:
 			for mn in get_tree().get_nodes_in_group(grp):
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
 					return

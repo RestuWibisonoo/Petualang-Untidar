@@ -33,6 +33,7 @@ var settings_menu_ui: SettingsMenuUI = null
 var game_over_ui: GameOverUI = null
 var main_menu_ui: MainMenuUI = null
 var victory_ui: VictoryUI = null
+var intro_cutscene_ui: IntroCutsceneUI = null
 var full_map_overlay: FullMapOverlay = null
 var occlusion_fader: OcclusionFader = null
 
@@ -124,6 +125,15 @@ func _ready() -> void:
 		if st_scene:
 			var st_ui := st_scene.instantiate()
 			$HUD.add_child(st_ui)
+
+	# Ensure IntroCutsceneUI exists in HUD (5-Act Cinematic Intro & Replay)
+	if has_node("HUD"):
+		intro_cutscene_ui = get_node_or_null("HUD/IntroCutsceneUI") as IntroCutsceneUI
+		if not intro_cutscene_ui:
+			var intro_scene: PackedScene = load("res://scenes/ui/intro_cutscene_ui.tscn")
+			if intro_scene:
+				intro_cutscene_ui = intro_scene.instantiate() as IntroCutsceneUI
+				$HUD.add_child(intro_cutscene_ui)
 
 	# Ensure FullMapOverlay exists in HUD
 	if has_node("HUD"):
@@ -379,6 +389,8 @@ func _setup_phase_7_ui() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if IntroCutsceneUI.is_any_open():
+		return
 	if info_dialog and info_dialog.is_open():
 		return
 	if FullMapOverlay.is_any_open():

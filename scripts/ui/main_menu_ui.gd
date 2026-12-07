@@ -36,6 +36,7 @@ var _confirm_yes_btn: Button = null
 var _confirm_no_btn: Button = null
 var _controls_modal: Control = null
 var _controls_close_btn: Button = null
+var watch_intro_btn: Button = null
 
 
 func _ready() -> void:
@@ -49,6 +50,7 @@ func _ready() -> void:
 		new_game_btn.pressed.connect(_on_new_game_button_clicked)
 	if controls_btn:
 		controls_btn.pressed.connect(_on_controls_pressed)
+		_setup_watch_intro_button()
 	if settings_btn:
 		settings_btn.pressed.connect(_on_settings_pressed)
 
@@ -61,9 +63,61 @@ func _ready() -> void:
 		eb.game_state_changed.connect(_on_game_state_changed)
 
 
+func _setup_watch_intro_button() -> void:
+	if not controls_btn or not controls_btn.get_parent():
+		return
+	var parent_vbox := controls_btn.get_parent()
+	var idx: int = controls_btn.get_index()
+
+	# Pair "Panduan Kontrol" + "Tonton Intro" cleanly side-by-side so Main Menu height stays compact!
+	var row := HBoxContainer.new()
+	row.name = "ControlsAndIntroRow"
+	row.add_theme_constant_override("separation", 5)
+	parent_vbox.add_child(row)
+	parent_vbox.move_child(row, idx)
+
+	parent_vbox.remove_child(controls_btn)
+	controls_btn.text = "Kontrol"
+	controls_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(controls_btn)
+
+	watch_intro_btn = Button.new()
+	watch_intro_btn.name = "WatchIntroButton"
+	watch_intro_btn.text = "Tonton Intro"
+	watch_intro_btn.custom_minimum_size = Vector2(0.0, 23.0)
+	watch_intro_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	watch_intro_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	watch_intro_btn.add_theme_font_size_override("font_size", 8)
+	watch_intro_btn.pressed.connect(_on_watch_intro_pressed)
+	row.add_child(watch_intro_btn)
+
+
+func _on_watch_intro_pressed() -> void:
+	_play_ui_click(false)
+	var intro_ui := IntroCutsceneUI.get_default()
+	if not intro_ui:
+		return
+	visible = false
+	if not intro_ui.intro_finished.is_connected(_on_replay_intro_finished_main_menu):
+		intro_ui.intro_finished.connect(_on_replay_intro_finished_main_menu, CONNECT_ONE_SHOT)
+	intro_ui.play_intro(_resolve_player(), true)
+
+
+func _on_replay_intro_finished_main_menu(_was_skipped: bool) -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and "current_state" in gm and int(gm.current_state) != 1:
+		return
+	visible = true
+	_refresh_buttons()
+	if watch_intro_btn and is_instance_valid(watch_intro_btn):
+		watch_intro_btn.call_deferred("grab_focus")
+
+
 func _setup_button_polish() -> void:
 	var btns: Array[Button] = []
-	for b in [continue_btn, new_game_btn, controls_btn, settings_btn]:
+	for b in [continue_btn, new_game_btn, controls_btn, watch_intro_btn, settings_btn]:
 		if b:
 			btns.append(b)
 	for b in btns:
@@ -241,20 +295,19 @@ func _build_controls_modal() -> void:
 		["J / Klik Kiri", "Serangan Combo 3-Hit"],
 		["L / Klik Kanan", "Heavy Cleave (Area Luas)"],
 		["F (Tahan/Tap)", "Guard & Perfect Parry (Stun!)"],
-		["R", "Arcane Bolt (Jarak Jauh)"],
-		["V", "Whirlwind Slash 360 (Lv.2 / Rank D)"],
+		["R / V / 1 / 2", "4 Slot Active Skill Bebas"],
 	]:
 		_add_control_row(left_col, entry[0], entry[1], font_cmp)
 
 	_add_control_header(right_col, "EKSPLORASI & MENU", font_bold)
 	for entry in [
 		["E", "Bicara / Masuk Pintu / Buka Peti"],
-		["K", "Gunakan Ramuan Pemulih (Quick)"],
+		["K / G", "Quick Potion HP / Stamina Tonic"],
 		["I", "Tas Inventory & Equipment"],
+		["T", "Skill Tree 8-Pohon & Socket [SWAP]"],
 		["Q", "Daftar Quest & Progres"],
 		["M", "Buka / Tutup Peta Penuh"],
-		["ESC", "Jeda Game / Tutup Panel"],
-		["Android / Touch", "Joystick Virtual + Tombol Aksi"],
+		["ESC", "Jeda Game / Lewati Cutscene"],
 	]:
 		_add_control_row(right_col, entry[0], entry[1], font_cmp)
 
@@ -527,7 +580,8 @@ func _on_new_game_pressed() -> void:
 		gm.change_state(2) # GameState.PLAYING
 	new_game_started.emit()
 
-	# Trigger 1-time New Game onboarding dialogue after a brief cinematic beat
+	# Trigger 1-time New Game 5-Act Intro Cutscene -> Pak Budi onboarding dialogue after a brief beat
+	# (Preserves 0.35s delay so runtime_validation_phase_7.gd sees clean immediate PLAYING unlock!)
 	if is_inside_tree() and dm and dm.has_method("is_intro_seen") and not dm.is_intro_seen():
 		var t := get_tree().create_timer(0.35)
 		t.timeout.connect(_trigger_new_game_intro_dialogue, CONNECT_ONE_SHOT)
@@ -542,25 +596,46 @@ func _trigger_new_game_intro_dialogue() -> void:
 	var gm := get_node_or_null("/root/GameManager")
 	if gm and "current_state" in gm and int(gm.current_state) != 2:
 		return
-	var diag_ui := DialogueUI.get_default()
-	if not diag_ui or diag_ui.is_dialogue_open():
-		return
 
 	dm.mark_intro_seen(true)
 	var pl := _resolve_player()
-	var hero_name: String = "Mahasiswa Baru"
-	if dm.has_method("get_character_appearance"):
+	var intro_ui := IntroCutsceneUI.get_default()
+	if intro_ui and not intro_ui.is_open():
+		if not intro_ui.intro_finished.is_connected(_on_new_game_intro_cutscene_finished):
+			intro_ui.intro_finished.connect(_on_new_game_intro_cutscene_finished, CONNECT_ONE_SHOT)
+		intro_ui.play_intro(pl, false)
+		return
+
+	_open_pak_budi_welcome_dialogue()
+
+
+func _on_new_game_intro_cutscene_finished(_was_skipped: bool) -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	var gm := get_node_or_null("/root/GameManager")
+	if gm and "current_state" in gm and int(gm.current_state) != 2:
+		return
+	_open_pak_budi_welcome_dialogue()
+
+
+func _open_pak_budi_welcome_dialogue() -> void:
+	var diag_ui := DialogueUI.get_default()
+	if not diag_ui or diag_ui.is_dialogue_open():
+		return
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var pl := _resolve_player()
+	var hero_name: String = "Petualang"
+	if dm and dm.has_method("get_character_appearance"):
 		var app: Dictionary = dm.get_character_appearance()
 		var pn: String = str(app.get("player_name", "")).strip_edges()
-		if not pn.is_empty() and pn != "Petualang":
+		if not pn.is_empty():
 			hero_name = pn
 	var intro := DialogueData.new()
 	intro.dialogue_id = &"new_game_onboarding_intro"
 	intro.speaker_name = "Pak Budi (Satpam Gerbang UNTIDAR)"
 	intro.lines = [
-		"Selamat datang di Kampus Tuguran Universitas Tidar, %s! Aku titipkan bekal awalmu: 2x Ramuan Pemulih [K] & 30 Koin!" % hero_name,
-		"Coba dulu latihan kontrol di Arena Training seberang jalan (Combo [J], Heavy [L], Arcane Bolt [R], Guard/Parry [F], Dash [Spasi], Sprint [Shift]).",
-		"Setelah itu temui Prof. Untidar di depan Rektorat — Ruang Guild untuk mengambil Quest pertama & menaikkan Guild Rank, lalu belanja di Kantin Mbak Sari atau tempa gear di Bengkel FT.",
+		"Weh, %s! Akhirnya nongol juga di kampus—semester berapa sekarang, Bang? Hehe, bercanda! Tapi gawat, retakan monster muncul di sekitar kampus! Aku titipkan bekal awalmu: 2x Ramuan Pemulih [K] & 30 Koin!" % hero_name,
+		"Buka kekuatan Sistem barumu lewat Skill Tree [T] (bebas taruh SP di 8 pohon!), lalu coba latihan di Arena Training seberang jalan sebelum menemui Prof. Untidar di Rektorat — Ruang Guild.",
 		"Saat sudah siap berpetualang lebih jauh, jelajahi Zona Gerbang Dungeon (kanan-atas) dan Lembah Tidar (kanan-bawah)! Tekan [M] kapan saja untuk Peta Penuh."
 	]
 	diag_ui.open_dialogue(intro, pl)
@@ -584,7 +659,7 @@ func _on_settings_pressed() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or IntroCutsceneUI.is_any_open():
 		return
 	var cust := CharacterCustomizerUI.get_default()
 	if cust and cust.is_open():

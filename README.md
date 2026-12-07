@@ -55,6 +55,9 @@
 - **Kustomisasi Karakter & Transportasi:**
   - **Cermin Gaya** di Ruang Guild untuk mengganti Nama Petualang, warna kulit, warna rambut anime, dan warna almamater/outfit secara permanen.
   - **Fast Travel Halte Bus Kampus** antar titik yang telah ditemukan (`Gerbang Utama`, `Rektorat`, `Zona Dungeon`, `Lembah Tidar`).
+- **Animasi Intro Pixel-Art Sinematik 5-Act (*"Dari Mahasiswa Beban Menjadi Pahlawan Kampus"*):**
+  - Cutscene letterbox pixel-crisp 640×360 beranimasi penuh (*5 latar 320×180 + 5 spritesheet animasi 4-frame + partikel prosedural + jendela hologram `[SYSTEM]` + typewriter RPG + sinkronisasi BGM/SFX*) yang otomatis diputar saat memulai **New Game** (dan menyuntikkan nama kustom pemain!), dilanjutkan dialog sambutan kocak Pak Budi Satpam Gerbang.
+  - Dilengkapi tombol **Auto: ON/OFF**, **Lewati `[ESC]`**, serta tombol **Tonton Intro** (*Replay Mode*) di **Menu Utama** dan **Menu Pause** untuk menonton ulang kapan saja.
 - **Atmosfer Dinamis, Achievement & Post-Game:**
   - **Siklus Waktu Pagi → Senja Emas → Malam Berpendar**: pencahayaan outdoor halus, lampu jalan & lentera berpendar di malam hari, kunang-kunang keemasan, opsi `Mode Waktu` di Pengaturan, serta istirahat malam-ke-pagi di Shrine/Api Unggun.
   - **8 Pencapaian (Achievement) & Statistik Petualangan** dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
@@ -104,8 +107,8 @@
    godot --path .
    ```
 
-### Menjalankan Seluruh Test Suite (Phase 1–8 + Class & Skill Tree)
-Proyek dilengkapi 15 skrip uji otomatis (Unit Test & Multi-Frame Runtime Physics Simulation):
+### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro Cutscene)
+Proyek dilengkapi 16 skrip uji otomatis (Unit Test & Multi-Frame Runtime Physics Simulation):
 ```bash
 for t in \
   tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \
@@ -114,7 +117,7 @@ for t in \
   tests/runtime_validation_phase_3.gd tests/runtime_validation_phase_4.gd \
   tests/runtime_validation_phase_5.gd tests/runtime_validation_phase_6.gd \
   tests/runtime_validation_phase_7.gd tests/runtime_validation_phase_8.gd \
-  tests/test_class_and_skill_tree.gd; do
+  tests/test_class_and_skill_tree.gd tests/test_intro_cutscene.gd; do
   godot --headless --path . --script "$t" || exit 1
 done
 ```

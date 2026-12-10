@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_forest_shroom.png" id="1_w3v18"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_cuynj"]
+
+[resource]
+script = ExtResource("2_cuynj")
+item_id = &"card_forest_shroom"
+item_name = "Shroomling Card"
+description = "Kartu jamur bercahaya. Memperbesar kapasitas Stamina & Skill Power."
+icon = ExtResource("1_w3v18")
+item_type = 7
+rarity = 2
+sell_value = 95
+card_target_slot = 1
+card_bonuses = {
+"skill_cost_mult": -0.08,
+"skill_power": 4,
+"stamina": 15.0
+}

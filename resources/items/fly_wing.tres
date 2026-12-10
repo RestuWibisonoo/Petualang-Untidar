@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/fly_wing.png" id="1_pim6m"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_glv00"]
+
+[resource]
+script = ExtResource("2_glv00")
+item_id = &"fly_wing"
+item_name = "Fly Wing"
+description = "Sayap ajaib khas petualang RO: teleport instan ke titik aman acak di Field terbuka!"
+icon = ExtResource("1_pim6m")
+item_type = 0
+sell_value = 8

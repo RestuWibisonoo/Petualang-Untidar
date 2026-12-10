@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_xdy8h"]
+[ext_resource type="Resource" path="res://resources/items/ancient_bandage.tres" id="2_4e3fb"]
+[ext_resource type="Resource" path="res://resources/items/card_ember_scorpion.tres" id="3_j1xr7"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="4_2ixdh"]
+
+[sub_resource type="Resource" id="Resource_r81a7"]
+script = ExtResource("1_xdy8h")
+item_data = ExtResource("2_4e3fb")
+drop_chance = 0.55
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_5ihuv"]
+script = ExtResource("1_xdy8h")
+item_data = ExtResource("3_j1xr7")
+drop_chance = 0.12
+
+[resource]
+script = ExtResource("4_2ixdh")
+table_id = &"ro_ember_scorpion"
+entries = Array[ExtResource("1_xdy8h")]([SubResource("Resource_r81a7"), SubResource("Resource_5ihuv")])

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="1_4m40t"]
+[ext_resource type="Resource" path="res://resources/items/butterfly_wing.tres" id="2_5gs1o"]
+[ext_resource type="Resource" path="res://resources/items/book_flame_cleave.tres" id="3_ix3jn"]
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="4_82dyv"]
+
+[sub_resource type="Resource" id="Resource_se5wc"]
+script = ExtResource("1_4m40t")
+objective_id = &"hunt_wolf"
+target_id = &"timber_wolf"
+required_amount = 3
+description = "Kalahkan 3 Timber Wolf di Moonshade Forest."
+
+[sub_resource type="Resource" id="Resource_upvln"]
+script = ExtResource("1_4m40t")
+objective_id = &"hunt_treant"
+target_id = &"moss_treant"
+required_amount = 3
+description = "Kalahkan 3 Moss Treant (lemah Api!)."
+
+[sub_resource type="Resource" id="Resource_svu8d"]
+script = ExtResource("1_4m40t")
+objective_id = &"hunt_kitsune"
+target_id = &"kitsune_mvp"
+description = "Tumbangkan Field MVP: Moonlight Fox!"
+
+[resource]
+script = ExtResource("4_82dyv")
+quest_id = &"quest_ro_forest"
+title = "Misteri Hutan Moonshade"
+description = "Kawanan serigala dan roh pohon berlumut mengamuk di Moonshade Forest. Manfaatkan kelemahan elemen Api melawan mereka dan hadapi Moonlight Fox!"
+quest_giver_id = &"npc_kafra_forest"
+objectives = Array[ExtResource("1_4m40t")]([SubResource("Resource_se5wc"), SubResource("Resource_upvln"), SubResource("Resource_svu8d")])
+reward_exp = 520
+reward_gold = 260
+reward_guild_points = 120
+required_guild_rank = &"E"
+reward_items = Array[Dictionary]([{
+"item": ExtResource("2_5gs1o"),
+"quantity": 2
+}, {
+"item": ExtResource("3_ix3jn"),
+"quantity": 1
+}])

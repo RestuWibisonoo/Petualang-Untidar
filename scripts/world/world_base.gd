@@ -119,6 +119,12 @@ func _ready() -> void:
 			var ft_ui := ft_scene.instantiate()
 			$HUD.add_child(ft_ui)
 
+	# Ensure KafraServiceUI exists in HUD
+	if not get_node_or_null("HUD/KafraServiceUI") and has_node("HUD"):
+		var kafra_ui := KafraServiceUI.new()
+		kafra_ui.name = "KafraServiceUI"
+		$HUD.add_child(kafra_ui)
+
 	# Ensure SkillTreeUI exists in HUD
 	if not get_node_or_null("HUD/SkillTreeUI") and has_node("HUD"):
 		var st_scene: PackedScene = load("res://scenes/ui/skill_tree_ui.tscn")
@@ -156,6 +162,9 @@ func _ready() -> void:
 			"res://resources/quests/quest_frontier_patrol.tres",
 			"res://resources/quests/quest_labyrinth_trial.tres",
 			"res://resources/quests/quest_dungeon_boss.tres",
+			"res://resources/quests/quest_ro_plains.tres",
+			"res://resources/quests/quest_ro_forest.tres",
+			"res://resources/quests/quest_ro_ruins.tres",
 		]:
 			if ResourceLoader.exists(q_path):
 				var q_res := load(q_path) as QuestData
@@ -180,6 +189,8 @@ func _ready() -> void:
 			data_mgr.discover_waypoint(&"dungeon_frontier", true)
 		elif area_key == "untidar_wilds":
 			data_mgr.discover_waypoint(&"untidar_wilds", true)
+		elif area_key in ["field_greenwind_plains", "field_moonshade_forest", "field_sunscorch_ruins"]:
+			data_mgr.discover_waypoint(StringName(area_key), true)
 
 	if gameplay_hud and player:
 		gameplay_hud.bind_player(player, self)
@@ -397,6 +408,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if ShopUI.is_any_open():
 		return
+	if KafraServiceUI.is_any_open():
+		return
 	if BankStorageUI.is_any_open():
 		return
 	if SkillTreeUI.is_any_open():
@@ -523,7 +536,54 @@ func _on_damage_dealt_vfx(target: Node2D, _amount: int, is_critical: bool) -> vo
 func _on_player_leveled_up_vfx(_new_level: int, _stat_points: int) -> void:
 	if not player or not is_instance_valid(player) or not is_inside_tree():
 		return
-	_spawn_4frame_vfx("res://assets/effects/level_up_sparkle.png", player.global_position + Vector2(0, -10), 0.55, Vector2(1.5, 1.5))
+	var pos: Vector2 = player.global_position
+	_spawn_4frame_vfx("res://assets/effects/level_up_sparkle.png", pos + Vector2(0, -10), 0.55, Vector2(1.5, 1.5))
+
+	# Iconic Ragnarok Online Golden Level-Up Light Pillar + Pixel Angel Halo Ring!
+	var fx := Node2D.new()
+	fx.name = "RoLevelUpPillarVFX"
+	fx.global_position = pos
+	fx.z_index = 16
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	fx.material = add_mat
+
+	var outer_pillar := ColorRect.new()
+	outer_pillar.position = Vector2(-14.0, -110.0)
+	outer_pillar.size = Vector2(28.0, 118.0)
+	outer_pillar.color = Color(1.0, 0.86, 0.28, 0.44)
+	outer_pillar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(outer_pillar)
+
+	var inner_pillar := ColorRect.new()
+	inner_pillar.position = Vector2(-6.0, -120.0)
+	inner_pillar.size = Vector2(12.0, 128.0)
+	inner_pillar.color = Color(1.0, 0.98, 0.72, 0.72)
+	inner_pillar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(inner_pillar)
+
+	var halo := Line2D.new()
+	var hpts := PackedVector2Array()
+	for i in range(20):
+		var a: float = TAU * float(i) / 20.0
+		hpts.append(Vector2(cos(a) * 16.0, sin(a) * 7.0 - 24.0))
+	halo.points = hpts
+	halo.closed = true
+	halo.width = 2.2
+	halo.default_color = Color(1.0, 0.94, 0.44, 0.96)
+	fx.add_child(halo)
+	add_child(fx)
+
+	var tw := fx.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(fx, "scale", Vector2(1.25, 1.05), 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(halo, "position:y", -18.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fx, "modulate:a", 0.0, 0.48).set_delay(0.35)
+	tw.chain().tween_callback(fx.queue_free)
+
+	var eb := get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("show_floating_text"):
+		eb.show_floating_text.emit("★ LEVEL UP! ★", pos + Vector2(0.0, -34.0), Color(1.0, 0.92, 0.28))
 
 
 func _spawn_4frame_vfx(tex_path: String, world_pos: Vector2, duration: float, fx_scale: Vector2, tint: Color = Color.WHITE) -> void:

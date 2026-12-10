@@ -182,7 +182,8 @@ func _build_ui() -> void:
 		[Color(0.88, 0.36, 1.0), "Gerbang Dungeon / Rift"],
 		[Color(0.32, 0.98, 0.48), "NPC / Quest (Halo Emas)"],
 		[Color(0.98, 0.24, 0.26), "Musuh Biasa"],
-		[Color(1.0, 0.42, 0.12), "Mini-Boss / Boss"],
+		[Color(1.0, 0.42, 0.12), "Mini-Boss / Boss / MVP"],
+		[Color(0.32, 0.92, 1.0), "Warp Portal Antar-Field"],
 		[Color(1.0, 0.88, 0.22), "Peti Harta Belum Dibuka"],
 		[Color(0.24, 0.98, 0.88), "Shrine / Api Unggun (+)"],
 		[Color(0.76, 0.42, 0.98), "Kristal Saklar Labirin"],
@@ -247,10 +248,12 @@ func bind_world(world: Node2D, player: Player, bounds: Rect2, title: String) -> 
 		var low_t: String = zone_title.to_lower()
 		if low_t.contains("dungeon") or low_t.contains("labirin"):
 			_tip_label.text = "Tips: Aktifkan Kristal ungu ([E]/pedang/[R] Arcane Bolt) untuk membuka Gerbang Besi."
+		elif low_t.contains("greenwind") or low_t.contains("moonshade") or low_t.contains("sunscorch"):
+			_tip_label.text = "Tips RO Field: [X] Duduk istirahat regen cepat! Kunjungi Pos Kafra untuk Heal/Storage/Warp & buru Field MVP emas!"
 		elif low_t.contains("rektorat") or low_t.contains("perpus") or low_t.contains("gku"):
 			_tip_label.text = "Tips: Periksa Papan Guild / Bestiary & peti harta, lalu keluar lewat pintu selatan."
 		else:
-			_tip_label.text = "Tips: Gerbang Dungeon ada di sisi Timur Laut (kanan-atas) Kampus Tuguran."
+			_tip_label.text = "Tips: Gerbang Dungeon di Timur Laut; jalan ke Lembah Tidar & Greenwind Plains di Tenggara!"
 	if map_widget:
 		map_widget.target_world = world
 		map_widget.target_player = player

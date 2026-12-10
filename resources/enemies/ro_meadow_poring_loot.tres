@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_40e6d"]
+[ext_resource type="Resource" path="res://resources/items/clover_leaf.tres" id="2_4puh3"]
+[ext_resource type="Resource" path="res://resources/items/fly_wing.tres" id="3_6a75k"]
+[ext_resource type="Resource" path="res://resources/items/card_meadow_poring.tres" id="4_2eyqo"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_hawvi"]
+
+[sub_resource type="Resource" id="Resource_qkri8"]
+script = ExtResource("1_40e6d")
+item_data = ExtResource("2_4puh3")
+drop_chance = 0.55
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_cg0ip"]
+script = ExtResource("1_40e6d")
+item_data = ExtResource("3_6a75k")
+drop_chance = 0.18
+
+[sub_resource type="Resource" id="Resource_celol"]
+script = ExtResource("1_40e6d")
+item_data = ExtResource("4_2eyqo")
+drop_chance = 0.12
+
+[resource]
+script = ExtResource("5_hawvi")
+table_id = &"ro_meadow_poring"
+entries = Array[ExtResource("1_40e6d")]([SubResource("Resource_qkri8"), SubResource("Resource_cg0ip"), SubResource("Resource_celol")])

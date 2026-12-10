@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_meadow_poring.png" id="1_55ltk"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_buktu"]
+
+[resource]
+script = ExtResource("2_buktu")
+item_id = &"card_meadow_poring"
+item_name = "Meadow Blob Card"
+description = "Kartu monster kenyal dari Greenwind Plains. Meningkatkan HP, Drop & Regen STA."
+icon = ExtResource("1_55ltk")
+item_type = 7
+rarity = 1
+sell_value = 65
+card_target_slot = 3
+card_bonuses = {
+"drop_rate_bonus": 0.05,
+"hp": 15,
+"stamina_regen_mult": 0.1
+}

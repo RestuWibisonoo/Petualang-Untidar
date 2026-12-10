@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_o3wjl"]
+[ext_resource type="Resource" path="res://resources/items/spore_cap.tres" id="2_hmxdd"]
+[ext_resource type="Resource" path="res://resources/items/card_forest_shroom.tres" id="3_iybew"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="4_d33n4"]
+
+[sub_resource type="Resource" id="Resource_t6gb5"]
+script = ExtResource("1_o3wjl")
+item_data = ExtResource("2_hmxdd")
+drop_chance = 0.6
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_5113n"]
+script = ExtResource("1_o3wjl")
+item_data = ExtResource("3_iybew")
+drop_chance = 0.12
+
+[resource]
+script = ExtResource("4_d33n4")
+table_id = &"ro_forest_shroom"
+entries = Array[ExtResource("1_o3wjl")]([SubResource("Resource_t6gb5"), SubResource("Resource_5113n")])

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_oya8s"]
+[ext_resource type="Resource" path="res://resources/items/clover_leaf.tres" id="2_lsmqo"]
+[ext_resource type="Resource" path="res://resources/items/fly_wing.tres" id="3_imwmh"]
+[ext_resource type="Resource" path="res://resources/items/card_bard_cricket.tres" id="4_2u0ml"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_r1vy0"]
+
+[sub_resource type="Resource" id="Resource_58pwj"]
+script = ExtResource("1_oya8s")
+item_data = ExtResource("2_lsmqo")
+drop_chance = 0.45
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_fd8gc"]
+script = ExtResource("1_oya8s")
+item_data = ExtResource("3_imwmh")
+drop_chance = 0.25
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_g0534"]
+script = ExtResource("1_oya8s")
+item_data = ExtResource("4_2u0ml")
+drop_chance = 0.12
+
+[resource]
+script = ExtResource("5_r1vy0")
+table_id = &"ro_bard_cricket"
+entries = Array[ExtResource("1_oya8s")]([SubResource("Resource_58pwj"), SubResource("Resource_fd8gc"), SubResource("Resource_g0534")])

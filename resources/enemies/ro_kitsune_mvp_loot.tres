@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_lxdlh"]
+[ext_resource type="Resource" path="res://resources/items/stamina_tonic.tres" id="2_l1mgu"]
+[ext_resource type="Resource" path="res://resources/items/butterfly_wing.tres" id="3_0rucn"]
+[ext_resource type="Resource" path="res://resources/items/card_kitsune_mvp.tres" id="4_eci87"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_dwma3"]
+
+[sub_resource type="Resource" id="Resource_vxvb5"]
+script = ExtResource("1_lxdlh")
+item_data = ExtResource("2_l1mgu")
+drop_chance = 1.0
+min_quantity = 2
+max_quantity = 3
+
+[sub_resource type="Resource" id="Resource_cdv08"]
+script = ExtResource("1_lxdlh")
+item_data = ExtResource("3_0rucn")
+drop_chance = 0.9
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_tcy7p"]
+script = ExtResource("1_lxdlh")
+item_data = ExtResource("4_eci87")
+drop_chance = 0.35
+
+[resource]
+script = ExtResource("5_dwma3")
+table_id = &"ro_kitsune_mvp"
+entries = Array[ExtResource("1_lxdlh")]([SubResource("Resource_vxvb5"), SubResource("Resource_cdv08"), SubResource("Resource_tcy7p")])

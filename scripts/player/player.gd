@@ -43,6 +43,12 @@ var is_input_locked: bool = false
 var is_dead: bool = false
 var is_sprinting: bool = false
 var is_guarding: bool = false
+var is_sitting: bool = false
+var _last_damage_time_ago: float = 99.0
+var _sit_hp_accum: float = 0.0
+var _sit_visual_node: Node2D = null
+var _base_visuals_y: float = 0.0
+var _base_visuals_y_captured: bool = false
 var parry_window_timer: float = 0.0
 var _touch_guard_held: bool = false
 var _guard_pressed_prev: bool = false
@@ -152,8 +158,12 @@ func _physics_process(delta: float) -> void:
 			reset_combo_counter()
 	if is_dead:
 		stop_guard()
+		stop_sitting()
 		is_sprinting = false
 		return
+	_last_damage_time_ago += delta
+	if is_sitting:
+		_tick_sitting_regen(delta)
 	if character_stats and not is_gameplay_input_blocked():
 		character_stats.tick_buffs(delta)
 	_update_guard_visual()
@@ -176,7 +186,7 @@ func is_gameplay_input_blocked() -> bool:
 	if InventoryUI.is_any_open() or QuestUI.is_any_open():
 		return true
 	if is_inside_tree():
-		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui", &"intro_cutscene_ui"]:
+		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui"]:
 			var modal_nodes := get_tree().get_nodes_in_group(grp)
 			for mn in modal_nodes:
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
@@ -205,6 +215,7 @@ func lock_gameplay_input(stop_immediately: bool = true) -> void:
 	is_input_locked = true
 	is_sprinting = false
 	stop_guard()
+	stop_sitting()
 	current_input_direction = Vector2.ZERO
 	touch_input_direction = Vector2.ZERO
 	if stop_immediately:
@@ -302,6 +313,8 @@ func _setup_combat_nodes() -> void:
 
 
 func _on_hurtbox_hit_received(_hitbox: HitboxComponent) -> void:
+	_last_damage_time_ago = 0.0
+	stop_sitting()
 	var shake_mag: float = combat_config.shake_player_hurt_strength if combat_config else 4.5
 	var shake_dur: float = combat_config.shake_duration if combat_config else 0.16
 	apply_camera_shake(shake_mag, shake_dur)
@@ -659,6 +672,7 @@ func can_active_skill_slot(slot_index: int) -> bool:
 func trigger_active_skill_slot(slot_index: int) -> bool:
 	if is_action_input_blocked() or not state_machine or slot_index < 1 or slot_index > 4:
 		return false
+	stop_sitting()
 	var cur := state_machine.get_current_state_name()
 	if cur != &"idle" and cur != &"move":
 		return false
@@ -791,6 +805,189 @@ func apply_stamina_boost(duration: float = 6.0) -> void:
 			eb.show_floating_text.emit("Stamina Penuh + Turbo!", global_position + Vector2(0.0, -22.0), Color(0.36, 1.0, 0.78))
 
 
+# ==============================================================================
+# RAGNAROK ONLINE CLASSIC: SIT-TO-REGEN ([X]), FLY WING & BUTTERFLY WING
+# ==============================================================================
+
+const BUTTERFLY_WING_TARGET_SCENE: String = "res://scenes/world/campus_tuguran.tscn"
+
+
+func toggle_sitting() -> bool:
+	if is_sitting:
+		stop_sitting()
+		return false
+	return start_sitting()
+
+
+func start_sitting() -> bool:
+	if is_dead or is_action_input_blocked() or is_sitting:
+		return false
+	if state_machine and state_machine.get_current_state_name() != &"idle":
+		return false
+	stop_guard()
+	is_sprinting = false
+	is_sitting = true
+	_sit_hp_accum = 0.0
+	if velocity_component:
+		velocity_component.stop()
+	velocity = Vector2.ZERO
+	if modular_visuals:
+		if not _base_visuals_y_captured:
+			_base_visuals_y = modular_visuals.position.y
+			_base_visuals_y_captured = true
+		modular_visuals.position.y = _base_visuals_y + 3.0
+		modular_visuals.play_animation(&"idle", get_facing_direction_name())
+	_ensure_sit_visual(true)
+	if is_inside_tree():
+		var eb := get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("show_floating_text"):
+			eb.show_floating_text.emit("Istirahat (HP/STA++)", global_position + Vector2(0.0, -24.0), Color(0.54, 0.96, 0.68))
+		var am := get_node_or_null("/root/AudioManager")
+		if am and am.has_method("play_sfx_by_id"):
+			am.play_sfx_by_id(&"ui_click", 0.08, 0.65)
+	return true
+
+
+func stop_sitting() -> void:
+	if not is_sitting:
+		return
+	is_sitting = false
+	_sit_hp_accum = 0.0
+	if modular_visuals and _base_visuals_y_captured:
+		modular_visuals.position.y = _base_visuals_y
+	_ensure_sit_visual(false)
+
+
+func _ensure_sit_visual(active: bool) -> void:
+	if not active:
+		if _sit_visual_node and is_instance_valid(_sit_visual_node):
+			_sit_visual_node.visible = false
+		return
+	if not _sit_visual_node or not is_instance_valid(_sit_visual_node):
+		_sit_visual_node = Node2D.new()
+		_sit_visual_node.name = "SitRestVisual"
+		_sit_visual_node.z_index = -1
+		var pts := PackedVector2Array()
+		for i in range(16):
+			var a: float = TAU * float(i) / 16.0
+			pts.append(Vector2(cos(a) * 11.0, sin(a) * 5.5 + 7.0))
+		var cushion := Polygon2D.new()
+		cushion.polygon = pts
+		cushion.color = Color(0.42, 0.92, 0.62, 0.30)
+		_sit_visual_node.add_child(cushion)
+		var ring := Line2D.new()
+		ring.points = pts
+		ring.closed = true
+		ring.width = 1.2
+		ring.default_color = Color(0.68, 1.0, 0.78, 0.78)
+		_sit_visual_node.add_child(ring)
+		add_child(_sit_visual_node)
+	_sit_visual_node.visible = true
+
+
+func _tick_sitting_regen(delta: float) -> void:
+	if is_dead or is_gameplay_input_blocked():
+		return
+	if _last_damage_time_ago < 1.5:
+		return
+	# Regenerate +7 HP/s & +42 Stamina/s while peacefully seated!
+	var cur_hp: int = health_component.current_health if health_component else (character_stats.current_health if character_stats else 0)
+	var max_hp: int = health_component.max_health if health_component else (character_stats.max_health if character_stats else 100)
+	if cur_hp < max_hp:
+		_sit_hp_accum += 7.0 * delta
+		if _sit_hp_accum >= 1.0:
+			var whole_hp: int = int(floorf(_sit_hp_accum))
+			_sit_hp_accum -= float(whole_hp)
+			heal(whole_hp)
+	if current_stamina < max_stamina:
+		current_stamina = minf(max_stamina, current_stamina + 42.0 * delta)
+		if is_inside_tree():
+			var eb := get_node_or_null("/root/EventBus")
+			if eb and eb.has_signal("player_stamina_changed"):
+				eb.player_stamina_changed.emit(current_stamina, max_stamina)
+
+
+func use_fly_wing() -> bool:
+	if is_dead or not is_inside_tree():
+		return false
+	stop_sitting()
+	var world: Node = _resolve_current_world_node()
+	if not world or not world.has_method("get_random_safe_walkable_pos"):
+		var eb_no := get_node_or_null("/root/EventBus")
+		if eb_no and eb_no.has_signal("show_floating_text"):
+			eb_no.show_floating_text.emit("Fly Wing hanya bisa dipakai di Field terbuka!", global_position + Vector2(0.0, -24.0), Color(1.0, 0.78, 0.42))
+		return false
+	var target_pos: Vector2 = world.get_random_safe_walkable_pos(global_position)
+	if not target_pos.is_finite():
+		return false
+	_spawn_wing_teleport_vfx(global_position, Color(0.84, 0.96, 1.0))
+	global_position = target_pos
+	velocity = Vector2.ZERO
+	if velocity_component:
+		velocity_component.stop()
+	_spawn_wing_teleport_vfx(target_pos, Color(0.56, 0.90, 1.0))
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"arcane_bolt", 0.14)
+	var eb := get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("show_floating_text"):
+		eb.show_floating_text.emit("Fly Wing!", target_pos + Vector2(0.0, -24.0), Color(0.68, 0.94, 1.0))
+	return true
+
+
+func use_butterfly_wing(execute_transition: bool = true) -> bool:
+	if is_dead or not is_inside_tree():
+		return false
+	stop_sitting()
+	_spawn_wing_teleport_vfx(global_position, Color(0.46, 0.78, 1.0))
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"arcane_bolt", -0.06)
+	var eb := get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("show_floating_text"):
+		eb.show_floating_text.emit("Butterfly Wing → Kampus!", global_position + Vector2(0.0, -26.0), Color(0.52, 0.88, 1.0))
+	if execute_transition:
+		var world := _resolve_current_world_node()
+		var dm := get_node_or_null("/root/DataManager")
+		if dm and dm.has_method("capture_session_from_world") and world is WorldBase:
+			dm.capture_session_from_world(world as WorldBase)
+		var sm := get_node_or_null("/root/SceneManager")
+		if sm and sm.has_method("transition_to_scene"):
+			sm.transition_to_scene(BUTTERFLY_WING_TARGET_SCENE, &"default")
+	return true
+
+
+func _resolve_current_world_node() -> Node:
+	var n: Node = get_parent()
+	while n:
+		if n is WorldBase:
+			return n
+		n = n.get_parent()
+	if is_inside_tree() and get_tree().current_scene:
+		return get_tree().current_scene
+	return null
+
+
+func _spawn_wing_teleport_vfx(origin: Vector2, col: Color) -> void:
+	if not is_inside_tree() or not get_parent():
+		return
+	var host := get_parent()
+	for i in range(8):
+		var dot := ColorRect.new()
+		dot.size = Vector2(3.0, 3.0)
+		dot.color = col
+		dot.top_level = true
+		dot.z_index = 15
+		dot.position = origin + Vector2(0.0, -6.0)
+		host.add_child(dot)
+		var ang: float = TAU * float(i) / 8.0
+		var tw := dot.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(dot, "position", origin + Vector2(cos(ang) * 18.0, sin(ang) * 14.0 - 16.0), 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(dot, "modulate:a", 0.0, 0.34)
+		tw.chain().tween_callback(dot.queue_free)
+
+
 func get_movement_input() -> Vector2:
 	if is_gameplay_input_blocked():
 		return Vector2.ZERO
@@ -898,6 +1095,7 @@ func _update_guard_visual() -> void:
 func start_guard() -> bool:
 	if is_dead or is_action_input_blocked() or current_stamina < 4.0:
 		return false
+	stop_sitting()
 	if not is_guarding:
 		is_guarding = true
 		is_sprinting = false
@@ -1095,6 +1293,7 @@ func spawn_dash_dust_burst(dash_dir: Vector2) -> void:
 func trigger_dodge() -> bool:
 	if is_action_input_blocked() or dash_cooldown_timer > 0.0 or not state_machine:
 		return false
+	stop_sitting()
 	var cur := state_machine.get_current_state_name()
 	var can_cancel_atk: bool = (cur == &"attack") and (combat_config == null or combat_config.dash_cancel_from_attack_enabled)
 	if cur == &"idle" or cur == &"move" or cur == &"hurt" or can_cancel_atk:
@@ -1119,6 +1318,7 @@ func trigger_dodge() -> bool:
 func trigger_attack() -> void:
 	if is_action_input_blocked() or not state_machine:
 		return
+	stop_sitting()
 	var cur := state_machine.get_current_state_name()
 	if cur == &"idle" or cur == &"move":
 		stop_guard()
@@ -1137,6 +1337,7 @@ func trigger_attack() -> void:
 func trigger_heavy_attack() -> bool:
 	if is_action_input_blocked() or heavy_cooldown_timer > 0.0 or not state_machine:
 		return false
+	stop_sitting()
 	var cur := state_machine.get_current_state_name()
 	if cur == &"idle" or cur == &"move":
 		var cost: float = combat_config.heavy_stamina_cost if combat_config else 25.0

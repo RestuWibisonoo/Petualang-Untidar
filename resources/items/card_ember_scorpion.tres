@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_ember_scorpion.png" id="1_tv2pu"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_d8krb"]
+
+[resource]
+script = ExtResource("2_d8krb")
+item_id = &"card_ember_scorpion"
+item_name = "Ember Scorpion Card"
+description = "Kartu kalajengking bara gurun. Meningkatkan ATK, Crit & Attack Speed."
+icon = ExtResource("1_tv2pu")
+item_type = 7
+rarity = 3
+sell_value = 140
+card_bonuses = {
+"atk": 6,
+"attack_speed_bonus": 0.1,
+"crit_chance": 0.06
+}

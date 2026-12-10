@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_fluffy_hopper.png" id="1_1f5dv"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_ud31u"]
+
+[resource]
+script = ExtResource("2_ud31u")
+item_id = &"card_fluffy_hopper"
+item_name = "Fluffy Hopper Card"
+description = "Kartu kelinci lincah padang rumput. Menambah kecepatan gerak & Crit."
+icon = ExtResource("1_1f5dv")
+item_type = 7
+rarity = 1
+sell_value = 70
+card_target_slot = 3
+card_bonuses = {
+"crit_chance": 0.04,
+"speed": 14.0
+}

@@ -52,6 +52,28 @@ const QUEST_TARGET_LABELS: Dictionary = {
 	&"dungeon_floor_1": "Dungeon Lt. 1",
 	&"dungeon_floor_2": "Dungeon Lt. 2",
 	&"dungeon_room": "Ruang Boss Gorgon",
+	&"meadow_poring": "Meadow Blob",
+	&"fluffy_hopper": "Fluffy Hopper",
+	&"silk_larva": "Silk Larva",
+	&"bard_cricket": "Meadow Cricket",
+	&"king_poring_mvp": "King Poring [MVP]",
+	&"forest_shroom": "Shroomling",
+	&"timber_wolf": "Timber Wolf",
+	&"moss_treant": "Moss Treant",
+	&"forest_grizzly": "Forest Grizzly",
+	&"kitsune_mvp": "Moonlight Fox [MVP]",
+	&"sand_strider": "Sand Strider",
+	&"ember_scorpion": "Ember Scorpion",
+	&"ruin_mummy": "Ruin Mummy",
+	&"sand_golem": "Sand Golem",
+	&"pharaoh_mvp": "Pharaoh Guardian [MVP]",
+	&"clover_leaf": "Four-Leaf Clover",
+	&"spore_cap": "Glowing Spore Cap",
+	&"ancient_bandage": "Ancient Bandage",
+	&"npc_kafra_plains": "Kafra Elena",
+	&"npc_kafra_forest": "Kafra Mira",
+	&"npc_kafra_ruins": "Kafra Nadia",
+	&"npc_kafra_campus": "Kafra Clara",
 }
 
 const PROXIMITY_FADE_MARGIN: float = 24.0
@@ -833,7 +855,7 @@ func bind_player(player: Player, world: Node2D = null) -> void:
 	_is_outdoor_scene = false
 	if world:
 		var base: String = world.scene_file_path.get_file().get_basename().to_lower() if not world.scene_file_path.is_empty() else world.name.to_snake_case()
-		_is_outdoor_scene = base in ["campus_tuguran", "untidar_wilds", "dungeon_frontier", "outdoor_test"]
+		_is_outdoor_scene = base in ["campus_tuguran", "untidar_wilds", "dungeon_frontier", "outdoor_test", "field_greenwind_plains", "field_moonshade_forest", "field_sunscorch_ruins"]
 	_refresh_time_badge()
 	refresh_from_player()
 
@@ -919,7 +941,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ShopUI.is_any_open() or InventoryUI.is_any_open() or QuestUI.is_any_open() or VictoryUI.is_any_open():
 		return
 	if is_inside_tree():
-		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui", &"skill_tree_ui", &"intro_cutscene_ui"]:
+		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui"]:
 			for mn in get_tree().get_nodes_in_group(grp):
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
 					return

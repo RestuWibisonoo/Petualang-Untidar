@@ -131,10 +131,16 @@ func _build_ui() -> void:
 	)
 	hdr_hb.add_child(_close_btn)
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root_vb.add_child(scroll)
+
 	_list_container = VBoxContainer.new()
-	_list_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_list_container.add_theme_constant_override("separation", 6)
-	root_vb.add_child(_list_container)
+	_list_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list_container.add_theme_constant_override("separation", 5)
+	scroll.add_child(_list_container)
 
 	_status_label = Label.new()
 	_status_label.text = "Pilih tujuan yang sudah ditemukan untuk langsung berangkat."

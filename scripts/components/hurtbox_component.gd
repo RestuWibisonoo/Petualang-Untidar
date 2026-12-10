@@ -82,6 +82,12 @@ func receive_hit(hitbox: HitboxComponent) -> void:
 		suppress_hurt_signal = bool(def_res.get("suppress_hurt", false))
 
 	var raw_damage: int = hitbox.get_damage()
+	var elem_mult: float = 1.0
+	var target_entity: Node = owner if (owner and owner.has_method("get_elemental_multiplier")) else (get_parent() if (get_parent() and get_parent().has_method("get_elemental_multiplier")) else null)
+	if target_entity and hitbox.attack_element != &"" and hitbox.attack_element != &"neutral":
+		elem_mult = float(target_entity.get_elemental_multiplier(hitbox.attack_element))
+		if elem_mult > 1.01:
+			raw_damage = maxi(1, int(round(float(raw_damage) * elem_mult)))
 	var effective_defense: int = defense
 	if owner and "defense" in owner:
 		effective_defense = int(owner.defense)
@@ -133,6 +139,9 @@ func receive_hit(hitbox: HitboxComponent) -> void:
 			var dmg_text: String = "%d!" % final_damage if is_crit else str(final_damage)
 			var dmg_color: Color = Color(0.56, 0.88, 1.0) if suppress_hurt_signal else (Color(1.0, 0.86, 0.24) if is_crit else (Color(1.0, 0.35, 0.35) if faction == Faction.PLAYER else Color(1.0, 0.96, 0.86)))
 			event_bus.show_floating_text.emit(dmg_text, global_position + Vector2(0, -16), dmg_color)
+			if elem_mult > 1.1:
+				var mult_str: String = "1.5x" if elem_mult >= 1.45 else "1.35x"
+				event_bus.show_floating_text.emit("WEAK! %s" % mult_str, global_position + Vector2(0, -28), Color(1.0, 0.72, 0.18))
 
 	hitbox.notify_hit(self)
 	if not suppress_hurt_signal:

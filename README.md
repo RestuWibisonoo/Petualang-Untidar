@@ -1,6 +1,6 @@
 # Petualang Untidar
 
-**Petualang Untidar** adalah game **2D Top-Down Action-RPG Pixel Art** bertema petualangan fantasi di lingkungan **Kampus Tuguran Universitas Tidar (UNTIDAR)**, Magelang. Jelajahi 14 gedung ikonik kampus dan 6 interior interaktif, nikmati kuliner buff khas Magelang di Kantin, simpan harta di Brankas Bank, berburu monster di alam terbuka Lembah & Hutan Tidar, tempa senjata di Bengkel Fakultas Teknik, hingga menaklukkan Labirin Bawah Tanah & Boss Gorgon!
+**Petualang Untidar** adalah game **2D Top-Down Action-RPG Pixel Art** bertema petualangan fantasi di lingkungan **Kampus Tuguran Universitas Tidar (UNTIDAR)**, Magelang, hingga medan terbuka luas bergaya *Ragnarok Online Classic*. Jelajahi 14 gedung ikonik kampus dan 6 interior interaktif, nikmati kuliner buff khas Magelang di Kantin, simpan harta di Brankas Bank & Pos Kafra, berburu monster, Monster Card, dan Field MVP di 3 field besar terhubung (*Greenwind Plains*, *Moonshade Forest*, *Sunscorch Ruins*), tempa senjata di Bengkel Fakultas Teknik, hingga menaklukkan Labirin Bawah Tanah & Boss Gorgon!
 
 ---
 
@@ -14,11 +14,11 @@
 
 ---
 
-## Dunia & 14+ Zona Eksplorasi
+## Dunia & 17+ Zona Eksplorasi
 
 | Zona / Map | Deskripsi |
 |---|---|
-| **Kampus Tuguran UNTIDAR** | Hub utama berdasar denah asli: 14 gedung kampus, Halte Bus Fast Travel, Bengkel FT, Pos Satpam, lapangan, taman, serta pintu masuk ke 6 interior kampus, Dojo, Lembah Tidar, dan Zona Dungeon. |
+| **Kampus Tuguran UNTIDAR** | Hub utama berdasar denah asli: 14 gedung kampus, **Pos Kafra Gerbang Kampus**, Halte Bus Fast Travel, Bengkel FT, Pos Satpam, lapangan, taman, serta pintu masuk ke 6 interior kampus, Dojo, Lembah Tidar, dan Zona Dungeon. |
 | **GKU dr. H. R. Suparsono** | Interior aula kuliah umum dengan papan informasi, Dr. Hendra, dan peti rahasia. |
 | **Rektorat — Ruang Guild** | Markas Guild Petualang UNTIDAR: resepsionis Luna, Papan Misi & Peringkat Guild (E–S), **Cermin Gaya** (kustomisasi karakter), dan **Lemari Trofi & Pencapaian**. |
 | **Perpustakaan UNTIDAR** | Interior ruang baca & **Arsip Bestiary** hidup yang mencatat monster yang telah dikalahkan beserta tips tempurnya. |
@@ -26,7 +26,10 @@
 | **Bank Kampus (Brankas 20 Slot)** | Interior loket teller **Mbak Dewi**, ATM indoor, dan **Brankas Penyimpanan 20 Slot** persisten untuk menyimpan kelebihan equipment, bahan tempa, dan bekal makanan. |
 | **Masjid Kampus (Sanctuary)** | Ruang ibadah & peristirahatan tenang dengan saf karpet hijau, Mihrab berpendar, **Ustadz Hasan**, serta **Shrine Pemulihan** (100% HP & Stamina + Auto-Save + segar kembali ke pagi). |
 | **Arena Training (Dojo) & Arena Tempur** | Zona latihan aman dekat gerbang utama serta Arena Tempur lengkap dengan **Mode Tantangan 3 Gelombang (*Wave Survival Trial*)** yang dapat diulang untuk farming Koin, EXP, dan Guild Points. |
-| **Lembah & Hutan Tidar** | Peta **Open-World** di timur-selatan kampus untuk eksplorasi bebas & berburu Slime, Slime Peludah, dan **Babi Hutan Tidar** (`WildCharger`), dilengkapi sungai berjembatan, kemah pedagang pengembara Bima, api unggun pemulihan, dan Halte Bus. |
+| **Lembah & Hutan Tidar** | Peta **Open-World** di timur-selatan kampus untuk eksplorasi bebas & berburu Slime, Slime Peludah, dan **Babi Hutan Tidar** (`WildCharger`), lengkap dengan sungai berjembatan, kemah pengembara Bima, api unggun, Halte Bus, dan **Warp Portal Timur** menuju 3 Medan RO Classic! |
+| **Greenwind Plains (Lv.1–5)** | Medan padang rumput luas `96×64` (`1536×1024 px`) dengan kincir angin, sungai berjembatan, **Pos Kafra Greenwind**, 3 Warp Portal terhubung (Barat/Utara/Timur), monster pasif/agresif (*Meadow Blob*, *Fluffy Hopper*, *Silk Larva*, *Meadow Cricket*), serta **Field MVP `King Poring`**! |
+| **Moonshade Forest (Lv.5–10)** | Medan hutan bambu & kuil lumut luas `96×64` dengan **Pos Kafra Moonshade**, 2 Warp Portal, *Shroomling*, kawanan *Timber Wolf* (**Pack-Assist 115px**!), *Moss Treant*, *Forest Grizzly*, serta **Field MVP `Moonlight Fox`**! |
+| **Sunscorch Ruins (Lv.9–15)** | Medan gurun reruntuhan emas & oasis luas `96×64` dengan **Pos Kafra Sunscorch**, 2 Warp Portal, *Sand Strider*, *Ember Scorpion*, *Ruin Mummy*, *Sand Golem*, serta **Field MVP `Pharaoh Guardian`**! |
 | **Zona Gerbang Dungeon** | Pos ekspedisi Guild di timur-laut kampus: Pengintai Kael, api unggun pemulihan, Halte Bus, dan Gerbang Rift menuju Labirin. |
 | **Dungeon Lantai 1** | Ruang labirin bawah tanah dengan tembok fisik solid, peti harta, dan penjaga Slime. |
 | **Dungeon Lantai 2** | Labirin lanjutan berisi jebakan duri lantai, puzzle saklar kristal untuk **Arcane Bolt `[R]`**, dan **Mini-Boss Ksatria Penjaga Labirin** (`DungeonSentinel`). |
@@ -47,20 +50,25 @@
   - **4 Alternate Secret Tree Tomes (`Pyromancer Arts`, `Cryomancer Arts`, `Nightblade Arts`, `Vanguard Arts`):** diperoleh lewat Toko (`BUKU & TOME`), Quest, dan Peti Rahasia Perpustakaan; memberikan bonus `+1 SP` saat dipelajari dan dapat mengganti slot pohon dasar kompatibel kapan saja dengan **auto-refund 100% SP**!
   - **15 Collectible Skill Books (Grimoire) & `[SWAP]` Socket Nodes:** tersebar di Toko, Peti Rahasia (GKU, Lembah Tidar, Zona Gerbang Dungeon, Dungeon Lt. 1 & Lt. 2), Ujian 3 Wave Arena, Mini-Boss Sentinel, dan Boss Gorgon; bebas ditukar ke **Socket `[SWAP]`** lintas pohon mana pun sambil **mempertahankan level node (`Lv.1..5`)**, lengkap dengan **Dynamic Build Title** otomatis (*Adventurer*, *Spellblade*, *Iron Paladin*, *Fortune Hunter*, *Grand Freelancer*, dll.) dan tombol **Respec Semua Pohon (50 Koin)**.
   - **4 Senjata Bergaya Khusus:** *Twin Daggers* & *Apprentice Staff* (Toko) serta *Shadow Fang* & *Astral Grimoire* (crafting di Bengkel Fakultas Teknik) — memakai *Staff* mengubah serangan dasar menjadi tembakan proyektil *Magic Bolt* jarak jauh!
+- **Ekspansi Ragnarok Online Classic (Field Besar, Monster Card, Elemen, Sit-Regen, Wings & Kafra):**
+  - **3 Medan Luas `96×64` Terhubung via Glowing Auto-Trigger Warp Portal:** *Greenwind Plains*, *Moonshade Forest*, dan *Sunscorch Ruins* dengan *organic periodic respawn* (monster ~20d, Field MVP ~65d) serta perlindungan anti-warp-loop (`0.65s` arrival grace + safe spawn spacing).
+  - **15 Monster Baru & 3 Field MVP (`King Poring`, `Moonlight Fox`, `Pharaoh Guardian`):** perilaku klasik RO (**Passive Mobs** yang tenang sampai diserang, **Pack-Assist** kawanan serigala dalam radius `115px`, **Kelemahan Elemen `1.5×`/`1.35×`** lengkap floating text `"WEAK!"`, *nameplate* level, dan fanfare mahkota emas `"MVP!"`).
+  - **12 Monster Card & Slot Kartu Non-Destruktif di Tas `[I]`:** tiap slot perlengkapan (`Weapon`, `Head`, `Body`, `Accessory`) memiliki 1 slot Kartu Monster yang bisa dipasang & dilepas kembali ke tas tanpa merusak kartu; drop kartu memunculkan **pilar cahaya emas-pink vertikal** ikonik + SFX!
+  - **QoL Klasik RO:** **Sit-to-Regen `[X]`** (duduk santai memulihkan `+7 HP/d & +42 STA/d`, otomatis berdiri saat bergerak/aksi), **`Fly Wing` (15 Koin)** untuk teleport instan ke tile aman acak di Field terbuka, **`Butterfly Wing` (35 Koin)** untuk pulang instan ke Gerbang Kampus, efek **Pilar Cahaya & Halo `"LEVEL UP!"`**, serta **Kafra Service Outpost** (Heal 100% + Save, Storage 20 Slot, Fast Travel Warp, Toko Bekal & 3 Quest Ekspedisi Field).
 - **Progresi RPG, Kuliner Buff, Ekonomi & Crafting:**
-  - Leveling EXP, alokasi stat (`HP`, `ATK`, `DEF`), **Guild Rank E → D → C → B → A → S**, dan 6 rangkaian Quest utama & sampingan.
+  - Leveling EXP, alokasi stat (`HP`, `ATK`, `DEF`), **Guild Rank E → D → C → B → A → S**, dan **9 rangkaian Quest** utama, kantin, open-world & ekspedisi RO Field.
   - **Kantin Mbak Sari & Pak Jono (Kuliner Khas Magelang)**: jual-beli perlengkapan Guild, loot monster, serta 3 makanan/minuman buff temporer (*Kupat Tahu Magelang* `+5 ATK`, *Es Kopi Susu Kampus* `+20% SPD & +50% Regen STA`, *Nasi Rames Komplit* `+4 ATK & +4 DEF`) dengan pill timer aktif di HUD & persisten lintas scene/save!
   - **Bank Kampus**: brankas penyimpanan **20 slot** persisten (aman di Save Data & menjaga level upgrade `+1..+3`).
   - **Bengkel Fakultas Teknik (Mas Bima)**: tempa upgrade equipment aktif (`+1` → `+2` → `+3`) serta crafting senjata/aksesori langka (*Pedang Kristal Tidar*, *Cincin Pemburu Tidar*).
 - **Kustomisasi Karakter & Transportasi:**
   - **Cermin Gaya** di Ruang Guild untuk mengganti Nama Petualang, warna kulit, warna rambut anime, dan warna almamater/outfit secara permanen.
-  - **Fast Travel Halte Bus Kampus** antar titik yang telah ditemukan (`Gerbang Utama`, `Rektorat`, `Zona Dungeon`, `Lembah Tidar`).
+  - **Fast Travel Halte Bus Kampus & Kafra Warp** antar 7 titik yang telah ditemukan (`Gerbang Utama`, `Rektorat`, `Zona Dungeon`, `Lembah Tidar`, `Greenwind Plains`, `Moonshade Forest`, `Sunscorch Ruins`).
 - **Animasi Intro Pixel-Art Sinematik 5-Act (*"Dari Mahasiswa Beban Menjadi Pahlawan Kampus"*):**
   - Cutscene letterbox pixel-crisp 640×360 beranimasi penuh (*5 latar 320×180 + 5 spritesheet animasi 4-frame + partikel prosedural + jendela hologram `[SYSTEM]` + typewriter RPG + sinkronisasi BGM/SFX*) yang otomatis diputar saat memulai **New Game** (dan menyuntikkan nama kustom pemain!), dilanjutkan dialog sambutan kocak Pak Budi Satpam Gerbang.
   - Dilengkapi tombol **Auto: ON/OFF**, **Lewati `[ESC]`**, serta tombol **Tonton Intro** (*Replay Mode*) di **Menu Utama** dan **Menu Pause** untuk menonton ulang kapan saja.
 - **Atmosfer Dinamis, Achievement & Post-Game:**
   - **Siklus Waktu Pagi → Senja Emas → Malam Berpendar**: pencahayaan outdoor halus, lampu jalan & lentera berpendar di malam hari, kunang-kunang keemasan, opsi `Mode Waktu` di Pengaturan, serta istirahat malam-ke-pagi di Shrine/Api Unggun.
-  - **8 Pencapaian (Achievement) & Statistik Petualangan** dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
+  - **11 Pencapaian (Achievement) & Statistik Petualangan** (termasuk *Penjelajah Tiga Medan*, *Kolektor Kartu Monster*, & *Pemburu Field MVP*) dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
   - **Layar Victory / Epilog & Credits** usai menaklukkan Boss Gorgon pertama kali, dilanjutkan eksplorasi **Post-Game** dan **Altar Rematch Boss Gorgon** untuk mengejar Rank A & S.
 - **Audio & Persistensi Andal:**
   - BGM khusus per zona (Kampus, Lembah Tidar, Dungeon/Boss) dan efek suara khusus (Parry Clang, Arcane Bolt, Whirlwind, Crate Break, Forge, UI).
@@ -84,8 +92,9 @@
 | Active Skill Slot 3 & 4 (Kustom di `[T]`) | `1` / `2` |
 | Quick Health Potion | `K` |
 | Quick Stamina Tonic | `G` |
-| Interaksi (NPC / Pintu / Peti / Altar) | `E` atau `Enter` |
-| Inventaris & Equipment (Tome / Buku Skill / Makanan) | `I` atau `C` |
+| Duduk Istirahat / Sit-to-Regen (`+HP/STA`) | `X` |
+| Interaksi (NPC / Pintu / Peti / Kafra / Altar) | `E` atau `Enter` |
+| Inventaris, Equipment & Slot Monster Card | `I` atau `C` |
 | Skill Tree 8-Pohon, Ganti Tome & Socket `[SWAP]` | `T` |
 | Jurnal Quest | `Q` |
 | Peta Penuh / Minimap | `M` |
@@ -107,8 +116,8 @@
    godot --path .
    ```
 
-### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro Cutscene)
-Proyek dilengkapi 16 skrip uji otomatis (Unit Test & Multi-Frame Runtime Physics Simulation):
+### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro Cutscene + RO Expansion)
+Proyek dilengkapi **17 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation & BFS Field Audit):
 ```bash
 for t in \
   tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \
@@ -117,7 +126,8 @@ for t in \
   tests/runtime_validation_phase_3.gd tests/runtime_validation_phase_4.gd \
   tests/runtime_validation_phase_5.gd tests/runtime_validation_phase_6.gd \
   tests/runtime_validation_phase_7.gd tests/runtime_validation_phase_8.gd \
-  tests/test_class_and_skill_tree.gd tests/test_intro_cutscene.gd; do
+  tests/test_class_and_skill_tree.gd tests/test_intro_cutscene.gd \
+  tests/test_ragnarok_expansion.gd; do
   godot --headless --path . --script "$t" || exit 1
 done
 ```

@@ -12,7 +12,8 @@ enum ItemType {
 	ARMOR,
 	QUEST_ITEM,
 	CLASS_EMBLEM,
-	SKILL_BOOK
+	SKILL_BOOK,
+	MONSTER_CARD
 }
 
 enum Rarity {
@@ -34,6 +35,9 @@ enum Rarity {
 @export var is_stackable: bool = true
 @export var unlocks_class_id: StringName = &""
 @export var teaches_skill_id: StringName = &""
+@export var card_target_slot: int = 0 # 0=WEAPON, 1=HEAD, 2=BODY, 3=ACCESSORY
+@export var card_bonuses: Dictionary = {}
+@export var is_mvp_card: bool = false
 
 
 func can_stack_with(other: ItemData) -> bool:
@@ -90,6 +94,22 @@ func get_type_name() -> String:
 			return "Tome Pohon Skill"
 		ItemType.SKILL_BOOK:
 			return "Buku Skill"
+		ItemType.MONSTER_CARD:
+			return "MVP Card" if is_mvp_card else "Monster Card"
 		_:
 			return "General"
+
+
+func get_card_slot_name() -> String:
+	match card_target_slot:
+		0:
+			return "Senjata"
+		1:
+			return "Kepala"
+		2:
+			return "Zirah"
+		3:
+			return "Aksesoris"
+		_:
+			return "Senjata"
 

@@ -209,6 +209,87 @@ func _cache_ground_schematic() -> void:
 			if b > 0:
 				_append_bucket_cell(buckets, b, cell)
 
+	elif ts_path.contains("ro_plains_tileset"):
+		_map_theme = &"ro_plains"
+		_base_floor_color = Color(0.36, 0.68, 0.30, 1.0) # Bright Prontera meadow grass
+		palette = {
+			1: Color(0.84, 0.72, 0.44, 1.0), # Sunlit country dirt road & cobblestone
+			2: Color(0.68, 0.46, 0.24, 1.0), # Wooden river bridges
+			3: Color(0.94, 0.78, 0.86, 1.0), # Flower meadow patches
+			4: Color(0.20, 0.62, 0.90, 1.0), # Clear stream water
+			5: Color(0.16, 0.40, 0.20, 1.0), # Hedges, cliffs & fences
+		}
+		draw_order = [3, 1, 4, 2, 5]
+		for cell in ground.get_used_cells():
+			var a: Vector2i = ground.get_cell_atlas_coords(cell)
+			var b: int = 0
+			if a.y == 0 and a.x in [3, 4, 6, 7]:
+				b = 1
+			elif a.y == 0 and a.x == 5:
+				b = 2
+			elif a.y == 0 and a.x == 2:
+				b = 3
+			elif a.y == 1 and a.x in [0, 1]:
+				b = 4
+			elif a.y == 1 and a.x >= 2:
+				b = 5
+			if b > 0:
+				_append_bucket_cell(buckets, b, cell)
+
+	elif ts_path.contains("ro_forest_tileset"):
+		_map_theme = &"ro_forest"
+		_base_floor_color = Color(0.22, 0.46, 0.26, 1.0) # Payon moss forest floor
+		palette = {
+			1: Color(0.56, 0.44, 0.30, 1.0), # Woodland dirt trails & shrine stone
+			2: Color(0.58, 0.38, 0.22, 1.0), # Timber bridges
+			3: Color(0.42, 0.68, 0.64, 1.0), # Glowing spore glades
+			4: Color(0.14, 0.44, 0.64, 1.0), # Mystic forest pond/river
+			5: Color(0.10, 0.24, 0.16, 1.0), # Dense bamboo thickets & cliffs
+		}
+		draw_order = [3, 1, 4, 2, 5]
+		for cell in ground.get_used_cells():
+			var a: Vector2i = ground.get_cell_atlas_coords(cell)
+			var b: int = 0
+			if a.y == 0 and a.x in [3, 4, 6, 7]:
+				b = 1
+			elif a.y == 0 and a.x == 5:
+				b = 2
+			elif a.y == 0 and a.x == 2:
+				b = 3
+			elif a.y == 1 and a.x in [0, 1]:
+				b = 4
+			elif a.y == 1 and a.x >= 2:
+				b = 5
+			if b > 0:
+				_append_bucket_cell(buckets, b, cell)
+
+	elif ts_path.contains("ro_desert_tileset"):
+		_map_theme = &"ro_desert"
+		_base_floor_color = Color(0.84, 0.70, 0.42, 1.0) # Golden Morocc desert sand
+		palette = {
+			1: Color(0.68, 0.56, 0.38, 1.0), # Sandstone roads & ancient ruins paving
+			2: Color(0.58, 0.44, 0.26, 1.0), # Oasis timber crossing
+			3: Color(0.46, 0.68, 0.36, 1.0), # Oasis palm grass border
+			4: Color(0.18, 0.66, 0.80, 1.0), # Sparkling oasis turquoise water
+			5: Color(0.54, 0.36, 0.20, 1.0), # Sandstone cliffs, broken pillars & cacti
+		}
+		draw_order = [3, 1, 4, 2, 5]
+		for cell in ground.get_used_cells():
+			var a: Vector2i = ground.get_cell_atlas_coords(cell)
+			var b: int = 0
+			if a.y == 0 and a.x in [3, 4, 6, 7]:
+				b = 1
+			elif a.y == 0 and a.x == 5:
+				b = 2
+			elif a.y == 0 and a.x == 2:
+				b = 3
+			elif a.y == 1 and a.x in [0, 1]:
+				b = 4
+			elif a.y == 1 and a.x >= 2:
+				b = 5
+			if b > 0:
+				_append_bucket_cell(buckets, b, cell)
+
 	elif ts_path.contains("campus_interior_tileset"):
 		_map_theme = &"indoor"
 		_base_floor_color = Color(0.84, 0.80, 0.72, 1.0) # Warm marble interior floor
@@ -471,6 +552,8 @@ func _cache_world_accents() -> void:
 	if not props:
 		props = target_world.get_node_or_null("YSortEntities/WildsProps")
 	if not props:
+		props = target_world.get_node_or_null("YSortEntities/FieldProps")
+	if not props:
 		return
 	for ch in props.get_children():
 		if not (ch is Node2D):
@@ -479,9 +562,15 @@ func _cache_world_accents() -> void:
 		var pos: Vector2 = (ch as Node2D).global_position
 		if cname.contains("Fountain"):
 			_cached_accents.append({"pos": pos, "size": 3.0, "color": Color(0.24, 0.78, 0.98, 1.0)})
+		elif cname.contains("KafraTent"):
+			_cached_accents.append({"pos": pos, "size": 4.0, "color": Color(0.28, 0.62, 1.0, 1.0)})
+		elif cname.contains("Windmill"):
+			_cached_accents.append({"pos": pos, "size": 3.5, "color": Color(0.94, 0.86, 0.68, 1.0)})
+		elif cname.contains("Obelisk") or cname.contains("RuinPillar"):
+			_cached_accents.append({"pos": pos, "size": 2.5, "color": Color(0.76, 0.64, 0.42, 0.95)})
 		elif cname.contains("Campfire"):
 			_cached_accents.append({"pos": pos, "size": 3.0, "color": Color(1.0, 0.58, 0.16, 1.0)})
-		elif cname.begins_with("Banyan_") or cname.begins_with("Angsana_") or cname.begins_with("Pine_") or cname.begins_with("Tree"):
+		elif cname.begins_with("Banyan_") or cname.begins_with("Angsana_") or cname.begins_with("Pine_") or cname.begins_with("Tree") or cname.contains("Bamboo") or cname.contains("Palm"):
 			_cached_accents.append({"pos": pos, "size": 2.0, "color": Color(0.14, 0.38, 0.18, 0.90)})
 		elif cname.begins_with("Flamboyan_"):
 			_cached_accents.append({"pos": pos, "size": 2.0, "color": Color(0.94, 0.62, 0.18, 0.94)})
@@ -570,6 +659,19 @@ func _draw() -> void:
 			draw_rect(Rect2(p - Vector2(rw, rh), Vector2(rw * 2.0, rh * 2.0)), Color(0.06, 0.08, 0.14), true)
 			draw_rect(Rect2(p - Vector2(rw - 1.0, rh - 1.0), Vector2((rw - 1.0) * 2.0, (rh - 1.0) * 2.0)), Color(1.0, 0.86, 0.32), true)
 
+	# 5a. RO Warp Portals (vivid cyan-violet glowing square!)
+	for wp_node in get_tree().get_nodes_in_group(&"warp_portal"):
+		if not (wp_node is Node2D) or not is_instance_valid(wp_node) or not (wp_node as Node2D).visible:
+			continue
+		var p: Vector2 = world_to_minimap((wp_node as Node2D).global_position).floor()
+		var r_out: float = roundf(3.0 * ms)
+		var r_in: float = roundf(2.0 * ms)
+		var pcol: Color = Color(0.32, 0.92, 1.0)
+		if "portal_color" in wp_node:
+			pcol = wp_node.get("portal_color") as Color
+		draw_rect(Rect2(p - Vector2(r_out, r_out), Vector2(r_out * 2.0, r_out * 2.0)), Color(0.04, 0.08, 0.16), true)
+		draw_rect(Rect2(p - Vector2(r_in, r_in), Vector2(r_in * 2.0, r_in * 2.0)), pcol, true)
+
 	# 5b. Dungeon Crystal Switches (purple when unlit, glowing cyan when active!)
 	for sw_node in get_tree().get_nodes_in_group(&"dungeon_switch"):
 		if not (sw_node is Node2D) or not is_instance_valid(sw_node):
@@ -629,6 +731,15 @@ func _draw() -> void:
 			draw_rect(Rect2(p - Vector2(r2, r2), Vector2(r2 * 2.0, r2 * 2.0)), Color(0.06, 0.10, 0.08), true)
 			draw_rect(Rect2(p - Vector2(r1, r1), Vector2(r1 * 2.0, r1 * 2.0)), Color(0.32, 0.98, 0.48), true)
 
+	# 8b. Kafra Service Attendants (vivid RO sky-blue badge)
+	for kaf in get_tree().get_nodes_in_group(&"kafra_npc"):
+		if kaf is Node2D and is_instance_valid(kaf):
+			var kp: Vector2 = world_to_minimap((kaf as Node2D).global_position).floor()
+			var r2: float = roundf(2.5 * ms)
+			var r1: float = maxf(1.0, r2 - 1.0)
+			draw_rect(Rect2(kp - Vector2(r2, r2), Vector2(r2 * 2.0, r2 * 2.0)), Color(0.04, 0.08, 0.16), true)
+			draw_rect(Rect2(kp - Vector2(r1, r1), Vector2(r1 * 2.0, r1 * 2.0)), Color(0.36, 0.80, 1.0), true)
+
 	# 9. Training Dummies (golden-amber marker with dark outline)
 	for dummy in get_tree().get_nodes_in_group(&"training_dummy"):
 		if dummy is Node2D and is_instance_valid(dummy):
@@ -643,13 +754,15 @@ func _draw() -> void:
 		if not (enemy is Node2D) or not is_instance_valid(enemy):
 			continue
 		if enemy is BaseEnemy and not (enemy as BaseEnemy).is_dead:
-			var ep: Vector2 = world_to_minimap((enemy as Node2D).global_position).floor()
-			var is_boss: bool = (enemy is BossEnemy) or enemy.is_in_group(&"mini_boss")
+			var be := enemy as BaseEnemy
+			var ep: Vector2 = world_to_minimap(be.global_position).floor()
+			var is_boss: bool = (enemy is BossEnemy) or enemy.is_in_group(&"mini_boss") or be.is_mvp_boss
 			if is_boss:
 				var r3: float = roundf(3.0 * ms)
 				var r2: float = roundf(2.0 * ms)
+				var bcol: Color = Color(1.0, 0.84, 0.22) if be.is_mvp_boss else Color(1.0, 0.42, 0.12)
 				draw_rect(Rect2(ep - Vector2(r3, r3), Vector2(r3 * 2.0, r3 * 2.0)), Color(0.10, 0.04, 0.04), true)
-				draw_rect(Rect2(ep - Vector2(r2, r2), Vector2(r2 * 2.0, r2 * 2.0)), Color(1.0, 0.42, 0.12), true)
+				draw_rect(Rect2(ep - Vector2(r2, r2), Vector2(r2 * 2.0, r2 * 2.0)), bcol, true)
 			else:
 				var r2: float = roundf(2.0 * ms)
 				var r1: float = maxf(1.0, r2 - 1.0)
@@ -708,6 +821,22 @@ func _draw_landmark_labels(mrect: Rect2) -> void:
 			_draw_pill_label(dp + Vector2(0.0, -10.0), "Arena", mrect, Color(1.0, 0.72, 0.42))
 		elif dn.contains("boss"):
 			_draw_pill_label(dp + Vector2(0.0, -10.0), "Boss", mrect, Color(1.0, 0.56, 0.46))
+
+	# Highlight RO Warp Portals & Kafra Outposts on Full Map!
+	for wp_node in get_tree().get_nodes_in_group(&"warp_portal"):
+		if not (wp_node is Node2D) or not is_instance_valid(wp_node) or not (wp_node as Node2D).visible:
+			continue
+		var wpos: Vector2 = world_to_minimap((wp_node as Node2D).global_position)
+		var dlbl: String = str(wp_node.get("destination_label")) if "destination_label" in wp_node else "Warp"
+		var short_lbl: String = dlbl.replace("->", "").replace("→", "").strip_edges()
+		if short_lbl.length() > 18:
+			short_lbl = short_lbl.substr(0, 18)
+		_draw_pill_label(wpos + Vector2(0.0, -10.0), short_lbl, mrect, Color(0.46, 0.96, 1.0))
+
+	for kaf_node in get_tree().get_nodes_in_group(&"kafra_npc"):
+		if kaf_node is Node2D and is_instance_valid(kaf_node):
+			var kpos: Vector2 = world_to_minimap((kaf_node as Node2D).global_position)
+			_draw_pill_label(kpos + Vector2(0.0, -12.0), "Pos Kafra", mrect, Color(0.56, 0.84, 1.0))
 
 
 func _draw_pill_label(center: Vector2, text_val: String, clamp_rect: Rect2, fg_color: Color) -> void:

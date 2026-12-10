@@ -99,7 +99,7 @@ func _refresh_guild_rank_badge() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if IntroCutsceneUI.is_any_open():
+	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open():
 		return
 	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
 		return

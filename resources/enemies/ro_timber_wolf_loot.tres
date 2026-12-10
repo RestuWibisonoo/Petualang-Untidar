@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_6egfv"]
+[ext_resource type="Resource" path="res://resources/items/wild_fang.tres" id="2_5y5b7"]
+[ext_resource type="Resource" path="res://resources/items/fly_wing.tres" id="3_hbo4t"]
+[ext_resource type="Resource" path="res://resources/items/card_timber_wolf.tres" id="4_tmcgc"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_85whh"]
+
+[sub_resource type="Resource" id="Resource_pttsd"]
+script = ExtResource("1_6egfv")
+item_data = ExtResource("2_5y5b7")
+drop_chance = 0.55
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_4vi6t"]
+script = ExtResource("1_6egfv")
+item_data = ExtResource("3_hbo4t")
+drop_chance = 0.22
+
+[sub_resource type="Resource" id="Resource_lcj80"]
+script = ExtResource("1_6egfv")
+item_data = ExtResource("4_tmcgc")
+drop_chance = 0.12
+
+[resource]
+script = ExtResource("5_85whh")
+table_id = &"ro_timber_wolf"
+entries = Array[ExtResource("1_6egfv")]([SubResource("Resource_pttsd"), SubResource("Resource_4vi6t"), SubResource("Resource_lcj80")])

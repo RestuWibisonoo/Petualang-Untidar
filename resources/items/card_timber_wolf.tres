@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_timber_wolf.png" id="1_457x4"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_wd1qq"]
+
+[resource]
+script = ExtResource("2_wd1qq")
+item_id = &"card_timber_wolf"
+item_name = "Timber Wolf Card"
+description = "Kartu serigala pemburu kawanan. Meningkatkan ATK & Critical Chance tajam."
+icon = ExtResource("1_457x4")
+item_type = 7
+rarity = 2
+sell_value = 110
+card_bonuses = {
+"atk": 5,
+"crit_chance": 0.08
+}

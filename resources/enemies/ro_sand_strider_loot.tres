@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_2s7vi"]
+[ext_resource type="Resource" path="res://resources/items/fly_wing.tres" id="2_q34eq"]
+[ext_resource type="Resource" path="res://resources/items/ancient_bandage.tres" id="3_bfisg"]
+[ext_resource type="Resource" path="res://resources/items/card_fluffy_hopper.tres" id="4_1wlsl"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_obkth"]
+
+[sub_resource type="Resource" id="Resource_ypo0t"]
+script = ExtResource("1_2s7vi")
+item_data = ExtResource("2_q34eq")
+drop_chance = 0.35
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_xj85j"]
+script = ExtResource("1_2s7vi")
+item_data = ExtResource("3_bfisg")
+drop_chance = 0.4
+
+[sub_resource type="Resource" id="Resource_n4l60"]
+script = ExtResource("1_2s7vi")
+item_data = ExtResource("4_1wlsl")
+drop_chance = 0.1
+
+[resource]
+script = ExtResource("5_obkth")
+table_id = &"ro_sand_strider"
+entries = Array[ExtResource("1_2s7vi")]([SubResource("Resource_ypo0t"), SubResource("Resource_xj85j"), SubResource("Resource_n4l60")])

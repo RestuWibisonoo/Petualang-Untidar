@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_hbi3b"]
+[ext_resource type="Resource" path="res://resources/items/clover_leaf.tres" id="2_wnpoo"]
+[ext_resource type="Resource" path="res://resources/items/health_potion.tres" id="3_v286q"]
+[ext_resource type="Resource" path="res://resources/items/card_fluffy_hopper.tres" id="4_hctv7"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_3xfsg"]
+
+[sub_resource type="Resource" id="Resource_d1hi2"]
+script = ExtResource("1_hbi3b")
+item_data = ExtResource("2_wnpoo")
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_ctgf2"]
+script = ExtResource("1_hbi3b")
+item_data = ExtResource("3_v286q")
+drop_chance = 0.2
+
+[sub_resource type="Resource" id="Resource_e0tgx"]
+script = ExtResource("1_hbi3b")
+item_data = ExtResource("4_hctv7")
+drop_chance = 0.12
+
+[resource]
+script = ExtResource("5_3xfsg")
+table_id = &"ro_fluffy_hopper"
+entries = Array[ExtResource("1_hbi3b")]([SubResource("Resource_d1hi2"), SubResource("Resource_ctgf2"), SubResource("Resource_e0tgx")])

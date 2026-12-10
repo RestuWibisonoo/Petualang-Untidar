@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/sunblade_saber.png" id="1_m7ele"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_nq6b0"]
+
+[resource]
+script = ExtResource("2_nq6b0")
+attack_bonus = 18
+bonus_crit_chance = 0.1
+attack_speed_bonus = 0.1
+visual_layer = &"weapon"
+item_id = &"sunblade_saber"
+item_name = "Sunblade Saber"
+description = "Pedang lengkung keemasan ditempa dari cahaya gurun Sunscorch Ruins."
+icon = ExtResource("1_m7ele")
+item_type = 2
+rarity = 3
+max_stack = 1
+sell_value = 180
+is_stackable = false

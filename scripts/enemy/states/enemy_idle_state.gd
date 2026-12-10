@@ -43,13 +43,14 @@ func physics_update(delta: float) -> void:
 
 	var target := enemy.find_target_player()
 	if target and is_instance_valid(target) and not (target is Player and (target as Player).is_dead):
-		var dist: float = enemy.global_position.distance_to(target.global_position)
-		var aggro_threshold: float = enemy.aggro_radius * 0.78 if _returning_home else enemy.aggro_radius
-		if dist <= aggro_threshold:
-			_returning_home = false
-			_is_wandering = false
-			state_machine.transition_to(&"chase")
-			return
+		if enemy.should_aggro_player():
+			var dist: float = enemy.global_position.distance_to(target.global_position)
+			var aggro_threshold: float = enemy.deaggro_radius if enemy.is_provoked() else (enemy.aggro_radius * 0.78 if _returning_home else enemy.aggro_radius)
+			if dist <= aggro_threshold:
+				_returning_home = false
+				_is_wandering = false
+				state_machine.transition_to(&"chase")
+				return
 
 	# Smooth leash return toward home_position after player breaks aggro
 	if _returning_home:

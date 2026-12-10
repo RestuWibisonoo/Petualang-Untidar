@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_bard_cricket.png" id="1_hxlo3"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_huq4t"]
+
+[resource]
+script = ExtResource("2_huq4t")
+item_id = &"card_bard_cricket"
+item_name = "Meadow Cricket Card"
+description = "Kartu belalang pendekar. Mempercepat ayunan senjata & serangan."
+icon = ExtResource("1_hxlo3")
+item_type = 7
+rarity = 2
+sell_value = 90
+card_bonuses = {
+"atk": 3,
+"attack_speed_bonus": 0.08
+}

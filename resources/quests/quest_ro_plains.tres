@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="1_yjmxg"]
+[ext_resource type="Resource" path="res://resources/items/fly_wing.tres" id="2_msmk2"]
+[ext_resource type="Resource" path="res://resources/items/card_meadow_poring.tres" id="3_17n7f"]
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="4_bchrs"]
+
+[sub_resource type="Resource" id="Resource_yp6lq"]
+script = ExtResource("1_yjmxg")
+objective_id = &"hunt_poring"
+target_id = &"meadow_poring"
+required_amount = 4
+description = "Kalahkan 4 Meadow Blob di Greenwind Plains."
+
+[sub_resource type="Resource" id="Resource_8wrcb"]
+script = ExtResource("1_yjmxg")
+objective_id = &"hunt_cricket"
+target_id = &"bard_cricket"
+required_amount = 2
+description = "Kalahkan 2 Meadow Cricket di padang utara."
+
+[sub_resource type="Resource" id="Resource_yst3u"]
+script = ExtResource("1_yjmxg")
+objective_id = &"hunt_king_poring"
+target_id = &"king_poring_mvp"
+description = "Tumbangkan Field MVP: King Poring!"
+
+[resource]
+script = ExtResource("4_bchrs")
+quest_id = &"quest_ro_plains"
+title = "Ekspedisi Padang Greenwind"
+description = "Pos Kafra Selatan membutuhkan bantuan membersihkan padang rumput Greenwind Plains. Buru Meadow Blob, Meadow Cricket, dan uji nyalimu melawan King Poring!"
+quest_giver_id = &"npc_kafra_plains"
+objectives = Array[ExtResource("1_yjmxg")]([SubResource("Resource_yp6lq"), SubResource("Resource_8wrcb"), SubResource("Resource_yst3u")])
+reward_exp = 320
+reward_gold = 160
+reward_guild_points = 90
+required_guild_rank = &"E"
+reward_items = Array[Dictionary]([{
+"item": ExtResource("2_msmk2"),
+"quantity": 3
+}, {
+"item": ExtResource("3_17n7f"),
+"quantity": 1
+}])

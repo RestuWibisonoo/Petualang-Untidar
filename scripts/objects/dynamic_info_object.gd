@@ -122,6 +122,81 @@ func _build_bestiary_text() -> String:
 			"name": "Boss Gorgon Penjaga Labirin",
 			"tip": "Di bawah 50% HP masuk fase ENRAGED dengan Lunge + Slam 360 derajat. Dash keluar dari lingkaran merah & parry serangan garisnya!"
 		},
+		{
+			"id": "meadow_poring",
+			"name": "Meadow Blob (Lv.1 • Air • Pasif)",
+			"tip": "Monster ramah di Greenwind Plains. Tidak menyerang kecuali diprovokasi. Lemah terhadap Holy/Angin! Drop langka: Meadow Blob Card."
+		},
+		{
+			"id": "fluffy_hopper",
+			"name": "Fluffy Hopper (Lv.2 • Netral • Pasif)",
+			"tip": "Kelinci lincah di padang rumput. Drop Four-Leaf Clover & Fluffy Hopper Card (+SPD & +Crit!)."
+		},
+		{
+			"id": "silk_larva",
+			"name": "Silk Larva (Lv.3 • Tanah • Pasif)",
+			"tip": "Ulat hijau gemuk yang lemah terhadap elemen Api (1.5x DMG). Drop Silk Larva Card (+Max HP & +Stamina)."
+		},
+		{
+			"id": "bard_cricket",
+			"name": "Meadow Cricket (Lv.4 • Tanah • Agresif)",
+			"tip": "Belalang pendekar cepat di Greenwind Plains. Gunakan Flame Cleave / Meteor Flare (Api 1.5x!). Drop Meadow Cricket Card."
+		},
+		{
+			"id": "king_poring_mvp",
+			"name": "King Poring [MVP] (Lv.6 • Air • Field MVP)",
+			"tip": "Raja Slime bermahkota di utara Greenwind Plains! Hindari lompatan shockwave merah muda, serang dengan Sword Wave/Aegis (1.35x). Drop King Poring MVP Card!"
+		},
+		{
+			"id": "forest_shroom",
+			"name": "Shroomling (Lv.5 • Tanah • Pasif)",
+			"tip": "Jamur hutan di Moonshade Forest yang menyemburkan spora saat diserang. Lemah elemen Api (1.5x). Drop Glowing Spore Cap & Shroomling Card."
+		},
+		{
+			"id": "timber_wolf",
+			"name": "Timber Wolf (Lv.7 • Tanah • Pack-Assist)",
+			"tip": "Hati-hati! Menyerang 1 serigala akan memanggil kawanannya dalam radius 115px! Efektif diatasi dengan AoE Api / Whirlwind. Drop Timber Wolf Card."
+		},
+		{
+			"id": "moss_treant",
+			"name": "Moss Treant (Lv.8 • Tanah • Agresif)",
+			"tip": "Roh pohon berlumut dengan DEF tebal. Gunakan skill Api (Flame Cleave / Meteor Flare) untuk 1.5x damage! Drop Moss Treant Card."
+		},
+		{
+			"id": "forest_grizzly",
+			"name": "Forest Grizzly (Lv.9 • Tanah • Agresif)",
+			"tip": "Beruang raksasa penghuni hutan dalam. Hantaman beratnya menyakitkan — manfaatkan Perfect Parry [F] dan skill elemen Api!"
+		},
+		{
+			"id": "kitsune_mvp",
+			"name": "Moonlight Fox [MVP] (Lv.11 • Api • Field MVP)",
+			"tip": "Rubah berekor sembilan di kuil utara Moonshade Forest! Menembakkan 3 bola api kipas. Lemah terhadap Frost Lance (Es 1.5x!). Drop Moonlight Fox MVP Card!"
+		},
+		{
+			"id": "sand_strider",
+			"name": "Sand Strider (Lv.10 • Api • Charger)",
+			"tip": "Makhluk gurun cepat di Sunscorch Ruins yang menerjang lurus. Lemah Es (1.5x) & mudah dihentikan dengan Perfect Parry [F]."
+		},
+		{
+			"id": "ember_scorpion",
+			"name": "Ember Scorpion (Lv.11 • Api • Agresif)",
+			"tip": "Kalajengking bara beracun di gurun pasir. Gunakan Frost Lance (Es 1.5x + Slow!). Drop Ember Scorpion Card."
+		},
+		{
+			"id": "ruin_mummy",
+			"name": "Ruin Mummy (Lv.13 • Undead • Agresif)",
+			"tip": "Mumi penjaga reruntuhan kuno. Sangat lemah terhadap Api (1.5x) dan Holy (1.35x)! Drop Ancient Bandage & Ruin Mummy Card."
+		},
+		{
+			"id": "sand_golem",
+			"name": "Sand Golem (Lv.14 • Tanah • Agresif)",
+			"tip": "Golem batu pasir bertubuh kokoh dengan pertahanan tinggi. Bakar dengan skill elemen Api (1.5x) untuk menembus zirah batunya!"
+		},
+		{
+			"id": "pharaoh_mvp",
+			"name": "Pharaoh Guardian [MVP] (Lv.16 • Undead • Field MVP)",
+			"tip": "Penguasa legendaris di altar utara Sunscorch Ruins! Melepas 6 baut pasir & nova emas. Lemah Api (1.5x) & Holy (1.35x). Drop Pharaoh MVP Card!"
+		},
 	]
 
 	var lines: Array[String] = ["Catatan Ekspedisi Monster Universitas Tidar:"]
@@ -179,4 +254,7 @@ func _short_trophy_hint(aid: StringName) -> String:
 		&"treasure_seeker": return "Buka 4 peti harta karun"
 		&"sentinel_slayer": return "Kalahkan Ksatria Penjaga Lt.2"
 		&"untidar_champion": return "Taklukkan Boss Gorgon Labirin"
+		&"field_explorer": return "Kunjungi Plains, Forest & Ruins"
+		&"card_collector": return "Pasang Monster Card di Tas [I]"
+		&"mvp_hunter": return "Kalahkan salah satu Field MVP"
 		_: return "Pencapaian Petualang UNTIDAR"

@@ -47,6 +47,7 @@ var _slot_style_normal: StyleBoxTexture = null
 var _slot_style_selected: StyleBoxTexture = null
 var _gold_rank_label: Label = null
 var _skill_tree_btn: Button = null
+var _card_slot_buttons: Dictionary = {} # EquipmentData.EquipmentSlot -> Button
 
 static var instance: InventoryUI = null
 
@@ -95,6 +96,7 @@ func _ready() -> void:
 	_build_slot_grid()
 	_setup_gold_rank_label()
 	_setup_skill_tree_shortcut_button()
+	_setup_card_slot_badges()
 	_connect_managers()
 
 
@@ -135,7 +137,7 @@ func _setup_gold_rank_label() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if IntroCutsceneUI.is_any_open():
+	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open():
 		return
 	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
 		return
@@ -145,6 +147,81 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif visible and event.is_action_pressed("pause"):
 		close_ui()
 		get_viewport().set_input_as_handled()
+
+
+func _setup_card_slot_badges() -> void:
+	var fcmp := load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
+	var pairs: Array[Array] = [
+		[weapon_btn, EquipmentData.EquipmentSlot.WEAPON],
+		[body_btn, EquipmentData.EquipmentSlot.BODY],
+		[head_btn, EquipmentData.EquipmentSlot.HEAD],
+		[accessory_btn, EquipmentData.EquipmentSlot.ACCESSORY],
+	]
+	for pair in pairs:
+		var eq_btn: Button = pair[0] as Button
+		var slot_e: EquipmentData.EquipmentSlot = pair[1] as EquipmentData.EquipmentSlot
+		if not eq_btn or not eq_btn.get_parent():
+			continue
+		var cbtn := Button.new()
+		cbtn.name = "CardBadge_%d" % int(slot_e)
+		cbtn.text = "[Kartu: Kosong]"
+		cbtn.custom_minimum_size = Vector2(0.0, 15.0)
+		cbtn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		cbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		cbtn.clip_text = true
+		if fcmp:
+			cbtn.add_theme_font_override("font", fcmp)
+		cbtn.add_theme_font_size_override("font_size", 8)
+		cbtn.add_theme_color_override("font_color", Color(0.70, 0.78, 0.90))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.08, 0.14, 0.92)
+		sb.border_color = Color(0.32, 0.42, 0.62, 0.85)
+		sb.set_border_width_all(1)
+		sb.content_margin_left = 4.0
+		sb.content_margin_right = 4.0
+		sb.content_margin_top = 0.0
+		sb.content_margin_bottom = 0.0
+		cbtn.add_theme_stylebox_override("normal", sb)
+		var slot_cap: EquipmentData.EquipmentSlot = slot_e
+		cbtn.pressed.connect(func() -> void: _on_unsocket_card_slot(slot_cap))
+		var p := eq_btn.get_parent()
+		p.add_child(cbtn)
+		p.move_child(cbtn, eq_btn.get_index() + 1)
+		_card_slot_buttons[slot_e] = cbtn
+
+
+func _on_unsocket_card_slot(slot_type: EquipmentData.EquipmentSlot) -> void:
+	var equip := _get_equip()
+	if equip and equip.has_socketed_card(slot_type):
+		if equip.unsocket_card_to_inventory(slot_type):
+			var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+			if am and am.has_method("play_sfx_by_id"):
+				am.play_sfx_by_id(&"ui_click", 0.05)
+			refresh_all()
+
+
+func _format_card_bonus_summary(card: ItemData) -> String:
+	if not card or card.card_bonuses.is_empty():
+		return ""
+	var parts: PackedStringArray = PackedStringArray()
+	var b := card.card_bonuses
+	if int(b.get("hp", 0)) != 0: parts.append("+%d HP" % int(b["hp"]))
+	if int(b.get("atk", 0)) != 0: parts.append("+%d ATK" % int(b["atk"]))
+	if int(b.get("def", 0)) != 0: parts.append("+%d DEF" % int(b["def"]))
+	if float(b.get("speed", 0.0)) > 0.01: parts.append("+%.0f SPD" % float(b["speed"]))
+	if float(b.get("crit_chance", 0.0)) > 0.001: parts.append("+%d%% Crit" % int(round(float(b["crit_chance"]) * 100.0)))
+	if float(b.get("attack_speed_bonus", 0.0)) > 0.001: parts.append("+%d%% ASPD" % int(round(float(b["attack_speed_bonus"]) * 100.0)))
+	if float(b.get("stamina", 0.0)) > 0.01: parts.append("+%.0f STA" % float(b["stamina"]))
+	if float(b.get("stamina_regen_mult", 0.0)) > 0.001: parts.append("+%d%% Regen STA" % int(round(float(b["stamina_regen_mult"]) * 100.0)))
+	if int(b.get("skill_power", 0)) != 0: parts.append("+%d SPow" % int(b["skill_power"]))
+	if float(b.get("skill_damage_mult", 0.0)) > 0.001: parts.append("+%d%% Skill DMG" % int(round(float(b["skill_damage_mult"]) * 100.0)))
+	if float(b.get("skill_cd_mult", 0.0)) < -0.001: parts.append("%d%% Skill CD" % int(round(float(b["skill_cd_mult"]) * 100.0)))
+	if float(b.get("skill_cost_mult", 0.0)) < -0.001: parts.append("%d%% Biaya Skill" % int(round(float(b["skill_cost_mult"]) * 100.0)))
+	if float(b.get("guard_damage_reduction_bonus", 0.0)) > 0.001: parts.append("+%d%% Guard" % int(round(float(b["guard_damage_reduction_bonus"]) * 100.0)))
+	if int(b.get("lifesteal_on_crit_or_kill", 0)) > 0: parts.append("+%d Lifesteal" % int(b["lifesteal_on_crit_or_kill"]))
+	if float(b.get("gold_mult", 0.0)) > 0.001: parts.append("+%d%% Koin" % int(round(float(b["gold_mult"]) * 100.0)))
+	if float(b.get("drop_rate_bonus", 0.0)) > 0.001: parts.append("+%d%% Drop" % int(round(float(b["drop_rate_bonus"]) * 100.0)))
+	return " • ".join(parts)
 
 
 func _connect_managers() -> void:
@@ -157,6 +234,8 @@ func _connect_managers() -> void:
 	if equip:
 		if not equip.equipment_changed.is_connected(_on_manager_equipment_changed):
 			equip.equipment_changed.connect(_on_manager_equipment_changed)
+		if equip.has_signal("card_changed") and not equip.card_changed.is_connected(_on_manager_card_changed):
+			equip.card_changed.connect(_on_manager_card_changed)
 
 	var stats := _get_stats()
 	if stats:
@@ -173,6 +252,10 @@ func _connect_managers() -> void:
 
 
 func _on_manager_equipment_changed(_slot: EquipmentData.EquipmentSlot, _item: EquipmentData) -> void:
+	refresh_all()
+
+
+func _on_manager_card_changed(_slot: EquipmentData.EquipmentSlot, _card: ItemData) -> void:
 	refresh_all()
 
 
@@ -360,6 +443,22 @@ func refresh_equipment() -> void:
 	_update_equip_slot_btn(head_btn, equip.get_equipped_item(EquipmentData.EquipmentSlot.HEAD), "Kepala: Kosong")
 	_update_equip_slot_btn(accessory_btn, equip.get_equipped_item(EquipmentData.EquipmentSlot.ACCESSORY), "Aksesoris: Kosong")
 
+	for slot_e in _card_slot_buttons.keys():
+		var cbtn: Button = _card_slot_buttons[slot_e] as Button
+		if not cbtn or not is_instance_valid(cbtn):
+			continue
+		var card: ItemData = equip.get_socketed_card(slot_e as EquipmentData.EquipmentSlot)
+		if card:
+			cbtn.text = "★ %s [Lepas]" % card.item_name
+			cbtn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.34) if card.is_mvp_card else Color(1.0, 0.72, 0.94))
+			cbtn.disabled = false
+			cbtn.tooltip_text = "%s\nKlik untuk melepas kartu kembali ke tas." % _format_card_bonus_summary(card)
+		else:
+			cbtn.text = "◇ Slot Kartu Kosong"
+			cbtn.add_theme_color_override("font_color", Color(0.56, 0.64, 0.76))
+			cbtn.disabled = true
+			cbtn.tooltip_text = "Pilih Monster Card di tas lalu klik Pasang Kartu."
+
 
 func _update_equip_slot_btn(btn: Button, item: EquipmentData, fallback: String) -> void:
 	if not btn:
@@ -476,10 +575,17 @@ func _update_detail_panel() -> void:
 				item_stats_label.text = "%s (Bebas Lintas Pohon)%s" % [sdata.get_category_label(), learned_txt]
 			else:
 				item_stats_label.text = "Buku Skill untuk dipasang di Socket [SWAP] Skill Tree [T]."
+		elif item.item_type == ItemData.ItemType.MONSTER_CARD:
+			var card_summary: String = _format_card_bonus_summary(item)
+			item_stats_label.text = "[Kartu %s] %s" % [item.get_card_slot_name(), card_summary]
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
 			match item.item_id:
 				&"stamina_tonic":
 					item_stats_label.text = "Pulihkan 100% Stamina + Regen Cepat 6d."
+				&"fly_wing":
+					item_stats_label.text = "Teleport instan ke titik aman acak di Field terbuka!"
+				&"butterfly_wing":
+					item_stats_label.text = "Teleport pulang instan ke Gerbang Kampus Tuguran!"
 				&"kupat_tahu":
 					item_stats_label.text = "Pulihkan 60 HP + Buff +5 ATK (90 detik)."
 				&"es_kopi_susu":
@@ -495,6 +601,9 @@ func _update_detail_panel() -> void:
 		equip_button.visible = true
 		if item is EquipmentData:
 			equip_button.text = "Pasang"
+			equip_button.disabled = false
+		elif item.item_type == ItemData.ItemType.MONSTER_CARD:
+			equip_button.text = "Pasang Kartu"
 			equip_button.disabled = false
 		elif item.item_type == ItemData.ItemType.CLASS_EMBLEM:
 			var csm_e := ClassSkillManager.get_default()
@@ -554,6 +663,18 @@ func _on_equip_pressed() -> void:
 		var equip := _get_equip()
 		if equip:
 			equip.equip_from_inventory(_selected_slot_index)
+	elif item.item_type == ItemData.ItemType.MONSTER_CARD:
+		var equip_c := _get_equip()
+		if equip_c and equip_c.socket_card_from_inventory(_selected_slot_index):
+			var am_c := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+			if am_c and am_c.has_method("play_sfx_by_id"):
+				am_c.play_sfx_by_id(&"equip_item", 0.06)
+			var eb_c := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+			var pls_c := get_tree().get_nodes_in_group(&"player") if is_inside_tree() else []
+			var pl_c := pls_c[0] as Player if not pls_c.is_empty() else null
+			var pos_c: Vector2 = pl_c.global_position + Vector2(0.0, -28.0) if pl_c else Vector2(320.0, 120.0)
+			if eb_c and eb_c.has_signal("show_floating_text"):
+				eb_c.show_floating_text.emit("★ Kartu Terpasang: %s!" % item.item_name, pos_c, Color(1.0, 0.88, 0.34))
 	elif item.item_type == ItemData.ItemType.CLASS_EMBLEM:
 		var csm := ClassSkillManager.get_default()
 		var audio_mgr := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
@@ -602,6 +723,18 @@ func _on_equip_pressed() -> void:
 		var stats := _get_stats()
 
 		match item.item_id:
+			&"fly_wing":
+				if pl and pl.has_method("use_fly_wing") and pl.use_fly_wing():
+					inv.remove_item_from_slot(_selected_slot_index, 1)
+					close_ui()
+					return
+				return
+			&"butterfly_wing":
+				if pl and pl.has_method("use_butterfly_wing") and pl.use_butterfly_wing():
+					inv.remove_item_from_slot(_selected_slot_index, 1)
+					close_ui()
+					return
+				return
 			&"stamina_tonic":
 				if pl:
 					pl.apply_stamina_boost(6.0)

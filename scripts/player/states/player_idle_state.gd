@@ -65,7 +65,12 @@ func physics_update(delta: float) -> void:
 			if player.trigger_active_skill_slot(4):
 				return
 
+		if InputMap.has_action("sit_rest") and Input.is_action_just_pressed("sit_rest"):
+			player.toggle_sitting()
+			return
+
 	if player.current_input_direction != Vector2.ZERO:
+		player.stop_sitting()
 		state_machine.transition_to(&"move")
 		return
 

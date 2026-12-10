@@ -98,7 +98,7 @@ static func execute_skill(player: Player, skill_id: StringName, slot_index: int 
 		&"flame_cleave":
 			result = _cast_flame_cleave(player, skill, dir, final_dmg, is_crit, aoe_bonus)
 		&"aegis_shockwave":
-			result = _cast_radial_burst(player, skill, final_dmg, true, skill.range_or_radius + aoe_bonus, Color(1.0, 0.82, 0.30), Color(1.0, 0.96, 0.66), &"parry_clang", "AEGIS SLAM!", &"", 0.0, 0.0, 1.0)
+			result = _cast_radial_burst(player, skill, final_dmg, true, skill.range_or_radius + aoe_bonus, Color(1.0, 0.82, 0.30), Color(1.0, 0.96, 0.66), &"parry_clang", "AEGIS SLAM!", &"", 0.0, 0.0, 1.0, &"holy")
 			player.whirlwind_cast.emit(player.global_position, skill.range_or_radius + aoe_bonus, int(result.get("hits", 0)))
 		&"venom_kunai":
 			result = _cast_venom_kunai(player, skill, dir, final_dmg, is_crit, twin_bonus)
@@ -165,7 +165,8 @@ static func _spawn_projectile(
 	hb_radius: float = 7.0,
 	status_id: StringName = &"",
 	status_dur: float = 0.0,
-	status_val: float = 0.0
+	status_val: float = 0.0,
+	attack_elem: StringName = &"neutral"
 ) -> ArcaneBoltProjectile:
 	var bolt := ArcaneBoltProjectile.new()
 	bolt.name = hit_label.replace(" ", "") + "Proj"
@@ -187,6 +188,7 @@ static func _spawn_projectile(
 	bolt.status_effect_id = status_id
 	bolt.status_duration = status_dur
 	bolt.status_value = status_val
+	bolt.attack_element = attack_elem
 	bolt.global_position = player.global_position + dir.normalized() * 12.0 + Vector2(0.0, -2.0)
 	var host: Node = player.get_parent() if player.get_parent() else player
 	host.add_child(bolt)
@@ -216,13 +218,13 @@ static func _cast_sword_wave(player: Player, skill: SkillData, dir: Vector2, dmg
 	var wave := _spawn_projectile(
 		player, dir, dmg, 225.0, 0.88, skill.knockback, is_crit, "SWORD WAVE!",
 		Color(1.0, 0.84, 0.34), Color(1.0, 0.78, 0.28, 0.90), Color(1.0, 0.48, 0.26, 0.85),
-		Vector2(1.45, 1.75), true, 0.0, 13.0
+		Vector2(1.45, 1.75), true, 0.0, 13.0, &"", 0.0, 0.0, &"holy"
 	)
 	if twin_bonus > 0:
 		_spawn_projectile(
 			player, dir.rotated(0.18), maxi(8, int(round(float(dmg) * 0.65))), 225.0, 0.80, skill.knockback * 0.7,
 			is_crit, "SWORD WAVE!", Color(1.0, 0.84, 0.34), Color(1.0, 0.78, 0.28, 0.90), Color(1.0, 0.48, 0.26, 0.85),
-			Vector2(1.15, 1.35), true, 0.0, 11.0
+			Vector2(1.15, 1.35), true, 0.0, 11.0, &"", 0.0, 0.0, &"holy"
 		)
 	player.apply_camera_shake(2.8, 0.12)
 	_play_sfx(player, &"whirlwind", 0.14)
@@ -302,7 +304,7 @@ static func _cast_flame_cleave(player: Player, skill: SkillData, dir: Vector2, d
 	var burn_tick: float = maxf(5.0, float(dmg) * 0.22)
 	var hits: int = _apply_area_hit(
 		player, center, radius * 0.78, dmg, skill.knockback, is_crit, "FLAME CLEAVE!",
-		&"burn", 3.0, burn_tick, 0.0
+		&"burn", 3.0, burn_tick, 0.0, &"fire"
 	)
 	_spawn_arc_vfx(player, center, dir.angle(), radius * 0.85, Color(1.0, 0.42, 0.16), Color(1.0, 0.88, 0.32))
 	player.apply_camera_shake(4.2, 0.16)
@@ -386,7 +388,7 @@ static func _cast_meteor_flare(player: Player, skill: SkillData, dir: Vector2, d
 	var orb := _spawn_projectile(
 		player, dir, dmg, 195.0, 1.25, skill.knockback, true, "METEOR FLARE!",
 		Color(1.0, 0.56, 0.24), Color(1.0, 0.44, 0.16, 0.92), Color(1.0, 0.86, 0.30, 0.92),
-		Vector2(1.85, 1.85), false, blast_r, 11.0, &"burn", 3.0, burn_tick
+		Vector2(1.85, 1.85), false, blast_r, 11.0, &"burn", 3.0, burn_tick, &"fire"
 	)
 	player.apply_camera_shake(3.0, 0.12)
 	_play_sfx(player, &"arcane_bolt", -0.18)
@@ -399,13 +401,13 @@ static func _cast_frost_lance(player: Player, skill: SkillData, dir: Vector2, dm
 	var lance := _spawn_projectile(
 		player, dir, dmg, 335.0, 0.85, skill.knockback, is_crit, "FROST LANCE!",
 		Color(0.72, 0.96, 1.0), Color(0.42, 0.86, 1.0, 0.92), Color(0.88, 0.98, 1.0, 0.92),
-		Vector2(1.55, 0.95), true, 0.0, 9.0, &"slow", 3.0, 0.45
+		Vector2(1.55, 0.95), true, 0.0, 9.0, &"slow", 3.0, 0.45, &"ice"
 	)
 	if twin_bonus > 0:
 		_spawn_projectile(
 			player, dir.rotated(-0.14), maxi(8, int(round(float(dmg) * 0.65))), 335.0, 0.80, skill.knockback * 0.7,
 			is_crit, "FROST LANCE!", Color(0.72, 0.96, 1.0), Color(0.42, 0.86, 1.0, 0.92), Color(0.88, 0.98, 1.0, 0.92),
-			Vector2(1.25, 0.80), true, 0.0, 8.0, &"slow", 3.0, 0.45
+			Vector2(1.25, 0.80), true, 0.0, 8.0, &"slow", 3.0, 0.45, &"ice"
 		)
 	player.apply_camera_shake(2.2, 0.10)
 	_play_sfx(player, &"arcane_bolt", 0.24)
@@ -568,9 +570,10 @@ static func _cast_radial_burst(
 	status_id: StringName,
 	status_dur: float,
 	status_val: float,
-	stun_dur: float
+	stun_dur: float,
+	attack_elem: StringName = &"neutral"
 ) -> Dictionary:
-	var hits: int = _apply_area_hit(player, player.global_position, radius, dmg, skill.knockback, is_crit, label, status_id, status_dur, status_val, stun_dur)
+	var hits: int = _apply_area_hit(player, player.global_position, radius, dmg, skill.knockback, is_crit, label, status_id, status_dur, status_val, stun_dur, attack_elem)
 	_spawn_radial_vfx(player, player.global_position, radius, col_a, col_b)
 	_play_sfx(player, sfx_id, 0.06)
 	player.apply_camera_shake(4.4 if hits > 0 else 2.6, 0.18)
@@ -590,7 +593,8 @@ static func _apply_area_hit(
 	status_id: StringName,
 	status_dur: float,
 	status_val: float,
-	stun_dur: float
+	stun_dur: float,
+	attack_elem: StringName = &"neutral"
 ) -> int:
 	if not player.is_inside_tree():
 		return 0
@@ -607,7 +611,7 @@ static func _apply_area_hit(
 			visited[nid] = true
 			if center.distance_to((node as Node2D).global_position) > radius + 10.0:
 				continue
-			if _deliver_direct_hit(player, node as Node2D, dmg, kb, is_crit, label, status_id, status_dur, status_val, stun_dur):
+			if _deliver_direct_hit(player, node as Node2D, dmg, kb, is_crit, label, status_id, status_dur, status_val, stun_dur, attack_elem):
 				hits += 1
 	return hits
 
@@ -659,7 +663,8 @@ static func _deliver_direct_hit(
 	status_id: StringName,
 	status_dur: float,
 	status_val: float,
-	stun_dur: float
+	stun_dur: float,
+	attack_elem: StringName = &"neutral"
 ) -> bool:
 	if node is DungeonSwitch:
 		var sw := node as DungeonSwitch
@@ -681,6 +686,7 @@ static func _deliver_direct_hit(
 	temp_hb.damage = dmg
 	temp_hb.knockback_force = kb
 	temp_hb.is_critical = is_crit
+	temp_hb.attack_element = attack_elem
 	temp_hb.is_active = true
 	player.add_child(temp_hb)
 	temp_hb.global_position = player.global_position

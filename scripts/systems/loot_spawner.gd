@@ -184,6 +184,14 @@ func spawn_loot_from_table(enemy_id: StringName, world_pos: Vector2, table: Loot
 				call_deferred("add_child", world_item)
 
 			spawned_items.append(world_item)
+			if item_data and item_data.item_type == ItemData.ItemType.MONSTER_CARD and is_inside_tree():
+				var am_c := get_node_or_null("/root/AudioManager")
+				if am_c and am_c.has_method("play_sfx_by_id"):
+					am_c.play_sfx_by_id(&"level_up", 0.03)
+				var eb_c := get_node_or_null("/root/EventBus")
+				if eb_c and eb_c.has_signal("show_floating_text"):
+					var c_col: Color = Color(1.0, 0.88, 0.24) if item_data.is_mvp_card else Color(1.0, 0.70, 0.94)
+					eb_c.show_floating_text.emit("★ CARD DROP: %s!" % item_data.item_name, world_pos + Vector2(0.0, -34.0), c_col)
 
 	loot_spawned.emit(enemy_id, spawned_items)
 	return spawned_items

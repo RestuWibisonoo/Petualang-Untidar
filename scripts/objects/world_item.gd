@@ -35,6 +35,7 @@ var _bounce_duration: float = 0.28
 var _bounce_height: float = 14.0
 var _bounce_origin_offset: Vector2 = Vector2.ZERO
 var _is_magnet_pulling: bool = false
+var _card_pillar_root: Node2D = null
 
 
 func _ready() -> void:
@@ -116,6 +117,11 @@ func _process(delta: float) -> void:
 	if sprite:
 		sprite.position = Vector2(0.0, _base_sprite_y + sin(_elapsed * 4.5) * 2.0)
 
+	if _card_pillar_root and is_instance_valid(_card_pillar_root):
+		var pulse: float = 0.80 + 0.20 * sin(_elapsed * 6.5)
+		_card_pillar_root.scale.x = pulse
+		_card_pillar_root.modulate.a = 0.72 + 0.28 * sin(_elapsed * 5.0)
+
 	_tick_pickup_magnet(delta)
 
 
@@ -164,6 +170,53 @@ func _update_visuals() -> void:
 		sprite.visible = true
 	else:
 		sprite.texture = null
+
+	_sync_card_drop_pillar()
+
+
+func _sync_card_drop_pillar() -> void:
+	var is_card: bool = item_data != null and item_data.item_type == ItemData.ItemType.MONSTER_CARD
+	if not is_card:
+		if _card_pillar_root and is_instance_valid(_card_pillar_root):
+			_card_pillar_root.queue_free()
+			_card_pillar_root = null
+		return
+	if _card_pillar_root and is_instance_valid(_card_pillar_root):
+		return
+
+	# Iconic Ragnarok Online vertical golden-pink light beam over dropped Monster Card!
+	_card_pillar_root = Node2D.new()
+	_card_pillar_root.name = "CardDropLightPillar"
+	_card_pillar_root.z_index = 11
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_card_pillar_root.material = add_mat
+
+	var outer_col: Color = Color(1.0, 0.72, 0.24, 0.45) if item_data.is_mvp_card else Color(1.0, 0.48, 0.82, 0.42)
+	var inner_col: Color = Color(1.0, 0.96, 0.62, 0.78) if item_data.is_mvp_card else Color(1.0, 0.88, 0.96, 0.72)
+
+	var outer_beam := ColorRect.new()
+	outer_beam.position = Vector2(-7.0, -96.0)
+	outer_beam.size = Vector2(14.0, 96.0)
+	outer_beam.color = outer_col
+	outer_beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_pillar_root.add_child(outer_beam)
+
+	var inner_beam := ColorRect.new()
+	inner_beam.position = Vector2(-3.0, -108.0)
+	inner_beam.size = Vector2(6.0, 108.0)
+	inner_beam.color = inner_col
+	inner_beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_pillar_root.add_child(inner_beam)
+
+	var halo := ColorRect.new()
+	halo.position = Vector2(-10.0, -6.0)
+	halo.size = Vector2(20.0, 6.0)
+	halo.color = inner_col
+	halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_pillar_root.add_child(halo)
+
+	add_child(_card_pillar_root)
 
 
 func _on_body_entered(body: Node2D) -> void:

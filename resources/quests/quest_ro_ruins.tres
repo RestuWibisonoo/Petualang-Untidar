@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="1_i60ot"]
+[ext_resource type="Resource" path="res://resources/equipment/desert_mantle.tres" id="2_oydck"]
+[ext_resource type="Resource" path="res://resources/items/butterfly_wing.tres" id="3_70bfx"]
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="4_jlvgs"]
+
+[sub_resource type="Resource" id="Resource_c2x7f"]
+script = ExtResource("1_i60ot")
+objective_id = &"hunt_scorpion"
+target_id = &"ember_scorpion"
+required_amount = 3
+description = "Kalahkan 3 Ember Scorpion (lemah Es!)."
+
+[sub_resource type="Resource" id="Resource_d60x0"]
+script = ExtResource("1_i60ot")
+objective_id = &"hunt_mummy"
+target_id = &"ruin_mummy"
+required_amount = 3
+description = "Kalahkan 3 Ruin Mummy (lemah Api/Holy!)."
+
+[sub_resource type="Resource" id="Resource_4c8o3"]
+script = ExtResource("1_i60ot")
+objective_id = &"hunt_pharaoh"
+target_id = &"pharaoh_mvp"
+description = "Tumbangkan Field MVP: Pharaoh Guardian!"
+
+[resource]
+script = ExtResource("4_jlvgs")
+quest_id = &"quest_ro_ruins"
+title = "Penjaga Reruntuhan Sunscorch"
+description = "Reruntuhan kuno Sunscorch dijaga oleh Kalajengking Api, Mumi Undead, dan Firaun Agung. Taklukkan mereka untuk merebut pusaka Desert Mantle!"
+quest_giver_id = &"npc_kafra_ruins"
+objectives = Array[ExtResource("1_i60ot")]([SubResource("Resource_c2x7f"), SubResource("Resource_d60x0"), SubResource("Resource_4c8o3")])
+reward_exp = 860
+reward_gold = 440
+reward_guild_points = 180
+required_guild_rank = &"E"
+reward_items = Array[Dictionary]([{
+"item": ExtResource("2_oydck"),
+"quantity": 1
+}, {
+"item": ExtResource("3_70bfx"),
+"quantity": 3
+}])

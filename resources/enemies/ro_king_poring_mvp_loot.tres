@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_a67me"]
+[ext_resource type="Resource" path="res://resources/items/health_potion.tres" id="2_801ci"]
+[ext_resource type="Resource" path="res://resources/items/butterfly_wing.tres" id="3_2wmpe"]
+[ext_resource type="Resource" path="res://resources/items/card_king_poring_mvp.tres" id="4_q8ahp"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_dtsom"]
+
+[sub_resource type="Resource" id="Resource_44tak"]
+script = ExtResource("1_a67me")
+item_data = ExtResource("2_801ci")
+drop_chance = 1.0
+min_quantity = 2
+max_quantity = 3
+
+[sub_resource type="Resource" id="Resource_c2ivd"]
+script = ExtResource("1_a67me")
+item_data = ExtResource("3_2wmpe")
+drop_chance = 0.85
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_jntmu"]
+script = ExtResource("1_a67me")
+item_data = ExtResource("4_q8ahp")
+drop_chance = 0.35
+
+[resource]
+script = ExtResource("5_dtsom")
+table_id = &"ro_king_poring_mvp"
+entries = Array[ExtResource("1_a67me")]([SubResource("Resource_44tak"), SubResource("Resource_c2ivd"), SubResource("Resource_jntmu")])

@@ -763,6 +763,15 @@ func _build_scene() -> void:
 			"Parkiran motor ada di sebelah Fakultas Ekonomi, Barat GKU, dan Kompleks Teknik. Gunakan zebra cross saat menyeberang jalan kampus!"
 		]
 	)
+	var kafra_campus := StaticBody2D.new()
+	kafra_campus.name = "KafraCampusNPC"
+	kafra_campus.position = Vector2(246.0, 250.0)
+	kafra_campus.set_script(load("res://scripts/entities/kafra_npc.gd"))
+	kafra_campus.set("npc_id", &"npc_kafra_campus")
+	kafra_campus.set("outpost_name", "Pos Kafra Gerbang Kampus")
+	kafra_campus.set("outpost_quest_id", &"")
+	interactables.add_child(kafra_campus)
+	kafra_campus.owner = root
 	_add_campus_npc(
 		interactables, root, "MahasiswaTamanNPC", &"npc_mhs_taman", "Raka (Mahasiswa FE)",
 		Vector2(692.0, 738.0), "res://assets/characters/npc/npc_student_yellow.png",
@@ -945,8 +954,8 @@ func _build_scene() -> void:
 
 	_add_info_board(
 		interactables, root, "BoardGerbangWilds", Vector2(1632.0, 982.0),
-		"Gerbang Tenggara — Lembah Tidar (Open World)",
-		"JALUR EKSPLORASI & PERBURUAN LEMBAH TIDAR!\nDi luar gerbang tenggara ini terbentang padang rumput, hutan rimbun, sungai berjembatan, dan perkemahan pengembara.\n• Cocok untuk berburu Koin, EXP, Slime Liar, Slime Peludah & Babi Hutan Tidar (respawn berkala).\n• Kunjungi Bima di Perkemahan Selatan untuk Quest Perburuan & Surya untuk belanja di lapangan!"
+		"Gerbang Tenggara — Lembah Tidar & Medan Petualangan RO",
+		"JALUR EKSPLORASI OPEN WORLD & MEDAN PETUALANGAN LUAS!\nDi luar gerbang tenggara ini terbentang Lembah Tidar, lalu Warp Portal timur menuju 3 medan besar terhubung:\n• Greenwind Plains (Lv.1-5) — Padang rumput, Pos Kafra & MVP King Poring.\n• Moonshade Forest (Lv.5-10) — Hutan rimba, Serigala Pack & MVP Moonlight Fox.\n• Sunscorch Ruins (Lv.9-15) — Gurun reruntuhan, Oasis & MVP Pharaoh Guardian.\n• Tips: Tekan [X] untuk duduk istirahat cepat & buru Monster Card langka!"
 	)
 
 	_add_info_board(

@@ -18,6 +18,8 @@ const SHOP_CATALOG: Array[Dictionary] = [
 	{"item_id": &"nasi_rames_untidar", "price": 75, "min_rank": &"E", "category": &"food", "summary": "100% HP • Buff +4 ATK & +4 DEF (120d)"},
 	{"item_id": &"health_potion", "price": 25, "min_rank": &"E", "category": &"food", "summary": "Pulihkan 30 HP"},
 	{"item_id": &"stamina_tonic", "price": 30, "min_rank": &"E", "category": &"food", "summary": "100% STA + Regen Turbo"},
+	{"item_id": &"fly_wing", "price": 15, "min_rank": &"E", "category": &"food", "summary": "[RO] Teleport acak aman di Field terbuka"},
+	{"item_id": &"butterfly_wing", "price": 35, "min_rank": &"E", "category": &"food", "summary": "[RO] Teleport instan pulang ke Kampus Tuguran"},
 	{"item_id": &"wooden_sword", "price": 40, "min_rank": &"E", "category": &"gear", "summary": "+5 ATK (Weapon)"},
 	{"item_id": &"cloth_armor", "price": 45, "min_rank": &"E", "category": &"gear", "summary": "+2 DEF, +10 HP (Body)"},
 	{"item_id": &"bandana_petualang", "price": 90, "min_rank": &"D", "category": &"gear", "summary": "+2 DEF, +10 SPD (Head)"},

@@ -223,3 +223,30 @@ func _spawn_respawn_puff(host: Node, origin: Vector2) -> void:
 
 func get_spawner_count() -> int:
 	return _spawners.size()
+
+
+func get_random_safe_walkable_pos(min_dist_from: Vector2 = Vector2(INF, INF)) -> Vector2:
+	if not ground_layer:
+		return player.global_position if player else Vector2(180.0, 376.0)
+	var candidates: Array[Vector2] = []
+	for cell in ground_layer.get_used_cells():
+		if cell.x < 4 or cell.y < 4 or cell.x > 66 or cell.y > 42:
+			continue
+		if ground_layer.get_cell_atlas_coords(cell).y != 0:
+			continue
+		var ok: bool = true
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				if ground_layer.get_cell_atlas_coords(cell + Vector2i(dx, dy)).y != 0:
+					ok = false
+					break
+			if not ok:
+				break
+		if not ok:
+			continue
+		var wp: Vector2 = ground_layer.to_global(ground_layer.map_to_local(cell))
+		if not min_dist_from.is_finite() or wp.distance_to(min_dist_from) >= 96.0:
+			candidates.append(wp)
+	if candidates.is_empty():
+		return Vector2(240.0, 376.0)
+	return candidates[randi() % candidates.size()]

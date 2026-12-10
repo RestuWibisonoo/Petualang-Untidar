@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/spore_cap.png" id="1_aeqw3"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_ki5g2"]
+
+[resource]
+script = ExtResource("2_ki5g2")
+item_id = &"spore_cap"
+item_name = "Glowing Spore Cap"
+description = "Tudung jamur bercahaya dari Moonshade Forest, dicari para alkemis."
+icon = ExtResource("1_aeqw3")
+rarity = 1
+sell_value = 24

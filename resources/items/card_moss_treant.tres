@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_moss_treant.png" id="1_xkdx4"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_pq1hy"]
+
+[resource]
+script = ExtResource("2_pq1hy")
+item_id = &"card_moss_treant"
+item_name = "Moss Treant Card"
+description = "Kartu roh pohon berlumut. Memperkuat HP, DEF & pertahanan Guard."
+icon = ExtResource("1_xkdx4")
+item_type = 7
+rarity = 2
+sell_value = 115
+card_target_slot = 2
+card_bonuses = {
+"def": 4,
+"guard_damage_reduction_bonus": 0.08,
+"hp": 40
+}

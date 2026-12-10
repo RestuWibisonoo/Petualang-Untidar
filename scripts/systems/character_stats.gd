@@ -62,6 +62,7 @@ var drop_rate_bonus: float = 0.0
 
 var _last_equipment_bonuses: Dictionary = {}
 var _last_class_skill_bonuses: Dictionary = {}
+var _last_card_bonuses: Dictionary = {}
 var health_component_ref: HealthComponent = null
 var active_buffs: Array[Dictionary] = []
 
@@ -99,8 +100,30 @@ func set_class_skill_bonuses(bonuses: Dictionary) -> void:
 	recalculate()
 
 
+func set_card_bonuses(bonuses: Dictionary, do_recalc: bool = true) -> void:
+	_last_card_bonuses = bonuses.duplicate()
+	if do_recalc:
+		recalculate()
+
+
+func get_card_bonuses() -> Dictionary:
+	return _last_card_bonuses
+
+
 func get_class_skill_bonuses() -> Dictionary:
-	return _last_class_skill_bonuses
+	if _last_card_bonuses.is_empty():
+		return _last_class_skill_bonuses
+	var merged: Dictionary = _last_class_skill_bonuses.duplicate()
+	merged["skill_power"] = int(merged.get("skill_power", 0)) + int(_last_card_bonuses.get("skill_power", 0))
+	merged["skill_damage_mult"] = float(merged.get("skill_damage_mult", 1.0)) + float(_last_card_bonuses.get("skill_damage_mult", 0.0))
+	merged["skill_cd_mult"] = clampf(float(merged.get("skill_cd_mult", 1.0)) + float(_last_card_bonuses.get("skill_cd_mult", 0.0)), 0.35, 1.0)
+	merged["skill_cost_mult"] = clampf(float(merged.get("skill_cost_mult", 1.0)) + float(_last_card_bonuses.get("skill_cost_mult", 0.0)), 0.40, 1.0)
+	merged["guard_damage_reduction_bonus"] = clampf(float(merged.get("guard_damage_reduction_bonus", 0.0)) + float(_last_card_bonuses.get("guard_damage_reduction_bonus", 0.0)), 0.0, 0.25)
+	merged["lifesteal_on_crit_or_kill"] = int(merged.get("lifesteal_on_crit_or_kill", 0)) + int(_last_card_bonuses.get("lifesteal_on_crit_or_kill", 0))
+	merged["stamina_regen_mult"] = float(merged.get("stamina_regen_mult", 1.0)) + float(_last_card_bonuses.get("stamina_regen_mult", 0.0))
+	merged["gold_mult"] = float(merged.get("gold_mult", 1.0)) + float(_last_card_bonuses.get("gold_mult", 0.0))
+	merged["drop_rate_bonus"] = clampf(float(merged.get("drop_rate_bonus", 0.0)) + float(_last_card_bonuses.get("drop_rate_bonus", 0.0)), 0.0, 1.0)
+	return merged
 
 
 func recalculate(equipment_bonuses: Dictionary = {}) -> void:
@@ -125,21 +148,31 @@ func recalculate(equipment_bonuses: Dictionary = {}) -> void:
 	var cs_spow: int = int(_last_class_skill_bonuses.get("skill_power", 0))
 	var cs_drop: float = float(_last_class_skill_bonuses.get("drop_rate_bonus", 0.0))
 
+	var cd_hp: int = int(_last_card_bonuses.get("hp", 0))
+	var cd_atk: int = int(_last_card_bonuses.get("atk", 0))
+	var cd_def: int = int(_last_card_bonuses.get("def", 0))
+	var cd_spd: float = float(_last_card_bonuses.get("speed", 0.0))
+	var cd_crit: float = float(_last_card_bonuses.get("crit_chance", 0.0))
+	var cd_atk_spd: float = float(_last_card_bonuses.get("attack_speed_bonus", 0.0))
+	var cd_sta: float = float(_last_card_bonuses.get("stamina", 0.0))
+	var cd_spow: int = int(_last_card_bonuses.get("skill_power", 0))
+	var cd_drop: float = float(_last_card_bonuses.get("drop_rate_bonus", 0.0))
+
 	var b_tot: Dictionary = get_buff_totals()
 	var b_atk: int = int(b_tot["atk"])
 	var b_def: int = int(b_tot["def"])
 	var b_spd_mult: float = float(b_tot["speed_mult"])
 
-	max_health = base_max_health + (allocated_health_points * health_per_point) + eq_hp + cs_hp
-	attack = base_attack + (allocated_attack_points * attack_per_point) + eq_atk + cs_atk + b_atk
-	defense = base_defense + (allocated_defense_points * defense_per_point) + eq_def + cs_def + b_def
-	movement_speed = (base_movement_speed + eq_spd + cs_spd) * (1.0 + b_spd_mult)
-	crit_chance = clampf(eq_crit + cs_crit, 0.0, 0.95)
+	max_health = base_max_health + (allocated_health_points * health_per_point) + eq_hp + cs_hp + cd_hp
+	attack = base_attack + (allocated_attack_points * attack_per_point) + eq_atk + cs_atk + cd_atk + b_atk
+	defense = base_defense + (allocated_defense_points * defense_per_point) + eq_def + cs_def + cd_def + b_def
+	movement_speed = (base_movement_speed + eq_spd + cs_spd + cd_spd) * (1.0 + b_spd_mult)
+	crit_chance = clampf(eq_crit + cs_crit + cd_crit, 0.0, 0.95)
 	crit_damage_mult = maxf(1.2, cs_crit_dmg)
-	attack_speed_mult = clampf(cs_atk_spd_mult + eq_atk_spd, 0.65, 2.0)
-	max_stamina_bonus = maxf(0.0, cs_sta)
-	skill_power = maxi(0, cs_spow)
-	drop_rate_bonus = clampf(cs_drop, 0.0, 1.0)
+	attack_speed_mult = clampf(cs_atk_spd_mult + eq_atk_spd + cd_atk_spd, 0.65, 2.0)
+	max_stamina_bonus = maxf(0.0, cs_sta + cd_sta)
+	skill_power = maxi(0, cs_spow + cd_spow)
+	drop_rate_bonus = clampf(cs_drop + cd_drop, 0.0, 1.0)
 
 	# Current health must never exceed max_health
 	if health_component_ref and is_instance_valid(health_component_ref):
@@ -466,7 +499,7 @@ func get_buff_totals() -> Dictionary:
 
 
 func get_stamina_regen_multiplier() -> float:
-	var mult: float = float(_last_class_skill_bonuses.get("stamina_regen_mult", 1.0))
+	var mult: float = float(_last_class_skill_bonuses.get("stamina_regen_mult", 1.0)) + float(_last_card_bonuses.get("stamina_regen_mult", 0.0))
 	if active_buffs.is_empty():
 		return mult
 	var bonus: float = 0.0
@@ -476,7 +509,7 @@ func get_stamina_regen_multiplier() -> float:
 
 
 func get_gold_multiplier() -> float:
-	return float(_last_class_skill_bonuses.get("gold_mult", 1.0))
+	return float(_last_class_skill_bonuses.get("gold_mult", 1.0)) + float(_last_card_bonuses.get("gold_mult", 0.0))
 
 
 func get_exp_multiplier() -> float:
@@ -512,6 +545,7 @@ func reset_all() -> void:
 	guild_rank = &"E"
 	_last_equipment_bonuses.clear()
 	_last_class_skill_bonuses.clear()
+	_last_card_bonuses.clear()
 	active_buffs.clear()
 	current_health = base_max_health
 	recalculate()

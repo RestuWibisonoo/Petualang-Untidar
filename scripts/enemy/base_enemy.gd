@@ -25,6 +25,11 @@ signal defeated(enemy_id: StringName, position: Vector2)
 @export var patrol_enabled: bool = true
 @export var patrol_radius: float = 42.0
 @export var show_world_hp_bar: bool = true
+@export var monster_level: int = 1
+@export var element_type: StringName = &"neutral" # &"neutral", &"water", &"earth", &"fire", &"wind", &"undead"
+@export var is_aggressive: bool = true
+@export var is_pack_assist: bool = false
+@export var is_mvp_boss: bool = false
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 @onready var collision_shape: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -45,8 +50,11 @@ var _world_hp_bar_fill: ColorRect = null
 var _world_hp_bar_trail: ColorRect = null
 var _world_hp_bar_width: float = 22.0
 var _world_hp_trail_tween: Tween = null
+var _world_nameplate_label: Label = null
 var _status_effects: Dictionary = {} # StringName -> { "remaining": float, "value": float, "tick_timer": float }
 var _base_move_speed: float = 50.0
+var _provoked: bool = false
+var _far_idle_tick_accum: float = 0.0
 
 
 func _ready() -> void:
@@ -79,6 +87,8 @@ func _ready() -> void:
 
 	if show_world_hp_bar:
 		_setup_world_hp_bar()
+		if is_mvp_boss and _world_hp_bar_root:
+			_world_hp_bar_root.visible = true
 
 
 func _physics_process(delta: float) -> void:
@@ -100,6 +110,19 @@ func _physics_process(delta: float) -> void:
 		if parry_stun_timer <= 0.0:
 			_on_parry_stun_ended()
 		return
+
+	# 60 FPS Large-Field Optimization: skip separation & heavy AI ticks when player is > 480 px away and enemy is calm
+	var pl := find_target_player()
+	if pl and is_instance_valid(pl):
+		var dist_sq: float = global_position.distance_squared_to(pl.global_position)
+		if dist_sq > 480.0 * 480.0 and not _provoked and _status_effects.is_empty():
+			var in_chase: bool = state_machine != null and state_machine.get_current_state_name() == &"chase"
+			if not in_chase:
+				if state_machine and state_machine.is_physics_processing():
+					state_machine.set_physics_process(false)
+				return
+		elif state_machine and not state_machine.is_physics_processing() and parry_stun_timer <= 0.0 and not (self is SparringEnemy):
+			state_machine.set_physics_process(true)
 
 	_apply_soft_separation(delta)
 
@@ -155,8 +178,6 @@ func _setup_components() -> void:
 		hurtbox_component.collision_mask = 8
 		hurtbox_component.faction = HurtboxComponent.Faction.ENEMY
 		hurtbox_component.defense = defense
-		hurtbox_component.health_component = health_component
-		hurtbox_component.velocity_component = velocity_component
 		hurtbox_component.invulnerability_duration = 0.2
 		var h_shape := CollisionShape2D.new()
 		var h_circle := CircleShape2D.new()
@@ -164,6 +185,10 @@ func _setup_components() -> void:
 		h_shape.shape = h_circle
 		hurtbox_component.add_child(h_shape)
 		add_child(hurtbox_component)
+	if hurtbox_component:
+		hurtbox_component.health_component = health_component
+		hurtbox_component.velocity_component = velocity_component
+		hurtbox_component.defense = defense
 
 	# Fallback Hitbox: Layer 7 (Enemy Hitbox: 64), Mask 3 (Player Hurtbox: 4)
 	if not hitbox_component:
@@ -182,11 +207,10 @@ func _setup_components() -> void:
 		hitbox_component.add_child(a_shape)
 		add_child(hitbox_component)
 
-	# Fallback StateMachine
+	# Fallback StateMachine (add states BEFORE add_child so StateMachine._ready registers all states!)
 	if not state_machine:
 		state_machine = StateMachine.new()
 		state_machine.name = "StateMachine"
-		add_child(state_machine)
 
 		var idle := EnemyIdleState.new()
 		idle.name = "Idle"
@@ -205,6 +229,7 @@ func _setup_components() -> void:
 		state_machine.add_child(hurt)
 
 		state_machine.initial_state = idle
+		add_child(state_machine)
 
 
 func find_target_player() -> CharacterBody2D:
@@ -233,6 +258,65 @@ func get_quest_target_id() -> StringName:
 	return enemy_type_id if enemy_type_id != &"" else enemy_id
 
 
+static func compute_elemental_multiplier(attack_element: StringName, defender_element: StringName) -> float:
+	if attack_element == &"" or attack_element == &"neutral" or defender_element == &"" or defender_element == &"neutral":
+		return 1.0
+	if attack_element == &"fire" and (defender_element == &"earth" or defender_element == &"undead"):
+		return 1.5
+	if (attack_element == &"water" or attack_element == &"ice") and defender_element == &"fire":
+		return 1.5
+	if (attack_element == &"wind" or attack_element == &"holy") and (defender_element == &"water" or defender_element == &"undead"):
+		return 1.35
+	return 1.0
+
+
+func get_elemental_multiplier(attack_element: StringName) -> float:
+	return BaseEnemy.compute_elemental_multiplier(attack_element, element_type)
+
+
+func is_provoked() -> bool:
+	return _provoked
+
+
+func should_aggro_player() -> bool:
+	return is_aggressive or _provoked
+
+
+func provoke(source_player: CharacterBody2D = null) -> void:
+	if is_dead:
+		return
+	_provoked = true
+	if source_player and is_instance_valid(source_player):
+		target_player = source_player
+	if _world_hp_bar_root and is_instance_valid(_world_hp_bar_root):
+		_world_hp_bar_root.visible = true
+	if state_machine and not state_machine.is_physics_processing() and parry_stun_timer <= 0.0 and not (self is SparringEnemy):
+		state_machine.set_physics_process(true)
+	if state_machine and state_machine.get_current_state_name() == &"idle":
+		state_machine.transition_to(&"chase")
+
+
+func clear_provocation() -> void:
+	_provoked = false
+
+
+func _alert_pack_allies() -> void:
+	if not is_pack_assist or not is_inside_tree():
+		return
+	var my_type: StringName = get_quest_target_id()
+	var pl := find_target_player()
+	for node in get_tree().get_nodes_in_group(&"enemy"):
+		if node == self or not (node is BaseEnemy) or not is_instance_valid(node):
+			continue
+		var ally := node as BaseEnemy
+		if ally.is_dead or ally.is_provoked():
+			continue
+		if ally.get_quest_target_id() != my_type:
+			continue
+		if global_position.distance_to(ally.global_position) <= 115.0:
+			ally.provoke(pl)
+
+
 func can_attack() -> bool:
 	return attack_cooldown_timer <= 0.0
 
@@ -248,8 +332,9 @@ func is_parry_stunned() -> bool:
 func apply_parry_stun(duration: float = 0.95) -> void:
 	if is_dead or duration <= 0.0:
 		return
+	var eff_duration: float = minf(duration, 0.45) if is_mvp_boss else duration
 	var was_stunned: bool = parry_stun_timer > 0.0
-	parry_stun_timer = maxf(parry_stun_timer, duration)
+	parry_stun_timer = maxf(parry_stun_timer, eff_duration)
 	if hitbox_component:
 		hitbox_component.is_active = false
 	if velocity_component:
@@ -390,6 +475,10 @@ func _spawn_status_tick_feedback(sid: StringName, dmg: int) -> void:
 func _on_hit_received(_hitbox: HitboxComponent) -> void:
 	if is_dead:
 		return
+	var pl := find_target_player()
+	provoke(pl)
+	if is_pack_assist:
+		_alert_pack_allies()
 
 	if state_machine:
 		var cur_name := state_machine.get_current_state_name()
@@ -449,6 +538,8 @@ func _on_died() -> void:
 		var pl := find_target_player()
 		if pl and pl is Player and pl.has_method("on_enemy_killed_passive"):
 			(pl as Player).on_enemy_killed_passive()
+		if is_mvp_boss:
+			_trigger_mvp_victory_fanfare(pl, pos)
 
 	# Visual death feedback
 	if is_inside_tree():
@@ -504,8 +595,83 @@ func _setup_world_hp_bar() -> void:
 	_world_hp_bar_fill.color = Color(0.92, 0.22, 0.28, 1.0)
 	_world_hp_bar_root.add_child(_world_hp_bar_fill)
 
+	# RO-style Overhead Level & Nameplate (gold crown tag for MVPs!)
+	_world_nameplate_label = Label.new()
+	_world_nameplate_label.name = "NameplateLabel"
+	_world_nameplate_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world_nameplate_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_world_nameplate_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_world_nameplate_label.position = Vector2(-52.0, -11.0)
+	_world_nameplate_label.custom_minimum_size = Vector2(104.0, 10.0)
+	var fcmp := load("res://assets/fonts/untidar_pixel_compact.ttf") as Font
+	if fcmp:
+		_world_nameplate_label.add_theme_font_override("font", fcmp)
+	_world_nameplate_label.add_theme_font_size_override("font_size", 8)
+	_world_nameplate_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.10, 1.0))
+	_world_nameplate_label.add_theme_constant_override("outline_size", 2)
+	if is_mvp_boss:
+		_world_nameplate_label.text = "★ MVP %s" % enemy_name
+		_world_nameplate_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.24))
+		if _world_hp_bar_fill:
+			_world_hp_bar_fill.color = Color(1.0, 0.72, 0.16, 1.0)
+	else:
+		_world_nameplate_label.text = "Lv.%d %s" % [maxi(1, monster_level), enemy_name]
+		_world_nameplate_label.add_theme_color_override("font_color", Color(0.96, 0.94, 0.86) if is_aggressive else Color(0.76, 0.96, 0.80))
+	_world_hp_bar_root.add_child(_world_nameplate_label)
+
 	add_child(_world_hp_bar_root)
 	_position_world_hp_bar()
+
+
+func _trigger_mvp_victory_fanfare(pl: CharacterBody2D, death_pos: Vector2) -> void:
+	if not is_inside_tree():
+		return
+	var dm := get_node_or_null("/root/DataManager")
+	if dm and dm.has_method("record_mvp_defeat"):
+		dm.record_mvp_defeat(get_quest_target_id())
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"quest_complete", 0.03)
+	var eb := get_node_or_null("/root/EventBus")
+	var banner_pos: Vector2 = pl.global_position if (pl and is_instance_valid(pl)) else death_pos
+	if eb and eb.has_signal("show_floating_text"):
+		eb.show_floating_text.emit("★ MVP! ★ %s Kalah!" % enemy_name, banner_pos + Vector2(0.0, -38.0), Color(1.0, 0.90, 0.24))
+	# Iconic RO Golden MVP Crown Halo VFX floating above Player!
+	var host: Node = get_parent()
+	if not host:
+		return
+	var fx := Node2D.new()
+	fx.name = "MvpCrownFanfare"
+	fx.global_position = banner_pos + Vector2(0.0, -24.0)
+	fx.z_index = 18
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	fx.material = add_mat
+	var pillar := ColorRect.new()
+	pillar.position = Vector2(-12.0, -90.0)
+	pillar.size = Vector2(24.0, 114.0)
+	pillar.color = Color(1.0, 0.86, 0.28, 0.52)
+	pillar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(pillar)
+	var crown_lbl := Label.new()
+	crown_lbl.text = "★ MVP ★"
+	crown_lbl.position = Vector2(-34.0, -24.0)
+	crown_lbl.custom_minimum_size = Vector2(68.0, 14.0)
+	crown_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var fbold := load("res://assets/fonts/untidar_pixel_bold.ttf") as Font
+	if fbold:
+		crown_lbl.add_theme_font_override("font", fbold)
+	crown_lbl.add_theme_font_size_override("font_size", 10)
+	crown_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.30))
+	crown_lbl.add_theme_color_override("font_outline_color", Color(0.18, 0.08, 0.02))
+	crown_lbl.add_theme_constant_override("outline_size", 2)
+	fx.add_child(crown_lbl)
+	host.add_child(fx)
+	var tw := fx.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(fx, "position:y", fx.position.y - 18.0, 1.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fx, "modulate:a", 0.0, 0.55).set_delay(0.65)
+	tw.chain().tween_callback(fx.queue_free)
 
 
 func _position_world_hp_bar() -> void:

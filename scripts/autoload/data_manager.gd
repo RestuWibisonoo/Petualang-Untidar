@@ -67,6 +67,30 @@ const WAYPOINT_REGISTRY: Array[Dictionary] = [
 		"spawn_id": &"from_campus",
 		"default_unlocked": false,
 	},
+	{
+		"id": &"field_greenwind_plains",
+		"title": "Greenwind Plains (Lv.1-5)",
+		"subtitle": "Padang Rumput Luas, Pos Kafra, Kincir Angin & MVP King Poring",
+		"scene_path": "res://scenes/world/field_greenwind_plains.tscn",
+		"spawn_id": &"kafra_outpost",
+		"default_unlocked": false,
+	},
+	{
+		"id": &"field_moonshade_forest",
+		"title": "Moonshade Forest (Lv.5-10)",
+		"subtitle": "Hutan Rimba Bambu, Pos Kafra, Serigala Pack & MVP Moonlight Fox",
+		"scene_path": "res://scenes/world/field_moonshade_forest.tscn",
+		"spawn_id": &"kafra_outpost",
+		"default_unlocked": false,
+	},
+	{
+		"id": &"field_sunscorch_ruins",
+		"title": "Sunscorch Ruins (Lv.9-15)",
+		"subtitle": "Reruntuhan Gurun Emas, Oasis, Pos Kafra & MVP Pharaoh Guardian",
+		"scene_path": "res://scenes/world/field_sunscorch_ruins.tscn",
+		"spawn_id": &"kafra_outpost",
+		"default_unlocked": false,
+	},
 ]
 
 const ACHIEVEMENTS: Array[Dictionary] = [
@@ -109,6 +133,21 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"id": &"untidar_champion",
 		"title": "Pahlawan Kampus Tuguran",
 		"desc": "Menaklukkan Boss Gorgon Penjaga Labirin di ruang terdalam Dungeon.",
+	},
+	{
+		"id": &"field_explorer",
+		"title": "Penjelajah Tiga Medan",
+		"desc": "Mengunjungi Greenwind Plains, Moonshade Forest, dan Sunscorch Ruins.",
+	},
+	{
+		"id": &"card_collector",
+		"title": "Kolektor Kartu Monster",
+		"desc": "Memasang Monster Card pada slot perlengkapan melalui Tas [I].",
+	},
+	{
+		"id": &"mvp_hunter",
+		"title": "Pemburu Field MVP",
+		"desc": "Menaklukkan Field MVP legendaris di medan terbuka (King Poring / Moonlight Fox / Pharaoh).",
 	},
 ]
 
@@ -156,6 +195,25 @@ var _item_registry: Dictionary = {
 	&"book_barrier_aura": "res://resources/items/book_barrier_aura.tres",
 	&"book_lucky_strike": "res://resources/items/book_lucky_strike.tres",
 	&"book_execution_slash": "res://resources/items/book_execution_slash.tres",
+	&"fly_wing": "res://resources/items/fly_wing.tres",
+	&"butterfly_wing": "res://resources/items/butterfly_wing.tres",
+	&"clover_leaf": "res://resources/items/clover_leaf.tres",
+	&"spore_cap": "res://resources/items/spore_cap.tres",
+	&"ancient_bandage": "res://resources/items/ancient_bandage.tres",
+	&"sunblade_saber": "res://resources/equipment/sunblade_saber.tres",
+	&"desert_mantle": "res://resources/equipment/desert_mantle.tres",
+	&"card_meadow_poring": "res://resources/items/card_meadow_poring.tres",
+	&"card_fluffy_hopper": "res://resources/items/card_fluffy_hopper.tres",
+	&"card_silk_larva": "res://resources/items/card_silk_larva.tres",
+	&"card_bard_cricket": "res://resources/items/card_bard_cricket.tres",
+	&"card_king_poring_mvp": "res://resources/items/card_king_poring_mvp.tres",
+	&"card_forest_shroom": "res://resources/items/card_forest_shroom.tres",
+	&"card_timber_wolf": "res://resources/items/card_timber_wolf.tres",
+	&"card_moss_treant": "res://resources/items/card_moss_treant.tres",
+	&"card_kitsune_mvp": "res://resources/items/card_kitsune_mvp.tres",
+	&"card_ember_scorpion": "res://resources/items/card_ember_scorpion.tres",
+	&"card_ruin_mummy": "res://resources/items/card_ruin_mummy.tres",
+	&"card_pharaoh_mvp": "res://resources/items/card_pharaoh_mvp.tres",
 }
 
 # Persistent world state across scenes and saves
@@ -214,6 +272,18 @@ func _on_quest_activity_for_achievement(quest_id: StringName) -> void:
 func _on_area_entered_for_achievement(area_id: StringName) -> void:
 	if area_id == &"untidar_wilds":
 		unlock_achievement(&"wilds_explorer")
+	elif area_id in [&"field_greenwind_plains", &"field_moonshade_forest", &"field_sunscorch_ruins"]:
+		discover_waypoint(area_id, true)
+		_check_field_explorer_achievement()
+
+
+func _check_field_explorer_achievement() -> void:
+	if (
+		is_waypoint_discovered(&"field_greenwind_plains")
+		and is_waypoint_discovered(&"field_moonshade_forest")
+		and is_waypoint_discovered(&"field_sunscorch_ruins")
+	):
+		unlock_achievement(&"field_explorer")
 
 
 func _on_enemy_defeated_for_bestiary(
@@ -326,6 +396,12 @@ func record_parry() -> void:
 func record_forge_action() -> void:
 	total_upgrades += 1
 	unlock_achievement(&"blacksmith_apprentice")
+
+
+func record_mvp_defeat(mvp_id: StringName) -> void:
+	if mvp_id != &"":
+		mark_boss_defeated(mvp_id, true)
+	unlock_achievement(&"mvp_hunter")
 
 
 func has_seen_victory() -> bool:
@@ -481,6 +557,8 @@ func discover_waypoint(wp_id: StringName, notify_toast: bool = true) -> bool:
 	if is_waypoint_discovered(wp_id):
 		return false
 	_discovered_waypoints[wp_id] = true
+	if wp_id in [&"field_greenwind_plains", &"field_moonshade_forest", &"field_sunscorch_ruins"]:
+		_check_field_explorer_achievement()
 	var wp_title: String = String(info["title"])
 	waypoint_discovered.emit(wp_id, wp_title)
 	if notify_toast and is_inside_tree():

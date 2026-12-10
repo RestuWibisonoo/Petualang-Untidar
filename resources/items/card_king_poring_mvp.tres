@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_king_poring_mvp.png" id="1_5rys7"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_2lbwr"]
+
+[resource]
+script = ExtResource("2_2lbwr")
+item_id = &"card_king_poring_mvp"
+item_name = "King Poring Card"
+description = "[MVP CARD] Esensi Raja Slime! Lonjakan besar HP, DEF, Regen STA & Luck Drop."
+icon = ExtResource("1_5rys7")
+item_type = 7
+rarity = 4
+sell_value = 280
+card_target_slot = 2
+card_bonuses = {
+"def": 4,
+"drop_rate_bonus": 0.1,
+"hp": 65,
+"stamina_regen_mult": 0.15
+}
+is_mvp_card = true

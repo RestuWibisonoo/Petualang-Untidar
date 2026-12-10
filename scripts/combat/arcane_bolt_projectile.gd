@@ -28,6 +28,7 @@ var visual_scale: Vector2 = Vector2.ONE
 var status_effect_id: StringName = &""
 var status_duration: float = 0.0
 var status_value: float = 0.0
+var attack_element: StringName = &"neutral"
 
 var _elapsed: float = 0.0
 var _trail_timer: float = 0.0
@@ -78,6 +79,7 @@ func _ready() -> void:
 	_hitbox.damage = damage
 	_hitbox.knockback_force = knockback_force
 	_hitbox.is_critical = is_critical
+	_hitbox.attack_element = attack_element
 	_hitbox.is_active = true
 	var h_col := CollisionShape2D.new()
 	var h_shape := CircleShape2D.new()

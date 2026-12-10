@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_ruin_mummy.png" id="1_l2vbf"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_lvewx"]
+
+[resource]
+script = ExtResource("2_lvewx")
+item_id = &"card_ruin_mummy"
+item_name = "Ruin Mummy Card"
+description = "Kartu mumi penjaga makam kuno. Memberi Lifesteal, Koin+ & Drop Rate+."
+icon = ExtResource("1_l2vbf")
+item_type = 7
+rarity = 3
+sell_value = 150
+card_target_slot = 3
+card_bonuses = {
+"drop_rate_bonus": 0.08,
+"gold_mult": 0.18,
+"lifesteal_on_crit_or_kill": 4
+}

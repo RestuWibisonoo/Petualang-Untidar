@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/desert_mantle.png" id="1_ngqdv"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_id0p2"]
+
+[resource]
+script = ExtResource("2_id0p2")
+equipment_slot = 2
+defense_bonus = 10
+health_bonus = 45
+movement_speed_bonus = 10.0
+visual_layer = &"armor"
+item_id = &"desert_mantle"
+item_name = "Desert Mantle"
+description = "Jubah pelindung penjelajah gurun berlapis kain sutra & perisai pasir."
+icon = ExtResource("1_ngqdv")
+item_type = 3
+rarity = 2
+max_stack = 1
+sell_value = 140
+is_stackable = false

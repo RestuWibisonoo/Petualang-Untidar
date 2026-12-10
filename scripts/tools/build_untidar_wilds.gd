@@ -14,6 +14,7 @@ const SCENE_OUT := "res://scenes/world/untidar_wilds.tscn"
 const PLAYER_SCENE := "res://scenes/player/player.tscn"
 const NPC_SCENE := "res://scenes/entities/npc.tscn"
 const DOOR_SCENE := "res://scenes/objects/door.tscn"
+const WARP_PORTAL_SCENE := "res://scenes/objects/warp_portal.tscn"
 const CHEST_SCENE := "res://scenes/objects/treasure_chest.tscn"
 const BOARD_SCENE := "res://scenes/objects/information_board.tscn"
 const TOUCH_SCENE := "res://scenes/ui/touch_controls.tscn"
@@ -221,6 +222,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 	for y in range(H_TILES):
 		for x in range(W_TILES):
 			var is_west_entry := (x <= 1 and y >= 22 and y <= 24)
+			var is_east_entry := (x >= W_TILES - 2 and y >= 22 and y <= 24)
 			var is_main_bridge := (x >= 36 and x <= 40 and y >= 22 and y <= 24)
 			var is_north_bridge := (x >= 36 and x <= 40 and y >= 10 and y <= 11)
 			var is_river := (x >= 37 and x <= 39 and y >= 2 and y <= H_TILES - 3 and not is_main_bridge and not is_north_bridge)
@@ -229,7 +231,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 				ground.set_cell(Vector2i(x, y), 0, T_CLIFF_TOP)
 			elif y == 1:
 				ground.set_cell(Vector2i(x, y), 0, T_CLIFF_FACE)
-			elif y >= H_TILES - 2 or x >= W_TILES - 2 or (x <= 1 and not is_west_entry):
+			elif y >= H_TILES - 2 or (x >= W_TILES - 2 and not is_east_entry) or (x <= 1 and not is_west_entry):
 				ground.set_cell(Vector2i(x, y), 0, T_FOREST_EDGE if ((x + y) % 2 == 0) else T_THICKET)
 			elif is_main_bridge or is_north_bridge:
 				ground.set_cell(Vector2i(x, y), 0, T_BRIDGE)
@@ -243,7 +245,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 				# South Nomad Camp Clearing
 				ground.set_cell(Vector2i(x, y), 0, T_CAMP_EARTH)
 			elif (
-				(y >= 22 and y <= 24 and x <= 53)
+				(y >= 22 and y <= 24 and (x <= 53 or x >= 65))
 				or (x >= 22 and x <= 24 and y >= 10 and y <= 36)
 				or (y >= 10 and y <= 11 and x >= 22 and x <= 58)
 				or (x >= 57 and x <= 58 and y >= 11 and y <= 14)
@@ -297,6 +299,17 @@ func _build_wilds_scene(ts: TileSet) -> void:
 	campus_door.set("hide_visual_sprite", true)
 	inter.add_child(campus_door)
 	campus_door.owner = root
+
+	# East RO Warp Portal -> Greenwind Plains (Lv.1-5)
+	var plains_portal := (load(WARP_PORTAL_SCENE) as PackedScene).instantiate() as Area2D
+	plains_portal.name = "GreenwindPlainsPortal"
+	plains_portal.position = Vector2(1112.0, 376.0)
+	plains_portal.set("target_scene_path", "res://scenes/world/field_greenwind_plains.tscn")
+	plains_portal.set("target_spawn_point", &"from_wilds")
+	plains_portal.set("destination_label", "-> Greenwind Plains (Lv.1-5)")
+	plains_portal.set("portal_color", Color(0.38, 0.95, 0.72, 1.0))
+	inter.add_child(plains_portal)
+	plains_portal.owner = root
 
 	# South Nomad Campfire Recover Shrine (Heal 100% + Save!)
 	var glow_tex := load("res://assets/effects/warm_lamp_glow.png") as Texture2D
@@ -390,7 +403,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 	board.y_sort_enabled = true
 	board.collision_mask = 0
 	board.set("board_title", "Papan Penjelajah — Lembah Tidar")
-	board.set("board_content", "Peta Lembah & Hutan Pinggiran Tidar:\n• Barat: Jalan kembali ke Kampus Tuguran UNTIDAR.\n• Utara: Hutan Rimbun & Jembatan Kayu Utara (peti harta tersembunyi!).\n• Timur: Jembatan Sungai Jernih -> Reruntuhan Batu Kuno & Padang Perburuan Babi Hutan.\n• Selatan: Perkemahan Pengembara (Api Unggun Pulih Penuh, Quest Bima & Toko Surya).")
+	board.set("board_content", "Peta Lembah & Hutan Pinggiran Tidar:\n• Barat: Jalan kembali ke Kampus Tuguran UNTIDAR.\n• Utara: Hutan Rimbun & Jembatan Kayu Utara (peti harta tersembunyi!).\n• Timur: Reruntuhan Batu Kuno -> Warp Portal ke Greenwind Plains (Lv.1-5), Moonshade Forest & Sunscorch Ruins!\n• Selatan: Perkemahan Pengembara (Api Unggun Pulih Penuh, Quest Bima & Toko Surya).")
 	inter.add_child(board)
 	board.owner = root
 
@@ -592,6 +605,7 @@ func _build_wilds_scene(ts: TileSet) -> void:
 	for sp in [
 		["default", Vector2(76.0, 376.0)],
 		["from_campus", Vector2(76.0, 376.0)],
+		["from_plains", Vector2(1056.0, 376.0)],
 	]:
 		var m := Marker2D.new()
 		m.name = sp[0]

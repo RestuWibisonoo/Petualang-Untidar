@@ -6,6 +6,7 @@ extends Node
 ## Guarantees atomic equip/unequip swaps, stat recalculations, and modular visual synchronization.
 
 signal equipment_changed(slot: EquipmentData.EquipmentSlot, item_data: EquipmentData)
+signal card_changed(slot: EquipmentData.EquipmentSlot, card_data: ItemData)
 signal stats_recalculated(bonuses: Dictionary)
 signal equipment_upgraded(item_id: StringName, new_level: int)
 
@@ -17,6 +18,7 @@ const MAX_UPGRADE_LEVEL: int = 3
 
 var _equipped_items: Dictionary = {} # EquipmentData.EquipmentSlot -> EquipmentData
 var _upgrade_levels: Dictionary = {} # StringName (item_id) -> int (1..3)
+var _socketed_cards: Dictionary = {} # EquipmentData.EquipmentSlot -> ItemData (Monster Card)
 
 static var instance: EquipmentManager = null
 
@@ -223,11 +225,136 @@ func unequip_direct(slot: EquipmentData.EquipmentSlot) -> EquipmentData:
 	return old_equip
 
 
+func get_socketed_card(slot: EquipmentData.EquipmentSlot) -> ItemData:
+	return _socketed_cards.get(slot, null) as ItemData
+
+
+func has_socketed_card(slot: EquipmentData.EquipmentSlot) -> bool:
+	return _socketed_cards.has(slot) and _socketed_cards[slot] != null
+
+
+func get_all_socketed_cards() -> Dictionary:
+	return _socketed_cards.duplicate()
+
+
+func get_card_bonuses() -> Dictionary:
+	var out: Dictionary = {
+		"hp": 0,
+		"atk": 0,
+		"def": 0,
+		"speed": 0.0,
+		"crit_chance": 0.0,
+		"attack_speed_bonus": 0.0,
+		"stamina": 0.0,
+		"stamina_regen_mult": 0.0,
+		"skill_power": 0,
+		"skill_damage_mult": 0.0,
+		"skill_cd_mult": 0.0,
+		"skill_cost_mult": 0.0,
+		"guard_damage_reduction_bonus": 0.0,
+		"lifesteal_on_crit_or_kill": 0,
+		"gold_mult": 0.0,
+		"drop_rate_bonus": 0.0,
+	}
+	for slot in _socketed_cards.keys():
+		var card: ItemData = _socketed_cards[slot] as ItemData
+		if not card or card.card_bonuses.is_empty():
+			continue
+		for k in card.card_bonuses.keys():
+			var v: Variant = card.card_bonuses[k]
+			match str(k):
+				"hp", "atk", "def", "skill_power", "lifesteal_on_crit_or_kill":
+					out[k] = int(out.get(k, 0)) + int(v)
+				"speed", "crit_chance", "attack_speed_bonus", "stamina", "stamina_regen_mult", "skill_damage_mult", "skill_cd_mult", "skill_cost_mult", "guard_damage_reduction_bonus", "gold_mult", "drop_rate_bonus":
+					out[k] = float(out.get(k, 0.0)) + float(v)
+	return out
+
+
+func socket_card_from_inventory(slot_index: int) -> bool:
+	var inv := _get_inv()
+	if not inv or not inv.is_valid_slot(slot_index):
+		return false
+	var slot_data := inv.get_slot_data(slot_index)
+	if slot_data.is_empty() or slot_data.get("is_empty", true):
+		return false
+	var card := slot_data.get("item_data") as ItemData
+	if not card or card.item_type != ItemData.ItemType.MONSTER_CARD:
+		return false
+	var target_idx: int = clampi(card.card_target_slot, 0, 3)
+	var target_slot: EquipmentData.EquipmentSlot = target_idx as EquipmentData.EquipmentSlot
+	var old_card := get_socketed_card(target_slot)
+	var qty: int = int(slot_data.get("quantity", 1))
+
+	if old_card != null:
+		if qty == 1:
+			var swapped := inv.replace_slot_item(slot_index, old_card, 1) as ItemData
+			if not swapped:
+				return false
+		else:
+			if not inv.can_fit_item(old_card, 1):
+				return false
+			if not inv.remove_item_from_slot(slot_index, 1):
+				return false
+			inv.add_item(old_card, 1)
+	else:
+		if not inv.remove_item_from_slot(slot_index, 1):
+			return false
+
+	_socketed_cards[target_slot] = card
+	recalculate_stats()
+	card_changed.emit(target_slot, card)
+	_notify_card_achievement()
+	return true
+
+
+func socket_card_direct(card: ItemData) -> bool:
+	if not card or card.item_type != ItemData.ItemType.MONSTER_CARD:
+		return false
+	var target_slot: EquipmentData.EquipmentSlot = clampi(card.card_target_slot, 0, 3) as EquipmentData.EquipmentSlot
+	var old_card := get_socketed_card(target_slot)
+	var inv := _get_inv()
+	if old_card != null and inv:
+		if not inv.can_fit_item(old_card, 1):
+			return false
+		inv.add_item(old_card, 1)
+	_socketed_cards[target_slot] = card
+	recalculate_stats()
+	card_changed.emit(target_slot, card)
+	_notify_card_achievement()
+	return true
+
+
+func unsocket_card_to_inventory(slot: EquipmentData.EquipmentSlot) -> bool:
+	if not has_socketed_card(slot):
+		return false
+	var old_card := get_socketed_card(slot)
+	var inv := _get_inv()
+	if inv:
+		if not inv.can_fit_item(old_card, 1):
+			return false
+		if inv.add_item(old_card, 1) < 1:
+			return false
+	_socketed_cards.erase(slot)
+	recalculate_stats()
+	card_changed.emit(slot, null)
+	return true
+
+
+func _notify_card_achievement() -> void:
+	if not is_inside_tree():
+		return
+	var dm := get_node_or_null("/root/DataManager")
+	if dm and dm.has_method("unlock_achievement"):
+		dm.unlock_achievement(&"card_collector")
+
+
 func recalculate_stats() -> void:
 	var stats := _get_stats()
 	var bonuses := get_total_bonuses()
 
 	if stats:
+		if stats.has_method("set_card_bonuses"):
+			stats.set_card_bonuses(get_card_bonuses(), false)
 		stats.recalculate(bonuses)
 
 	stats_recalculated.emit(bonuses)
@@ -376,12 +503,21 @@ func export_save_data() -> Dictionary:
 				up_dict[String(k)] = lv
 		if not up_dict.is_empty():
 			result["upgrades"] = up_dict
+	if not _socketed_cards.is_empty():
+		var card_dict: Dictionary = {}
+		for slot in _socketed_cards.keys():
+			var c_item: ItemData = _socketed_cards[slot] as ItemData
+			if c_item and c_item.item_id != &"":
+				card_dict[String(get_slot_string_name(slot))] = String(c_item.item_id)
+		if not card_dict.is_empty():
+			result["cards"] = card_dict
 	return result
 
 
 func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
 	_equipped_items.clear()
 	_upgrade_levels.clear()
+	_socketed_cards.clear()
 
 	var up_raw: Variant = data.get("upgrades", null)
 	if up_raw is Dictionary:
@@ -405,6 +541,15 @@ func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
 				if resolved:
 					var slot_enum: EquipmentData.EquipmentSlot = slot_map[slot_key]
 					_equipped_items[slot_enum] = resolved
+		var cards_raw: Variant = data.get("cards", null)
+		if cards_raw is Dictionary:
+			for c_key in slot_map.keys():
+				if (cards_raw as Dictionary).has(c_key):
+					var c_id := StringName(str((cards_raw as Dictionary)[c_key]))
+					var c_res := item_resolver.call(c_id) as ItemData
+					if c_res and c_res.item_type == ItemData.ItemType.MONSTER_CARD:
+						var c_slot: EquipmentData.EquipmentSlot = slot_map[c_key]
+						_socketed_cards[c_slot] = c_res
 
 	recalculate_stats()
 
@@ -417,3 +562,5 @@ func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
 	for slot_enum in slot_map.values():
 		var eq: EquipmentData = _equipped_items.get(slot_enum, null) as EquipmentData
 		equipment_changed.emit(slot_enum, eq)
+		var cd: ItemData = _socketed_cards.get(slot_enum, null) as ItemData
+		card_changed.emit(slot_enum, cd)

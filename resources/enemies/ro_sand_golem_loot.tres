@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_t55ke"]
+[ext_resource type="Resource" path="res://resources/items/crystal_core.tres" id="2_gvc3m"]
+[ext_resource type="Resource" path="res://resources/items/ancient_bandage.tres" id="3_a0qqp"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="4_i546k"]
+
+[sub_resource type="Resource" id="Resource_5bf3k"]
+script = ExtResource("1_t55ke")
+item_data = ExtResource("2_gvc3m")
+drop_chance = 0.45
+
+[sub_resource type="Resource" id="Resource_7cnk1"]
+script = ExtResource("1_t55ke")
+item_data = ExtResource("3_a0qqp")
+drop_chance = 0.6
+max_quantity = 2
+
+[resource]
+script = ExtResource("4_i546k")
+table_id = &"ro_sand_golem"
+entries = Array[ExtResource("1_t55ke")]([SubResource("Resource_5bf3k"), SubResource("Resource_7cnk1")])

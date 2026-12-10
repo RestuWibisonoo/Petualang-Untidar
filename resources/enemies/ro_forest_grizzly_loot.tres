@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_hfwws"]
+[ext_resource type="Resource" path="res://resources/items/wild_fang.tres" id="2_jhvri"]
+[ext_resource type="Resource" path="res://resources/items/health_potion.tres" id="3_n0qrl"]
+[ext_resource type="Resource" path="res://resources/items/card_moss_treant.tres" id="4_a1kui"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_8bjct"]
+
+[sub_resource type="Resource" id="Resource_cembi"]
+script = ExtResource("1_hfwws")
+item_data = ExtResource("2_jhvri")
+drop_chance = 0.65
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_bgm3w"]
+script = ExtResource("1_hfwws")
+item_data = ExtResource("3_n0qrl")
+drop_chance = 0.35
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_ddonb"]
+script = ExtResource("1_hfwws")
+item_data = ExtResource("4_a1kui")
+drop_chance = 0.1
+
+[resource]
+script = ExtResource("5_8bjct")
+table_id = &"ro_forest_grizzly"
+entries = Array[ExtResource("1_hfwws")]([SubResource("Resource_cembi"), SubResource("Resource_bgm3w"), SubResource("Resource_ddonb")])

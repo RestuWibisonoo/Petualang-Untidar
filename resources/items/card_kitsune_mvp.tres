@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_kitsune_mvp.png" id="1_1w411"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_a2f7b"]
+
+[resource]
+script = ExtResource("2_a2f7b")
+item_id = &"card_kitsune_mvp"
+item_name = "Moonlight Fox Card"
+description = "[MVP CARD] Esensi Rubah Ekor Sembilan! Boost dahsyat Skill Power, CD & Speed."
+icon = ExtResource("1_1w411")
+item_type = 7
+rarity = 4
+sell_value = 340
+card_target_slot = 1
+card_bonuses = {
+"skill_cd_mult": -0.14,
+"skill_damage_mult": 0.15,
+"skill_power": 10,
+"speed": 12.0
+}
+is_mvp_card = true

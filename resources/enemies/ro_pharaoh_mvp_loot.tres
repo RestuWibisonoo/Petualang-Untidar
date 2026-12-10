@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_w107v"]
+[ext_resource type="Resource" path="res://resources/items/crystal_core.tres" id="2_t1kv7"]
+[ext_resource type="Resource" path="res://resources/equipment/sunblade_saber.tres" id="3_e7kqf"]
+[ext_resource type="Resource" path="res://resources/items/card_pharaoh_mvp.tres" id="4_3734c"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_uek2v"]
+
+[sub_resource type="Resource" id="Resource_j5t7j"]
+script = ExtResource("1_w107v")
+item_data = ExtResource("2_t1kv7")
+drop_chance = 1.0
+min_quantity = 2
+max_quantity = 3
+
+[sub_resource type="Resource" id="Resource_2umca"]
+script = ExtResource("1_w107v")
+item_data = ExtResource("3_e7kqf")
+drop_chance = 0.45
+
+[sub_resource type="Resource" id="Resource_r6fle"]
+script = ExtResource("1_w107v")
+item_data = ExtResource("4_3734c")
+drop_chance = 0.35
+
+[resource]
+script = ExtResource("5_uek2v")
+table_id = &"ro_pharaoh_mvp"
+entries = Array[ExtResource("1_w107v")]([SubResource("Resource_j5t7j"), SubResource("Resource_2umca"), SubResource("Resource_r6fle")])

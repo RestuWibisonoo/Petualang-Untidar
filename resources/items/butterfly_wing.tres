@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/butterfly_wing.png" id="1_qemog"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_2qr1q"]
+
+[resource]
+script = ExtResource("2_2qr1q")
+item_id = &"butterfly_wing"
+item_name = "Butterfly Wing"
+description = "Sayap kupu-kupu biru: langsung teleport pulang ke Gerbang Kampus Tuguran dari mana saja!"
+icon = ExtResource("1_qemog")
+item_type = 0
+rarity = 1
+sell_value = 18

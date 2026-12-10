@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_silk_larva.png" id="1_g32i1"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_a52xm"]
+
+[resource]
+script = ExtResource("2_a52xm")
+item_id = &"card_silk_larva"
+item_name = "Silk Larva Card"
+description = "Kartu ulat sutra kenyal. Mempertebal Max HP & DEF zirah."
+icon = ExtResource("1_g32i1")
+item_type = 7
+rarity = 1
+sell_value = 70
+card_target_slot = 2
+card_bonuses = {
+"def": 2,
+"hp": 30
+}

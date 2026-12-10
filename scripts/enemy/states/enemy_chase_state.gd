@@ -35,6 +35,7 @@ func physics_update(delta: float) -> void:
 
 	# 1. Target escaped beyond de-aggro threshold or enemy dragged too far from home territory
 	if dist > enemy.deaggro_radius or (enemy.patrol_enabled and dist_from_home > leash_limit):
+		enemy.clear_provocation()
 		state_machine.transition_to(&"idle", {"return_home": enemy.patrol_enabled})
 		return
 

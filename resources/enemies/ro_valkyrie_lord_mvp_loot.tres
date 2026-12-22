@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_nppef"]
+[ext_resource type="Resource" path="res://resources/items/oridecon_shard.tres" id="2_jybcx"]
+[ext_resource type="Resource" path="res://resources/items/elunium_shard.tres" id="3_n27yy"]
+[ext_resource type="Resource" path="res://resources/items/card_valkyrie_lord_mvp.tres" id="4_5b8ng"]
+[ext_resource type="Resource" path="res://resources/items/egg_golden_scarab.tres" id="5_inl18"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="6_mcu44"]
+
+[sub_resource type="Resource" id="Resource_1w65k"]
+script = ExtResource("1_nppef")
+item_data = ExtResource("2_jybcx")
+drop_chance = 1.0
+min_quantity = 2
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_igidj"]
+script = ExtResource("1_nppef")
+item_data = ExtResource("3_n27yy")
+drop_chance = 1.0
+min_quantity = 2
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_gm6o6"]
+script = ExtResource("1_nppef")
+item_data = ExtResource("4_5b8ng")
+drop_chance = 0.45
+
+[sub_resource type="Resource" id="Resource_nv7ni"]
+script = ExtResource("1_nppef")
+item_data = ExtResource("5_inl18")
+drop_chance = 0.35
+
+[resource]
+script = ExtResource("6_mcu44")
+table_id = &"ro_valkyrie_lord_mvp"
+entries = Array[ExtResource("1_nppef")]([SubResource("Resource_1w65k"), SubResource("Resource_igidj"), SubResource("Resource_gm6o6"), SubResource("Resource_nv7ni")])

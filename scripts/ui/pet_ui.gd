@@ -11,10 +11,14 @@ signal pet_ui_opened
 signal pet_ui_closed
 
 var _target_player: Player = null
+var _active_mode_tab: int = 0 # 0 = Pet (Auto-Loot), 1 = Rekan Mercenary (AI Party)
 var _selected_pet_id: StringName = &"pet_poring"
+var _selected_merc_id: StringName = &"merc_vanguard"
 var _font_bold: Font = null
 var _font_cmp: Font = null
 
+var _tab_pet_btn: Button = null
+var _tab_merc_btn: Button = null
 var _pet_list_vbox: VBoxContainer = null
 var _preview_tex: TextureRect = null
 var _detail_name_lbl: Label = null
@@ -117,8 +121,30 @@ func _build_ui() -> void:
 		title.add_theme_font_override("font", _font_bold)
 	title.add_theme_font_size_override("font_size", 8)
 	title.add_theme_color_override("font_color", Color(1.0, 0.80, 0.90))
-	title.text = "PET COMPANION RO [P] — AUTO-LOOT & LOYALTY"
+	title.text = "COMPANION & PET [P]"
 	hdr.add_child(title)
+
+	_tab_pet_btn = Button.new()
+	_tab_pet_btn.name = "TabPetBtn"
+	_tab_pet_btn.focus_mode = Control.FOCUS_NONE
+	_tab_pet_btn.custom_minimum_size = Vector2(96, 18)
+	if _font_bold:
+		_tab_pet_btn.add_theme_font_override("font", _font_bold)
+	_tab_pet_btn.add_theme_font_size_override("font_size", 8)
+	_tab_pet_btn.text = "Pet (Auto-Loot)"
+	_tab_pet_btn.pressed.connect(func() -> void: select_companion_tab(0))
+	hdr.add_child(_tab_pet_btn)
+
+	_tab_merc_btn = Button.new()
+	_tab_merc_btn.name = "TabMercBtn"
+	_tab_merc_btn.focus_mode = Control.FOCUS_NONE
+	_tab_merc_btn.custom_minimum_size = Vector2(118, 18)
+	if _font_bold:
+		_tab_merc_btn.add_theme_font_override("font", _font_bold)
+	_tab_merc_btn.add_theme_font_size_override("font_size", 8)
+	_tab_merc_btn.text = "Rekan AI (Party)"
+	_tab_merc_btn.pressed.connect(func() -> void: select_companion_tab(1))
+	hdr.add_child(_tab_merc_btn)
 
 	var close_btn := Button.new()
 	close_btn.name = "CloseButton"
@@ -348,7 +374,7 @@ func toggle_ui(player: Player = null) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open():
+	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open() or CodexUI.is_any_open() or FishingMiniGameUI.is_any_open():
 		return
 	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
 		return
@@ -363,7 +389,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func select_companion_tab(tab_idx: int) -> void:
+	_active_mode_tab = clampi(tab_idx, 0, 1)
+	refresh_ui()
+
+
 func refresh_ui() -> void:
+	if _tab_pet_btn:
+		_tab_pet_btn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.36) if _active_mode_tab == 0 else Color(0.76, 0.84, 0.94))
+	if _tab_merc_btn:
+		_tab_merc_btn.add_theme_color_override("font_color", Color(0.54, 0.96, 1.0) if _active_mode_tab == 1 else Color(0.76, 0.84, 0.94))
+	if _active_mode_tab == 1:
+		_refresh_mercenary_tab()
+		return
+
+	if _loyalty_bar:
+		_loyalty_bar.visible = true
+	if _nickname_input and _nickname_input.get_parent():
+		(_nickname_input.get_parent() as Control).visible = true
+	if _feed_btn:
+		_feed_btn.visible = true
+
 	var pm := _get_pm()
 	var inv := _get_inv()
 	if not _pet_list_vbox:
@@ -473,7 +519,102 @@ func _on_save_nickname() -> void:
 	refresh_ui()
 
 
+func _refresh_mercenary_tab() -> void:
+	var mm := _get_mm()
+	if not _pet_list_vbox:
+		return
+	for ch in _pet_list_vbox.get_children():
+		ch.queue_free()
+
+	if _loyalty_bar:
+		_loyalty_bar.visible = false
+	if _nickname_input and _nickname_input.get_parent():
+		(_nickname_input.get_parent() as Control).visible = false
+	if _feed_btn:
+		_feed_btn.visible = false
+
+	for mid in MercenaryManager.MERC_ORDER:
+		var def := MercenaryManager.get_merc_definition(mid)
+		var owned: bool = mm != null and mm.has_mercenary(mid)
+		var is_act: bool = mm != null and mm.get_active_mercenary_id() == mid
+		var btn := Button.new()
+		btn.name = "MercRow_%s" % String(mid)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.custom_minimum_size = Vector2(0, 44)
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if _font_bold:
+			btn.add_theme_font_override("font", _font_bold)
+		btn.add_theme_font_size_override("font_size", 8)
+		var tag: String = "[AKTIF]" if is_act else ("[SIAP]" if owned else "[Terkunci]")
+		btn.text = "%s (%s)\n%s" % [String(def["name"]), String(def["title"]), tag]
+		var sel: bool = (mid == _selected_merc_id)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.16, 0.24, 0.40, 0.96) if sel else (Color(0.09, 0.13, 0.22, 0.92) if owned else Color(0.06, 0.08, 0.12, 0.78))
+		sb.border_color = (def["accent"] as Color) if sel else Color(0.32, 0.44, 0.66, 0.80)
+		sb.set_border_width_all(1)
+		sb.content_margin_left = 6.0
+		sb.content_margin_right = 5.0
+		sb.content_margin_top = 3.0
+		sb.content_margin_bottom = 3.0
+		btn.add_theme_stylebox_override("normal", sb)
+		btn.add_theme_stylebox_override("hover", sb)
+		btn.add_theme_stylebox_override("pressed", sb)
+		btn.add_theme_color_override("font_color", (def["accent"] as Color) if owned else Color(0.56, 0.60, 0.70))
+		var cap_id: StringName = mid
+		btn.pressed.connect(func() -> void:
+			_selected_merc_id = cap_id
+			refresh_ui()
+		)
+		_pet_list_vbox.add_child(btn)
+
+	var sdef := MercenaryManager.get_merc_definition(_selected_merc_id)
+	var s_owned: bool = mm != null and mm.has_mercenary(_selected_merc_id)
+	var s_active: bool = mm != null and mm.get_active_mercenary_id() == _selected_merc_id
+	if _preview_tex:
+		var spath: String = String(sdef.get("sheet", ""))
+		if not spath.is_empty() and ResourceLoader.exists(spath):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = load(spath) as Texture2D
+			atlas.region = Rect2(0, 0, 32, 32)
+			_preview_tex.texture = atlas
+			_preview_tex.modulate = Color.WHITE if s_owned else Color(0.28, 0.30, 0.38, 0.85)
+		else:
+			_preview_tex.texture = null
+	if _detail_name_lbl:
+		_detail_name_lbl.text = "%s — %s" % [String(sdef.get("name", "")), String(sdef.get("title", ""))]
+		_detail_name_lbl.add_theme_color_override("font_color", sdef.get("accent", Color.WHITE) as Color)
+	if _detail_species_lbl:
+		_detail_species_lbl.text = "Peran AI: %s" % String(sdef.get("role", ""))
+	if _loyalty_lbl:
+		_loyalty_lbl.text = "Status: %s" % ("Aktif di Party ★" if s_active else ("Sudah Direkrut" if s_owned else "Belum Direkrut"))
+		_loyalty_lbl.add_theme_color_override("font_color", Color(0.48, 1.0, 0.66) if s_owned else Color(0.70, 0.74, 0.82))
+	if _aura_lbl:
+		_aura_lbl.text = String(sdef.get("aura_desc", ""))
+	if _obtain_lbl:
+		_obtain_lbl.text = "Kontrak: %s" % String(sdef.get("obtain_hint", ""))
+	if _summon_btn:
+		_summon_btn.disabled = not s_owned
+		_summon_btn.text = "Istirahatkan Rekan" if s_active else "Panggil Rekan AI"
+
+
 func _on_summon_pressed() -> void:
+	if _active_mode_tab == 1:
+		var mm := _get_mm()
+		if not mm or not mm.has_mercenary(_selected_merc_id):
+			return
+		var mdef := MercenaryManager.get_merc_definition(_selected_merc_id)
+		if mm.get_active_mercenary_id() == _selected_merc_id:
+			mm.rest_mercenary()
+			_set_status("Rekan AI diistirahatkan.", Color(0.82, 0.88, 0.96))
+		else:
+			mm.summon_mercenary(_selected_merc_id)
+			_set_status("%s bergabung ke garis depan party!" % String(mdef.get("name", "Rekan")), Color(0.48, 1.0, 0.66))
+		var am_m := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+		if am_m and am_m.has_method("play_sfx_by_id"):
+			am_m.play_sfx_by_id(&"equip_item", 0.05)
+		refresh_ui()
+		return
 	var pm := _get_pm()
 	if not pm or not pm.has_pet(_selected_pet_id):
 		return
@@ -524,6 +665,12 @@ func _get_pm() -> PetManager:
 	if _target_player and _target_player.pet_manager:
 		return _target_player.pet_manager
 	return PetManager.get_default()
+
+
+func _get_mm() -> MercenaryManager:
+	if _target_player and _target_player.mercenary_manager:
+		return _target_player.mercenary_manager
+	return MercenaryManager.get_default()
 
 
 func _get_inv() -> InventoryManager:

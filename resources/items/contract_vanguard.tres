@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/contract_vanguard.png" id="1_nmamm"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_sp8uu"]
+
+[resource]
+script = ExtResource("2_sp8uu")
+item_id = &"contract_vanguard"
+item_name = "Kontrak Sir Aldric"
+description = "Rekrut Sir Aldric (Shield Knight) sebagai Rekan AI! Tank melee + Provoke + aura +4 DEF & +25 HP."
+icon = ExtResource("1_nmamm")
+item_type = 0
+rarity = 2
+max_stack = 5
+sell_value = 70

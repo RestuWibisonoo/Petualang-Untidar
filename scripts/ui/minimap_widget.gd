@@ -344,6 +344,30 @@ func _cache_ground_schematic() -> void:
 			if b > 0:
 				_append_bucket_cell(buckets, b, cell)
 
+	elif ts_path.contains("endless_tower_tileset"):
+		_map_theme = &"endless_tower"
+		_base_floor_color = Color(0.76, 0.80, 0.90, 1.0)
+		palette = {
+			1: Color(0.96, 0.82, 0.34, 1.0), # Gold rune & trim
+			2: Color(0.28, 0.40, 0.74, 1.0), # Royal blue central carpet
+			3: Color(0.10, 0.12, 0.24, 1.0), # Sky void outer border
+			4: Color(0.32, 0.38, 0.56, 1.0), # Tower walls & marble pillars
+		}
+		draw_order = [2, 1, 3, 4]
+		for cell in ground.get_used_cells():
+			var a: Vector2i = ground.get_cell_atlas_coords(cell)
+			var b: int = 0
+			if a.y == 0 and a.x in [1, 6, 7]:
+				b = 1
+			elif a.y == 0 and a.x in [2, 3]:
+				b = 2
+			elif a.y == 1 and a.x == 0:
+				b = 3
+			elif a.y == 1 and a.x >= 1:
+				b = 4
+			if b > 0:
+				_append_bucket_cell(buckets, b, cell)
+
 	elif ts_path.contains("campus_interior_tileset"):
 		_map_theme = &"indoor"
 		_base_floor_color = Color(0.84, 0.80, 0.72, 1.0) # Warm marble interior floor

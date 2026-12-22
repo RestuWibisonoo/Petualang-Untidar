@@ -44,6 +44,7 @@ var is_dead: bool = false
 var is_sprinting: bool = false
 var is_guarding: bool = false
 var pet_manager: PetManager = null
+var mercenary_manager: MercenaryManager = null
 var is_sitting: bool = false
 var _last_damage_time_ago: float = 99.0
 var _sit_hp_accum: float = 0.0
@@ -187,7 +188,7 @@ func is_gameplay_input_blocked() -> bool:
 	if InventoryUI.is_any_open() or QuestUI.is_any_open():
 		return true
 	if is_inside_tree():
-		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui", &"pet_ui", &"fishing_ui"]:
+		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui", &"pet_ui", &"fishing_ui", &"codex_ui"]:
 			var modal_nodes := get_tree().get_nodes_in_group(grp)
 			for mn in modal_nodes:
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
@@ -387,6 +388,23 @@ func _setup_progression_nodes() -> void:
 	else:
 		pet_manager.character_stats = character_stats
 
+	if not mercenary_manager and has_node("MercenaryManager"):
+		mercenary_manager = $MercenaryManager as MercenaryManager
+	if not mercenary_manager:
+		mercenary_manager = MercenaryManager.new()
+		mercenary_manager.name = "MercenaryManager"
+		mercenary_manager.character_stats = character_stats
+		add_child(mercenary_manager)
+	else:
+		mercenary_manager.character_stats = character_stats
+
+	# Auto-discover Monster Cards into permanent Codex album when acquired or socketed!
+	if inventory_manager and not inventory_manager.item_added.is_connected(_on_item_added_codex_track):
+		inventory_manager.item_added.connect(_on_item_added_codex_track)
+	if equipment_manager and equipment_manager.has_signal("card_changed") and not equipment_manager.card_changed.is_connected(_on_card_socketed_codex_track):
+		equipment_manager.card_changed.connect(_on_card_socketed_codex_track)
+	_sync_codex_bonuses_to_stats()
+
 	if character_stats:
 		if not character_stats.stats_changed.is_connected(_on_character_stats_changed):
 			character_stats.stats_changed.connect(_on_character_stats_changed)
@@ -399,6 +417,28 @@ func _setup_progression_nodes() -> void:
 func _on_character_stats_changed() -> void:
 	if character_stats:
 		character_stats.sync_with_player(self)
+
+
+func _on_item_added_codex_track(item_data: ItemData, _qty: int, _slot_idx: int) -> void:
+	if item_data and item_data.item_type == ItemData.ItemType.MONSTER_CARD and is_inside_tree():
+		var dm := get_node_or_null("/root/DataManager")
+		if dm and dm.has_method("discover_card") and dm.discover_card(item_data.item_id):
+			_sync_codex_bonuses_to_stats()
+
+
+func _on_card_socketed_codex_track(_slot: EquipmentData.EquipmentSlot, card_data: ItemData) -> void:
+	if card_data and card_data.item_type == ItemData.ItemType.MONSTER_CARD and is_inside_tree():
+		var dm := get_node_or_null("/root/DataManager")
+		if dm and dm.has_method("discover_card") and dm.discover_card(card_data.item_id):
+			_sync_codex_bonuses_to_stats()
+
+
+func _sync_codex_bonuses_to_stats() -> void:
+	if not character_stats or not is_inside_tree():
+		return
+	var dm := get_node_or_null("/root/DataManager")
+	if dm and dm.has_method("get_codex_passive_bonuses"):
+		character_stats.set_codex_bonuses(dm.get_codex_passive_bonuses(), true)
 
 
 func _on_health_component_changed(current: int, max_val: int) -> void:

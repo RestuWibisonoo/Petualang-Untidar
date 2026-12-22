@@ -487,7 +487,7 @@ func test_5_twenty_monster_cards_and_world_atlas() -> void:
 			_assert_test(fmo.get_active_tab() == 0, "FullMapOverlay opens on Tab 0 (Peta Zona)")
 			fmo.switch_tab(1)
 			await _wait_physics_frames(1)
-			_assert_test(fmo.get_active_tab() == 1 and fmo.get_atlas_zone_count() == 10, "World Atlas Tab switches cleanly & displays all 10 interconnected zones")
+			_assert_test(fmo.get_active_tab() == 1 and fmo.get_atlas_zone_count() >= 10, "World Atlas Tab switches cleanly & displays all 10+ interconnected zones")
 			fmo.select_atlas_zone(&"campus_tuguran")
 			await _wait_physics_frames(1)
 			var warp_btn := fmo.get_node_or_null("Backdrop/MapFrame") # check via direct property

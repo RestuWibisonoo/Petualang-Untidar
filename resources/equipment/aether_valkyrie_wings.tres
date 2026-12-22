@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/aether_valkyrie_wings.png" id="1_obkyp"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_r2slf"]
+
+[resource]
+script = ExtResource("2_r2slf")
+equipment_slot = 3
+attack_bonus = 10
+defense_bonus = 6
+health_bonus = 50
+movement_speed_bonus = 18.0
+bonus_crit_chance = 0.1
+bonus_skill_power = 10
+item_id = &"aether_valkyrie_wings"
+item_name = "Aether Valkyrie Wings"
+description = "Sayap serafim bercahaya anugerah penakluk puncak Endless Spire (+10 ATK, +6 DEF, +50 HP, +18 SPD, +10% Crit, +10 Skill Power)."
+icon = ExtResource("1_obkyp")
+item_type = 3
+rarity = 4
+max_stack = 1
+sell_value = 400
+is_stackable = false

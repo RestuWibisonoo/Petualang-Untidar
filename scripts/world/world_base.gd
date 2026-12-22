@@ -37,6 +37,7 @@ var intro_cutscene_ui: IntroCutsceneUI = null
 var full_map_overlay: FullMapOverlay = null
 var occlusion_fader: OcclusionFader = null
 var pet_companion: PetCompanion = null
+var mercenary_companion: MercenaryCompanion = null
 
 
 func _ready() -> void:
@@ -135,6 +136,10 @@ func _ready() -> void:
 		var fish_ui := FishingMiniGameUI.new()
 		fish_ui.name = "FishingMiniGameUI"
 		$HUD.add_child(fish_ui)
+	if not get_node_or_null("HUD/CodexUI") and has_node("HUD"):
+		var codex_ui := CodexUI.new()
+		codex_ui.name = "CodexUI"
+		$HUD.add_child(codex_ui)
 
 	# Ensure SkillTreeUI exists in HUD
 	if not get_node_or_null("HUD/SkillTreeUI") and has_node("HUD"):
@@ -191,8 +196,9 @@ func _ready() -> void:
 	if data_mgr and data_mgr.has_method("apply_appearance_to_player") and player:
 		data_mgr.apply_appearance_to_player(player)
 
-	# Auto-spawn / bind Classic RO PetCompanion in YSortEntities whenever active pet changes
+	# Auto-spawn / bind Classic RO PetCompanion & MercenaryCompanion in YSortEntities
 	_setup_pet_companion()
+	_setup_mercenary_companion()
 
 	# Announce area entry for exploration & labyrinth trial quest objectives + auto-discover Fast Travel waypoints
 	var eb_area := get_node_or_null("/root/EventBus")
@@ -205,7 +211,7 @@ func _ready() -> void:
 			data_mgr.discover_waypoint(&"dungeon_frontier", true)
 		elif area_key == "untidar_wilds":
 			data_mgr.discover_waypoint(&"untidar_wilds", true)
-		elif area_key in ["field_greenwind_plains", "field_moonshade_forest", "field_sunscorch_ruins", "ro_dungeon_payon_crypt", "ro_dungeon_pyramid_vault"]:
+		elif area_key in ["field_greenwind_plains", "field_moonshade_forest", "field_sunscorch_ruins", "ro_dungeon_payon_crypt", "ro_dungeon_pyramid_vault", "endless_tower"]:
 			data_mgr.discover_waypoint(StringName(area_key), true)
 
 	if gameplay_hud and player:
@@ -685,3 +691,33 @@ func _sync_pet_companion_entity(active_pet_id: StringName) -> void:
 		pet_companion.bind_to_player(player, active_pet_id)
 	else:
 		pet_companion.set_pet_type(active_pet_id)
+
+
+func _setup_mercenary_companion() -> void:
+	if not player or not player.mercenary_manager:
+		return
+	var mm := player.mercenary_manager
+	if not mm.active_mercenary_changed.is_connected(_on_active_mercenary_changed):
+		mm.active_mercenary_changed.connect(_on_active_mercenary_changed)
+	_sync_mercenary_companion_entity(mm.get_active_mercenary_id())
+
+
+func _on_active_mercenary_changed(new_merc_id: StringName) -> void:
+	_sync_mercenary_companion_entity(new_merc_id)
+
+
+func _sync_mercenary_companion_entity(active_merc_id: StringName) -> void:
+	if active_merc_id == &"":
+		if mercenary_companion and is_instance_valid(mercenary_companion):
+			mercenary_companion.queue_free()
+			mercenary_companion = null
+		return
+	if not player or not is_instance_valid(player):
+		return
+	var host: Node = y_sort_entities if y_sort_entities else self
+	if not mercenary_companion or not is_instance_valid(mercenary_companion):
+		mercenary_companion = MercenaryCompanion.new()
+		host.add_child(mercenary_companion)
+		mercenary_companion.bind_to_player(player, active_merc_id)
+	else:
+		mercenary_companion.set_mercenary_type(active_merc_id)

@@ -125,12 +125,24 @@ const ATLAS_ZONES: Array[Dictionary] = [
 		"scene_matches": ["ro_dungeon_pyramid_vault"],
 		"desc": "Endgame RO Dungeon piramida: Oridecon/Elunium & Endgame MVP Sovereign Osiris!",
 	},
+	{
+		"id": &"endless_tower",
+		"name": "Endless Spire",
+		"level": "10F MVP",
+		"pos": Vector2(256.0, 68.0),
+		"color": Color(1.0, 0.86, 0.34),
+		"mvp": "Valkyrie Sovereign",
+		"waypoint_id": &"endless_tower",
+		"scene_matches": ["endless_tower"],
+		"desc": "Menara Endgame 10 Lantai! Boss tiap F3/F6/F9 & Final MVP Valkyrie Sovereign di F10!",
+	},
 ]
 
 const ATLAS_LINKS: Array[Array] = [
 	[&"campus_tuguran", &"arena_dojo"],
 	[&"campus_tuguran", &"dungeon_frontier"],
 	[&"dungeon_frontier", &"dungeon_room"],
+	[&"dungeon_frontier", &"endless_tower"],
 	[&"campus_tuguran", &"untidar_wilds"],
 	[&"untidar_wilds", &"field_greenwind_plains"],
 	[&"field_greenwind_plains", &"field_moonshade_forest"],

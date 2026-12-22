@@ -107,6 +107,14 @@ const WAYPOINT_REGISTRY: Array[Dictionary] = [
 		"spawn_id": &"kafra_outpost",
 		"default_unlocked": false,
 	},
+	{
+		"id": &"endless_tower",
+		"title": "Endless Spire (10-Floor Tower)",
+		"subtitle": "Menara Endgame 10 Lantai: Boss F3/F6/F9 & Valkyrie Sovereign MVP F10!",
+		"scene_path": "res://scenes/dungeon/endless_tower.tscn",
+		"spawn_id": &"from_frontier",
+		"default_unlocked": false,
+	},
 ]
 
 const ACHIEVEMENTS: Array[Dictionary] = [
@@ -184,6 +192,16 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"id": &"master_angler",
 		"title": "Ahli Pancing & Tambang",
 		"desc": "Berhasil memancing 3 kali atau menambang 3 bongkahan ore di alam terbuka.",
+	},
+	{
+		"id": &"party_leader",
+		"title": "Komandan Party",
+		"desc": "Merekrut dan memanggil Rekan Mercenary AI pertama untuk bertempur bersama.",
+	},
+	{
+		"id": &"spire_conqueror",
+		"title": "Penakluk Endless Spire",
+		"desc": "Menaklukkan Lantai 10 Endless Spire & mengalahkan Valkyrie Sovereign [MVP].",
 	},
 ]
 
@@ -293,6 +311,12 @@ var _item_registry: Dictionary = {
 	&"sunken_pouch": "res://resources/items/sunken_pouch.tres",
 	&"old_boot": "res://resources/items/old_boot.tres",
 	&"iron_ore": "res://resources/items/iron_ore.tres",
+	&"contract_vanguard": "res://resources/items/contract_vanguard.tres",
+	&"contract_archer": "res://resources/items/contract_archer.tres",
+	&"contract_cleric": "res://resources/items/contract_cleric.tres",
+	&"card_valkyrie_lord_mvp": "res://resources/items/card_valkyrie_lord_mvp.tres",
+	&"aether_valkyrie_wings": "res://resources/equipment/aether_valkyrie_wings.tres",
+	&"aetherblade": "res://resources/equipment/aetherblade.tres",
 }
 
 # Persistent world state across scenes and saves
@@ -311,6 +335,9 @@ var total_parries: int = 0
 var total_upgrades: int = 0
 var total_fish_caught: int = 0
 var total_ores_mined: int = 0
+var _discovered_cards: Dictionary = {} # StringName card_id -> bool
+var best_tower_floor: int = 0
+var total_tower_clears: int = 0
 var _unlocked_achievements: Dictionary = {} # StringName -> bool
 var _victory_shown: bool = false
 var _bank_storage_slots: Array[Dictionary] = [] # Fixed 20 slots: {} or {"item_id": StringName, "quantity": int}
@@ -947,6 +974,46 @@ func record_ore_mined() -> void:
 		unlock_achievement(&"master_angler")
 
 
+func discover_card(card_id: StringName) -> bool:
+	if card_id == &"":
+		return false
+	if bool(_discovered_cards.get(card_id, false)):
+		return false
+	_discovered_cards[card_id] = true
+	return true
+
+
+func is_card_discovered(card_id: StringName) -> bool:
+	return bool(_discovered_cards.get(card_id, false))
+
+
+func get_discovered_card_count() -> int:
+	var n: int = 0
+	for k in _discovered_cards.keys():
+		if bool(_discovered_cards[k]):
+			n += 1
+	return n
+
+
+func get_codex_passive_bonuses() -> Dictionary:
+	var cnt: int = get_discovered_card_count()
+	return {
+		"hp": 15 if cnt >= 3 else 0,
+		"atk": 4 if cnt >= 6 else 0,
+		"def": 4 if cnt >= 10 else 0,
+		"crit_chance": 0.06 if cnt >= 15 else 0.0,
+		"skill_power": 10 if cnt >= 15 else 0,
+		"gold_mult": 0.15 if cnt >= 20 else 0.0,
+		"drop_rate_bonus": 0.10 if cnt >= 20 else 0.0,
+	}
+
+
+func record_tower_floor_clear(floor_num: int) -> void:
+	best_tower_floor = maxi(best_tower_floor, clampi(floor_num, 0, 10))
+	if floor_num >= 10:
+		total_tower_clears += 1
+
+
 func reset_world_flags() -> void:
 	_opened_chests.clear()
 	_unlocked_doors.clear()
@@ -961,6 +1028,9 @@ func reset_world_flags() -> void:
 	total_upgrades = 0
 	total_fish_caught = 0
 	total_ores_mined = 0
+	_discovered_cards.clear()
+	best_tower_floor = 0
+	total_tower_clears = 0
 	_unlocked_achievements.clear()
 	_victory_shown = false
 	clear_bank_storage()
@@ -1009,6 +1079,12 @@ func export_world_state() -> Dictionary:
 					"quantity": qty,
 				})
 
+	var disc_cards: Array[String] = []
+	for ck in _discovered_cards.keys():
+		if bool(_discovered_cards[ck]):
+			disc_cards.append(String(ck))
+	disc_cards.sort()
+
 	return {
 		"opened_chests": chests,
 		"unlocked_doors": doors,
@@ -1027,6 +1103,9 @@ func export_world_state() -> Dictionary:
 			"total_fish_caught": total_fish_caught,
 			"total_ores_mined": total_ores_mined,
 		},
+		"discovered_cards": disc_cards,
+		"best_tower_floor": best_tower_floor,
+		"total_tower_clears": total_tower_clears,
 		"victory_shown": _victory_shown,
 		"bank_storage": bank_saved,
 	}
@@ -1095,6 +1174,14 @@ func import_world_state(world_state: Dictionary) -> void:
 		total_kills = bestiary_sum
 
 	_victory_shown = bool(world_state.get("victory_shown", false))
+	best_tower_floor = clampi(int(world_state.get("best_tower_floor", 0)), 0, 10)
+	total_tower_clears = maxi(0, int(world_state.get("total_tower_clears", 0)))
+	var dc_raw: Variant = world_state.get("discovered_cards", [])
+	if dc_raw is Array:
+		for dcid in dc_raw:
+			var sn_c := StringName(str(dcid))
+			if sn_c != &"":
+				_discovered_cards[sn_c] = true
 
 	clear_bank_storage()
 	var bank_raw: Variant = world_state.get("bank_storage", [])
@@ -1142,6 +1229,7 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 	var quest_dict: Dictionary = {}
 	var class_skills_dict: Dictionary = {}
 	var pet_dict: Dictionary = {}
+	var merc_dict: Dictionary = {}
 
 	if player:
 		player_dict["position"] = [player.global_position.x, player.global_position.y]
@@ -1163,6 +1251,8 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 			class_skills_dict = player.class_skill_manager.export_save_data()
 		if player.pet_manager:
 			pet_dict = player.pet_manager.export_save_data()
+		if player.mercenary_manager:
+			merc_dict = player.mercenary_manager.export_save_data()
 		if player.quest_manager:
 			quest_dict = player.quest_manager.export_save_data()
 		else:
@@ -1186,6 +1276,7 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 		"quests": quest_dict,
 		"class_skills": class_skills_dict,
 		"pet_data": pet_dict,
+		"mercenary_data": merc_dict,
 		"world_state": export_world_state(),
 		"audio": audio_dict
 	}
@@ -1218,6 +1309,13 @@ func apply_save_data(data: Dictionary, world: WorldBase, restore_position: bool 
 	var p_pet_data: Variant = data.get("pet_data", {})
 	if player.pet_manager:
 		player.pet_manager.import_save_data(p_pet_data as Dictionary if p_pet_data is Dictionary else {})
+
+	# 2d. Restore AI Mercenary Party data & sync permanent Codex bonuses!
+	var p_merc_data: Variant = data.get("mercenary_data", {})
+	if player.mercenary_manager:
+		player.mercenary_manager.import_save_data(p_merc_data as Dictionary if p_merc_data is Dictionary else {})
+	if player.character_stats:
+		player.character_stats.set_codex_bonuses(get_codex_passive_bonuses(), true)
 
 	# 3. Restore Equipment (recalculates equipment bonuses & modular visuals)
 	var equip_data: Variant = data.get("equipment", {})

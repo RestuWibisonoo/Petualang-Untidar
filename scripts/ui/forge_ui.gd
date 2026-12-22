@@ -203,6 +203,19 @@ const CRAFT_RECIPES: Array[Dictionary] = [
 		],
 	},
 	{
+		"recipe_id": &"craft_aetherblade",
+		"result_id": &"aetherblade",
+		"result_qty": 1,
+		"title": "Aetherblade (Pedang Legendary)",
+		"subtitle": "[Pedang Legendary] +30 ATK, +15% Crit, +15% ASPD, +10 SPD!",
+		"gold": 380,
+		"materials": [
+			{"id": &"oridecon_shard", "name": "Oridecon Shard", "qty": 4},
+			{"id": &"elunium_shard", "name": "Elunium Shard", "qty": 3},
+			{"id": &"crystal_core", "name": "Inti Kristal", "qty": 3},
+		],
+	},
+	{
 		"recipe_id": &"craft_fire_converter",
 		"result_id": &"converter_fire",
 		"result_qty": 2,

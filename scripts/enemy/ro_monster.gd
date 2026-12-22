@@ -19,6 +19,7 @@ var _anim_timer: float = 0.0
 var _special_timer: float = 1.6
 var _dash_timer: float = 0.0
 var _dash_dir: Vector2 = Vector2.ZERO
+var _valkyrie_phase_idx: int = 0
 
 
 func _ready() -> void:
@@ -156,6 +157,26 @@ func _execute_ro_special(pl: CharacterBody2D, dist: float) -> void:
 					_fire_enemy_orb(Vector2(cos(a2), sin(a2)), maxi(18, int(round(float(base_damage) * 0.82))), 158.0, Color(0.84, 0.44, 1.0))
 				if dist <= 84.0:
 					_spawn_mvp_radial_slam(68.0, Color(0.96, 0.78, 0.30))
+		&"valkyrie_sovereign":
+			# 3 signature endgame MVP patterns: valkyrie_spears (5-fan) -> valkyrie_nova (360° ring + slam) -> lightning dash_charge!
+			var p: int = _valkyrie_phase_idx % 3
+			_valkyrie_phase_idx += 1
+			if p == 0 and dist <= 240.0:
+				for deg in [-30.0, -15.0, 0.0, 15.0, 30.0]:
+					_fire_enemy_orb(dir.rotated(deg_to_rad(deg)), maxi(18, int(round(float(base_damage) * 0.90))), 195.0, Color(1.0, 0.90, 0.42))
+			elif p == 1 and dist <= 240.0:
+				for i in range(10):
+					var av: float = TAU * float(i) / 10.0
+					_fire_enemy_orb(Vector2(cos(av), sin(av)), maxi(18, int(round(float(base_damage) * 0.85))), 165.0, Color(0.98, 0.96, 0.72))
+				if dist <= 95.0:
+					_spawn_mvp_radial_slam(72.0, Color(1.0, 0.88, 0.36))
+			elif dist > 20.0:
+				_dash_dir = dir
+				_dash_timer = 0.30
+				if hitbox_component:
+					hitbox_component.damage = maxi(base_damage, int(round(float(base_damage) * 1.25)))
+					hitbox_component.reset_hit_targets()
+					hitbox_component.is_active = true
 		&"dash_charge":
 			if dist > 26.0 and dist <= 125.0:
 				_dash_dir = dir

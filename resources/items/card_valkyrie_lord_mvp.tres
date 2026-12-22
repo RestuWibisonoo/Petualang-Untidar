@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_valkyrie_lord_mvp.png" id="1_wu4qa"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_na0kq"]
+
+[resource]
+script = ExtResource("2_na0kq")
+item_id = &"card_valkyrie_lord_mvp"
+item_name = "Valkyrie Sovereign Card"
+description = "Kartu MVP Legendaris penguasa puncak Endless Spire! Pasang di slot Senjata untuk kekuatan surgawi."
+icon = ExtResource("1_wu4qa")
+item_type = 7
+rarity = 4
+max_stack = 10
+sell_value = 350
+card_bonuses = {
+"atk": 12,
+"crit_chance": 0.12,
+"lifesteal_on_crit_or_kill": 6,
+"skill_damage_mult": 0.15
+}
+is_mvp_card = true

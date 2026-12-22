@@ -87,6 +87,7 @@ var _slot_style_selected: StyleBoxTexture = null
 var _gold_rank_label: Label = null
 var _skill_tree_btn: Button = null
 var _pet_menu_btn: Button = null
+var _codex_btn: Button = null
 var _card_slot_buttons: Dictionary = {} # EquipmentData.EquipmentSlot -> Button
 var _filter_buttons: Dictionary = {} # StringName -> Button
 var _active_filter: StringName = &"all"
@@ -326,6 +327,22 @@ func _setup_skill_tree_shortcut_button() -> void:
 	parent.add_child(_pet_menu_btn)
 	parent.move_child(_pet_menu_btn, expand_drawer_btn.get_index())
 
+	_codex_btn = Button.new()
+	_codex_btn.name = "OpenCodexButton"
+	_codex_btn.text = "Codex [B]"
+	_codex_btn.focus_mode = Control.FOCUS_NONE
+	_codex_btn.custom_minimum_size = Vector2(46, 17)
+	_codex_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if fcmp:
+		_codex_btn.add_theme_font_override("font", fcmp)
+	_codex_btn.add_theme_font_size_override("font_size", 8)
+	_codex_btn.pressed.connect(func() -> void:
+		close_ui()
+		CodexUI.open_default()
+	)
+	parent.add_child(_codex_btn)
+	parent.move_child(_codex_btn, expand_drawer_btn.get_index())
+
 
 func _setup_gold_rank_label() -> void:
 	if not level_label or not level_label.get_parent():
@@ -388,7 +405,7 @@ func _setup_card_slot_badges() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open() or PetUI.is_any_open():
+	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open() or PetUI.is_any_open() or CodexUI.is_any_open():
 		return
 	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
 		return
@@ -1086,6 +1103,10 @@ func _update_detail_panel() -> void:
 						var pid_e: StringName = PetManager.get_pet_id_for_egg(item.item_id)
 						var pdef_e := PetManager.get_pet_definition(pid_e)
 						item_stats_label.text = "Tetaskan Pet: %s — %s" % [String(pdef_e.get("name", "")), String(pdef_e.get("aura_desc", ""))]
+					elif MercenaryManager.is_contract_item(item.item_id):
+						var mid_e: StringName = MercenaryManager.get_merc_id_for_contract(item.item_id)
+						var mdef_e := MercenaryManager.get_merc_definition(mid_e)
+						item_stats_label.text = "Rekrut AI: %s — %s" % [String(mdef_e.get("name", "")), String(mdef_e.get("aura_desc", ""))]
 					else:
 						item_stats_label.text = "Memulihkan 30 HP saat digunakan."
 		else:
@@ -1114,6 +1135,8 @@ func _update_detail_panel() -> void:
 			var is_conv: bool = item.item_id in [&"converter_fire", &"converter_frost", &"converter_holy"]
 			if PetManager.is_pet_egg_item(item.item_id):
 				equip_button.text = "Tetaskan"
+			elif MercenaryManager.is_contract_item(item.item_id):
+				equip_button.text = "Rekrut Rekan"
 			elif item.item_id == &"taming_treat":
 				equip_button.text = "Jinakkan"
 			elif item.item_id == &"pet_food":
@@ -1358,6 +1381,15 @@ func _on_equip_pressed() -> void:
 								_emit_toast("♥ %s makin akrab! Loyalty -> %d/100" % [pm_h.get_pet_nickname(hpid), int(hres["loyalty"])], Color(1.0, 0.78, 0.90))
 							else:
 								_emit_toast("★ PET BARU MENETAS: %s! Tekan [P]" % pm_h.get_pet_nickname(hpid), Color(1.0, 0.88, 0.36))
+				elif MercenaryManager.is_contract_item(item.item_id):
+					var mm_r := pl.mercenary_manager if (pl and pl.mercenary_manager) else MercenaryManager.get_default()
+					if mm_r:
+						var mres := mm_r.recruit_from_inventory(inv, _selected_slot_index)
+						if bool(mres.get("ok", false)):
+							var mdef_r := MercenaryManager.get_merc_definition(mres["merc_id"] as StringName)
+							if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+								audio_mgr.play_sfx_by_id(&"quest_complete", 0.04)
+							_emit_toast("★ REKAN AI BERGABUNG: %s! Kelola di [P]" % String(mdef_r.get("name", "Mercenary")), Color(0.56, 0.96, 1.0))
 				else:
 					if stats and stats.current_health >= stats.max_health:
 						_emit_toast("HP sudah penuh!", Color(0.8, 0.9, 1.0))

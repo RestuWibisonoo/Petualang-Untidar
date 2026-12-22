@@ -32,6 +32,7 @@
 | **Moonshade Crypt (Lv.8–15)** | **RO Field Dungeon** bawah tanah luas `72×52` (`1152×832 px`) berhias lentera roh biru & stupa kuil: **Pos Kafra Crypt**, 3 peti Oridecon/Elunium/Holy Scroll, *Crypt Zombie*, *Bone Archer*, *Phantom Wisp*, *Ember Nine-Tail*, serta **Dungeon MVP `Empress Kitsune`**! |
 | **Sunscorch Ruins (Lv.9–15)** | Medan gurun reruntuhan emas & oasis luas `96×64` dengan **Pos Kafra Sunscorch**, 3 Warp Portal (termasuk akses ke **Sunscorch Pyramid**!), *Sand Strider*, *Ember Scorpion*, *Ruin Mummy*, *Sand Golem*, serta **Field MVP `Pharaoh Guardian`**! |
 | **Sunscorch Pyramid (Lv.13–20)** | **Endgame RO Field Dungeon** piramida 4-sayap luas `72×52` lengkap patung Anubis & obor menyala: **Pos Kafra Piramida**, *Tomb Hound* (Pack-Assist), *Gilded Serpent*, *Obsidian Minotaur*, *Jackal Warden*, serta **Endgame MVP `Sovereign Osiris`**! |
+| **Endless Spire (10-Floor Tower)** | **Menara Endgame 10 Lantai** (`44×32` reusable 1-scene-10-floor) terhubung dari Zona Gerbang Dungeon & World Atlas `[M]`: *Checkpoint* Lantai 1/4/7 via Tower Guide, Boss di F3 (*King Poring*), F6 (*Moonlight Fox*), F9 (*Double MVP*), dan puncak F10 melawan **`Valkyrie Sovereign [MVP]`** berhadiah Legendary **`Aether Valkyrie Wings`** & **Card #21**! |
 | **Zona Gerbang Dungeon** | Pos ekspedisi Guild di timur-laut kampus: Pengintai Kael, api unggun pemulihan, Halte Bus, dan Gerbang Rift menuju Labirin. |
 | **Dungeon Lantai 1** | Ruang labirin bawah tanah dengan tembok fisik solid, peti harta, dan penjaga Slime. |
 | **Dungeon Lantai 2** | Labirin lanjutan berisi jebakan duri lantai, puzzle saklar kristal untuk **Arcane Bolt `[R]`**, dan **Mini-Boss Ksatria Penjaga Labirin** (`DungeonSentinel`). |
@@ -61,6 +62,10 @@
   - **Mini-Game Memancing (Fishing) & Menambang Ore (Mining):**
     - **4 `FishingSpot`** berpendar riak air (*Lembah Tidar*, *Greenwind Plains*, *Moonshade Forest*, *Oasis Sunscorch Ruins*) dengan *Horizontal Timing Bar* pixel-art (`[Spasi]`/`[E]`/Klik/Tombol Sentuh `TARIK!`) — menangkap *River Carp*, *Crystal Trout*, *Golden Koi*, *Sunken Treasure Pouch* (`50–120G` + bonus Ore/Fly Wing!), *Soggy Old Boot*, serta peluang *Perfect Catch* Ore/Pet Egg!
     - **14 `MiningNode`** di alam terbuka & RO Field Dungeon (*Lembah Tidar*, *Greenwind Plains*, *Moonshade Crypt*, *Sunscorch Pyramid*) — cukup tekan `[E]` atau pukul 3× dengan senjata untuk menambang **`Iron Ore`**, *Crystal Core*, *Elunium Shard*, dan *Oridecon Shard* (respawn otomatis tiap 45 detik!).
+- **Endgame Endless Spire (10F), AI Mercenary Party Companions & Interactive Monster/Card Codex (`[B]`):**
+  - **Endless Spire (10-Floor Endless Tower):** akses lewat Warp Portal Emas di *Zona Gerbang Dungeon* atau **World Atlas `[M]`** (11 zona!). Setiap lantai mengubah bioma, musik, dan gelombang musuh hingga puncak **Lantai 10: `Valkyrie Sovereign [MVP]`** (3 pola serangan: *5-Spear Fan*, *360° Golden Nova*, *Lightning Dash*) yang memberikan **`Aether Valkyrie Wings`** (Accessory Legendary) + peluang **`Valkyrie Sovereign Card`** (Card #21 Legendary!) serta resep **`Aetherblade`** (Pedang Legendary) di Bengkel FT!
+  - **3 AI Mercenary Party Companions (Kelola di Tab 2 `Companion & Pet [P]`):** rekrut lewat Kontrak di Toko/Kafra — **`Sir Aldric`** (*Shield Knight*, Tank melee + Provoke + `+4 DEF / +25 HP`), **`Lyra`** (*Wind Ranger*, Panah Angin jarak jauh + `+8% Crit / +8 SPD`), dan **`Sera`** (*High Acolyte*, **Auto-Heal** saat HP pemain `<65%` + Holy Bolt `1.35×` Undead + `+15% STA Regen / +6 Skill Power`)!
+  - **Interactive Monster & Card Codex (`[B]`):** 3 tab lengkap (**Bestiary 31 Monster/MVP** lengkap kelemahan elemen & jumlah kekalahan, **Album 21 Kartu Monster** dengan **Milestone Bonus Permanen** di `3/6/10/15/20` kartu unik yang langsung menambah HP/ATK/DEF/Crit/Skill Power/Gold/Drop, serta **Profil Rekor Endless Spire & Checklist 6 MVP**)!
 - **Ekspansi Ragnarok Online Classic (Field Besar, 2 Field Dungeon, Elemental Converters, Refine +1..+7, 20 Monster Cards & World Atlas):**
   - **3 Medan Luas `96×64` & 2 RO Field Dungeon `72×52` Terhubung via Glowing Auto-Trigger Warp Portal:** *Greenwind Plains*, *Moonshade Forest* → **Moonshade Crypt**, dan *Sunscorch Ruins* → **Sunscorch Pyramid**, dengan *organic periodic respawn* (monster ~20d, MVP ~65d) serta perlindungan anti-warp-loop (`0.65s` arrival grace + safe spawn spacing).
   - **25 Monster Baru & 5 Field/Dungeon MVP (`King Poring`, `Moonlight Fox`, `Pharaoh Guardian`, `Empress Kitsune`, `Sovereign Osiris`):** perilaku klasik RO (**Passive Mobs**, **Pack-Assist `115px`**, **Kelemahan Elemen `1.5×`/`1.35×`** lengkap floating text `"WEAK!"`, *nameplate* level, dan fanfare mahkota emas `"MVP!"`).
@@ -81,7 +86,7 @@
   - Dilengkapi tombol **Auto: ON/OFF**, **Lewati `[ESC]`**, serta tombol **Tonton Intro** (*Replay Mode*) di **Menu Utama** dan **Menu Pause** untuk menonton ulang kapan saja.
 - **Atmosfer Dinamis, Achievement & Post-Game:**
   - **Siklus Waktu Pagi → Senja Emas → Malam Berpendar**: pencahayaan outdoor halus, lampu jalan & lentera berpendar di malam hari, kunang-kunang keemasan, opsi `Mode Waktu` di Pengaturan, serta istirahat malam-ke-pagi di Shrine/Api Unggun.
-  - **15 Pencapaian (Achievement) & Statistik Petualangan** (termasuk *Penjelajah Tiga Medan*, *Kolektor Kartu Monster*, *Pemburu Field MVP*, *Master Over-Refine*, *Penakluk Sovereign Osiris*, *Sahabat Sejati Pet*, & *Ahli Pancing & Tambang*) dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
+  - **17 Pencapaian (Achievement) & Statistik Petualangan** (termasuk *Penjelajah Tiga Medan*, *Kolektor Kartu Monster*, *Pemburu Field MVP*, *Master Over-Refine*, *Penakluk Sovereign Osiris*, *Sahabat Sejati Pet*, *Ahli Pancing & Tambang*, *Komandan Party*, & *Penakluk Endless Spire*) dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
   - **Layar Victory / Epilog & Credits** usai menaklukkan Boss Gorgon pertama kali, dilanjutkan eksplorasi **Post-Game** dan **Altar Rematch Boss Gorgon** untuk mengejar Rank A & S.
 - **Audio & Persistensi Andal:**
   - BGM khusus per zona (Kampus, Lembah Tidar, Dungeon/Boss) dan efek suara khusus (Parry Clang, Arcane Bolt, Whirlwind, Crate Break, Forge, UI).
@@ -111,7 +116,8 @@
 | Interaksi (NPC / Pintu / Peti / Kafra / Altar) | `E` atau `Enter` |
 | Inventaris, Equipment, Converter & Slot Monster Card | `I` atau `C` |
 | Skill Tree 8-Pohon, Ganti Tome & Socket `[SWAP]` | `T` |
-| Menu Pet Companion RO (Panggil, Beri Makan, Nama & Loyalty) | `P` |
+| Menu Pet Companion RO & Rekan Mercenary AI (Party) | `P` |
+| Codex Monster (31), Album Kartu (21) & Rekor Endless Spire | `B` |
 | Jurnal Quest | `Q` |
 | Peta Zona & World Atlas Interaktif (10 Zona + Warp) | `M` |
 | Pause / Pengaturan | `ESC` |
@@ -132,8 +138,8 @@
    godot --path .
    ```
 
-### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro + RO + Growtopia Inventory + Pets & Life Skills)
-Proyek dilengkapi **20 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Field/Dungeon & Life-Skill Reachability Audit, Refine/Endow, Growtopia Drawer / Archetypes, & RO Pet Companions):
+### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro + RO + Growtopia + Pets + Endless Spire/Mercenary/Codex)
+Proyek dilengkapi **21 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Reachability Audit, Refine/Endow, Growtopia Drawer / Archetypes, RO Pet Companions, & Endless Spire Endgame / AI Mercenaries / Codex):
 ```bash
 for t in \
   tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \
@@ -145,7 +151,8 @@ for t in \
   tests/test_class_and_skill_tree.gd tests/test_intro_cutscene.gd \
   tests/test_ragnarok_expansion.gd tests/test_ro_dungeons_and_refine.gd \
   tests/test_growtopia_inventory_and_archetypes.gd \
-  tests/test_pets_and_life_skills.gd; do
+  tests/test_pets_and_life_skills.gd \
+  tests/test_endless_tower_mercenary_codex.gd; do
   godot --headless --path . --script "$t" || exit 1
 done
 ```

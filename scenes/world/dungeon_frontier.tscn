@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/objects/information_board.gd" id="24_otf56"]
 [ext_resource type="PackedScene" path="res://scenes/objects/treasure_chest.tscn" id="25_wgi4a"]
 [ext_resource type="Script" path="res://scripts/objects/treasure_chest.gd" id="26_ousic"]
+[ext_resource type="Script" path="res://scripts/objects/warp_portal.gd" id="27_8gqrj"]
 [ext_resource type="PackedScene" path="res://scenes/enemy/base_enemy.tscn" id="27_mxlcu"]
 [ext_resource type="Script" path="res://scripts/enemy/base_enemy.gd" id="28_27rk7"]
 [ext_resource type="Resource" path="res://resources/enemies/dummy_slime_loot.tres" id="29_efdr6"]
@@ -290,6 +291,14 @@ chest_id = &"frontier_frost_book_chest"
 reward_text = "Mendapatkan Grimoire: Frost Lance (Skill Es Penembus)! Pelajari di Tas [I]!"
 reward_item_id = &"book_frost_lance"
 reward_gold = 35
+
+[node name="EndlessSpirePortal" type="Area2D" parent="YSortEntities/Interactables" unique_id=1568475467]
+position = Vector2(168, 168)
+script = ExtResource("27_8gqrj")
+target_scene_path = "res://scenes/dungeon/endless_tower.tscn"
+target_spawn_point = &"from_frontier"
+destination_label = "↑ Endless Spire (10F Tower)"
+portal_color = Color(1, 0.86, 0.34, 1)
 
 [node name="Enemies" type="Node2D" parent="YSortEntities" unique_id=1872781492]
 y_sort_enabled = true
@@ -731,6 +740,9 @@ position = Vector2(76, 280)
 
 [node name="from_dungeon_floor_1" type="Marker2D" parent="SpawnPoints" unique_id=1272407275]
 position = Vector2(392, 194)
+
+[node name="from_tower" type="Marker2D" parent="SpawnPoints" unique_id=1982769760]
+position = Vector2(168, 232)
 
 [node name="TouchControls" type="CanvasLayer" parent="." unique_id=1294038847 instance=ExtResource("38_5g4lp")]
 layer = 10

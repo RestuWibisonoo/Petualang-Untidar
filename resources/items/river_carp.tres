@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/river_carp.png" id="1_i2vdy"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_2rg0h"]
+
+[resource]
+script = ExtResource("2_2rg0h")
+item_id = &"river_carp"
+item_name = "River Carp"
+description = "Ikan mas sungai segar. Bisa dimakan (+35 HP) atau diberikan ke Pet di [P] (+25 Loyalty!)."
+icon = ExtResource("1_i2vdy")
+item_type = 0
+max_stack = 20
+sell_value = 18

@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/equipment/oridecon_claymore.tres" id="4_ub8fk"]
 [ext_resource type="Resource" path="res://resources/items/card_sovereign_osiris_mvp.tres" id="5_0lai2"]
 [ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="6_n7pj1"]
+[ext_resource type="Resource" path="res://resources/items/egg_golden_scarab.tres" id="6_ys15h"]
 
 [sub_resource type="Resource" id="Resource_4oblw"]
 script = ExtResource("1_vb5tj")
@@ -31,7 +32,12 @@ script = ExtResource("1_vb5tj")
 item_data = ExtResource("5_0lai2")
 drop_chance = 0.45
 
+[sub_resource type="Resource" id="Resource_v3fj6"]
+script = ExtResource("1_vb5tj")
+item_data = ExtResource("6_ys15h")
+drop_chance = 0.4
+
 [resource]
 script = ExtResource("6_n7pj1")
 table_id = &"ro_sovereign_osiris_mvp_loot"
-entries = Array[ExtResource("1_vb5tj")]([SubResource("Resource_4oblw"), SubResource("Resource_itqo4"), SubResource("Resource_a1aij"), SubResource("Resource_il3ot")])
+entries = Array[ExtResource("1_vb5tj")]([SubResource("Resource_4oblw"), SubResource("Resource_itqo4"), SubResource("Resource_a1aij"), SubResource("Resource_il3ot"), SubResource("Resource_v3fj6")])

@@ -28,6 +28,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/ro_ember_ninetail_loot.tres" id="26_4pjs4"]
 [ext_resource type="Resource" path="res://resources/enemies/ro_empress_kitsune_mvp_loot.tres" id="27_ppymo"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="28_fh7hw"]
+[ext_resource type="Script" path="res://scripts/objects/mining_node.gd" id="28_j8h67"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="29_n4wgo"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_jpxau"]
@@ -839,6 +840,29 @@ patrol_radius = 44.0
 monster_level = 15
 element_type = &"fire"
 is_mvp_boss = true
+
+[node name="Wave16LifeSkills" type="Node2D" parent="YSortEntities" unique_id=1123175577]
+y_sort_enabled = true
+
+[node name="MiningNodeCrypt1" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1080232900]
+position = Vector2(280, 280)
+script = ExtResource("28_j8h67")
+ore_tier = &"elunium"
+
+[node name="MiningNodeCrypt2" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1222006949]
+position = Vector2(856, 280)
+script = ExtResource("28_j8h67")
+ore_tier = &"crystal"
+
+[node name="MiningNodeCrypt3" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=2063529804]
+position = Vector2(248, 616)
+script = ExtResource("28_j8h67")
+ore_tier = &"elunium"
+
+[node name="MiningNodeCrypt4" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1009976692]
+position = Vector2(904, 616)
+script = ExtResource("28_j8h67")
+ore_tier = &"elunium"
 
 [node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=441778103]
 collision_mask = 0

@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/ro_sand_golem_loot.tres" id="27_i2mn5"]
 [ext_resource type="Resource" path="res://resources/enemies/ro_pharaoh_mvp_loot.tres" id="28_pxm3d"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="29_0fisb"]
+[ext_resource type="Script" path="res://scripts/objects/fishing_spot.gd" id="29_eo7wb"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="30_uec66"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_337bd"]
@@ -834,6 +835,15 @@ patrol_radius = 48.0
 monster_level = 16
 element_type = &"undead"
 is_mvp_boss = true
+
+[node name="Wave16LifeSkills" type="Node2D" parent="YSortEntities" unique_id=2108336432]
+y_sort_enabled = true
+
+[node name="FishingSpotOasis" type="Area2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1917571576]
+position = Vector2(680, 760)
+script = ExtResource("29_eo7wb")
+spot_name = "Oasis Sunscorch"
+zone_tier = &"oasis"
 
 [node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=890130958]
 collision_mask = 0

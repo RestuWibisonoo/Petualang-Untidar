@@ -55,6 +55,12 @@
   - **Laci Bawah Expandable (`[I]` / `[C]`):** menyisakan jendela transparan di atas layar agar **karakter terlihat LIVE** saat mengganti senjata, helm, dan zirah; dapat dilebarkan penuh (`▲ Penuh` / `▼ Laci`), lengkap **6 Tab Filter** (`Semua`, `Gear`, `Kartu`, `Buku`, `Bekal`, `Bahan`), **Double-Click Pakai Cepat**, **Auto-Sort** (0% item hilang), **Favorite Lock `★`** (anti-buang & anti-jual), **Backpack Upgrade** (`40 → 50` 150G, `50 → 60` 300G), dan tombol **`Simpan Cepat` (Quick-Stack)** di Brankas Bank!
   - **5 Gaya Senjata & Quick Weapon Swap (`[Tab]`):** *Sword*, *Dagger*, *Staff* (*Magic Bolt*), **Bow** (*Hunter Shortbow*, *Windrunner Longbow* — tembakan panah cepat + **Heavy `[L]` 3-Arrow Piercing Volley** `-12°/0°/+12°`), dan **Greatsword** (*Titan Greatsword*, *Dragonbone Halberd* — jangkauan lebar, +25% damage & knockback masif). Pasang senjata cadangan di **Slot 2 `[Tab]`** lalu tukar instan saat bertempur!
   - **3 Slot Aksesoris ala Terraria & 4 Armor Set Bonus (2/2):** pasang hingga 3 aksesoris sekaligus (*Mana Crystal Charm*, *Feather Boots Charm*, *Berserker Fang Ring*, dll.), dan aktifkan bonus **2-Piece Set** (*Arcane Robe*, *Windrunner*, *Shadowstrike*, *Iron Vanguard*) yang otomatis menyinergikan stat & **Dynamic Archetype Title**!
+- **Classic RO Pet Companion System (`[P]`) & Life Skills (Fishing Mini-Game + Ore Mining):**
+  - **5 Collectible RO Pets (*Pink Poring*, *Fluffy Hopper*, *Timber Wolf Pup*, *Moonlight Fox Kit*, *Golden Scarab*):** dapat diperoleh lewat **Pet Eggs** (Toko/Kafra & drop MVP) maupun **RO Classic Taming** menggunakan **`Sweet Taming Apple`** dekat monster jinak (`<=120px`)!
+  - **Auto-Loot Magnet, Loyalty (`0..100`) & Feeding:** semua Pet mengikuti karakter secara ringan (tanpa tabrakan fisik!), otomatis memungut *WorldItem* jatuh di sekitar pemain (berhenti aman saat tas penuh), dapat diberi nama panggilan kustom, dan diberi makan **`Pet Food`** (`+15`) atau ikan tangkapan (`+25`) hingga mencapai tier **`Loyal ★`** (`1.5×` bonus aura pasif!). *Timber Wolf Pup* juga membantu menyerang musuh terdekat (*Combat Assist*) tiap 3.5 detik, dan *Golden Scarab* sesekali menggali `+5G` saat Auto-Loot!
+  - **Mini-Game Memancing (Fishing) & Menambang Ore (Mining):**
+    - **4 `FishingSpot`** berpendar riak air (*Lembah Tidar*, *Greenwind Plains*, *Moonshade Forest*, *Oasis Sunscorch Ruins*) dengan *Horizontal Timing Bar* pixel-art (`[Spasi]`/`[E]`/Klik/Tombol Sentuh `TARIK!`) — menangkap *River Carp*, *Crystal Trout*, *Golden Koi*, *Sunken Treasure Pouch* (`50–120G` + bonus Ore/Fly Wing!), *Soggy Old Boot*, serta peluang *Perfect Catch* Ore/Pet Egg!
+    - **14 `MiningNode`** di alam terbuka & RO Field Dungeon (*Lembah Tidar*, *Greenwind Plains*, *Moonshade Crypt*, *Sunscorch Pyramid*) — cukup tekan `[E]` atau pukul 3× dengan senjata untuk menambang **`Iron Ore`**, *Crystal Core*, *Elunium Shard*, dan *Oridecon Shard* (respawn otomatis tiap 45 detik!).
 - **Ekspansi Ragnarok Online Classic (Field Besar, 2 Field Dungeon, Elemental Converters, Refine +1..+7, 20 Monster Cards & World Atlas):**
   - **3 Medan Luas `96×64` & 2 RO Field Dungeon `72×52` Terhubung via Glowing Auto-Trigger Warp Portal:** *Greenwind Plains*, *Moonshade Forest* → **Moonshade Crypt**, dan *Sunscorch Ruins* → **Sunscorch Pyramid**, dengan *organic periodic respawn* (monster ~20d, MVP ~65d) serta perlindungan anti-warp-loop (`0.65s` arrival grace + safe spawn spacing).
   - **25 Monster Baru & 5 Field/Dungeon MVP (`King Poring`, `Moonlight Fox`, `Pharaoh Guardian`, `Empress Kitsune`, `Sovereign Osiris`):** perilaku klasik RO (**Passive Mobs**, **Pack-Assist `115px`**, **Kelemahan Elemen `1.5×`/`1.35×`** lengkap floating text `"WEAK!"`, *nameplate* level, dan fanfare mahkota emas `"MVP!"`).
@@ -75,7 +81,7 @@
   - Dilengkapi tombol **Auto: ON/OFF**, **Lewati `[ESC]`**, serta tombol **Tonton Intro** (*Replay Mode*) di **Menu Utama** dan **Menu Pause** untuk menonton ulang kapan saja.
 - **Atmosfer Dinamis, Achievement & Post-Game:**
   - **Siklus Waktu Pagi → Senja Emas → Malam Berpendar**: pencahayaan outdoor halus, lampu jalan & lentera berpendar di malam hari, kunang-kunang keemasan, opsi `Mode Waktu` di Pengaturan, serta istirahat malam-ke-pagi di Shrine/Api Unggun.
-  - **13 Pencapaian (Achievement) & Statistik Petualangan** (termasuk *Penjelajah Tiga Medan*, *Kolektor Kartu Monster*, *Pemburu Field MVP*, *Master Over-Refine*, & *Penakluk Sovereign Osiris*) dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
+  - **15 Pencapaian (Achievement) & Statistik Petualangan** (termasuk *Penjelajah Tiga Medan*, *Kolektor Kartu Monster*, *Pemburu Field MVP*, *Master Over-Refine*, *Penakluk Sovereign Osiris*, *Sahabat Sejati Pet*, & *Ahli Pancing & Tambang*) dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
   - **Layar Victory / Epilog & Credits** usai menaklukkan Boss Gorgon pertama kali, dilanjutkan eksplorasi **Post-Game** dan **Altar Rematch Boss Gorgon** untuk mengejar Rank A & S.
 - **Audio & Persistensi Andal:**
   - BGM khusus per zona (Kampus, Lembah Tidar, Dungeon/Boss) dan efek suara khusus (Parry Clang, Arcane Bolt, Whirlwind, Crate Break, Forge, UI).
@@ -105,6 +111,7 @@
 | Interaksi (NPC / Pintu / Peti / Kafra / Altar) | `E` atau `Enter` |
 | Inventaris, Equipment, Converter & Slot Monster Card | `I` atau `C` |
 | Skill Tree 8-Pohon, Ganti Tome & Socket `[SWAP]` | `T` |
+| Menu Pet Companion RO (Panggil, Beri Makan, Nama & Loyalty) | `P` |
 | Jurnal Quest | `Q` |
 | Peta Zona & World Atlas Interaktif (10 Zona + Warp) | `M` |
 | Pause / Pengaturan | `ESC` |
@@ -125,8 +132,8 @@
    godot --path .
    ```
 
-### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro + RO + Growtopia Inventory & Archetypes)
-Proyek dilengkapi **19 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Field/Dungeon Audit, Refine/Endow, & Growtopia Drawer / Gear Archetype Verification):
+### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro + RO + Growtopia Inventory + Pets & Life Skills)
+Proyek dilengkapi **20 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Field/Dungeon & Life-Skill Reachability Audit, Refine/Endow, Growtopia Drawer / Archetypes, & RO Pet Companions):
 ```bash
 for t in \
   tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \
@@ -137,7 +144,8 @@ for t in \
   tests/runtime_validation_phase_7.gd tests/runtime_validation_phase_8.gd \
   tests/test_class_and_skill_tree.gd tests/test_intro_cutscene.gd \
   tests/test_ragnarok_expansion.gd tests/test_ro_dungeons_and_refine.gd \
-  tests/test_growtopia_inventory_and_archetypes.gd; do
+  tests/test_growtopia_inventory_and_archetypes.gd \
+  tests/test_pets_and_life_skills.gd; do
   godot --headless --path . --script "$t" || exit 1
 done
 ```

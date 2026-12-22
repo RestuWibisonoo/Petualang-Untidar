@@ -43,6 +43,7 @@ var is_input_locked: bool = false
 var is_dead: bool = false
 var is_sprinting: bool = false
 var is_guarding: bool = false
+var pet_manager: PetManager = null
 var is_sitting: bool = false
 var _last_damage_time_ago: float = 99.0
 var _sit_hp_accum: float = 0.0
@@ -186,7 +187,7 @@ func is_gameplay_input_blocked() -> bool:
 	if InventoryUI.is_any_open() or QuestUI.is_any_open():
 		return true
 	if is_inside_tree():
-		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui"]:
+		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui", &"pet_ui", &"fishing_ui"]:
 			var modal_nodes := get_tree().get_nodes_in_group(grp)
 			for mn in modal_nodes:
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
@@ -375,6 +376,16 @@ func _setup_progression_nodes() -> void:
 		add_child(class_skill_manager)
 	else:
 		class_skill_manager.bind_character_stats(character_stats)
+
+	if not pet_manager and has_node("PetManager"):
+		pet_manager = $PetManager as PetManager
+	if not pet_manager:
+		pet_manager = PetManager.new()
+		pet_manager.name = "PetManager"
+		pet_manager.character_stats = character_stats
+		add_child(pet_manager)
+	else:
+		pet_manager.character_stats = character_stats
 
 	if character_stats:
 		if not character_stats.stats_changed.is_connected(_on_character_stats_changed):

@@ -86,6 +86,7 @@ var _slot_style_normal: StyleBoxTexture = null
 var _slot_style_selected: StyleBoxTexture = null
 var _gold_rank_label: Label = null
 var _skill_tree_btn: Button = null
+var _pet_menu_btn: Button = null
 var _card_slot_buttons: Dictionary = {} # EquipmentData.EquipmentSlot -> Button
 var _filter_buttons: Dictionary = {} # StringName -> Button
 var _active_filter: StringName = &"all"
@@ -309,6 +310,22 @@ func _setup_skill_tree_shortcut_button() -> void:
 	parent.add_child(_skill_tree_btn)
 	parent.move_child(_skill_tree_btn, expand_drawer_btn.get_index())
 
+	_pet_menu_btn = Button.new()
+	_pet_menu_btn.name = "OpenPetMenuButton"
+	_pet_menu_btn.text = "Pet [P]"
+	_pet_menu_btn.focus_mode = Control.FOCUS_NONE
+	_pet_menu_btn.custom_minimum_size = Vector2(38, 17)
+	_pet_menu_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if fcmp:
+		_pet_menu_btn.add_theme_font_override("font", fcmp)
+	_pet_menu_btn.add_theme_font_size_override("font_size", 8)
+	_pet_menu_btn.pressed.connect(func() -> void:
+		close_ui()
+		PetUI.open_default()
+	)
+	parent.add_child(_pet_menu_btn)
+	parent.move_child(_pet_menu_btn, expand_drawer_btn.get_index())
+
 
 func _setup_gold_rank_label() -> void:
 	if not level_label or not level_label.get_parent():
@@ -371,7 +388,7 @@ func _setup_card_slot_badges() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open():
+	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open() or PetUI.is_any_open():
 		return
 	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
 		return
@@ -1054,8 +1071,23 @@ func _update_detail_panel() -> void:
 					item_stats_label.text = "Pulihkan 100% STA + Buff +20% SPD & +50% Regen STA (90d)."
 				&"nasi_rames_untidar":
 					item_stats_label.text = "Pulihkan 100% HP + Buff +4 ATK & +4 DEF (120 detik)."
+				&"pet_food":
+					item_stats_label.text = "Makanan Pet: +15 Loyalty untuk Pet aktif (atau buka Pet [P])."
+				&"taming_treat":
+					item_stats_label.text = "Jinakkan monster jinak terdekat (<=120px) menjadi Pet Companion!"
+				&"river_carp":
+					item_stats_label.text = "Makan: +35 HP • Atau berikan ke Pet di [P] (+25 Loyalty!)."
+				&"crystal_trout":
+					item_stats_label.text = "Makan: +80 HP & +40 STA • Atau berikan ke Pet di [P] (+25 Loyalty!)."
+				&"sunken_pouch":
+					item_stats_label.text = "Buka untuk mendapat 50-120 Koin + peluang Ore / Fly Wing!"
 				_:
-					item_stats_label.text = "Memulihkan 30 HP saat digunakan."
+					if PetManager.is_pet_egg_item(item.item_id):
+						var pid_e: StringName = PetManager.get_pet_id_for_egg(item.item_id)
+						var pdef_e := PetManager.get_pet_definition(pid_e)
+						item_stats_label.text = "Tetaskan Pet: %s — %s" % [String(pdef_e.get("name", "")), String(pdef_e.get("aura_desc", ""))]
+					else:
+						item_stats_label.text = "Memulihkan 30 HP saat digunakan."
 		else:
 			item_stats_label.text = "Nilai Jual: %d Koin" % item.sell_value
 
@@ -1078,9 +1110,18 @@ func _update_detail_panel() -> void:
 			equip_button.text = "Sudah Dipelajari" if already_l else "Pelajari Buku"
 			equip_button.disabled = already_l
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
-			var is_food: bool = item.item_id in [&"kupat_tahu", &"es_kopi_susu", &"nasi_rames_untidar"]
+			var is_food: bool = item.item_id in [&"kupat_tahu", &"es_kopi_susu", &"nasi_rames_untidar", &"river_carp", &"crystal_trout"]
 			var is_conv: bool = item.item_id in [&"converter_fire", &"converter_frost", &"converter_holy"]
-			equip_button.text = "Lapisi Senjata" if is_conv else ("Makan" if is_food else "Gunakan")
+			if PetManager.is_pet_egg_item(item.item_id):
+				equip_button.text = "Tetaskan"
+			elif item.item_id == &"taming_treat":
+				equip_button.text = "Jinakkan"
+			elif item.item_id == &"pet_food":
+				equip_button.text = "Beri Makan Pet"
+			elif item.item_id == &"sunken_pouch":
+				equip_button.text = "Buka Kantung"
+			else:
+				equip_button.text = "Lapisi Senjata" if is_conv else ("Makan" if is_food else "Gunakan")
 			equip_button.disabled = false
 		else:
 			equip_button.text = "Gunakan"
@@ -1244,15 +1285,88 @@ func _on_equip_pressed() -> void:
 				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
 					audio_mgr.play_sfx_by_id(&"potion_heal", 0.03)
 				_emit_toast("Nasi Rames! 100% HP • +4 ATK/DEF (120d)", Color(0.54, 1.0, 0.62))
-			_:
-				if stats and stats.current_health >= stats.max_health:
-					_emit_toast("HP sudah penuh!", Color(0.8, 0.9, 1.0))
+			&"pet_food":
+				var pm_f := pl.pet_manager if (pl and pl.pet_manager) else PetManager.get_default()
+				if not pm_f or pm_f.get_active_pet_id() == &"":
+					_emit_toast("Panggil Pet terlebih dahulu di menu Pet [P]!", Color(1.0, 0.72, 0.44))
 					return
+				var fres := pm_f.feed_pet(pm_f.get_active_pet_id(), &"pet_food", inv)
+				if bool(fres.get("ok", false)):
+					if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+						audio_mgr.play_sfx_by_id(&"potion_heal", 0.08)
+					_emit_toast("♥ %s Loyalty +%d (%d/100)" % [pm_f.get_pet_nickname(pm_f.get_active_pet_id()), int(fres["gain"]), int(fres["loyalty"])], Color(1.0, 0.72, 0.88))
+			&"taming_treat":
+				var pm_t := pl.pet_manager if (pl and pl.pet_manager) else PetManager.get_default()
+				if not pm_t or not pl:
+					return
+				var tres := pm_t.attempt_tame_nearby(pl, inv, _selected_slot_index, false)
+				if not bool(tres.get("consumed", false)):
+					_emit_toast("Dekati monster yang bisa dijinakkan (<=120px) dulu!", Color(1.0, 0.76, 0.44))
+					return
+				if bool(tres.get("ok", false)):
+					var tpid: StringName = tres["pet_id"] as StringName
+					if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+						audio_mgr.play_sfx_by_id(&"level_up", 0.04)
+					_emit_toast("♥ BERHASIL! %s bergabung menjadi Pet!" % pm_t.get_pet_nickname(tpid), Color(1.0, 0.74, 0.90))
+				else:
+					if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+						audio_mgr.play_sfx_by_id(&"ui_click", 0.10)
+					_emit_toast("Monster meloloskan diri! Kurangi HP <60% agar peluang lebih besar.", Color(1.0, 0.62, 0.46))
+			&"river_carp":
 				if stats:
-					stats.heal(30)
+					stats.heal(35)
 				inv.remove_item_from_slot(_selected_slot_index, 1)
 				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
-					audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
+					audio_mgr.play_sfx_by_id(&"potion_heal", 0.05)
+				_emit_toast("River Carp! +35 HP", Color(0.56, 0.96, 1.0))
+			&"crystal_trout":
+				if stats:
+					stats.heal(80)
+				if pl and "current_stamina" in pl and "max_stamina" in pl:
+					pl.current_stamina = minf(pl.max_stamina, pl.current_stamina + 40.0)
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"potion_heal", 0.06)
+				_emit_toast("Crystal Trout! +80 HP & +40 STA", Color(0.46, 0.96, 1.0))
+			&"sunken_pouch":
+				inv.remove_item_from_slot(_selected_slot_index, 1)
+				var coin_gain: int = randi_range(50, 120)
+				if stats:
+					stats.add_gold(coin_gain)
+				var bonus_txt: String = ""
+				var dm_p := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+				if dm_p and dm_p.has_method("resolve_item_resource"):
+					var roll: float = randf()
+					var bonus_id: StringName = &"oridecon_shard" if roll < 0.30 else (&"elunium_shard" if roll < 0.60 else &"fly_wing")
+					var b_item: ItemData = dm_p.resolve_item_resource(bonus_id) as ItemData
+					if b_item and inv.can_fit_item(b_item, 1):
+						inv.add_item(b_item, 1)
+						bonus_txt = " + %s!" % b_item.item_name
+				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+					audio_mgr.play_sfx_by_id(&"level_up", 0.05)
+				_emit_toast("Kantung Harta: +%dG%s" % [coin_gain, bonus_txt], Color(1.0, 0.88, 0.32))
+			_:
+				if PetManager.is_pet_egg_item(item.item_id):
+					var pm_h := pl.pet_manager if (pl and pl.pet_manager) else PetManager.get_default()
+					if pm_h:
+						var hres := pm_h.hatch_egg_from_inventory(inv, _selected_slot_index)
+						if bool(hres.get("ok", false)):
+							var hpid: StringName = hres["pet_id"] as StringName
+							if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+								audio_mgr.play_sfx_by_id(&"level_up", 0.04)
+							if bool(hres.get("already_owned", false)):
+								_emit_toast("♥ %s makin akrab! Loyalty -> %d/100" % [pm_h.get_pet_nickname(hpid), int(hres["loyalty"])], Color(1.0, 0.78, 0.90))
+							else:
+								_emit_toast("★ PET BARU MENETAS: %s! Tekan [P]" % pm_h.get_pet_nickname(hpid), Color(1.0, 0.88, 0.36))
+				else:
+					if stats and stats.current_health >= stats.max_health:
+						_emit_toast("HP sudah penuh!", Color(0.8, 0.9, 1.0))
+						return
+					if stats:
+						stats.heal(30)
+					inv.remove_item_from_slot(_selected_slot_index, 1)
+					if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
+						audio_mgr.play_sfx_by_id(&"potion_heal", 0.04)
 
 	refresh_all()
 

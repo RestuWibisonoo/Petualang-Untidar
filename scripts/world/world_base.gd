@@ -36,6 +36,7 @@ var victory_ui: VictoryUI = null
 var intro_cutscene_ui: IntroCutsceneUI = null
 var full_map_overlay: FullMapOverlay = null
 var occlusion_fader: OcclusionFader = null
+var pet_companion: PetCompanion = null
 
 
 func _ready() -> void:
@@ -125,6 +126,16 @@ func _ready() -> void:
 		kafra_ui.name = "KafraServiceUI"
 		$HUD.add_child(kafra_ui)
 
+	# Ensure PetUI & FishingMiniGameUI exist in HUD (Wave 16)
+	if not get_node_or_null("HUD/PetUI") and has_node("HUD"):
+		var pet_ui := PetUI.new()
+		pet_ui.name = "PetUI"
+		$HUD.add_child(pet_ui)
+	if not get_node_or_null("HUD/FishingMiniGameUI") and has_node("HUD"):
+		var fish_ui := FishingMiniGameUI.new()
+		fish_ui.name = "FishingMiniGameUI"
+		$HUD.add_child(fish_ui)
+
 	# Ensure SkillTreeUI exists in HUD
 	if not get_node_or_null("HUD/SkillTreeUI") and has_node("HUD"):
 		var st_scene: PackedScene = load("res://scenes/ui/skill_tree_ui.tscn")
@@ -179,6 +190,9 @@ func _ready() -> void:
 		data_mgr.consume_pending_state_for_world(self)
 	if data_mgr and data_mgr.has_method("apply_appearance_to_player") and player:
 		data_mgr.apply_appearance_to_player(player)
+
+	# Auto-spawn / bind Classic RO PetCompanion in YSortEntities whenever active pet changes
+	_setup_pet_companion()
 
 	# Announce area entry for exploration & labyrinth trial quest objectives + auto-discover Fast Travel waypoints
 	var eb_area := get_node_or_null("/root/EventBus")
@@ -627,3 +641,47 @@ func _spawn_pixel_spark_burst(world_pos: Vector2, count: int, tint: Color) -> vo
 		tw.tween_property(dot, "global_position", dest, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tw.parallel().tween_property(dot, "modulate:a", 0.0, 0.18)
 		tw.tween_callback(dot.queue_free)
+
+
+func _setup_pet_companion() -> void:
+	if not player or not player.pet_manager:
+		return
+	var pm := player.pet_manager
+	if not pm.active_pet_changed.is_connected(_on_active_pet_changed):
+		pm.active_pet_changed.connect(_on_active_pet_changed)
+	if not pm.pet_nickname_changed.is_connected(_on_pet_meta_changed):
+		pm.pet_nickname_changed.connect(_on_pet_meta_changed)
+	if not pm.pet_loyalty_changed.is_connected(_on_pet_loyalty_meta_changed):
+		pm.pet_loyalty_changed.connect(_on_pet_loyalty_meta_changed)
+	_sync_pet_companion_entity(pm.get_active_pet_id())
+
+
+func _on_active_pet_changed(new_pet_id: StringName) -> void:
+	_sync_pet_companion_entity(new_pet_id)
+
+
+func _on_pet_meta_changed(_pid: StringName, _nick: String) -> void:
+	if pet_companion and is_instance_valid(pet_companion):
+		pet_companion._refresh_appearance()
+
+
+func _on_pet_loyalty_meta_changed(_pid: StringName, _lv: int, _tier: String) -> void:
+	if pet_companion and is_instance_valid(pet_companion):
+		pet_companion._refresh_appearance()
+
+
+func _sync_pet_companion_entity(active_pet_id: StringName) -> void:
+	if active_pet_id == &"":
+		if pet_companion and is_instance_valid(pet_companion):
+			pet_companion.queue_free()
+			pet_companion = null
+		return
+	if not player or not is_instance_valid(player):
+		return
+	var host: Node = y_sort_entities if y_sort_entities else self
+	if not pet_companion or not is_instance_valid(pet_companion):
+		pet_companion = PetCompanion.new()
+		host.add_child(pet_companion)
+		pet_companion.bind_to_player(player, active_pet_id)
+	else:
+		pet_companion.set_pet_type(active_pet_id)

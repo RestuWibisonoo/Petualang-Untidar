@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/egg_golden_scarab.png" id="1_pyocr"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_th85i"]
+
+[resource]
+script = ExtResource("2_th85i")
+item_id = &"egg_golden_scarab"
+item_name = "Golden Scarab Egg"
+description = "Telur kumbang emas gurun! Tetaskan untuk +6 DEF, +40 HP & bonus gali +5G saat Auto-Loot."
+icon = ExtResource("1_pyocr")
+item_type = 0
+rarity = 3
+max_stack = 5
+sell_value = 130

@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/ro_forest_grizzly_loot.tres" id="27_mljtt"]
 [ext_resource type="Resource" path="res://resources/enemies/ro_kitsune_mvp_loot.tres" id="28_dfwkq"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="29_8ghew"]
+[ext_resource type="Script" path="res://scripts/objects/fishing_spot.gd" id="29_73xpd"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="30_t5d1p"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_mk7kd"]
@@ -865,6 +866,15 @@ patrol_radius = 48.0
 monster_level = 11
 element_type = &"fire"
 is_mvp_boss = true
+
+[node name="Wave16LifeSkills" type="Node2D" parent="YSortEntities" unique_id=1655603134]
+y_sort_enabled = true
+
+[node name="FishingSpotForest" type="Area2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1896208411]
+position = Vector2(760, 520)
+script = ExtResource("29_73xpd")
+spot_name = "Kolam Moonshade"
+zone_tier = &"forest"
 
 [node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=2101473282]
 collision_mask = 0

@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://resources/items/health_potion.tres" id="2_801ci"]
 [ext_resource type="Resource" path="res://resources/items/butterfly_wing.tres" id="3_2wmpe"]
 [ext_resource type="Resource" path="res://resources/items/card_king_poring_mvp.tres" id="4_q8ahp"]
+[ext_resource type="Resource" path="res://resources/items/egg_poring.tres" id="5_801ci"]
 [ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_dtsom"]
 
 [sub_resource type="Resource" id="Resource_44tak"]
@@ -24,7 +25,12 @@ script = ExtResource("1_a67me")
 item_data = ExtResource("4_q8ahp")
 drop_chance = 0.35
 
+[sub_resource type="Resource" id="Resource_2wmpe"]
+script = ExtResource("1_a67me")
+item_data = ExtResource("5_801ci")
+drop_chance = 0.35
+
 [resource]
 script = ExtResource("5_dtsom")
 table_id = &"ro_king_poring_mvp"
-entries = Array[ExtResource("1_a67me")]([SubResource("Resource_44tak"), SubResource("Resource_c2ivd"), SubResource("Resource_jntmu")])
+entries = Array[ExtResource("1_a67me")]([SubResource("Resource_44tak"), SubResource("Resource_c2ivd"), SubResource("Resource_jntmu"), SubResource("Resource_2wmpe")])

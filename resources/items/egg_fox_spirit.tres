@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/egg_fox_spirit.png" id="1_obyfl"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_l3qt6"]
+
+[resource]
+script = ExtResource("2_l3qt6")
+item_id = &"egg_fox_spirit"
+item_name = "Moonlight Fox Egg"
+description = "Telur rubah roh bulan! Tetaskan untuk mendapat +10 Skill Power & +20% Stamina Regen."
+icon = ExtResource("1_obyfl")
+item_type = 0
+rarity = 3
+max_stack = 5
+sell_value = 120

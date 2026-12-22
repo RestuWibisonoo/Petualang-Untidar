@@ -28,7 +28,9 @@
 [ext_resource type="Resource" path="res://resources/enemies/ro_bard_cricket_loot.tres" id="26_d0sph"]
 [ext_resource type="Resource" path="res://resources/enemies/ro_king_poring_mvp_loot.tres" id="27_418v0"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="28_iojwa"]
+[ext_resource type="Script" path="res://scripts/objects/fishing_spot.gd" id="28_ipb37"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="29_c4d3x"]
+[ext_resource type="Script" path="res://scripts/objects/mining_node.gd" id="29_p26hk"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_dubua"]
 blend_mode = 1
@@ -741,6 +743,28 @@ patrol_radius = 48.0
 monster_level = 6
 element_type = &"water"
 is_mvp_boss = true
+
+[node name="Wave16LifeSkills" type="Node2D" parent="YSortEntities" unique_id=1586498057]
+y_sort_enabled = true
+
+[node name="FishingSpotPlains" type="Area2D" parent="YSortEntities/Wave16LifeSkills" unique_id=455966769]
+position = Vector2(824, 760)
+script = ExtResource("28_ipb37")
+spot_name = "Sungai Greenwind"
+zone_tier = &"plains"
+
+[node name="MiningNodePlains1" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=727824465]
+position = Vector2(312, 328)
+script = ExtResource("29_p26hk")
+
+[node name="MiningNodePlains2" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1670181072]
+position = Vector2(1176, 344)
+script = ExtResource("29_p26hk")
+
+[node name="MiningNodePlains3" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1490384627]
+position = Vector2(1144, 744)
+script = ExtResource("29_p26hk")
+ore_tier = &"crystal"
 
 [node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=725975626]
 collision_mask = 0

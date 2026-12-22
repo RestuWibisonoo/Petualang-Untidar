@@ -741,6 +741,24 @@ func _get_event_bus() -> Node:
 	return null
 
 
+func _normalize_visual_layer(layer_name: StringName) -> StringName:
+	if layer_name == &"":
+		return &""
+	match String(layer_name).strip_edges().to_lower():
+		"weapon":
+			return ModularVisuals.LAYER_WEAPON
+		"armor", "body":
+			return ModularVisuals.LAYER_ARMOR
+		"headgear", "head":
+			return ModularVisuals.LAYER_HEADGEAR
+		"accessory_front", "accessoryfront", "accessory":
+			return ModularVisuals.LAYER_ACCESSORY_FRONT
+		"accessory_back", "accessoryback":
+			return ModularVisuals.LAYER_ACCESSORY_BACK
+		_:
+			return layer_name
+
+
 func _apply_visual_layer(vis: ModularVisuals, slot: EquipmentData.EquipmentSlot, item_data: EquipmentData, previous_item: EquipmentData = null) -> void:
 	if not vis:
 		return
@@ -748,17 +766,18 @@ func _apply_visual_layer(vis: ModularVisuals, slot: EquipmentData.EquipmentSlot,
 	var default_layer := _get_default_layer_for_slot(slot)
 
 	# If there was a previous item with a distinct custom visual layer, restore its default
-	if previous_item and previous_item.visual_layer != &"" and previous_item.visual_layer != default_layer:
-		if vis.has_layer(previous_item.visual_layer):
+	var prev_layer: StringName = _normalize_visual_layer(previous_item.visual_layer) if previous_item else &""
+	if previous_item and prev_layer != &"" and prev_layer != default_layer:
+		if vis.has_layer(prev_layer):
 			if vis.has_method("restore_default_layer"):
-				vis.restore_default_layer(previous_item.visual_layer)
+				vis.restore_default_layer(prev_layer)
 			else:
-				vis.set_layer_texture(previous_item.visual_layer, null)
-				vis.set_layer_visible(previous_item.visual_layer, false)
+				vis.set_layer_texture(prev_layer, null)
+				vis.set_layer_visible(prev_layer, false)
 
 	var target_layer := default_layer
 	if item_data and item_data.visual_layer != &"":
-		target_layer = item_data.visual_layer
+		target_layer = _normalize_visual_layer(item_data.visual_layer)
 
 	if vis.has_layer(target_layer):
 		if item_data != null:

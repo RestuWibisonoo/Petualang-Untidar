@@ -60,6 +60,17 @@ const CRAFT_RECIPES: Array[Dictionary] = [
 		],
 	},
 	{
+		"recipe_id": &"craft_iron_sword_ore",
+		"result_id": &"iron_sword",
+		"result_qty": 1,
+		"title": "Tempa Pedang Besi (dari Iron Ore)",
+		"subtitle": "[Pedang] +12 ATK — Hemat Koin dengan hasil tambang!",
+		"gold": 65,
+		"materials": [
+			{"id": &"iron_ore", "name": "Iron Ore", "qty": 3},
+		],
+	},
+	{
 		"recipe_id": &"craft_shadow_fang",
 		"result_id": &"shadow_fang",
 		"result_qty": 1,

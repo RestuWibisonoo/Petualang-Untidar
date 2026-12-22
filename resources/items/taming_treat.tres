@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/taming_treat.png" id="1_gfsvj"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_gxehl"]
+
+[resource]
+script = ExtResource("2_gxehl")
+item_id = &"taming_treat"
+item_name = "Sweet Taming Apple"
+description = "Apel manis penjinak monster! Gunakan dekat monster jinak (<=120px) untuk merekrutnya jadi Pet."
+icon = ExtResource("1_gfsvj")
+item_type = 0
+rarity = 1
+max_stack = 20
+sell_value = 16

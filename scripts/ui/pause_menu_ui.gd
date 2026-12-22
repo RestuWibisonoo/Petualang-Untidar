@@ -38,6 +38,7 @@ func _ready() -> void:
 	if resume_btn:
 		resume_btn.pressed.connect(_on_resume_pressed)
 		_setup_skill_tree_button()
+		_setup_pet_menu_button()
 	if save_btn:
 		save_btn.pressed.connect(_on_save_pressed)
 	if load_btn:
@@ -126,6 +127,24 @@ func _setup_skill_tree_button() -> void:
 	var p := resume_btn.get_parent()
 	p.add_child(btn)
 	p.move_child(btn, resume_btn.get_index() + 1)
+
+
+func _setup_pet_menu_button() -> void:
+	if not resume_btn or not resume_btn.get_parent():
+		return
+	var btn := Button.new()
+	btn.name = "PetMenuPauseButton"
+	btn.text = "Pet Companion [P]"
+	btn.custom_minimum_size = Vector2(0.0, 22.0)
+	btn.add_theme_font_size_override("font_size", 8)
+	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	btn.pressed.connect(func() -> void:
+		_on_resume_pressed()
+		PetUI.open_default()
+	)
+	var p := resume_btn.get_parent()
+	p.add_child(btn)
+	p.move_child(btn, resume_btn.get_index() + 2)
 
 
 func _setup_watch_intro_button() -> void:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/egg_wolf_pup.png" id="1_pxf07"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_t5srr"]
+
+[resource]
+script = ExtResource("2_t5srr")
+item_id = &"egg_wolf_pup"
+item_name = "Timber Wolf Egg"
+description = "Telur serigala muda pemberani! Tetaskan untuk mendapat +8 ATK & Combat Assist gigitan cepat."
+icon = ExtResource("1_pxf07")
+item_type = 0
+rarity = 3
+max_stack = 5
+sell_value = 110

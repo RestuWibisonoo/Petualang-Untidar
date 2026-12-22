@@ -39,8 +39,10 @@
 [ext_resource type="Texture2D" path="res://assets/objects/campus/veg_bush_flowering.png" id="37_kubke"]
 [ext_resource type="Texture2D" path="res://assets/objects/campus/veg_bush_lush.png" id="38_frc5e"]
 [ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_compact.ttf" id="39_yin5g"]
+[ext_resource type="Script" path="res://scripts/objects/fishing_spot.gd" id="40_bkhk5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="40_x8qan"]
 [ext_resource type="Script" path="res://scripts/ui/touch/touch_controls.gd" id="41_v1c38"]
+[ext_resource type="Script" path="res://scripts/objects/mining_node.gd" id="41_xpjfa"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_87xow"]
 blend_mode = 1
@@ -1021,6 +1023,27 @@ theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.12, 1)
 theme_override_constants/outline_size = 2
 text = "Reruntuhan Batu Kuno"
 horizontal_alignment = 1
+
+[node name="Wave16LifeSkills" type="Node2D" parent="YSortEntities" unique_id=1506462623]
+y_sort_enabled = true
+
+[node name="FishingSpotRiver" type="Area2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1322916713]
+position = Vector2(648, 552)
+script = ExtResource("40_bkhk5")
+spot_name = "Sungai Lembah"
+
+[node name="MiningNodeWilds1" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=874892663]
+position = Vector2(360, 216)
+script = ExtResource("41_xpjfa")
+
+[node name="MiningNodeWilds2" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=829851102]
+position = Vector2(712, 216)
+script = ExtResource("41_xpjfa")
+
+[node name="MiningNodeWilds3" type="StaticBody2D" parent="YSortEntities/Wave16LifeSkills" unique_id=1806161612]
+position = Vector2(1016, 424)
+script = ExtResource("41_xpjfa")
+ore_tier = &"crystal"
 
 [node name="WorldBoundaries" type="StaticBody2D" parent="." unique_id=1011858141]
 collision_mask = 0

@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://resources/items/butterfly_wing.tres" id="3_0rucn"]
 [ext_resource type="Resource" path="res://resources/items/card_kitsune_mvp.tres" id="4_eci87"]
 [ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_dwma3"]
+[ext_resource type="Resource" path="res://resources/items/egg_wolf_pup.tres" id="5_l1mgu"]
 
 [sub_resource type="Resource" id="Resource_vxvb5"]
 script = ExtResource("1_lxdlh")
@@ -24,7 +25,12 @@ script = ExtResource("1_lxdlh")
 item_data = ExtResource("4_eci87")
 drop_chance = 0.35
 
+[sub_resource type="Resource" id="Resource_0rucn"]
+script = ExtResource("1_lxdlh")
+item_data = ExtResource("5_l1mgu")
+drop_chance = 0.3
+
 [resource]
 script = ExtResource("5_dwma3")
 table_id = &"ro_kitsune_mvp"
-entries = Array[ExtResource("1_lxdlh")]([SubResource("Resource_vxvb5"), SubResource("Resource_cdv08"), SubResource("Resource_tcy7p")])
+entries = Array[ExtResource("1_lxdlh")]([SubResource("Resource_vxvb5"), SubResource("Resource_cdv08"), SubResource("Resource_tcy7p"), SubResource("Resource_0rucn")])

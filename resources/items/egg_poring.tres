@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/egg_poring.png" id="1_j1dmc"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_ad3g7"]
+
+[resource]
+script = ExtResource("2_ad3g7")
+item_id = &"egg_poring"
+item_name = "Pink Poring Egg"
+description = "Telur pet lucu Pink Poring! Tetaskan dari Tas [I] untuk mendapat Auto-Loot 72px & +15% Drop/Koin."
+icon = ExtResource("1_j1dmc")
+item_type = 0
+rarity = 2
+max_stack = 5
+sell_value = 70

@@ -175,6 +175,16 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"title": "Penakluk Sovereign Osiris",
 		"desc": "Mengalahkan Endgame MVP Sovereign Osiris di ruang tahta Sunscorch Pyramid.",
 	},
+	{
+		"id": &"best_friend",
+		"title": "Sahabat Sejati Pet",
+		"desc": "Mencapai tingkat keakraban Loyal ★ (>=90) pada salah satu Pet Companion.",
+	},
+	{
+		"id": &"master_angler",
+		"title": "Ahli Pancing & Tambang",
+		"desc": "Berhasil memancing 3 kali atau menambang 3 bongkahan ore di alam terbuka.",
+	},
 ]
 
 # Registry mapping stable StringName item_id -> Resource path (.tres)
@@ -270,6 +280,19 @@ var _item_registry: Dictionary = {
 	&"mana_crystal_charm": "res://resources/equipment/mana_crystal_charm.tres",
 	&"feather_boots_charm": "res://resources/equipment/feather_boots_charm.tres",
 	&"berserker_fang_ring": "res://resources/equipment/berserker_fang_ring.tres",
+	&"egg_poring": "res://resources/items/egg_poring.tres",
+	&"egg_hopper": "res://resources/items/egg_hopper.tres",
+	&"egg_wolf_pup": "res://resources/items/egg_wolf_pup.tres",
+	&"egg_fox_spirit": "res://resources/items/egg_fox_spirit.tres",
+	&"egg_golden_scarab": "res://resources/items/egg_golden_scarab.tres",
+	&"pet_food": "res://resources/items/pet_food.tres",
+	&"taming_treat": "res://resources/items/taming_treat.tres",
+	&"river_carp": "res://resources/items/river_carp.tres",
+	&"crystal_trout": "res://resources/items/crystal_trout.tres",
+	&"golden_koi": "res://resources/items/golden_koi.tres",
+	&"sunken_pouch": "res://resources/items/sunken_pouch.tres",
+	&"old_boot": "res://resources/items/old_boot.tres",
+	&"iron_ore": "res://resources/items/iron_ore.tres",
 }
 
 # Persistent world state across scenes and saves
@@ -286,6 +309,8 @@ var playtime_seconds: float = 0.0
 var total_kills: int = 0
 var total_parries: int = 0
 var total_upgrades: int = 0
+var total_fish_caught: int = 0
+var total_ores_mined: int = 0
 var _unlocked_achievements: Dictionary = {} # StringName -> bool
 var _victory_shown: bool = false
 var _bank_storage_slots: Array[Dictionary] = [] # Fixed 20 slots: {} or {"item_id": StringName, "quantity": int}
@@ -910,6 +935,18 @@ func withdraw_from_bank(inv: InventoryManager, bank_slot_idx: int, quantity: int
 	return added
 
 
+func record_fish_caught() -> void:
+	total_fish_caught += 1
+	if total_fish_caught >= 3:
+		unlock_achievement(&"master_angler")
+
+
+func record_ore_mined() -> void:
+	total_ores_mined += 1
+	if total_ores_mined >= 3:
+		unlock_achievement(&"master_angler")
+
+
 func reset_world_flags() -> void:
 	_opened_chests.clear()
 	_unlocked_doors.clear()
@@ -922,6 +959,8 @@ func reset_world_flags() -> void:
 	total_kills = 0
 	total_parries = 0
 	total_upgrades = 0
+	total_fish_caught = 0
+	total_ores_mined = 0
 	_unlocked_achievements.clear()
 	_victory_shown = false
 	clear_bank_storage()
@@ -985,6 +1024,8 @@ func export_world_state() -> Dictionary:
 			"total_kills": total_kills,
 			"total_parries": total_parries,
 			"total_upgrades": total_upgrades,
+			"total_fish_caught": total_fish_caught,
+			"total_ores_mined": total_ores_mined,
 		},
 		"victory_shown": _victory_shown,
 		"bank_storage": bank_saved,
@@ -1048,6 +1089,8 @@ func import_world_state(world_state: Dictionary) -> void:
 		total_kills = maxi(bestiary_sum, int(scd.get("total_kills", bestiary_sum)))
 		total_parries = maxi(0, int(scd.get("total_parries", 0)))
 		total_upgrades = maxi(0, int(scd.get("total_upgrades", 0)))
+		total_fish_caught = maxi(0, int(scd.get("total_fish_caught", 0)))
+		total_ores_mined = maxi(0, int(scd.get("total_ores_mined", 0)))
 	else:
 		total_kills = bestiary_sum
 
@@ -1098,6 +1141,7 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 	var equip_dict: Dictionary = {}
 	var quest_dict: Dictionary = {}
 	var class_skills_dict: Dictionary = {}
+	var pet_dict: Dictionary = {}
 
 	if player:
 		player_dict["position"] = [player.global_position.x, player.global_position.y]
@@ -1117,6 +1161,8 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 			equip_dict = player.equipment_manager.export_save_data()
 		if player.class_skill_manager:
 			class_skills_dict = player.class_skill_manager.export_save_data()
+		if player.pet_manager:
+			pet_dict = player.pet_manager.export_save_data()
 		if player.quest_manager:
 			quest_dict = player.quest_manager.export_save_data()
 		else:
@@ -1139,6 +1185,7 @@ func collect_save_data(world: WorldBase = null) -> Dictionary:
 		"equipment": equip_dict,
 		"quests": quest_dict,
 		"class_skills": class_skills_dict,
+		"pet_data": pet_dict,
 		"world_state": export_world_state(),
 		"audio": audio_dict
 	}
@@ -1166,6 +1213,11 @@ func apply_save_data(data: Dictionary, world: WorldBase, restore_position: bool 
 	var cs_data: Variant = data.get("class_skills", {})
 	if player.class_skill_manager:
 		player.class_skill_manager.import_save_data(cs_data as Dictionary if cs_data is Dictionary else {})
+
+	# 2c. Restore Classic RO Pet Companion data (100% backwards-compatible!)
+	var p_pet_data: Variant = data.get("pet_data", {})
+	if player.pet_manager:
+		player.pet_manager.import_save_data(p_pet_data as Dictionary if p_pet_data is Dictionary else {})
 
 	# 3. Restore Equipment (recalculates equipment bonuses & modular visuals)
 	var equip_data: Variant = data.get("equipment", {})

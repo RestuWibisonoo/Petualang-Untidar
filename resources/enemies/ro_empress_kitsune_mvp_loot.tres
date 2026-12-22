@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/items/card_empress_kitsune_mvp.tres" id="4_e18hr"]
 [ext_resource type="Resource" path="res://resources/items/converter_holy.tres" id="5_eb1ik"]
 [ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="6_1n0t4"]
+[ext_resource type="Resource" path="res://resources/items/egg_fox_spirit.tres" id="6_1pae1"]
 
 [sub_resource type="Resource" id="Resource_6git7"]
 script = ExtResource("1_gprut")
@@ -30,7 +31,12 @@ item_data = ExtResource("5_eb1ik")
 drop_chance = 0.65
 max_quantity = 2
 
+[sub_resource type="Resource" id="Resource_ypd6k"]
+script = ExtResource("1_gprut")
+item_data = ExtResource("6_1pae1")
+drop_chance = 0.35
+
 [resource]
 script = ExtResource("6_1n0t4")
 table_id = &"ro_empress_kitsune_mvp_loot"
-entries = Array[ExtResource("1_gprut")]([SubResource("Resource_6git7"), SubResource("Resource_4j5cg"), SubResource("Resource_sv4u7"), SubResource("Resource_2113y")])
+entries = Array[ExtResource("1_gprut")]([SubResource("Resource_6git7"), SubResource("Resource_4j5cg"), SubResource("Resource_sv4u7"), SubResource("Resource_2113y"), SubResource("Resource_ypd6k")])

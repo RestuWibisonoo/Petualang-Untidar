@@ -626,7 +626,7 @@ func _mk_weapon(
 	eq.movement_speed_bonus = spd
 	eq.bonus_crit_chance = crit
 	eq.attack_speed_bonus = aspd
-	eq.visual_layer = &"weapon"
+	eq.visual_layer = &"Weapon"
 	eq.visual_texture = load(sheet_path) as Texture2D
 	_save_res(eq, "res://resources/equipment/%s.tres" % String(iid))
 

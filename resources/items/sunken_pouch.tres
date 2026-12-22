@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/sunken_pouch.png" id="1_ll8bu"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_hukrp"]
+
+[resource]
+script = ExtResource("2_hukrp")
+item_id = &"sunken_pouch"
+item_name = "Sunken Treasure Pouch"
+description = "Kantung harta karun dari dasar air! Buka dari Tas [I] untuk Koin melimpah & peluang Ore/Fly Wing."
+icon = ExtResource("1_ll8bu")
+item_type = 0
+rarity = 2
+max_stack = 10
+sell_value = 40

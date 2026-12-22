@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/golden_koi.png" id="1_ep2ux"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_pkp8u"]
+
+[resource]
+script = ExtResource("2_pkp8u")
+item_id = &"golden_koi"
+item_name = "Golden Koi"
+description = "Ikan koi emas langka yang sangat diminati kolektor. Bernilai jual tinggi di Toko!"
+icon = ExtResource("1_ep2ux")
+rarity = 2
+max_stack = 20
+sell_value = 75

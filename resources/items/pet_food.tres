@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/pet_food.png" id="1_fu4bd"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_sj4qd"]
+
+[resource]
+script = ExtResource("2_sj4qd")
+item_id = &"pet_food"
+item_name = "Pet Food"
+description = "Makanan lezat kesukaan semua Pet Companion (+15 Loyalty)."
+icon = ExtResource("1_fu4bd")
+item_type = 0
+max_stack = 30
+sell_value = 7

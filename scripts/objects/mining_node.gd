@@ -108,7 +108,7 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	if area is HitboxComponent:
 		var hb := area as HitboxComponent
 		if hb.faction == HitboxComponent.Faction.PLAYER:
-			mine_strike()
+			call_deferred("mine_strike")
 
 
 func mine_strike() -> Dictionary:

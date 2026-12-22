@@ -197,6 +197,56 @@ func _build_bestiary_text() -> String:
 			"name": "Pharaoh Guardian [MVP] (Lv.16 • Undead • Field MVP)",
 			"tip": "Penguasa legendaris di altar utara Sunscorch Ruins! Melepas 6 baut pasir & nova emas. Lemah Api (1.5x) & Holy (1.35x). Drop Pharaoh MVP Card!"
 		},
+		{
+			"id": "crypt_zombie",
+			"name": "Crypt Zombie (Lv.9 • Undead • Moonshade Crypt)",
+			"tip": "Zombi kuil kuno berjimat dahi. Lemah terhadap Fire Converter (1.5x) & Holy Scroll (1.35x)! Drop Elunium Shard & Crypt Zombie Card."
+		},
+		{
+			"id": "bone_archer",
+			"name": "Bone Archer (Lv.10 • Undead • Moonshade Crypt)",
+			"tip": "Pemanah tengkorak jarak jauh. Dash menembus panah tulang lalu serang dengan senjata Fire/Holy! Drop Oridecon Shard & Bone Archer Card."
+		},
+		{
+			"id": "phantom_wisp",
+			"name": "Phantom Wisp (Lv.11 • Undead • Moonshade Crypt)",
+			"tip": "Roh kuil lincah dengan proyektil gelap kembar. Lemah Api (1.5x) & Holy (1.35x). Drop Elunium Shard & Phantom Wisp Card."
+		},
+		{
+			"id": "ember_ninetail",
+			"name": "Ember Nine-Tail (Lv.12 • Api • Moonshade Crypt)",
+			"tip": "Rubah api berekor sembilan di ruang dalam Crypt. Gunakan Frost Converter / Frost Lance (1.5x)! Drop Oridecon Shard & Ember Nine-Tail Card."
+		},
+		{
+			"id": "empress_kitsune_mvp",
+			"name": "Empress Kitsune [MVP] (Lv.15 • Api • Crypt MVP)",
+			"tip": "Ratu Moonshade Crypt dengan semburan api biru-emas & slam 360°! Lapisi senjata dengan Frost Converter (1.5x). Drop Oridecon/Elunium & Empress Kitsune Card!"
+		},
+		{
+			"id": "tomb_hound",
+			"name": "Tomb Hound (Lv.13 • Undead • Pack-Assist)",
+			"tip": "Anjing mumi cepat di Sunscorch Pyramid yang memanggil kawanannya! Atasi dengan Fire Converter + AoE. Drop Oridecon Shard & Tomb Hound Card."
+		},
+		{
+			"id": "gilded_serpent",
+			"name": "Gilded Serpent (Lv.15 • Tanah • Sunscorch Pyramid)",
+			"tip": "Kobra kuil emas bersemburan racun. Lemah terhadap elemen Api (1.5x)! Drop Elunium Shard & Frost Converter."
+		},
+		{
+			"id": "obsidian_minotaur",
+			"name": "Obsidian Minotaur (Lv.16 • Api • Sunscorch Pyramid)",
+			"tip": "Minotaur kapak bara yang menerjang lurus! Parry [F] lalu hajar dengan Frost Converter / Frost Lance (1.5x). Drop Oridecon Shard & Obsidian Minotaur Card."
+		},
+		{
+			"id": "jackal_warden",
+			"name": "Jackal Warden (Lv.18 • Undead • Sunscorch Pyramid)",
+			"tip": "Penjaga Anubis elite dengan tombak & baut gelap. Lemah Api (1.5x) & Holy (1.35x). Drop Elunium Shard & Holy Scroll."
+		},
+		{
+			"id": "sovereign_osiris_mvp",
+			"name": "Sovereign Osiris [MVP] (Lv.20 • Undead • Endgame MVP)",
+			"tip": "Raja Firaun Kegelapan di ruang tahta Sunscorch Pyramid! Melepas 8 baut kutukan & slam emas. Bawa Fire Converter (1.5x) / Holy Scroll (1.35x)! Drop Oridecon Claymore & Osiris Card!"
+		},
 	]
 
 	var lines: Array[String] = ["Catatan Ekspedisi Monster Universitas Tidar:"]
@@ -257,4 +307,6 @@ func _short_trophy_hint(aid: StringName) -> String:
 		&"field_explorer": return "Kunjungi Plains, Forest & Ruins"
 		&"card_collector": return "Pasang Monster Card di Tas [I]"
 		&"mvp_hunter": return "Kalahkan salah satu Field MVP"
+		&"over_refiner": return "Tempa equipment hingga +5..+7"
+		&"osiris_vanquisher": return "Taklukkan MVP Sovereign Osiris"
 		_: return "Pencapaian Petualang UNTIDAR"

@@ -14,9 +14,13 @@ signal item_crafted(item_id: StringName, quantity: int)
 static var instance: ForgeUI = null
 
 const UPGRADE_TIERS: Array[Dictionary] = [
-	{"target_level": 1, "gold": 45, "mat_id": &"slime_jelly", "mat_name": "Lendir Slime", "mat_qty": 2},
-	{"target_level": 2, "gold": 95, "mat_id": &"wild_fang", "mat_name": "Taring Liar", "mat_qty": 2},
-	{"target_level": 3, "gold": 165, "mat_id": &"crystal_core", "mat_name": "Inti Kristal", "mat_qty": 2},
+	{"target_level": 1, "gold": 45, "mat_id": &"slime_jelly", "mat_name": "Lendir Slime", "mat_qty": 2, "chance": 1.0},
+	{"target_level": 2, "gold": 95, "mat_id": &"wild_fang", "mat_name": "Taring Liar", "mat_qty": 2, "chance": 1.0},
+	{"target_level": 3, "gold": 165, "mat_id": &"crystal_core", "mat_name": "Inti Kristal", "mat_qty": 2, "chance": 1.0},
+	{"target_level": 4, "gold": 220, "mat_id": &"clover_leaf", "mat_name": "Four-Leaf Clover", "mat_qty": 3, "alt_mat_id": &"spore_cap", "alt_mat_name": "Glowing Spore Cap", "alt_mat_qty": 2, "chance": 1.0},
+	{"target_level": 5, "gold": 280, "ore_weapon": &"oridecon_shard", "ore_armor": &"elunium_shard", "mat_qty": 1, "chance": 0.80},
+	{"target_level": 6, "gold": 360, "ore_weapon": &"oridecon_shard", "ore_armor": &"elunium_shard", "mat_qty": 2, "chance": 0.65},
+	{"target_level": 7, "gold": 480, "ore_weapon": &"oridecon_shard", "ore_armor": &"elunium_shard", "mat_qty": 3, "chance": 0.50},
 ]
 
 const CRAFT_RECIPES: Array[Dictionary] = [
@@ -77,6 +81,66 @@ const CRAFT_RECIPES: Array[Dictionary] = [
 		"materials": [
 			{"id": &"slime_jelly", "name": "Lendir Slime", "qty": 4},
 			{"id": &"crystal_core", "name": "Inti Kristal", "qty": 2},
+		],
+	},
+	{
+		"recipe_id": &"craft_oridecon_claymore",
+		"result_id": &"oridecon_claymore",
+		"result_qty": 1,
+		"title": "Oridecon Claymore (Pedang Epic)",
+		"subtitle": "[Pedang] +24 ATK, +12% Crit, +8% ASPD",
+		"gold": 240,
+		"materials": [
+			{"id": &"oridecon_shard", "name": "Oridecon Shard", "qty": 3},
+			{"id": &"ancient_bandage", "name": "Ancient Bandage", "qty": 3},
+		],
+	},
+	{
+		"recipe_id": &"craft_valkyrie_circlet",
+		"result_id": &"valkyrie_circlet",
+		"result_qty": 1,
+		"title": "Valkyrie Circlet (Mahkota Epic)",
+		"subtitle": "[Kepala] +7 DEF, +40 HP, +12 SPD, +6% Crit",
+		"gold": 220,
+		"materials": [
+			{"id": &"elunium_shard", "name": "Elunium Shard", "qty": 3},
+			{"id": &"spore_cap", "name": "Glowing Spore Cap", "qty": 3},
+		],
+	},
+	{
+		"recipe_id": &"craft_fire_converter",
+		"result_id": &"converter_fire",
+		"result_qty": 2,
+		"title": "Fire Converter (x2)",
+		"subtitle": "Endow Senjata: Elemen API (90d • 1.5x Earth/Undead)",
+		"gold": 45,
+		"materials": [
+			{"id": &"clover_leaf", "name": "Four-Leaf Clover", "qty": 2},
+			{"id": &"slime_jelly", "name": "Lendir Slime", "qty": 1},
+		],
+	},
+	{
+		"recipe_id": &"craft_frost_converter",
+		"result_id": &"converter_frost",
+		"result_qty": 2,
+		"title": "Frost Converter (x2)",
+		"subtitle": "Endow Senjata: Elemen ES (90d • 1.5x Fire)",
+		"gold": 45,
+		"materials": [
+			{"id": &"spore_cap", "name": "Glowing Spore Cap", "qty": 2},
+			{"id": &"slime_jelly", "name": "Lendir Slime", "qty": 1},
+		],
+	},
+	{
+		"recipe_id": &"craft_holy_scroll",
+		"result_id": &"converter_holy",
+		"result_qty": 2,
+		"title": "Holy Scroll (x2)",
+		"subtitle": "Endow Senjata: Elemen HOLY (90d • 1.35x Undead/Water)",
+		"gold": 55,
+		"materials": [
+			{"id": &"ancient_bandage", "name": "Ancient Bandage", "qty": 2},
+			{"id": &"crystal_core", "name": "Inti Kristal", "qty": 1},
 		],
 	},
 ]
@@ -234,7 +298,7 @@ func _build_ui() -> void:
 	tab_hb.add_theme_constant_override("separation", 6)
 	root_vb.add_child(tab_hb)
 
-	_tab_upgrade_btn = _make_tab_button("Tempa Upgrade (+1 -> +3)", font_bold)
+	_tab_upgrade_btn = _make_tab_button("Tempa RO Refine (+1 -> +7)", font_bold)
 	_tab_upgrade_btn.pressed.connect(func() -> void:
 		_play_sfx(&"ui_click")
 		_active_tab = 0
@@ -315,9 +379,11 @@ func _refresh_view() -> void:
 	var jelly_cnt: int = inv.get_item_count(&"slime_jelly") if inv else 0
 	var fang_cnt: int = inv.get_item_count(&"wild_fang") if inv else 0
 	var core_cnt: int = inv.get_item_count(&"crystal_core") if inv else 0
+	var ori_cnt: int = inv.get_item_count(&"oridecon_shard") if inv else 0
+	var elu_cnt: int = inv.get_item_count(&"elunium_shard") if inv else 0
 	if _resources_label:
-		_resources_label.text = "Koin: %d   |   Lendir Slime: %d   |   Taring Liar: %d   |   Inti Kristal: %d" % [
-			gold_val, jelly_cnt, fang_cnt, core_cnt
+		_resources_label.text = "Koin: %d | Slime: %d | Taring: %d | Kristal: %d | Oridecon: %d | Elunium: %d" % [
+			gold_val, jelly_cnt, fang_cnt, core_cnt, ori_cnt, elu_cnt
 		]
 
 	if _active_tab == 0:
@@ -366,14 +432,13 @@ func _populate_upgrade_rows(eqm: EquipmentManager, stats: CharacterStats, inv: I
 		info_vb.add_theme_constant_override("separation", 2)
 		hb.add_child(info_vb)
 
-		var lv_tag: String = " +%d" % cur_lv if cur_lv > 0 else ""
 		var name_lbl := Label.new()
-		name_lbl.text = "[%s] %s%s" % [String(sp["label"]), item.item_name, lv_tag]
+		name_lbl.text = "[%s] %s" % [String(sp["label"]), eqm.get_formatted_item_name(item)]
 		name_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if font_bold:
 			name_lbl.add_theme_font_override("font", font_bold)
 		name_lbl.add_theme_font_size_override("font_size", 9)
-		name_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56) if cur_lv > 0 else Color(0.95, 0.97, 1.0))
+		name_lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.34) if cur_lv >= 5 else (Color(1.0, 0.92, 0.56) if cur_lv > 0 else Color(0.95, 0.97, 1.0)))
 		info_vb.add_child(name_lbl)
 
 		var detail_lbl := Label.new()
@@ -390,26 +455,23 @@ func _populate_upgrade_rows(eqm: EquipmentManager, stats: CharacterStats, inv: I
 		btn.add_theme_font_size_override("font_size", 8)
 
 		if is_max:
-			detail_lbl.text = "Tingkat Tempa MAKSIMAL (+3)! Bonus penuh aktif."
+			detail_lbl.text = "Tingkat Tempa MAKSIMAL (+%d)! Bonus Over-Refine penuh aktif." % EquipmentManager.MAX_UPGRADE_LEVEL
 			detail_lbl.add_theme_color_override("font_color", Color(0.54, 0.96, 0.68))
-			btn.text = "MAX +3"
+			btn.text = "MAX +%d" % EquipmentManager.MAX_UPGRADE_LEVEL
 			btn.disabled = true
 		else:
-			var tier: Dictionary = UPGRADE_TIERS[cur_lv]
-			var next_lv: int = int(tier["target_level"])
-			var req_gold: int = int(tier["gold"])
-			var req_mat_id: StringName = tier["mat_id"] as StringName
-			var req_mat_qty: int = int(tier["mat_qty"])
-			var req_mat_name: String = String(tier["mat_name"])
+			var req_info: Dictionary = _resolve_upgrade_requirement(item, cur_lv, inv)
+			var next_lv: int = int(req_info["target_level"])
+			var req_gold: int = int(req_info["gold"])
+			var req_mat_label: String = String(req_info["mat_display"])
+			var chance_pct: int = int(round(float(req_info["chance"]) * 100.0))
 			var next_bonus := eqm.get_upgrade_stat_bonus(item, next_lv)
 			var gain_txt := _format_bonus_summary(next_bonus)
-			detail_lbl.text = "-> +%d (%s) | Biaya: %d Koin + %dx %s" % [next_lv, gain_txt, req_gold, req_mat_qty, req_mat_name]
-			var can_afford: bool = (
-				stats != null and stats.gold >= req_gold
-				and inv != null and inv.has_item(req_mat_id, req_mat_qty)
-			)
+			var risk_tag: String = "100% Aman" if chance_pct >= 100 else ("Peluang: %d%% • Aman dari Hancur" % chance_pct)
+			detail_lbl.text = "-> +%d (%s) | %dG + %s [%s]" % [next_lv, gain_txt, req_gold, req_mat_label, risk_tag]
+			var can_afford: bool = stats != null and stats.gold >= req_gold and bool(req_info["has_materials"])
 			detail_lbl.add_theme_color_override("font_color", Color(0.82, 0.92, 1.0) if can_afford else Color(0.86, 0.58, 0.56))
-			btn.text = "Tempa +%d" % next_lv
+			btn.text = "Over-Refine +%d" % next_lv if next_lv >= 5 else "Tempa +%d" % next_lv
 			btn.disabled = not can_afford
 			var slot_cap := slot_enum
 			btn.pressed.connect(func() -> void:
@@ -531,11 +593,64 @@ func _format_bonus_summary(bonus: Dictionary) -> String:
 		parts.append("+%d HP" % int(bonus["health"]))
 	if float(bonus.get("movement_speed", 0.0)) > 0.0:
 		parts.append("+%d SPD" % int(bonus["movement_speed"]))
+	if float(bonus.get("crit_chance", 0.0)) > 0.001:
+		parts.append("+%d%% CRIT" % int(round(float(bonus["crit_chance"]) * 100.0)))
 	return ", ".join(parts)
 
 
-## Atomically upgrades an equipped slot (+0 -> +1 -> +2 -> +3).
-func try_upgrade_slot(slot: EquipmentData.EquipmentSlot) -> bool:
+func _resolve_upgrade_requirement(item: EquipmentData, cur_lv: int, inv: InventoryManager) -> Dictionary:
+	var tier: Dictionary = UPGRADE_TIERS[clampi(cur_lv, 0, UPGRADE_TIERS.size() - 1)]
+	var target_lv: int = int(tier["target_level"])
+	var req_gold: int = int(tier["gold"])
+	var chance: float = float(tier.get("chance", 1.0))
+	var mat_id: StringName = &""
+	var mat_qty: int = int(tier.get("mat_qty", 1))
+	var mat_display: String = ""
+	var has_mats: bool = false
+
+	if tier.has("ore_weapon"):
+		var is_wep: bool = item != null and item.equipment_slot == EquipmentData.EquipmentSlot.WEAPON
+		mat_id = (tier["ore_weapon"] if is_wep else tier["ore_armor"]) as StringName
+		var ore_name: String = "Oridecon" if is_wep else "Elunium"
+		mat_display = "%dx %s" % [mat_qty, ore_name]
+		has_mats = inv != null and inv.has_item(mat_id, mat_qty)
+	elif tier.has("alt_mat_id"):
+		var prim_id: StringName = tier["mat_id"] as StringName
+		var prim_qty: int = int(tier["mat_qty"])
+		var alt_id: StringName = tier["alt_mat_id"] as StringName
+		var alt_qty: int = int(tier["alt_mat_qty"])
+		if inv != null and inv.has_item(prim_id, prim_qty):
+			mat_id = prim_id
+			mat_qty = prim_qty
+			has_mats = true
+		elif inv != null and inv.has_item(alt_id, alt_qty):
+			mat_id = alt_id
+			mat_qty = alt_qty
+			has_mats = true
+		else:
+			mat_id = prim_id
+			mat_qty = prim_qty
+			has_mats = false
+		mat_display = "%dx Clover / %dx Spore" % [prim_qty, alt_qty]
+	else:
+		mat_id = tier["mat_id"] as StringName
+		mat_display = "%dx %s" % [mat_qty, String(tier["mat_name"])]
+		has_mats = inv != null and inv.has_item(mat_id, mat_qty)
+
+	return {
+		"target_level": target_lv,
+		"gold": req_gold,
+		"chance": chance,
+		"mat_id": mat_id,
+		"mat_qty": mat_qty,
+		"mat_display": mat_display,
+		"has_materials": has_mats,
+	}
+
+
+## Atomically refines an equipped slot (+0 -> +4 Safe, +5 -> +7 RO Non-Destructive Over-Refine!).
+## Optional force_roll in [0.0, 1.0] supports deterministic QA testing of success & non-destructive fail.
+func try_upgrade_slot(slot: EquipmentData.EquipmentSlot, force_roll: float = -1.0) -> bool:
 	var pl := _resolve_player()
 	var stats := pl.character_stats if (pl and pl.character_stats) else CharacterStats.get_default()
 	var inv := pl.inventory_manager if (pl and pl.inventory_manager) else InventoryManager.get_default()
@@ -550,38 +665,60 @@ func try_upgrade_slot(slot: EquipmentData.EquipmentSlot) -> bool:
 
 	var cur_lv: int = eqm.get_item_upgrade_level(item.item_id)
 	if cur_lv >= EquipmentManager.MAX_UPGRADE_LEVEL:
-		_set_status("%s sudah maksimal (+3)!" % item.item_name, Color(1.0, 0.86, 0.42))
+		_set_status("%s sudah maksimal (+%d)!" % [item.item_name, EquipmentManager.MAX_UPGRADE_LEVEL], Color(1.0, 0.86, 0.42))
 		return false
 
-	var tier: Dictionary = UPGRADE_TIERS[cur_lv]
-	var req_gold: int = int(tier["gold"])
-	var req_mat_id: StringName = tier["mat_id"] as StringName
-	var req_mat_qty: int = int(tier["mat_qty"])
+	var req_info: Dictionary = _resolve_upgrade_requirement(item, cur_lv, inv)
+	var req_gold: int = int(req_info["gold"])
+	var req_mat_id: StringName = req_info["mat_id"] as StringName
+	var req_mat_qty: int = int(req_info["mat_qty"])
+	var chance: float = float(req_info["chance"])
 
-	if stats.gold < req_gold or not inv.has_item(req_mat_id, req_mat_qty):
+	if stats.gold < req_gold or not bool(req_info["has_materials"]):
 		_play_sfx(&"door_locked")
 		_set_status("Koin atau bahan tempa belum mencukupi!", Color(1.0, 0.52, 0.48))
 		return false
 
-	# Atomic deduction & upgrade
+	# Atomic deduction
 	if not stats.spend_gold(req_gold):
 		return false
 	inv.remove_item(req_mat_id, req_mat_qty)
-	var new_lv: int = cur_lv + 1
-	eqm.set_item_upgrade_level(item.item_id, new_lv)
 
-	_play_sfx(&"parry_clang")
-	_set_status("Tempa Berhasil! %s kini +%d!" % [item.item_name, new_lv], Color(0.56, 1.0, 0.66))
-	if pl and is_inside_tree():
-		var eb := get_node_or_null("/root/EventBus")
-		if eb and eb.has_signal("show_floating_text"):
-			eb.show_floating_text.emit("TEMPA +%d BERHASIL!" % new_lv, pl.global_position + Vector2(0.0, -26.0), Color(1.0, 0.88, 0.36))
+	var roll_val: float = force_roll if force_roll >= 0.0 else randf()
+	var succeeded: bool = chance >= 0.999 or roll_val < chance
 	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
 	if dm and dm.has_method("record_forge_action"):
 		dm.record_forge_action()
-	item_upgraded.emit(item.item_id, new_lv)
-	_refresh_view()
-	return true
+
+	if succeeded:
+		var new_lv: int = cur_lv + 1
+		eqm.set_item_upgrade_level(item.item_id, new_lv)
+		var is_over: bool = new_lv >= 5
+		_play_sfx(&"level_up" if is_over else &"parry_clang")
+		_set_status(
+			("★ OVER-REFINE +%d BERHASIL! %s makin legendaris!" % [new_lv, item.item_name]) if is_over else ("Tempa Berhasil! %s kini +%d!" % [item.item_name, new_lv]),
+			Color(1.0, 0.88, 0.36) if is_over else Color(0.56, 1.0, 0.66)
+		)
+		if pl and is_inside_tree():
+			var eb := get_node_or_null("/root/EventBus")
+			if eb and eb.has_signal("show_floating_text"):
+				var ftxt: String = "★ OVER-REFINE +%d BERHASIL!" % new_lv if is_over else "TEMPA +%d BERHASIL!" % new_lv
+				eb.show_floating_text.emit(ftxt, pl.global_position + Vector2(0.0, -26.0), Color(1.0, 0.88, 0.36))
+		item_upgraded.emit(item.item_id, new_lv)
+		_refresh_view()
+		return true
+	else:
+		# Non-destructive Over-Refine failure: drops 1 level, NEVER breaks item & NEVER drops below +4!
+		var safe_lv: int = maxi(EquipmentManager.SAFE_REFINE_LIMIT, cur_lv - 1)
+		eqm.set_item_upgrade_level(item.item_id, safe_lv)
+		_play_sfx(&"door_locked")
+		_set_status("Over-Refine gagal! %s aman dari hancur (tetap +%d)." % [item.item_name, safe_lv], Color(1.0, 0.64, 0.42))
+		if pl and is_inside_tree():
+			var eb := get_node_or_null("/root/EventBus")
+			if eb and eb.has_signal("show_floating_text"):
+				eb.show_floating_text.emit("Refine Gagal (Aman +%d)" % safe_lv, pl.global_position + Vector2(0.0, -26.0), Color(1.0, 0.56, 0.40))
+		_refresh_view()
+		return false
 
 
 ## Atomically crafts a Bengkel FT recipe into Player inventory.

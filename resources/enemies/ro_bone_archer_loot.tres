@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_54ge5"]
+[ext_resource type="Resource" path="res://resources/items/oridecon_shard.tres" id="2_kkrhx"]
+[ext_resource type="Resource" path="res://resources/items/fly_wing.tres" id="3_fs134"]
+[ext_resource type="Resource" path="res://resources/items/card_bone_archer.tres" id="4_ea2cm"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_ncct7"]
+
+[sub_resource type="Resource" id="Resource_jc3h6"]
+script = ExtResource("1_54ge5")
+item_data = ExtResource("2_kkrhx")
+drop_chance = 0.26
+
+[sub_resource type="Resource" id="Resource_iuca6"]
+script = ExtResource("1_54ge5")
+item_data = ExtResource("3_fs134")
+drop_chance = 0.22
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_f5plm"]
+script = ExtResource("1_54ge5")
+item_data = ExtResource("4_ea2cm")
+drop_chance = 0.14
+
+[resource]
+script = ExtResource("5_ncct7")
+table_id = &"ro_bone_archer_loot"
+entries = Array[ExtResource("1_54ge5")]([SubResource("Resource_jc3h6"), SubResource("Resource_iuca6"), SubResource("Resource_f5plm")])

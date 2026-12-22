@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_5d6ih"]
+[ext_resource type="Resource" path="res://resources/items/ancient_bandage.tres" id="2_pil1u"]
+[ext_resource type="Resource" path="res://resources/items/elunium_shard.tres" id="3_i17r7"]
+[ext_resource type="Resource" path="res://resources/items/converter_holy.tres" id="4_k8qg6"]
+[ext_resource type="Resource" path="res://resources/items/card_crypt_zombie.tres" id="5_7salg"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="6_rytet"]
+
+[sub_resource type="Resource" id="Resource_nxin3"]
+script = ExtResource("1_5d6ih")
+item_data = ExtResource("2_pil1u")
+drop_chance = 0.55
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_ei255"]
+script = ExtResource("1_5d6ih")
+item_data = ExtResource("3_i17r7")
+drop_chance = 0.22
+
+[sub_resource type="Resource" id="Resource_miwdh"]
+script = ExtResource("1_5d6ih")
+item_data = ExtResource("4_k8qg6")
+drop_chance = 0.14
+
+[sub_resource type="Resource" id="Resource_iycvv"]
+script = ExtResource("1_5d6ih")
+item_data = ExtResource("5_7salg")
+drop_chance = 0.14
+
+[resource]
+script = ExtResource("6_rytet")
+table_id = &"ro_crypt_zombie_loot"
+entries = Array[ExtResource("1_5d6ih")]([SubResource("Resource_nxin3"), SubResource("Resource_ei255"), SubResource("Resource_miwdh"), SubResource("Resource_iycvv")])

@@ -91,6 +91,22 @@ const WAYPOINT_REGISTRY: Array[Dictionary] = [
 		"spawn_id": &"kafra_outpost",
 		"default_unlocked": false,
 	},
+	{
+		"id": &"ro_dungeon_payon_crypt",
+		"title": "Moonshade Crypt (Lv.8-15)",
+		"subtitle": "Ruang Bawah Tanah Roh Kuil, Oridecon/Elunium & MVP Empress Kitsune",
+		"scene_path": "res://scenes/dungeon/ro_dungeon_payon_crypt.tscn",
+		"spawn_id": &"kafra_outpost",
+		"default_unlocked": false,
+	},
+	{
+		"id": &"ro_dungeon_pyramid_vault",
+		"title": "Sunscorch Pyramid (Lv.13-20)",
+		"subtitle": "Endgame Vault Piramida, Minotaur & Endgame MVP Sovereign Osiris",
+		"scene_path": "res://scenes/dungeon/ro_dungeon_pyramid_vault.tscn",
+		"spawn_id": &"kafra_outpost",
+		"default_unlocked": false,
+	},
 ]
 
 const ACHIEVEMENTS: Array[Dictionary] = [
@@ -148,6 +164,16 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"id": &"mvp_hunter",
 		"title": "Pemburu Field MVP",
 		"desc": "Menaklukkan Field MVP legendaris di medan terbuka (King Poring / Moonlight Fox / Pharaoh).",
+	},
+	{
+		"id": &"over_refiner",
+		"title": "Master Over-Refine",
+		"desc": "Berhasil menempa perlengkapan mencapai tingkat +5 atau lebih di Bengkel FT.",
+	},
+	{
+		"id": &"osiris_vanquisher",
+		"title": "Penakluk Sovereign Osiris",
+		"desc": "Mengalahkan Endgame MVP Sovereign Osiris di ruang tahta Sunscorch Pyramid.",
 	},
 ]
 
@@ -214,6 +240,21 @@ var _item_registry: Dictionary = {
 	&"card_ember_scorpion": "res://resources/items/card_ember_scorpion.tres",
 	&"card_ruin_mummy": "res://resources/items/card_ruin_mummy.tres",
 	&"card_pharaoh_mvp": "res://resources/items/card_pharaoh_mvp.tres",
+	&"converter_fire": "res://resources/items/converter_fire.tres",
+	&"converter_frost": "res://resources/items/converter_frost.tres",
+	&"converter_holy": "res://resources/items/converter_holy.tres",
+	&"oridecon_shard": "res://resources/items/oridecon_shard.tres",
+	&"elunium_shard": "res://resources/items/elunium_shard.tres",
+	&"oridecon_claymore": "res://resources/equipment/oridecon_claymore.tres",
+	&"valkyrie_circlet": "res://resources/equipment/valkyrie_circlet.tres",
+	&"card_crypt_zombie": "res://resources/items/card_crypt_zombie.tres",
+	&"card_bone_archer": "res://resources/items/card_bone_archer.tres",
+	&"card_phantom_wisp": "res://resources/items/card_phantom_wisp.tres",
+	&"card_ember_ninetail": "res://resources/items/card_ember_ninetail.tres",
+	&"card_empress_kitsune_mvp": "res://resources/items/card_empress_kitsune_mvp.tres",
+	&"card_tomb_hound": "res://resources/items/card_tomb_hound.tres",
+	&"card_obsidian_minotaur": "res://resources/items/card_obsidian_minotaur.tres",
+	&"card_sovereign_osiris_mvp": "res://resources/items/card_sovereign_osiris_mvp.tres",
 }
 
 # Persistent world state across scenes and saves
@@ -275,6 +316,8 @@ func _on_area_entered_for_achievement(area_id: StringName) -> void:
 	elif area_id in [&"field_greenwind_plains", &"field_moonshade_forest", &"field_sunscorch_ruins"]:
 		discover_waypoint(area_id, true)
 		_check_field_explorer_achievement()
+	elif area_id in [&"ro_dungeon_payon_crypt", &"ro_dungeon_pyramid_vault"]:
+		discover_waypoint(area_id, true)
 
 
 func _check_field_explorer_achievement() -> void:
@@ -402,6 +445,8 @@ func record_mvp_defeat(mvp_id: StringName) -> void:
 	if mvp_id != &"":
 		mark_boss_defeated(mvp_id, true)
 	unlock_achievement(&"mvp_hunter")
+	if mvp_id == &"sovereign_osiris_mvp":
+		unlock_achievement(&"osiris_vanquisher")
 
 
 func has_seen_victory() -> bool:

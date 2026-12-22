@@ -10,7 +10,8 @@ signal card_changed(slot: EquipmentData.EquipmentSlot, card_data: ItemData)
 signal stats_recalculated(bonuses: Dictionary)
 signal equipment_upgraded(item_id: StringName, new_level: int)
 
-const MAX_UPGRADE_LEVEL: int = 3
+const MAX_UPGRADE_LEVEL: int = 7
+const SAFE_REFINE_LIMIT: int = 4
 
 @export var inventory_manager: InventoryManager
 @export var character_stats: CharacterStats
@@ -79,21 +80,51 @@ func set_item_upgrade_level(item_id: StringName, level: int) -> void:
 		_upgrade_levels[item_id] = clamped
 	recalculate_stats()
 	equipment_upgraded.emit(item_id, clamped)
+	if clamped >= 5 and is_inside_tree():
+		var dm := get_node_or_null("/root/DataManager")
+		if dm and dm.has_method("unlock_achievement"):
+			dm.unlock_achievement(&"over_refiner")
+
+
+func get_formatted_item_name(item: EquipmentData) -> String:
+	if not item:
+		return ""
+	var lv: int = get_item_upgrade_level(item.item_id)
+	return "+%d %s" % [lv, item.item_name] if lv > 0 else item.item_name
 
 
 func get_upgrade_stat_bonus(item: EquipmentData, level: int) -> Dictionary:
 	var lv: int = clampi(level, 0, MAX_UPGRADE_LEVEL)
 	if item == null or lv <= 0:
-		return {"attack": 0, "defense": 0, "health": 0, "movement_speed": 0.0}
+		return {"attack": 0, "defense": 0, "health": 0, "movement_speed": 0.0, "crit_chance": 0.0}
+	var over_lv: int = maxi(0, lv - SAFE_REFINE_LIMIT)
 	match item.equipment_slot:
 		EquipmentData.EquipmentSlot.WEAPON:
-			return {"attack": lv * 3, "defense": 0, "health": 0, "movement_speed": float(lv) * 2.0}
+			return {
+				"attack": lv * 3 + over_lv * 2,
+				"defense": 0,
+				"health": 0,
+				"movement_speed": float(lv) * 2.0,
+				"crit_chance": float(over_lv) * 0.025,
+			}
 		EquipmentData.EquipmentSlot.BODY, EquipmentData.EquipmentSlot.HEAD:
-			return {"attack": 0, "defense": lv * 2, "health": lv * 15, "movement_speed": 0.0}
+			return {
+				"attack": 0,
+				"defense": lv * 2 + over_lv,
+				"health": lv * 15 + over_lv * 10,
+				"movement_speed": 0.0,
+				"crit_chance": 0.0,
+			}
 		EquipmentData.EquipmentSlot.ACCESSORY:
-			return {"attack": lv * 2, "defense": lv, "health": lv * 10, "movement_speed": float(lv) * 2.0}
+			return {
+				"attack": lv * 2 + over_lv,
+				"defense": lv,
+				"health": lv * 10 + over_lv * 5,
+				"movement_speed": float(lv) * 2.0,
+				"crit_chance": float(over_lv) * 0.02,
+			}
 		_:
-			return {"attack": 0, "defense": 0, "health": 0, "movement_speed": 0.0}
+			return {"attack": 0, "defense": 0, "health": 0, "movement_speed": 0.0, "crit_chance": 0.0}
 
 
 func get_total_bonuses() -> Dictionary:
@@ -120,6 +151,7 @@ func get_total_bonuses() -> Dictionary:
 				total_def += int(up_b["defense"])
 				total_hp += int(up_b["health"])
 				total_spd += float(up_b["movement_speed"])
+				total_crit += float(up_b.get("crit_chance", 0.0))
 
 	return {
 		"attack": total_atk,

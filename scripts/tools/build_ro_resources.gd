@@ -93,8 +93,8 @@ func _build_equipment() -> void:
 	saber.attack_bonus = 18
 	saber.bonus_crit_chance = 0.10
 	saber.attack_speed_bonus = 0.10
-	saber.visual_layer = &"weapon"
-	saber.visual_texture = _load_tex("res://assets/characters/hero_weapon_crystal.png")
+	saber.visual_layer = &"Weapon"
+	saber.visual_texture = _load_tex("res://assets/characters/equipment/sunblade_saber_sheet.png")
 	_save(saber, "res://resources/equipment/sunblade_saber.tres")
 
 	var mantle := EquipmentData.new()
@@ -111,8 +111,8 @@ func _build_equipment() -> void:
 	mantle.defense_bonus = 10
 	mantle.health_bonus = 45
 	mantle.movement_speed_bonus = 10.0
-	mantle.visual_layer = &"armor"
-	mantle.visual_texture = _load_tex("res://assets/characters/hero_armor_guild.png")
+	mantle.visual_layer = &"Armor"
+	mantle.visual_texture = _load_tex("res://assets/characters/equipment/desert_mantle_sheet.png")
 	_save(mantle, "res://resources/equipment/desert_mantle.tres")
 
 

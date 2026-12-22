@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_obsidian_minotaur.png" id="1_r033y"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_45rh8"]
+
+[resource]
+script = ExtResource("2_45rh8")
+item_id = &"card_obsidian_minotaur"
+item_name = "Obsidian Minotaur Card"
+description = "Kartu Minotaur Api: +11 ATK, +30 HP & +4% Crit Chance."
+icon = ExtResource("1_r033y")
+item_type = 7
+rarity = 3
+sell_value = 180
+card_bonuses = {
+"atk": 11,
+"crit_chance": 0.04,
+"hp": 30
+}

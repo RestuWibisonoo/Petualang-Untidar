@@ -136,6 +136,26 @@ func _execute_ro_special(pl: CharacterBody2D, dist: float) -> void:
 					_fire_enemy_orb(Vector2(cos(a), sin(a)), maxi(14, int(round(float(base_damage) * 0.8))), 150.0, Color(1.0, 0.84, 0.34))
 				if dist <= 72.0:
 					_spawn_mvp_radial_slam(62.0, Color(1.0, 0.82, 0.30))
+		&"bone_arrow":
+			if dist <= 175.0:
+				_fire_enemy_orb(dir, maxi(12, int(round(float(base_damage) * 0.95))), 195.0, Color(0.92, 0.90, 0.82))
+		&"dark_bolt":
+			if dist <= 185.0:
+				for ang in [-0.14, 0.14]:
+					_fire_enemy_orb(dir.rotated(ang), maxi(14, int(round(float(base_damage) * 0.88))), 172.0, Color(0.76, 0.42, 1.0))
+		&"empress_flames":
+			if dist <= 190.0:
+				for ang in [-0.30, 0.0, 0.30]:
+					_fire_enemy_orb(dir.rotated(ang), maxi(16, int(round(float(base_damage) * 0.85))), 170.0, Color(0.46, 0.86, 1.0))
+				if dist <= 88.0:
+					_spawn_mvp_radial_slam(58.0, Color(0.48, 0.86, 1.0))
+		&"osiris_curse":
+			if dist <= 200.0:
+				for i in range(8):
+					var a2: float = TAU * float(i) / 8.0 + randf_range(-0.08, 0.08)
+					_fire_enemy_orb(Vector2(cos(a2), sin(a2)), maxi(18, int(round(float(base_damage) * 0.82))), 158.0, Color(0.84, 0.44, 1.0))
+				if dist <= 84.0:
+					_spawn_mvp_radial_slam(68.0, Color(0.96, 0.78, 0.30))
 		&"dash_charge":
 			if dist > 26.0 and dist <= 125.0:
 				_dash_dir = dir

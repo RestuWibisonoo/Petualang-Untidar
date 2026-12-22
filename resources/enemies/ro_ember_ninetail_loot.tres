@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_ia0k4"]
+[ext_resource type="Resource" path="res://resources/items/oridecon_shard.tres" id="2_afx6m"]
+[ext_resource type="Resource" path="res://resources/items/converter_fire.tres" id="3_8sk6w"]
+[ext_resource type="Resource" path="res://resources/items/card_ember_ninetail.tres" id="4_6q5qu"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_r1652"]
+
+[sub_resource type="Resource" id="Resource_blgt8"]
+script = ExtResource("1_ia0k4")
+item_data = ExtResource("2_afx6m")
+drop_chance = 0.3
+
+[sub_resource type="Resource" id="Resource_1grky"]
+script = ExtResource("1_ia0k4")
+item_data = ExtResource("3_8sk6w")
+drop_chance = 0.24
+
+[sub_resource type="Resource" id="Resource_1l8e8"]
+script = ExtResource("1_ia0k4")
+item_data = ExtResource("4_6q5qu")
+drop_chance = 0.14
+
+[resource]
+script = ExtResource("5_r1652")
+table_id = &"ro_ember_ninetail_loot"
+entries = Array[ExtResource("1_ia0k4")]([SubResource("Resource_blgt8"), SubResource("Resource_1grky"), SubResource("Resource_1l8e8")])

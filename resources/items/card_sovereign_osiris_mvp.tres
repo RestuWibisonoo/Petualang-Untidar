@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_sovereign_osiris_mvp.png" id="1_t8fgf"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_fcofq"]
+
+[resource]
+script = ExtResource("2_fcofq")
+item_id = &"card_sovereign_osiris_mvp"
+item_name = "Sovereign Osiris Card"
+description = "[MVP CARD] Penguasa Sunscorch Pyramid: +70 HP, +8 ATK, +6 DEF, +4 Lifesteal & +20% Drop Rate!"
+icon = ExtResource("1_t8fgf")
+item_type = 7
+rarity = 4
+sell_value = 550
+card_target_slot = 2
+card_bonuses = {
+"atk": 8,
+"def": 6,
+"drop_rate_bonus": 0.2,
+"hp": 70,
+"lifesteal_on_crit_or_kill": 4
+}
+is_mvp_card = true

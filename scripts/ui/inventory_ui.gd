@@ -583,9 +583,15 @@ func _update_detail_panel() -> void:
 				&"stamina_tonic":
 					item_stats_label.text = "Pulihkan 100% Stamina + Regen Cepat 6d."
 				&"fly_wing":
-					item_stats_label.text = "Teleport instan ke titik aman acak di Field terbuka!"
+					item_stats_label.text = "Teleport instan ke titik aman acak di Field/RO Dungeon! Shortcut: [3]"
 				&"butterfly_wing":
 					item_stats_label.text = "Teleport pulang instan ke Gerbang Kampus Tuguran!"
+				&"converter_fire":
+					item_stats_label.text = "Lapisi senjata dengan Elemen API 90d (1.5x vs Earth & Undead)!"
+				&"converter_frost":
+					item_stats_label.text = "Lapisi senjata dengan Elemen ES 90d (1.5x vs Fire)!"
+				&"converter_holy":
+					item_stats_label.text = "Lapisi senjata dengan Elemen HOLY 90d (1.35x vs Undead & Water)!"
 				&"kupat_tahu":
 					item_stats_label.text = "Pulihkan 60 HP + Buff +5 ATK (90 detik)."
 				&"es_kopi_susu":
@@ -617,7 +623,8 @@ func _update_detail_panel() -> void:
 			equip_button.disabled = already_l
 		elif item.item_type == ItemData.ItemType.CONSUMABLE:
 			var is_food: bool = item.item_id in [&"kupat_tahu", &"es_kopi_susu", &"nasi_rames_untidar"]
-			equip_button.text = "Makan" if is_food else "Gunakan"
+			var is_conv: bool = item.item_id in [&"converter_fire", &"converter_frost", &"converter_holy"]
+			equip_button.text = "Lapisi Senjata" if is_conv else ("Makan" if is_food else "Gunakan")
 			equip_button.disabled = false
 		else:
 			equip_button.text = "Gunakan"
@@ -735,6 +742,15 @@ func _on_equip_pressed() -> void:
 					close_ui()
 					return
 				return
+			&"converter_fire":
+				if pl and pl.apply_elemental_converter(&"fire", 90.0):
+					inv.remove_item_from_slot(_selected_slot_index, 1)
+			&"converter_frost":
+				if pl and pl.apply_elemental_converter(&"ice", 90.0):
+					inv.remove_item_from_slot(_selected_slot_index, 1)
+			&"converter_holy":
+				if pl and pl.apply_elemental_converter(&"holy", 90.0):
+					inv.remove_item_from_slot(_selected_slot_index, 1)
 			&"stamina_tonic":
 				if pl:
 					pl.apply_stamina_boost(6.0)

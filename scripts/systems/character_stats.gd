@@ -65,6 +65,8 @@ var _last_class_skill_bonuses: Dictionary = {}
 var _last_card_bonuses: Dictionary = {}
 var health_component_ref: HealthComponent = null
 var active_buffs: Array[Dictionary] = []
+var active_weapon_element: StringName = &""
+var weapon_element_timer: float = 0.0
 
 static var instance: CharacterStats = null
 
@@ -475,9 +477,41 @@ func tick_buffs(delta: float) -> void:
 			expired_any = true
 		else:
 			active_buffs[i]["remaining"] = rem
+	if weapon_element_timer > 0.0:
+		weapon_element_timer = maxf(0.0, weapon_element_timer - delta)
+		if weapon_element_timer <= 0.0:
+			active_weapon_element = &""
+			expired_any = true
 	if expired_any:
 		recalculate()
 		buffs_changed.emit()
+
+
+func apply_weapon_element(elem: StringName, duration: float = 90.0) -> void:
+	if elem == &"" or elem == &"neutral" or duration <= 0.0:
+		clear_weapon_element()
+		return
+	active_weapon_element = elem
+	weapon_element_timer = duration
+	buffs_changed.emit()
+
+
+func get_active_weapon_element() -> StringName:
+	if weapon_element_timer > 0.0 and active_weapon_element != &"":
+		return active_weapon_element
+	return &"neutral"
+
+
+func get_weapon_element_time_left() -> float:
+	return maxf(0.0, weapon_element_timer) if active_weapon_element != &"" else 0.0
+
+
+func clear_weapon_element() -> void:
+	if active_weapon_element == &"" and weapon_element_timer <= 0.0:
+		return
+	active_weapon_element = &""
+	weapon_element_timer = 0.0
+	buffs_changed.emit()
 
 
 func get_buff_totals() -> Dictionary:
@@ -547,6 +581,8 @@ func reset_all() -> void:
 	_last_class_skill_bonuses.clear()
 	_last_card_bonuses.clear()
 	active_buffs.clear()
+	active_weapon_element = &""
+	weapon_element_timer = 0.0
 	current_health = base_max_health
 	recalculate()
 	buffs_changed.emit()
@@ -585,6 +621,9 @@ func export_save_data() -> Dictionary:
 	}
 	if not saved_buffs.is_empty():
 		payload["active_buffs"] = saved_buffs
+	if active_weapon_element != &"" and weapon_element_timer > 0.1:
+		payload["weapon_element"] = String(active_weapon_element)
+		payload["weapon_element_timer"] = snappedf(weapon_element_timer, 0.1)
 	return payload
 
 
@@ -626,6 +665,14 @@ func import_save_data(data: Dictionary) -> void:
 				"duration": maxf(rem, float(rbd.get("duration", rem))),
 				"color": col,
 			})
+	var saved_elem: String = str(data.get("weapon_element", ""))
+	var saved_elem_t: float = float(data.get("weapon_element_timer", 0.0))
+	if not saved_elem.is_empty() and saved_elem_t > 0.1:
+		active_weapon_element = StringName(saved_elem)
+		weapon_element_timer = saved_elem_t
+	else:
+		active_weapon_element = &""
+		weapon_element_timer = 0.0
 	recalculate()
 	buffs_changed.emit()
 	gold_changed.emit(gold)

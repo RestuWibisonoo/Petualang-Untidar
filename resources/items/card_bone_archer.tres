@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_bone_archer.png" id="1_68dl1"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_gg0i6"]
+
+[resource]
+script = ExtResource("2_gg0i6")
+item_id = &"card_bone_archer"
+item_name = "Bone Archer Card"
+description = "Kartu Pemanah Tengkorak: +7 ATK, +7% Crit & +6% Attack Speed."
+icon = ExtResource("1_68dl1")
+item_type = 7
+rarity = 2
+sell_value = 120
+card_bonuses = {
+"atk": 7,
+"attack_speed_bonus": 0.06,
+"crit_chance": 0.07
+}

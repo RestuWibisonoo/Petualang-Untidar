@@ -583,8 +583,39 @@ func get_equipped_weapon_style() -> StringName:
 	return &"sword"
 
 
+func get_active_weapon_element() -> StringName:
+	if character_stats and character_stats.has_method("get_active_weapon_element"):
+		return character_stats.get_active_weapon_element()
+	return &"neutral"
+
+
+func apply_elemental_converter(elem: StringName, duration: float = 90.0) -> bool:
+	if is_dead or not character_stats:
+		return false
+	character_stats.apply_weapon_element(elem, duration)
+	var aura_col := Color(1.0, 0.52, 0.22)
+	var elem_title: String = "API (FIRE)"
+	match elem:
+		&"ice":
+			aura_col = Color(0.42, 0.88, 1.0)
+			elem_title = "ES (FROST)"
+		&"holy":
+			aura_col = Color(1.0, 0.90, 0.36)
+			elem_title = "HOLY"
+	_spawn_wing_teleport_vfx(global_position, aura_col)
+	if is_inside_tree():
+		var am := get_node_or_null("/root/AudioManager")
+		if am and am.has_method("play_sfx_by_id"):
+			am.play_sfx_by_id(&"arcane_bolt", 0.06)
+		var eb := get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("show_floating_text"):
+			eb.show_floating_text.emit("ENDOW %s (%dd)!" % [elem_title, int(round(duration))], global_position + Vector2(0.0, -26.0), aura_col)
+	return true
+
+
 func fire_staff_basic_bolt(dir: Vector2, bolt_dmg: int, is_crit: bool) -> void:
 	var aim_dir: Vector2 = resolve_ranged_aim_direction(dir.normalized(), 22.0, 170.0)
+	var endow_elem: StringName = get_active_weapon_element()
 	var bolt := ArcaneBoltProjectile.new()
 	bolt.name = "StaffMagicBolt"
 	bolt.direction = aim_dir
@@ -595,7 +626,14 @@ func fire_staff_basic_bolt(dir: Vector2, bolt_dmg: int, is_crit: bool) -> void:
 	bolt.knockback_force = 95.0
 	bolt.is_critical = is_crit
 	bolt.is_skill_hit = false
+	bolt.attack_element = endow_elem
 	bolt.hit_label = "MAGIC BOLT"
+	if endow_elem == &"fire":
+		bolt.projectile_color = Color(1.0, 0.56, 0.24)
+	elif endow_elem == &"ice":
+		bolt.projectile_color = Color(0.52, 0.92, 1.0)
+	elif endow_elem == &"holy":
+		bolt.projectile_color = Color(1.0, 0.92, 0.42)
 	bolt.hitbox_radius = 8.0
 	bolt.visual_scale = Vector2(0.86, 0.86)
 	bolt.projectile_color = Color(0.68, 0.90, 1.0)
@@ -905,6 +943,20 @@ func _tick_sitting_regen(delta: float) -> void:
 			var eb := get_node_or_null("/root/EventBus")
 			if eb and eb.has_signal("player_stamina_changed"):
 				eb.player_stamina_changed.emit(current_stamina, max_stamina)
+
+
+func use_quickslot_fly_wing() -> bool:
+	if is_dead or is_action_input_blocked() or not inventory_manager:
+		return false
+	if not inventory_manager.has_item(&"fly_wing", 1):
+		var eb_m := get_node_or_null("/root/EventBus") if is_inside_tree() else null
+		if eb_m and eb_m.has_signal("show_floating_text"):
+			eb_m.show_floating_text.emit("Fly Wing habis!", global_position + Vector2(0.0, -20.0), Color(0.96, 0.72, 0.42))
+		return false
+	if use_fly_wing():
+		inventory_manager.remove_item(&"fly_wing", 1)
+		return true
+	return false
 
 
 func use_fly_wing() -> bool:

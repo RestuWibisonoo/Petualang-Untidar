@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_ember_ninetail.png" id="1_4votr"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_kwt46"]
+
+[resource]
+script = ExtResource("2_kwt46")
+item_id = &"card_ember_ninetail"
+item_name = "Ember Nine-Tail Card"
+description = "Kartu Rubah Api: +14 SPD, +5 Skill Power & +8% Skill DMG."
+icon = ExtResource("1_4votr")
+item_type = 7
+rarity = 2
+sell_value = 135
+card_target_slot = 3
+card_bonuses = {
+"skill_damage_mult": 0.08,
+"skill_power": 5,
+"speed": 14.0
+}

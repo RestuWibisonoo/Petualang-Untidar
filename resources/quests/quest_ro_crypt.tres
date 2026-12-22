@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="1_r0xcf"]
+[ext_resource type="Resource" path="res://resources/items/oridecon_shard.tres" id="2_im2mr"]
+[ext_resource type="Resource" path="res://resources/items/converter_holy.tres" id="3_ceqc1"]
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="4_q47l0"]
+
+[sub_resource type="Resource" id="Resource_7oa2x"]
+script = ExtResource("1_r0xcf")
+objective_id = &"kill_crypt_zombie"
+target_id = &"crypt_zombie"
+required_amount = 3
+description = "Kalahkan 3 Crypt Zombie di Moonshade Crypt"
+
+[sub_resource type="Resource" id="Resource_6excx"]
+script = ExtResource("1_r0xcf")
+objective_id = &"kill_bone_archer"
+target_id = &"bone_archer"
+required_amount = 2
+description = "Kalahkan 2 Bone Archer di Moonshade Crypt"
+
+[resource]
+script = ExtResource("4_q47l0")
+quest_id = &"quest_ro_crypt"
+title = "Pembersihan Moonshade Crypt"
+description = "Roh dan monster undead memenuhi ruang bawah tanah Moonshade Crypt. Bawa Fire Converter atau Holy Scroll untuk membersihkan Crypt Zombie & Bone Archer!"
+quest_giver_id = &"npc_kafra_crypt"
+objectives = Array[ExtResource("1_r0xcf")]([SubResource("Resource_7oa2x"), SubResource("Resource_6excx")])
+reward_exp = 340
+reward_gold = 220
+reward_items = Array[Dictionary]([{
+"item": ExtResource("2_im2mr"),
+"quantity": 2
+}, {
+"item": ExtResource("3_ceqc1"),
+"quantity": 2
+}])

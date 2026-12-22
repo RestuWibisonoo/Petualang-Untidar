@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/elunium_shard.png" id="1_bl8d6"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_80hyn"]
+
+[resource]
+script = ExtResource("2_80hyn")
+item_id = &"elunium_shard"
+item_name = "Elunium Shard"
+description = "Bijih kristal safir langka untuk Over-Refine armor/helm/aksesoris (+5 s/d +7) & menempa Valkyrie Circlet."
+icon = ExtResource("1_bl8d6")
+rarity = 2
+sell_value = 65

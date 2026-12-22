@@ -290,6 +290,60 @@ func _cache_ground_schematic() -> void:
 			if b > 0:
 				_append_bucket_cell(buckets, b, cell)
 
+	elif ts_path.contains("ro_crypt_tileset"):
+		_map_theme = &"ro_crypt"
+		_base_floor_color = Color(0.26, 0.30, 0.40, 1.0) # Cool blue-slate Payon Crypt floor
+		palette = {
+			1: Color(0.38, 0.36, 0.48, 1.0), # Corridor paths & altar floor
+			2: Color(0.48, 0.36, 0.24, 1.0), # Old shrine timber bridge
+			3: Color(0.24, 0.48, 0.56, 1.0), # Faded teal shrine carpet
+			4: Color(0.12, 0.24, 0.40, 1.0), # Underground spirit pools
+			5: Color(0.12, 0.14, 0.22, 1.0), # Solid cave walls & pillars
+		}
+		draw_order = [1, 3, 2, 4, 5]
+		for cell in ground.get_used_cells():
+			var a: Vector2i = ground.get_cell_atlas_coords(cell)
+			var b: int = 0
+			if a.y == 0 and a.x in [3, 4, 7]:
+				b = 1
+			elif a.y == 0 and a.x == 5:
+				b = 2
+			elif a.y == 0 and a.x == 6:
+				b = 3
+			elif a.y == 1 and a.x in [0, 1]:
+				b = 4
+			elif a.y == 1 and a.x >= 2:
+				b = 5
+			if b > 0:
+				_append_bucket_cell(buckets, b, cell)
+
+	elif ts_path.contains("ro_pyramid_tileset"):
+		_map_theme = &"ro_pyramid"
+		_base_floor_color = Color(0.72, 0.58, 0.36, 1.0) # Warm sandstone pyramid floor
+		palette = {
+			1: Color(0.82, 0.68, 0.44, 1.0), # Hieroglyph corridors & altar
+			2: Color(0.68, 0.52, 0.30, 1.0), # Gilded stone bridge
+			3: Color(0.68, 0.20, 0.24, 1.0), # Royal crimson-gold pharaoh carpet
+			4: Color(0.14, 0.10, 0.18, 1.0), # Dark abyssal chasm
+			5: Color(0.42, 0.28, 0.16, 1.0), # Heavy pyramid masonry walls
+		}
+		draw_order = [1, 3, 2, 4, 5]
+		for cell in ground.get_used_cells():
+			var a: Vector2i = ground.get_cell_atlas_coords(cell)
+			var b: int = 0
+			if a.y == 0 and a.x in [3, 4, 7]:
+				b = 1
+			elif a.y == 0 and a.x == 5:
+				b = 2
+			elif a.y == 0 and a.x == 6:
+				b = 3
+			elif a.y == 1 and a.x in [0, 1]:
+				b = 4
+			elif a.y == 1 and a.x >= 2:
+				b = 5
+			if b > 0:
+				_append_bucket_cell(buckets, b, cell)
+
 	elif ts_path.contains("campus_interior_tileset"):
 		_map_theme = &"indoor"
 		_base_floor_color = Color(0.84, 0.80, 0.72, 1.0) # Warm marble interior floor

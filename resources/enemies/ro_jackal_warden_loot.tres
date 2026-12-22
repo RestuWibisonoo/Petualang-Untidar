@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_wg5p1"]
+[ext_resource type="Resource" path="res://resources/items/elunium_shard.tres" id="2_3nt1v"]
+[ext_resource type="Resource" path="res://resources/items/converter_holy.tres" id="3_djboq"]
+[ext_resource type="Resource" path="res://resources/items/ancient_bandage.tres" id="4_wqbal"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_p0mg2"]
+
+[sub_resource type="Resource" id="Resource_3akei"]
+script = ExtResource("1_wg5p1")
+item_data = ExtResource("2_3nt1v")
+drop_chance = 0.45
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_qp6jd"]
+script = ExtResource("1_wg5p1")
+item_data = ExtResource("3_djboq")
+drop_chance = 0.28
+
+[sub_resource type="Resource" id="Resource_13p0t"]
+script = ExtResource("1_wg5p1")
+item_data = ExtResource("4_wqbal")
+drop_chance = 0.55
+max_quantity = 2
+
+[resource]
+script = ExtResource("5_p0mg2")
+table_id = &"ro_jackal_warden_loot"
+entries = Array[ExtResource("1_wg5p1")]([SubResource("Resource_3akei"), SubResource("Resource_qp6jd"), SubResource("Resource_13p0t")])

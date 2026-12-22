@@ -543,13 +543,14 @@ func _build_moonshade_forest(ts: TileSet) -> void:
 		for x in range(W_TILES):
 			var is_south_gate := (y >= H_TILES - 2 and x >= 42 and x <= 47)
 			var is_se_gate := (x >= W_TILES - 2 and y >= 46 and y <= 51)
+			var is_ne_crypt_gate := (x >= W_TILES - 2 and y >= 14 and y <= 19)
 			var is_central_bridge := (x >= 42 and x <= 47 and y >= 31 and y <= 35)
 			var is_east_bridge := (x >= 70 and x <= 75 and y >= 31 and y <= 35)
 			var is_stream := (y >= 32 and y <= 34 and x >= 14 and x <= 82 and not is_central_bridge and not is_east_bridge)
 
 			if y <= 1:
 				ground.set_cell(Vector2i(x, y), 0, T_CLIFF_TOP if y == 0 else T_CLIFF_FACE)
-			elif (y >= H_TILES - 2 and not is_south_gate) or x <= 1 or (x >= W_TILES - 2 and not is_se_gate):
+			elif (y >= H_TILES - 2 and not is_south_gate) or x <= 1 or (x >= W_TILES - 2 and not is_se_gate and not is_ne_crypt_gate):
 				ground.set_cell(Vector2i(x, y), 0, T_BORDER if ((x + y) % 2 == 0) else T_BUSH)
 			elif is_central_bridge or is_east_bridge:
 				ground.set_cell(Vector2i(x, y), 0, T_BRIDGE)
@@ -561,7 +562,7 @@ func _build_moonshade_forest(ts: TileSet) -> void:
 				ground.set_cell(Vector2i(x, y), 0, T_PLAZA)
 			elif (
 				(x >= 42 and x <= 47 and y >= 14)
-				or (y >= 14 and y <= 19 and x >= 26 and x <= 76)
+				or (y >= 14 and y <= 19 and x >= 26)
 				or (y >= 46 and y <= 51 and x >= 22)
 				or (x >= 70 and x <= 75 and y >= 14 and y <= 51)
 			):
@@ -572,11 +573,13 @@ func _build_moonshade_forest(ts: TileSet) -> void:
 
 	_add_portal(inter, root, "PortalToPlains", Vector2(712.0, 968.0), "res://scenes/world/field_greenwind_plains.tscn", &"from_forest", "↓ Greenwind Plains (Lv.1–5)", Color(0.46, 0.94, 0.64))
 	_add_portal(inter, root, "PortalToRuins", Vector2(1480.0, 776.0), "res://scenes/world/field_sunscorch_ruins.tscn", &"from_forest", "→ Sunscorch Ruins (Lv.9–15)", Color(1.0, 0.78, 0.34))
+	_add_portal(inter, root, "PortalToCrypt", Vector2(1480.0, 264.0), "res://scenes/dungeon/ro_dungeon_payon_crypt.tscn", &"from_forest", "→ Moonshade Crypt (Lv.8–15)", Color(0.76, 0.48, 1.0))
 
 	_add_spawns(spawns, root, [
 		["default", Vector2(712.0, 904.0)],
 		["from_plains", Vector2(712.0, 904.0)],
 		["from_ruins", Vector2(1416.0, 776.0)],
+		["from_crypt", Vector2(1416.0, 264.0)],
 		["kafra_outpost", Vector2(928.0, 816.0)],
 	])
 
@@ -645,13 +648,14 @@ func _build_sunscorch_ruins(ts: TileSet) -> void:
 		for x in range(W_TILES):
 			var is_west_gate := (x <= 1 and y >= 28 and y <= 33)
 			var is_nw_gate := (y <= 1 and x >= 18 and x <= 23)
+			var is_ne_pyramid_gate := (x >= W_TILES - 2 and y >= 14 and y <= 19)
 			var is_oasis_bridge := (x >= 35 and x <= 39 and y >= 36 and y <= 47)
 			var is_oasis_water := (x >= 31 and x <= 43 and y >= 37 and y <= 46 and not is_oasis_bridge)
 			var is_oasis_shore := (x >= 29 and x <= 45 and y >= 35 and y <= 48 and not is_oasis_water and not is_oasis_bridge)
 
 			if y <= 1 and not is_nw_gate:
 				ground.set_cell(Vector2i(x, y), 0, T_CLIFF_TOP if y == 0 else T_CLIFF_FACE)
-			elif y >= H_TILES - 2 or x >= W_TILES - 2 or (x <= 1 and not is_west_gate):
+			elif y >= H_TILES - 2 or (x >= W_TILES - 2 and not is_ne_pyramid_gate) or (x <= 1 and not is_west_gate):
 				ground.set_cell(Vector2i(x, y), 0, T_BORDER if ((x + y) % 2 == 0) else T_BLOCK)
 			elif is_oasis_bridge:
 				ground.set_cell(Vector2i(x, y), 0, T_BRIDGE)
@@ -665,6 +669,7 @@ func _build_sunscorch_ruins(ts: TileSet) -> void:
 				ground.set_cell(Vector2i(x, y), 0, T_STONE if (x == 46 or x == 58 or y == 37 or y == 47) else T_ROAD_A)
 			elif (
 				(y >= 28 and y <= 33 and x <= 86)
+				or (y >= 14 and y <= 19 and x >= 88)
 				or (x >= 18 and x <= 23 and y <= 55)
 				or (y >= 50 and y <= 55 and x >= 18 and x <= 82)
 				or (x >= 76 and x <= 81 and y >= 22 and y <= 55)
@@ -676,11 +681,13 @@ func _build_sunscorch_ruins(ts: TileSet) -> void:
 
 	_add_portal(inter, root, "PortalToPlains", Vector2(56.0, 488.0), "res://scenes/world/field_greenwind_plains.tscn", &"from_ruins", "← Greenwind Plains (Lv.1–5)", Color(0.46, 0.94, 0.64))
 	_add_portal(inter, root, "PortalToForest", Vector2(328.0, 56.0), "res://scenes/world/field_moonshade_forest.tscn", &"from_ruins", "↑ Moonshade Forest (Lv.5–10)", Color(0.42, 0.90, 0.78))
+	_add_portal(inter, root, "PortalToPyramid", Vector2(1480.0, 264.0), "res://scenes/dungeon/ro_dungeon_pyramid_vault.tscn", &"from_ruins", "→ Sunscorch Pyramid (Lv.13–20)", Color(1.0, 0.84, 0.30))
 
 	_add_spawns(spawns, root, [
 		["default", Vector2(120.0, 488.0)],
 		["from_plains", Vector2(120.0, 488.0)],
 		["from_forest", Vector2(328.0, 120.0)],
+		["from_pyramid", Vector2(1416.0, 264.0)],
 		["kafra_outpost", Vector2(832.0, 720.0)],
 	])
 

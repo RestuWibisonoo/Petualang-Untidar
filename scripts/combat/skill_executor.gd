@@ -188,7 +188,10 @@ static func _spawn_projectile(
 	bolt.status_effect_id = status_id
 	bolt.status_duration = status_dur
 	bolt.status_value = status_val
-	bolt.attack_element = attack_elem
+	var eff_elem: StringName = attack_elem
+	if (eff_elem == &"" or eff_elem == &"neutral") and player and player.has_method("get_active_weapon_element"):
+		eff_elem = player.get_active_weapon_element()
+	bolt.attack_element = eff_elem
 	bolt.global_position = player.global_position + dir.normalized() * 12.0 + Vector2(0.0, -2.0)
 	var host: Node = player.get_parent() if player.get_parent() else player
 	host.add_child(bolt)
@@ -686,7 +689,10 @@ static func _deliver_direct_hit(
 	temp_hb.damage = dmg
 	temp_hb.knockback_force = kb
 	temp_hb.is_critical = is_crit
-	temp_hb.attack_element = attack_elem
+	var eff_elem: StringName = attack_elem
+	if (eff_elem == &"" or eff_elem == &"neutral") and player and player.has_method("get_active_weapon_element"):
+		eff_elem = player.get_active_weapon_element()
+	temp_hb.attack_element = eff_elem
 	temp_hb.is_active = true
 	player.add_child(temp_hb)
 	temp_hb.global_position = player.global_position

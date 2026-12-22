@@ -165,6 +165,8 @@ func _ready() -> void:
 			"res://resources/quests/quest_ro_plains.tres",
 			"res://resources/quests/quest_ro_forest.tres",
 			"res://resources/quests/quest_ro_ruins.tres",
+			"res://resources/quests/quest_ro_crypt.tres",
+			"res://resources/quests/quest_ro_pyramid.tres",
 		]:
 			if ResourceLoader.exists(q_path):
 				var q_res := load(q_path) as QuestData
@@ -189,7 +191,7 @@ func _ready() -> void:
 			data_mgr.discover_waypoint(&"dungeon_frontier", true)
 		elif area_key == "untidar_wilds":
 			data_mgr.discover_waypoint(&"untidar_wilds", true)
-		elif area_key in ["field_greenwind_plains", "field_moonshade_forest", "field_sunscorch_ruins"]:
+		elif area_key in ["field_greenwind_plains", "field_moonshade_forest", "field_sunscorch_ruins", "ro_dungeon_payon_crypt", "ro_dungeon_pyramid_vault"]:
 			data_mgr.discover_waypoint(StringName(area_key), true)
 
 	if gameplay_hud and player:

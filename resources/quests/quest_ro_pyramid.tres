@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_objective_data.gd" id="1_ovb77"]
+[ext_resource type="Resource" path="res://resources/items/elunium_shard.tres" id="2_7p3a0"]
+[ext_resource type="Resource" path="res://resources/equipment/valkyrie_circlet.tres" id="3_ierc5"]
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="4_dunyo"]
+
+[sub_resource type="Resource" id="Resource_x2eik"]
+script = ExtResource("1_ovb77")
+objective_id = &"kill_minotaur"
+target_id = &"obsidian_minotaur"
+required_amount = 3
+description = "Kalahkan 3 Obsidian Minotaur di Sunscorch Pyramid"
+
+[sub_resource type="Resource" id="Resource_xs6mq"]
+script = ExtResource("1_ovb77")
+objective_id = &"kill_osiris"
+target_id = &"sovereign_osiris_mvp"
+description = "Kalahkan Endgame MVP Sovereign Osiris"
+
+[resource]
+script = ExtResource("4_dunyo")
+quest_id = &"quest_ro_pyramid"
+title = "Tahta Sovereign Osiris"
+description = "Tembus jantung Sunscorch Pyramid, taklukkan Obsidian Minotaur serta Jackal Warden, lalu jatuhkan Endgame MVP Sovereign Osiris!"
+quest_giver_id = &"npc_kafra_pyramid"
+objectives = Array[ExtResource("1_ovb77")]([SubResource("Resource_x2eik"), SubResource("Resource_xs6mq")])
+reward_exp = 720
+reward_gold = 450
+reward_items = Array[Dictionary]([{
+"item": ExtResource("2_7p3a0"),
+"quantity": 3
+}, {
+"item": ExtResource("3_ierc5"),
+"quantity": 1
+}])

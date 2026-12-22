@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/oridecon_claymore.png" id="1_x1y30"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_72nwv"]
+[ext_resource type="Texture2D" path="res://assets/characters/equipment/oridecon_claymore_sheet.png" id="3_pn7m0"]
+
+[resource]
+script = ExtResource("2_72nwv")
+attack_bonus = 24
+bonus_crit_chance = 0.12
+attack_speed_bonus = 0.08
+visual_layer = &"Weapon"
+visual_texture = ExtResource("3_pn7m0")
+item_id = &"oridecon_claymore"
+item_name = "Oridecon Claymore"
+description = "Pedang besar ditempa dari Oridecon murni — bilah merah-emas berdaya tebas tinggi."
+icon = ExtResource("1_x1y30")
+item_type = 2
+rarity = 3
+max_stack = 1
+sell_value = 260
+is_stackable = false

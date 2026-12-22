@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_i3py5"]
+[ext_resource type="Resource" path="res://resources/items/elunium_shard.tres" id="2_6u8nj"]
+[ext_resource type="Resource" path="res://resources/items/converter_frost.tres" id="3_x1jm1"]
+[ext_resource type="Resource" path="res://resources/items/fly_wing.tres" id="4_jddts"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_32cf2"]
+
+[sub_resource type="Resource" id="Resource_xpc7i"]
+script = ExtResource("1_i3py5")
+item_data = ExtResource("2_6u8nj")
+drop_chance = 0.34
+
+[sub_resource type="Resource" id="Resource_d8ro2"]
+script = ExtResource("1_i3py5")
+item_data = ExtResource("3_x1jm1")
+drop_chance = 0.22
+
+[sub_resource type="Resource" id="Resource_831l4"]
+script = ExtResource("1_i3py5")
+item_data = ExtResource("4_jddts")
+drop_chance = 0.24
+max_quantity = 2
+
+[resource]
+script = ExtResource("5_32cf2")
+table_id = &"ro_gilded_serpent_loot"
+entries = Array[ExtResource("1_i3py5")]([SubResource("Resource_xpc7i"), SubResource("Resource_d8ro2"), SubResource("Resource_831l4")])

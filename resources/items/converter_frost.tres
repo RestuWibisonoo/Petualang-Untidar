@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/converter_frost.png" id="1_wsie5"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_qldyo"]
+
+[resource]
+script = ExtResource("2_qldyo")
+item_id = &"converter_frost"
+item_name = "Frost Converter"
+description = "Gulungan alkimia RO: melapisi serangan senjata dengan Elemen ES selama 90 detik (1.5x vs Fire!)."
+icon = ExtResource("1_wsie5")
+item_type = 0
+rarity = 1
+sell_value = 22

@@ -196,6 +196,7 @@ func enter(_msg: Dictionary = {}) -> void:
 		hitbox.damage = final_dmg
 		hitbox.knockback_force = base_kb
 		hitbox.is_critical = is_crit
+		hitbox.attack_element = player.get_active_weapon_element()
 		hitbox.hitstop_duration = (cfg.hitstop_heavy_duration if cfg else 0.068) if is_crit else (cfg.hitstop_light_duration if cfg else 0.038)
 		hitbox.screen_shake_strength = (cfg.shake_heavy_strength if cfg else 5.2) if is_crit else (cfg.shake_light_strength if cfg else 2.4)
 		hitbox.faction = HitboxComponent.Faction.PLAYER
@@ -301,6 +302,7 @@ func exit() -> void:
 	if hitbox:
 		hitbox.is_active = false
 		hitbox.is_critical = false
+		hitbox.attack_element = &"neutral"
 		hitbox.reset_hit_targets()
 		_set_hitbox_radius(hitbox, _default_hitbox_radius)
 		if hitbox.hit_landed.is_connected(_on_hitbox_landed):

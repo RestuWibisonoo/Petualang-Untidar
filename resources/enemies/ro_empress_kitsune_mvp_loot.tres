@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_gprut"]
+[ext_resource type="Resource" path="res://resources/items/oridecon_shard.tres" id="2_1pae1"]
+[ext_resource type="Resource" path="res://resources/items/elunium_shard.tres" id="3_ypd6k"]
+[ext_resource type="Resource" path="res://resources/items/card_empress_kitsune_mvp.tres" id="4_e18hr"]
+[ext_resource type="Resource" path="res://resources/items/converter_holy.tres" id="5_eb1ik"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="6_1n0t4"]
+
+[sub_resource type="Resource" id="Resource_6git7"]
+script = ExtResource("1_gprut")
+item_data = ExtResource("2_1pae1")
+drop_chance = 0.9
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_4j5cg"]
+script = ExtResource("1_gprut")
+item_data = ExtResource("3_ypd6k")
+drop_chance = 0.9
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_sv4u7"]
+script = ExtResource("1_gprut")
+item_data = ExtResource("4_e18hr")
+drop_chance = 0.4
+
+[sub_resource type="Resource" id="Resource_2113y"]
+script = ExtResource("1_gprut")
+item_data = ExtResource("5_eb1ik")
+drop_chance = 0.65
+max_quantity = 2
+
+[resource]
+script = ExtResource("6_1n0t4")
+table_id = &"ro_empress_kitsune_mvp_loot"
+entries = Array[ExtResource("1_gprut")]([SubResource("Resource_6git7"), SubResource("Resource_4j5cg"), SubResource("Resource_sv4u7"), SubResource("Resource_2113y")])

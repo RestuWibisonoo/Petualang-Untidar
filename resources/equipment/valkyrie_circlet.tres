@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/valkyrie_circlet.png" id="1_gmqbv"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_3ctda"]
+[ext_resource type="Texture2D" path="res://assets/characters/equipment/valkyrie_circlet_sheet.png" id="3_fchw8"]
+
+[resource]
+script = ExtResource("2_3ctda")
+equipment_slot = 1
+defense_bonus = 7
+health_bonus = 40
+movement_speed_bonus = 12.0
+bonus_crit_chance = 0.06
+visual_layer = &"Headgear"
+visual_texture = ExtResource("3_fchw8")
+item_id = &"valkyrie_circlet"
+item_name = "Valkyrie Circlet"
+description = "Mahkota bersayap perak-emas ditempa dari Elunium — simbol petualang penakluk dungeon."
+icon = ExtResource("1_gmqbv")
+item_type = 3
+rarity = 3
+max_stack = 1
+sell_value = 240
+is_stackable = false

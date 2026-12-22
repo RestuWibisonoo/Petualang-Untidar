@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_clep4"]
+[ext_resource type="Resource" path="res://resources/items/ancient_bandage.tres" id="2_mysmg"]
+[ext_resource type="Resource" path="res://resources/items/oridecon_shard.tres" id="3_o54ia"]
+[ext_resource type="Resource" path="res://resources/items/card_tomb_hound.tres" id="4_kyehp"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_r0e7c"]
+
+[sub_resource type="Resource" id="Resource_3xifa"]
+script = ExtResource("1_clep4")
+item_data = ExtResource("2_mysmg")
+drop_chance = 0.6
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_jmy4w"]
+script = ExtResource("1_clep4")
+item_data = ExtResource("3_o54ia")
+drop_chance = 0.28
+
+[sub_resource type="Resource" id="Resource_60kii"]
+script = ExtResource("1_clep4")
+item_data = ExtResource("4_kyehp")
+drop_chance = 0.14
+
+[resource]
+script = ExtResource("5_r0e7c")
+table_id = &"ro_tomb_hound_loot"
+entries = Array[ExtResource("1_clep4")]([SubResource("Resource_3xifa"), SubResource("Resource_jmy4w"), SubResource("Resource_60kii")])

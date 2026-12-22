@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_drop_entry.gd" id="1_xg5rc"]
+[ext_resource type="Resource" path="res://resources/items/oridecon_shard.tres" id="2_3x4pe"]
+[ext_resource type="Resource" path="res://resources/items/converter_fire.tres" id="3_dyqul"]
+[ext_resource type="Resource" path="res://resources/items/card_obsidian_minotaur.tres" id="4_q1g17"]
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="5_7t83t"]
+
+[sub_resource type="Resource" id="Resource_sdtqd"]
+script = ExtResource("1_xg5rc")
+item_data = ExtResource("2_3x4pe")
+drop_chance = 0.44
+max_quantity = 2
+
+[sub_resource type="Resource" id="Resource_dixjs"]
+script = ExtResource("1_xg5rc")
+item_data = ExtResource("3_dyqul")
+drop_chance = 0.25
+
+[sub_resource type="Resource" id="Resource_v7uko"]
+script = ExtResource("1_xg5rc")
+item_data = ExtResource("4_q1g17")
+drop_chance = 0.15
+
+[resource]
+script = ExtResource("5_7t83t")
+table_id = &"ro_obsidian_minotaur_loot"
+entries = Array[ExtResource("1_xg5rc")]([SubResource("Resource_sdtqd"), SubResource("Resource_dixjs"), SubResource("Resource_v7uko")])

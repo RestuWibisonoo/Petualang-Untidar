@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/oridecon_shard.png" id="1_rjr1r"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_kdxxp"]
+
+[resource]
+script = ExtResource("2_kdxxp")
+item_id = &"oridecon_shard"
+item_name = "Oridecon Shard"
+description = "Bijih logam merah-emas langka untuk Over-Refine senjata (+5 s/d +7) & menempa Oridecon Claymore."
+icon = ExtResource("1_rjr1r")
+rarity = 2
+sell_value = 65

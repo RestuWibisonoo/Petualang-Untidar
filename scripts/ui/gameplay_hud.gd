@@ -74,6 +74,18 @@ const QUEST_TARGET_LABELS: Dictionary = {
 	&"npc_kafra_forest": "Kafra Mira",
 	&"npc_kafra_ruins": "Kafra Nadia",
 	&"npc_kafra_campus": "Kafra Clara",
+	&"npc_kafra_crypt": "Kafra Seline",
+	&"npc_kafra_pyramid": "Kafra Amara",
+	&"crypt_zombie": "Crypt Zombie",
+	&"bone_archer": "Bone Archer",
+	&"phantom_wisp": "Phantom Wisp",
+	&"ember_ninetail": "Ember Nine-Tail",
+	&"empress_kitsune_mvp": "Empress Kitsune [MVP]",
+	&"tomb_hound": "Tomb Hound",
+	&"gilded_serpent": "Gilded Serpent",
+	&"obsidian_minotaur": "Obsidian Minotaur",
+	&"jackal_warden": "Jackal Warden",
+	&"sovereign_osiris_mvp": "Sovereign Osiris [MVP]",
 }
 
 const PROXIMITY_FADE_MARGIN: float = 24.0
@@ -109,6 +121,8 @@ var _class_badge_label: Label = null
 var _class_badge_sp_label: Label = null
 var _bound_csm: ClassSkillManager = null
 var _active_skill_bar: HBoxContainer = null
+var _fly_wing_slot_panel: PanelContainer = null
+var _fly_wing_count_label: Label = null
 
 # Compact 22x22 skill icon slots: { "panel", "style", "icon_rect", "dim", "cd_label", "ready_col", "active_col" }
 var _skill_slots: Dictionary = {}
@@ -431,6 +445,70 @@ func _setup_compact_skill_hotbar() -> void:
 		for spec in active_specs:
 			_create_hud_skill_slot(_active_skill_bar, spec)
 
+		# Compact [3] Quick Fly Wing slot right beside the 4 active skill slots (shown when owned!)
+		_fly_wing_slot_panel = PanelContainer.new()
+		_fly_wing_slot_panel.name = "SkillSlot_fly_wing"
+		_fly_wing_slot_panel.custom_minimum_size = Vector2(22.0, 22.0)
+		_fly_wing_slot_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		_fly_wing_slot_panel.visible = false
+		var fwsb := StyleBoxFlat.new()
+		fwsb.bg_color = Color(0.06, 0.12, 0.20, 0.88)
+		fwsb.border_color = Color(0.42, 0.90, 1.0, 0.92)
+		fwsb.set_border_width_all(1)
+		fwsb.set_corner_radius_all(2)
+		_fly_wing_slot_panel.add_theme_stylebox_override("panel", fwsb)
+		var fw_box := Control.new()
+		fw_box.custom_minimum_size = Vector2(20.0, 20.0)
+		fw_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fly_wing_slot_panel.add_child(fw_box)
+		var fw_ic := TextureRect.new()
+		fw_ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fw_ic.offset_left = 2.0
+		fw_ic.offset_top = 2.0
+		fw_ic.offset_right = -2.0
+		fw_ic.offset_bottom = -2.0
+		fw_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		fw_ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		fw_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if ResourceLoader.exists("res://assets/items/fly_wing.png"):
+			fw_ic.texture = load("res://assets/items/fly_wing.png") as Texture2D
+		fw_box.add_child(fw_ic)
+		var fw_key := Label.new()
+		fw_key.text = "3"
+		fw_key.position = Vector2(1.0, -1.0)
+		fw_key.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		fw_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if _font_compact:
+			fw_key.add_theme_font_override("font", _font_compact)
+		fw_key.add_theme_font_size_override("font_size", 8)
+		fw_key.add_theme_color_override("font_color", Color(0.76, 0.96, 1.0))
+		fw_key.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12))
+		fw_key.add_theme_constant_override("outline_size", 2)
+		fw_box.add_child(fw_key)
+		_fly_wing_count_label = Label.new()
+		_fly_wing_count_label.text = "x0"
+		_fly_wing_count_label.position = Vector2(4.0, 10.0)
+		_fly_wing_count_label.custom_minimum_size = Vector2(16.0, 10.0)
+		_fly_wing_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_fly_wing_count_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_fly_wing_count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if _font_compact:
+			_fly_wing_count_label.add_theme_font_override("font", _font_compact)
+		_fly_wing_count_label.add_theme_font_size_override("font_size", 8)
+		_fly_wing_count_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.56))
+		_fly_wing_count_label.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12))
+		_fly_wing_count_label.add_theme_constant_override("outline_size", 2)
+		fw_box.add_child(_fly_wing_count_label)
+		_fly_wing_slot_panel.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+				var pl_fw := _resolve_player()
+				if pl_fw and pl_fw.has_method("use_quickslot_fly_wing"):
+					pl_fw.use_quickslot_fly_wing()
+					_refresh_potion_count()
+					get_viewport().set_input_as_handled()
+		)
+		_active_skill_bar.add_child(_fly_wing_slot_panel)
+
 		_combo_badge = PanelContainer.new()
 		_combo_badge.name = "CombatComboBadge"
 		_combo_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -559,7 +637,24 @@ func _refresh_buff_pills() -> void:
 	if not stats:
 		_buff_pills_row.visible = false
 		return
-	var buffs: Array[Dictionary] = stats.get_active_buffs()
+	var buffs: Array[Dictionary] = stats.get_active_buffs().duplicate()
+	var elem_id: StringName = stats.get_active_weapon_element() if stats.has_method("get_active_weapon_element") else &"neutral"
+	var elem_rem: float = stats.get_weapon_element_time_left() if stats.has_method("get_weapon_element_time_left") else 0.0
+	if elem_id != &"" and elem_id != &"neutral" and elem_rem > 0.05:
+		var e_lbl: String = "FIRE"
+		var e_col := Color(1.0, 0.54, 0.24)
+		if elem_id == &"ice":
+			e_lbl = "ICE"
+			e_col = Color(0.44, 0.90, 1.0)
+		elif elem_id == &"holy":
+			e_lbl = "HOLY"
+			e_col = Color(1.0, 0.90, 0.36)
+		buffs.append({
+			"id": StringName("endow_" + String(elem_id)),
+			"label": e_lbl,
+			"remaining": elem_rem,
+			"color": e_col,
+		})
 	if buffs.is_empty():
 		if _buff_pills_row.visible:
 			_buff_pills_row.visible = false
@@ -967,6 +1062,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			pl_t.use_quickslot_stamina_tonic()
 			_refresh_potion_count()
 		get_viewport().set_input_as_handled()
+	elif (InputMap.has_action("quick_fly_wing") and event.is_action_pressed("quick_fly_wing")) or (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).physical_keycode == KEY_3):
+		if FullMapOverlay.is_any_open():
+			return
+		var pl_f := _resolve_player()
+		if pl_f and pl_f.has_method("use_quickslot_fly_wing"):
+			pl_f.use_quickslot_fly_wing()
+			_refresh_potion_count()
+		get_viewport().set_input_as_handled()
 
 
 func toggle_minimap() -> void:
@@ -1299,14 +1402,20 @@ func _on_inventory_updated() -> void:
 
 func _refresh_potion_count() -> void:
 	var count: int = 0
+	var fly_count: int = 0
 	var pl := _resolve_player()
 	var inv: InventoryManager = pl.inventory_manager if pl else InventoryManager.get_default()
 	if inv:
 		count = inv.get_item_count(&"health_potion")
+		fly_count = inv.get_item_count(&"fly_wing")
 	if potion_count_label:
 		potion_count_label.text = "x%d" % count
 	if quick_potion_btn:
 		quick_potion_btn.disabled = (count <= 0)
+	if _fly_wing_slot_panel:
+		_fly_wing_slot_panel.visible = fly_count > 0
+		if _fly_wing_count_label:
+			_fly_wing_count_label.text = "x%d" % fly_count
 
 
 func _on_quick_potion_pressed() -> void:

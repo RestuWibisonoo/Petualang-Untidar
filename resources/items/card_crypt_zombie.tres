@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/card_crypt_zombie.png" id="1_jpuog"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_wmc0l"]
+
+[resource]
+script = ExtResource("2_wmc0l")
+item_id = &"card_crypt_zombie"
+item_name = "Crypt Zombie Card"
+description = "Kartu Zombi Kuil: +35 HP, +3 DEF & +2 HP Lifesteal saat Crit/Kill."
+icon = ExtResource("1_jpuog")
+item_type = 7
+rarity = 2
+sell_value = 110
+card_target_slot = 2
+card_bonuses = {
+"def": 3,
+"hp": 35,
+"lifesteal_on_crit_or_kill": 2
+}

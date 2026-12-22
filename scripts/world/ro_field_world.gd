@@ -8,7 +8,7 @@ extends WorldBase
 ## - Outdoor Day-Night lighting + biome-specific lightweight ambient particles
 ## - Safe walkable tile sampler get_random_safe_walkable_pos() for Fly Wing (0% stuck guarantee!)
 
-@export var field_biome: StringName = &"plains" # &"plains", &"forest", &"desert"
+@export var field_biome: StringName = &"plains" # &"plains", &"forest", &"desert", &"crypt", &"pyramid"
 @export var regular_respawn_seconds: float = 20.0
 @export var mvp_respawn_seconds: float = 65.0
 @export var min_respawn_player_distance: float = 220.0
@@ -46,10 +46,18 @@ func _setup_field_atmosphere() -> void:
 		&"desert":
 			col_p = Color(1.0, 0.86, 0.48, 0.76)
 			grav_p = Vector2(-10.0, 2.0)
+		&"crypt":
+			col_p = Color(0.56, 0.90, 1.0, 0.82)
+			grav_p = Vector2(0.0, -5.0)
+		&"pyramid":
+			col_p = Color(1.0, 0.82, 0.42, 0.78)
+			grav_p = Vector2(-4.0, -2.0)
 
+	var bw: float = map_bounds.size.x
+	var bh: float = map_bounds.size.y
 	var centers: Array[Vector2] = [
-		Vector2(360.0, 280.0), Vector2(1140.0, 280.0),
-		Vector2(380.0, 760.0), Vector2(1140.0, 760.0),
+		Vector2(bw * 0.25, bh * 0.28), Vector2(bw * 0.75, bh * 0.28),
+		Vector2(bw * 0.25, bh * 0.74), Vector2(bw * 0.75, bh * 0.74),
 	]
 	for i in range(centers.size()):
 		var cp := CPUParticles2D.new()
@@ -124,6 +132,15 @@ func _process(delta: float) -> void:
 
 
 func _apply_field_time_of_day(blend: float) -> void:
+	# Indoor RO Field Dungeons keep their own atmospheric lighting (never darkened by outdoor night!)
+	if field_biome == &"crypt":
+		if _outdoor_modulate and is_instance_valid(_outdoor_modulate):
+			_outdoor_modulate.color = _outdoor_modulate.color.lerp(Color(0.84, 0.88, 0.98, 1.0), blend)
+		return
+	if field_biome == &"pyramid":
+		if _outdoor_modulate and is_instance_valid(_outdoor_modulate):
+			_outdoor_modulate.color = _outdoor_modulate.color.lerp(Color(1.0, 0.93, 0.80, 1.0), blend)
+		return
 	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
 	var tint: Color = Color(1.0, 0.99, 0.955, 1.0)
 	if dm and dm.has_method("get_outdoor_lighting_state"):
@@ -246,7 +263,7 @@ func _build_safe_walkable_cache() -> void:
 		for ch in ysort.get_children():
 			if ch is StaticBody2D:
 				solid_props.append((ch as Node2D).global_position)
-			elif ch.name == "Props" or ch.name == "Interactables":
+			elif ch.name == "Props" or ch.name == "FieldProps" or ch.name == "Interactables":
 				for sub in ch.get_children():
 					if sub is StaticBody2D:
 						solid_props.append((sub as Node2D).global_position)

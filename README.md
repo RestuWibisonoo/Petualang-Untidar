@@ -84,12 +84,14 @@
 - **Animasi Intro Pixel-Art Sinematik 5-Act (*"Dari Mahasiswa Beban Menjadi Pahlawan Kampus"*):**
   - Cutscene letterbox pixel-crisp 640×360 beranimasi penuh (*5 latar 320×180 + 5 spritesheet animasi 4-frame + partikel prosedural + jendela hologram `[SYSTEM]` + typewriter RPG + sinkronisasi BGM/SFX*) yang otomatis diputar saat memulai **New Game** (dan menyuntikkan nama kustom pemain!), dilanjutkan dialog sambutan kocak Pak Budi Satpam Gerbang.
   - Dilengkapi tombol **Auto: ON/OFF**, **Lewati `[ESC]`**, serta tombol **Tonton Intro** (*Replay Mode*) di **Menu Utama** dan **Menu Pause** untuk menonton ulang kapan saja.
-- **Atmosfer Dinamis, Achievement & Post-Game:**
-  - **Siklus Waktu Pagi → Senja Emas → Malam Berpendar**: pencahayaan outdoor halus, lampu jalan & lentera berpendar di malam hari, kunang-kunang keemasan, opsi `Mode Waktu` di Pengaturan, serta istirahat malam-ke-pagi di Shrine/Api Unggun.
-  - **17 Pencapaian (Achievement) & Statistik Petualangan** (termasuk *Penjelajah Tiga Medan*, *Kolektor Kartu Monster*, *Pemburu Field MVP*, *Master Over-Refine*, *Penakluk Sovereign Osiris*, *Sahabat Sejati Pet*, *Ahli Pancing & Tambang*, *Komandan Party*, & *Penakluk Endless Spire*) dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
+- **Atmosfer Dinamis, Kosmetik Sayap/Aura RO, Cuaca, Papan Bounty & Achievement:**
+  - **Siklus Waktu Pagi → Senja Emas → Malam Berpendar** + **Sistem Cuaca Dinamis (`WeatherOverlay`):** efek partikel ringan 60 FPS khusus area outdoor (`Hujan` di Kampus/Wilds/Plains, `Kabut Kelopak` di Moonshade Forest, `Angin Pasir` di Sunscorch Ruins) dengan indikator mikro di HUD dan opsi `Mode Waktu` & `Cuaca: Otomatis / Cerah / Efek Aktif` di Pengaturan.
+  - **Kosmetik Sayap & Aura Karakter ala RO Classic:** **`Aether Valkyrie Wings`** benar-benar tampil mengepak di punggung karakter (`AccessoryBack`) baik dipasang di Slot Aksesoris #1, #2, maupun #3; ditambah **Over-Refine Weapon Sparkles (`+5` Safir, `+6` Ungu-Cyan, `+7` Emas)** serta **Aura Kaki Berputar Lv.10+ / Active 2/2 Armor Set** lengkap toggle `Aura Visual: ON/OFF` di Pengaturan!
+  - **Repeating Bounty Hunting Board (Ala Eden Group RO):** diakses melalui **Pos Kafra (Opsi 6)**, **Papan Misi Aula Guild**, maupun **Menu Pause** — ambil hingga **2 kontrak berburu aktif sekaligus** dari **9 kontrak across 3 Tier (`E-D`, `C-B`, `A-S` & Field MVP)** dengan tracking kill *real-time*, klaim Koin/EXP/Ore/Wing/Converter, dapat diulang tanpa batas, serta fitur **Acak Ulang Kontrak (`20G`)**!
+  - **18 Pencapaian (Achievement) & Statistik Petualangan** (termasuk *Penjelajah Tiga Medan*, *Kolektor Kartu Monster*, *Pemburu Field MVP*, *Master Over-Refine*, *Penakluk Sovereign Osiris*, *Sahabat Sejati Pet*, *Ahli Pancing & Tambang*, *Komandan Party*, *Penakluk Endless Spire*, & *Pemburu Kontrak Veteran*) dengan notifikasi toast emas HUD dan **Lemari Trofi Ruang Guild**.
   - **Layar Victory / Epilog & Credits** usai menaklukkan Boss Gorgon pertama kali, dilanjutkan eksplorasi **Post-Game** dan **Altar Rematch Boss Gorgon** untuk mengejar Rank A & S.
 - **Audio & Persistensi Andal:**
-  - BGM khusus per zona (Kampus, Lembah Tidar, Dungeon/Boss) dan efek suara khusus (Parry Clang, Arcane Bolt, Whirlwind, Crate Break, Forge, UI).
+  - **9 Trek BGM Khas Bioma** (Main Menu, Kampus, Lembah Tidar, Combat Arena, Boss, ditambah **4 BGM Bioma RO Classic**: *Greenwind Plains*, *Moonshade Forest/Crypt*, *Sunscorch Ruins/Pyramid*, dan *Endless Spire 10F*) serta **23 Efek Suara Retro** (termasuk *Card Drop Chime*, *Pet Happy*, *Fishing Splash*, *Parry Clang*, *Arcane Bolt*, *Whirlwind*, *Crate Break*, *Forge*, & *UI*).
   - Save/Load lokal JSON ber-checksum **SHA-256** (`user://savegame.json`) + ekspor/impor **Base64 Backup** untuk peramban Web.
 
 ---
@@ -119,7 +121,7 @@
 | Menu Pet Companion RO & Rekan Mercenary AI (Party) | `P` |
 | Codex Monster (31), Album Kartu (21) & Rekor Endless Spire | `B` |
 | Jurnal Quest | `Q` |
-| Peta Zona & World Atlas Interaktif (10 Zona + Warp) | `M` |
+| Peta Zona & World Atlas Interaktif (11 Zona + Warp) | `M` |
 | Pause / Pengaturan | `ESC` |
 
 ### Layar Sentuh (Android / Mobile Web)

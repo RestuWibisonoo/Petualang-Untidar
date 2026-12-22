@@ -14,8 +14,127 @@ signal appearance_changed(profile: Dictionary)
 signal waypoint_discovered(waypoint_id: StringName, title: String)
 signal time_mode_changed(new_mode: StringName)
 signal bank_storage_changed
+signal aura_setting_changed(enabled: bool)
+signal weather_changed(new_weather: StringName)
+signal bounties_changed
+signal bounty_completed(bounty_id: StringName)
 
 const BANK_STORAGE_CAPACITY: int = 20
+const WEATHER_MODES: Array[StringName] = [&"auto", &"clear", &"active"]
+const WEATHER_CYCLE_INTERVAL_SEC: float = 90.0
+const MAX_ACTIVE_BOUNTIES: int = 2
+const BOUNTY_REROLL_COST: int = 20
+
+const BOUNTY_CATALOG: Array[Dictionary] = [
+	{
+		"id": &"bounty_plains_sweep",
+		"tier": "E-D",
+		"title": "Pemburu Padang (Lv.1-5)",
+		"zone_hint": "Greenwind Plains",
+		"desc": "Kalahkan 5 monster di Greenwind Plains.",
+		"targets": [&"meadow_poring", &"fluffy_hopper", &"silk_larva", &"bard_cricket", &"meadow_cricket"],
+		"target_count": 5,
+		"gold": 75,
+		"exp": 60,
+		"items": [{"id": &"fly_wing", "qty": 2}, {"id": &"pet_food", "qty": 2}],
+	},
+	{
+		"id": &"bounty_hopper_hunt",
+		"tier": "E-D",
+		"title": "Jejak Kelinci Padang (Lv.2-5)",
+		"zone_hint": "Greenwind Plains",
+		"desc": "Kalahkan 4 Fluffy Hopper atau Silk Larva.",
+		"targets": [&"fluffy_hopper", &"silk_larva"],
+		"target_count": 4,
+		"gold": 80,
+		"exp": 65,
+		"items": [{"id": &"health_potion", "qty": 2}, {"id": &"taming_treat", "qty": 1}],
+	},
+	{
+		"id": &"bounty_slime_purge",
+		"tier": "E-D",
+		"title": "Pembersihan Slime (Lv.1-5)",
+		"zone_hint": "Kampus / Greenwind Plains",
+		"desc": "Kalahkan 5 Slime, Spitter Slime, atau Meadow Blob.",
+		"targets": [&"dummy_slime", &"spitter_slime", &"meadow_poring"],
+		"target_count": 5,
+		"gold": 70,
+		"exp": 55,
+		"items": [{"id": &"fly_wing", "qty": 2}, {"id": &"stamina_tonic", "qty": 1}],
+	},
+	{
+		"id": &"bounty_wolf_pack",
+		"tier": "C-B",
+		"title": "Pembersih Serigala (Lv.5-10)",
+		"zone_hint": "Moonshade Forest",
+		"desc": "Kalahkan 4 Timber Wolf atau Shroomling di Moonshade Forest.",
+		"targets": [&"timber_wolf", &"forest_shroom", &"moss_treant"],
+		"target_count": 4,
+		"gold": 125,
+		"exp": 110,
+		"items": [{"id": &"converter_fire", "qty": 2}],
+	},
+	{
+		"id": &"bounty_forest_canopy",
+		"tier": "C-B",
+		"title": "Penjaga Rimba Bambu (Lv.6-10)",
+		"zone_hint": "Moonshade Forest",
+		"desc": "Kalahkan 5 monster di Moonshade Forest.",
+		"targets": [&"timber_wolf", &"forest_shroom", &"moss_treant", &"forest_grizzly", &"kitsune_mvp"],
+		"target_count": 5,
+		"gold": 145,
+		"exp": 125,
+		"items": [{"id": &"pet_food", "qty": 2}, {"id": &"butterfly_wing", "qty": 1}],
+	},
+	{
+		"id": &"bounty_crypt_cleanse",
+		"tier": "C-B",
+		"title": "Penakluk Makam (Lv.8-14)",
+		"zone_hint": "Moonshade Crypt",
+		"desc": "Kalahkan 5 monster di Moonshade Crypt.",
+		"targets": [&"crypt_zombie", &"bone_archer", &"phantom_wisp", &"ember_ninetail", &"empress_kitsune_mvp"],
+		"target_count": 5,
+		"gold": 185,
+		"exp": 160,
+		"items": [{"id": &"elunium_shard", "qty": 1}, {"id": &"converter_holy", "qty": 1}],
+	},
+	{
+		"id": &"bounty_desert_patrol",
+		"tier": "A-S",
+		"title": "Patroli Gurun Emas (Lv.9-15)",
+		"zone_hint": "Sunscorch Ruins",
+		"desc": "Kalahkan 5 monster di Sunscorch Ruins.",
+		"targets": [&"sand_strider", &"ember_scorpion", &"ruin_mummy", &"sand_golem", &"gilded_serpent", &"pharaoh_mvp"],
+		"target_count": 5,
+		"gold": 215,
+		"exp": 190,
+		"items": [{"id": &"converter_frost", "qty": 2}, {"id": &"fly_wing", "qty": 1}],
+	},
+	{
+		"id": &"bounty_pyramid_guard",
+		"tier": "A-S",
+		"title": "Pengawal Piramida (Lv.13-20)",
+		"zone_hint": "Sunscorch Ruins / Pyramid",
+		"desc": "Kalahkan 5 monster di Sunscorch Ruins atau Sunscorch Pyramid.",
+		"targets": [&"ember_scorpion", &"ruin_mummy", &"tomb_hound", &"obsidian_minotaur", &"jackal_warden", &"sand_golem", &"gilded_serpent", &"pharaoh_mvp", &"sovereign_osiris_mvp"],
+		"target_count": 5,
+		"gold": 260,
+		"exp": 240,
+		"items": [{"id": &"oridecon_shard", "qty": 1}, {"id": &"butterfly_wing", "qty": 1}],
+	},
+	{
+		"id": &"bounty_mvp_slayer",
+		"tier": "A-S",
+		"title": "Perburuan Field MVP!",
+		"zone_hint": "Field / Dungeon / Endless Spire",
+		"desc": "Kalahkan 1 Field, Dungeon, atau Tower MVP mana pun!",
+		"targets": [&"king_poring_mvp", &"kitsune_mvp", &"pharaoh_mvp", &"empress_kitsune_mvp", &"sovereign_osiris_mvp", &"valkyrie_lord_mvp"],
+		"target_count": 1,
+		"gold": 400,
+		"exp": 320,
+		"items": [{"id": &"oridecon_shard", "qty": 1}, {"id": &"elunium_shard", "qty": 1}],
+	},
+]
 
 const DAY_CYCLE_DURATION_SEC: float = 300.0
 const TIME_MODES: Array[StringName] = [&"auto", &"morning", &"sunset", &"night"]
@@ -203,6 +322,11 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"title": "Penakluk Endless Spire",
 		"desc": "Menaklukkan Lantai 10 Endless Spire & mengalahkan Valkyrie Sovereign [MVP].",
 	},
+	{
+		"id": &"bounty_veteran",
+		"title": "Pemburu Kontrak Veteran",
+		"desc": "Menyelesaikan 3 Kontrak Bounty berburu dari Papan Bounty / Layanan Kafra.",
+	},
 ]
 
 # Registry mapping stable StringName item_id -> Resource path (.tres)
@@ -329,6 +453,21 @@ var _character_appearance: Dictionary = DEFAULT_APPEARANCE.duplicate()
 var _discovered_waypoints: Dictionary = {&"campus_gate": true, &"campus_rektorat": true}
 var world_time_hours: float = 9.0
 var time_mode: StringName = &"auto"
+var aura_enabled: bool = true
+var weather_mode: StringName = &"auto"
+var current_weather: StringName = &"clear"
+var _weather_cycle_timer: float = 0.0
+var _auto_weather_active: bool = false
+var _active_bounties: Dictionary = {} # StringName bounty_id -> int progress
+var _board_bounty_ids: Array[StringName] = [
+	&"bounty_plains_sweep",
+	&"bounty_slime_purge",
+	&"bounty_wolf_pack",
+	&"bounty_crypt_cleanse",
+	&"bounty_pyramid_guard",
+	&"bounty_mvp_slayer",
+]
+var total_bounties_completed: int = 0
 var playtime_seconds: float = 0.0
 var total_kills: int = 0
 var total_parries: int = 0
@@ -370,6 +509,15 @@ func _process(delta: float) -> void:
 		playtime_seconds += delta
 		if time_mode == &"auto":
 			world_time_hours = fposmod(world_time_hours + delta * (24.0 / DAY_CYCLE_DURATION_SEC), 24.0)
+		if weather_mode == &"auto":
+			_weather_cycle_timer += delta
+			if _weather_cycle_timer >= WEATHER_CYCLE_INTERVAL_SEC:
+				_weather_cycle_timer = 0.0
+				var next_active: bool = randf() < 0.30
+				if next_active != _auto_weather_active:
+					_auto_weather_active = next_active
+					current_weather = &"rain" if _auto_weather_active else &"clear"
+					weather_changed.emit(current_weather)
 
 
 func _on_quest_activity_for_achievement(quest_id: StringName) -> void:
@@ -409,6 +557,7 @@ func _on_enemy_defeated_for_bestiary(
 		if obj is BaseEnemy:
 			key_id = (obj as BaseEnemy).get_quest_target_id()
 	record_enemy_kill(key_id)
+	record_bounty_kill(key_id, enemy_id)
 
 
 # --- Item Resource Registry ---
@@ -1014,6 +1163,252 @@ func record_tower_floor_clear(floor_num: int) -> void:
 		total_tower_clears += 1
 
 
+# --- Wave 18: Visual Aura & Dynamic Weather Settings ---
+
+func set_aura_enabled(enabled: bool) -> void:
+	if aura_enabled == enabled:
+		return
+	aura_enabled = enabled
+	aura_setting_changed.emit(aura_enabled)
+
+
+func toggle_aura_enabled() -> bool:
+	set_aura_enabled(not aura_enabled)
+	return aura_enabled
+
+
+func set_weather_mode(mode: StringName) -> void:
+	var resolved: StringName = mode if WEATHER_MODES.has(mode) else &"auto"
+	weather_mode = resolved
+	if weather_mode == &"clear":
+		_auto_weather_active = false
+		current_weather = &"clear"
+	elif weather_mode == &"active":
+		_auto_weather_active = true
+		current_weather = &"rain"
+	else:
+		current_weather = &"rain" if _auto_weather_active else &"clear"
+	weather_changed.emit(current_weather)
+
+
+func cycle_weather_mode() -> StringName:
+	var idx: int = WEATHER_MODES.find(weather_mode)
+	var next_mode: StringName = WEATHER_MODES[(idx + 1) % WEATHER_MODES.size()]
+	set_weather_mode(next_mode)
+	return next_mode
+
+
+func get_weather_mode_label() -> String:
+	match weather_mode:
+		&"clear":
+			return "Cerah"
+		&"active":
+			return "Efek Aktif"
+		_:
+			return "Otomatis"
+
+
+func set_current_weather(weather_id: StringName) -> void:
+	if weather_id not in [&"clear", &"rain", &"petal_mist", &"sand_breeze"]:
+		return
+	current_weather = weather_id
+	_auto_weather_active = (weather_id != &"clear")
+	weather_changed.emit(current_weather)
+
+
+func get_effective_weather_for_zone(zone_id: StringName) -> StringName:
+	if not WeatherOverlay.is_outdoor_zone(zone_id):
+		return &"clear"
+	if weather_mode == &"clear":
+		return &"clear"
+	if weather_mode == &"active":
+		return WeatherOverlay.get_biome_weather_for_zone(zone_id)
+	# Auto mode: use biome-appropriate weather whenever active!
+	if _auto_weather_active:
+		if current_weather in [&"rain", &"petal_mist", &"sand_breeze"]:
+			return WeatherOverlay.get_biome_weather_for_zone(zone_id)
+		return WeatherOverlay.get_biome_weather_for_zone(zone_id)
+	return &"clear"
+
+
+# --- Wave 18: Repeating Eden-Group Bounty Hunting Board ---
+
+func get_bounty_definition(bounty_id: StringName) -> Dictionary:
+	for b in BOUNTY_CATALOG:
+		if (b["id"] as StringName) == bounty_id:
+			return b
+	return {}
+
+
+func get_board_bounty_ids() -> Array[StringName]:
+	return _board_bounty_ids.duplicate()
+
+
+func get_active_bounties() -> Dictionary:
+	return _active_bounties.duplicate()
+
+
+func get_active_bounty_count() -> int:
+	return _active_bounties.size()
+
+
+func is_bounty_active(bounty_id: StringName) -> bool:
+	return _active_bounties.has(bounty_id)
+
+
+func get_bounty_progress(bounty_id: StringName) -> int:
+	return int(_active_bounties.get(bounty_id, 0))
+
+
+func is_bounty_ready_to_claim(bounty_id: StringName) -> bool:
+	if not _active_bounties.has(bounty_id):
+		return false
+	var def := get_bounty_definition(bounty_id)
+	if def.is_empty():
+		return false
+	return int(_active_bounties[bounty_id]) >= int(def.get("target_count", 1))
+
+
+func accept_bounty(bounty_id: StringName) -> bool:
+	var def := get_bounty_definition(bounty_id)
+	if def.is_empty():
+		return false
+	if _active_bounties.has(bounty_id):
+		return false
+	if _active_bounties.size() >= MAX_ACTIVE_BOUNTIES:
+		return false
+	_active_bounties[bounty_id] = 0
+	bounties_changed.emit()
+	return true
+
+
+func abandon_bounty(bounty_id: StringName) -> bool:
+	if not _active_bounties.has(bounty_id):
+		return false
+	_active_bounties.erase(bounty_id)
+	bounties_changed.emit()
+	return true
+
+
+func record_bounty_kill(enemy_type_id: StringName, raw_enemy_id: StringName = &"") -> void:
+	if _active_bounties.is_empty():
+		return
+	var any_changed: bool = false
+	for bid_v in _active_bounties.keys():
+		var bid: StringName = bid_v as StringName
+		var def := get_bounty_definition(bid)
+		if def.is_empty():
+			continue
+		var target_cnt: int = int(def.get("target_count", 1))
+		var cur: int = int(_active_bounties[bid])
+		if cur >= target_cnt:
+			continue
+		var targets: Array = def.get("targets", []) as Array
+		var matched: bool = (enemy_type_id in targets) or (raw_enemy_id != &"" and raw_enemy_id in targets)
+		if not matched:
+			var t_low: String = String(enemy_type_id).to_lower()
+			for tg in targets:
+				if String(tg).to_lower() == t_low:
+					matched = true
+					break
+		if matched:
+			cur = mini(target_cnt, cur + 1)
+			_active_bounties[bid] = cur
+			any_changed = true
+			if cur >= target_cnt:
+				bounty_completed.emit(bid)
+				var eb := get_node_or_null("/root/EventBus")
+				if eb and eb.has_signal("show_floating_text"):
+					var pos := Vector2(320.0, 160.0)
+					if is_inside_tree():
+						var pls := get_tree().get_nodes_in_group(&"player")
+						if not pls.is_empty() and pls[0] is Node2D:
+							pos = (pls[0] as Node2D).global_position + Vector2(0.0, -34.0)
+					eb.show_floating_text.emit("★ Bounty Selesai! Klaim di Papan Bounty / Kafra!", pos, Color(1.0, 0.90, 0.32))
+				var am := get_node_or_null("/root/AudioManager")
+				if am and am.has_method("play_sfx_by_id"):
+					am.play_sfx_by_id(&"quest_complete", 0.04)
+	if any_changed:
+		bounties_changed.emit()
+
+
+func claim_bounty_reward(bounty_id: StringName, player: Player = null) -> Dictionary:
+	if not is_bounty_ready_to_claim(bounty_id):
+		return {"ok": false, "reason": "not_ready"}
+	var def := get_bounty_definition(bounty_id)
+	var target_player: Player = player
+	if not target_player and is_inside_tree():
+		var pls := get_tree().get_nodes_in_group(&"player")
+		if not pls.is_empty():
+			target_player = pls[0] as Player
+
+	var gold_rew: int = int(def.get("gold", 0))
+	var exp_rew: int = int(def.get("exp", 0))
+	var items_rew: Array = def.get("items", []) as Array
+	var granted_items: Array[Dictionary] = []
+
+	if target_player and target_player.character_stats:
+		if gold_rew > 0:
+			target_player.character_stats.add_gold(gold_rew)
+		if exp_rew > 0:
+			target_player.character_stats.add_experience(exp_rew)
+	if target_player and target_player.inventory_manager:
+		for entry in items_rew:
+			var iid: StringName = entry["id"] as StringName
+			var qty: int = int(entry["qty"])
+			var res := resolve_item_resource(iid)
+			if res and qty > 0:
+				var added: int = target_player.inventory_manager.add_item(res, qty)
+				granted_items.append({"id": iid, "qty": added})
+
+	_active_bounties.erase(bounty_id)
+	total_bounties_completed += 1
+	if total_bounties_completed >= 3:
+		unlock_achievement(&"bounty_veteran")
+	bounties_changed.emit()
+
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"quest_complete", 0.03)
+	return {
+		"ok": true,
+		"bounty_id": bounty_id,
+		"gold": gold_rew,
+		"exp": exp_rew,
+		"items": granted_items,
+		"total_completed": total_bounties_completed,
+	}
+
+
+func reroll_bounty_board(player: Player = null, cost: int = BOUNTY_REROLL_COST) -> bool:
+	var target_player: Player = player
+	if not target_player and is_inside_tree():
+		var pls := get_tree().get_nodes_in_group(&"player")
+		if not pls.is_empty():
+			target_player = pls[0] as Player
+	if cost > 0:
+		if not target_player or not target_player.character_stats:
+			return false
+		if not target_player.character_stats.spend_gold(cost):
+			return false
+
+	# Pick 2 contracts from each tier (E-D, C-B, A-S) cleanly!
+	var by_tier: Dictionary = {"E-D": [], "C-B": [], "A-S": []}
+	for b in BOUNTY_CATALOG:
+		var t: String = String(b["tier"])
+		if by_tier.has(t):
+			(by_tier[t] as Array).append(b["id"] as StringName)
+	var next_ids: Array[StringName] = []
+	for t in ["E-D", "C-B", "A-S"]:
+		var pool: Array = (by_tier[t] as Array).duplicate()
+		pool.shuffle()
+		for i in range(mini(2, pool.size())):
+			next_ids.append(pool[i] as StringName)
+	_board_bounty_ids = next_ids
+	bounties_changed.emit()
+	return true
+
+
 func reset_world_flags() -> void:
 	_opened_chests.clear()
 	_unlocked_doors.clear()
@@ -1031,6 +1426,8 @@ func reset_world_flags() -> void:
 	_discovered_cards.clear()
 	best_tower_floor = 0
 	total_tower_clears = 0
+	_active_bounties.clear()
+	total_bounties_completed = 0
 	_unlocked_achievements.clear()
 	_victory_shown = false
 	clear_bank_storage()
@@ -1085,6 +1482,10 @@ func export_world_state() -> Dictionary:
 			disc_cards.append(String(ck))
 	disc_cards.sort()
 
+	var active_bounties_saved: Dictionary = {}
+	for bid_k in _active_bounties.keys():
+		active_bounties_saved[String(bid_k)] = int(_active_bounties[bid_k])
+
 	return {
 		"opened_chests": chests,
 		"unlocked_doors": doors,
@@ -1106,6 +1507,8 @@ func export_world_state() -> Dictionary:
 		"discovered_cards": disc_cards,
 		"best_tower_floor": best_tower_floor,
 		"total_tower_clears": total_tower_clears,
+		"active_bounties": active_bounties_saved,
+		"total_bounties_completed": total_bounties_completed,
 		"victory_shown": _victory_shown,
 		"bank_storage": bank_saved,
 	}
@@ -1176,6 +1579,16 @@ func import_world_state(world_state: Dictionary) -> void:
 	_victory_shown = bool(world_state.get("victory_shown", false))
 	best_tower_floor = clampi(int(world_state.get("best_tower_floor", 0)), 0, 10)
 	total_tower_clears = maxi(0, int(world_state.get("total_tower_clears", 0)))
+	_active_bounties.clear()
+	total_bounties_completed = maxi(0, int(world_state.get("total_bounties_completed", 0)))
+	var ab_raw: Variant = world_state.get("active_bounties", null)
+	if ab_raw is Dictionary:
+		for bk_s in (ab_raw as Dictionary).keys():
+			var bsn := StringName(str(bk_s))
+			var bdef := get_bounty_definition(bsn)
+			if not bdef.is_empty() and _active_bounties.size() < MAX_ACTIVE_BOUNTIES:
+				_active_bounties[bsn] = clampi(int((ab_raw as Dictionary)[bk_s]), 0, int(bdef.get("target_count", 1)))
+	bounties_changed.emit()
 	var dc_raw: Variant = world_state.get("discovered_cards", [])
 	if dc_raw is Array:
 		for dcid in dc_raw:
@@ -1713,6 +2126,8 @@ func save_settings(settings_path: String = SETTINGS_SAVE_PATH) -> bool:
 	if audio_mgr and audio_mgr.has_method("get_audio_settings"):
 		data = audio_mgr.get_audio_settings()
 	data["time_mode"] = String(time_mode)
+	data["weather_mode"] = String(weather_mode)
+	data["aura_enabled"] = aura_enabled
 
 	var file := FileAccess.open(settings_path, FileAccess.WRITE)
 	if not file:
@@ -1744,12 +2159,18 @@ func load_settings(settings_path: String = SETTINGS_SAVE_PATH) -> Dictionary:
 		"bgm": clampf(float(parsed.get("bgm", 1.0)), 0.0, 1.0),
 		"sfx": clampf(float(parsed.get("sfx", 1.0)), 0.0, 1.0),
 		"time_mode": str(parsed.get("time_mode", "auto")),
+		"weather_mode": str(parsed.get("weather_mode", "auto")),
+		"aura_enabled": bool(parsed.get("aura_enabled", true)),
 	}
 	var saved_tm := StringName(str(result["time_mode"]))
 	if TIME_MODES.has(saved_tm):
 		time_mode = saved_tm
 	else:
 		time_mode = &"auto"
+	var saved_wm := StringName(str(result["weather_mode"]))
+	set_weather_mode(saved_wm if WEATHER_MODES.has(saved_wm) else &"auto")
+	aura_enabled = bool(result["aura_enabled"])
+	aura_setting_changed.emit(aura_enabled)
 	var audio_mgr := get_node_or_null("/root/AudioManager")
 	if audio_mgr and audio_mgr.has_method("apply_audio_settings"):
 		audio_mgr.apply_audio_settings(result)

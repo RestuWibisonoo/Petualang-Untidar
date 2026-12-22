@@ -134,6 +134,7 @@ var _canvas_mod: CanvasModulate = null
 
 
 func _ready() -> void:
+	bgm_track_id = &"endless_spire"
 	super._ready()
 	_canvas_mod = get_node_or_null("TowerModulate") as CanvasModulate
 	_enemy_container = get_node_or_null("YSortEntities/TowerEnemies") as Node2D
@@ -249,7 +250,7 @@ func start_floor(floor_num: int) -> void:
 
 	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
 	if am and am.has_method("set_level_bgm"):
-		var track: StringName = &"dungeon_boss" if bool(cfg.get("is_boss", false)) else &"combat_arena"
+		var track: StringName = &"dungeon_boss" if current_floor == MAX_FLOORS else &"endless_spire"
 		am.set_level_bgm(track)
 
 	# Spawn floor mobs in balanced northern/central arc (guaranteed >= 110px away from south spawn!)

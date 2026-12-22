@@ -20,8 +20,20 @@ var _safe_walkable_cache: Array[Vector2] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
+func get_biome_bgm_id() -> StringName:
+	match field_biome:
+		&"plains":
+			return &"ro_plains"
+		&"forest", &"crypt":
+			return &"ro_forest"
+		&"desert", &"pyramid":
+			return &"ro_desert"
+	return &"ro_plains"
+
+
 func _ready() -> void:
 	_rng.randomize()
+	bgm_track_id = get_biome_bgm_id()
 	super._ready()
 	_setup_field_atmosphere()
 	_register_initial_ro_monsters()

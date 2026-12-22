@@ -299,6 +299,9 @@ func feed_pet(pet_id: StringName, food_item_id: StringName = &"", inv: Inventory
 			return {"ok": false, "reason": "remove_failed"}
 	var gain: int = int(FOOD_LOYALTY_VALUES[fid])
 	var new_lv: int = add_pet_loyalty(pet_id, gain)
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"pet_happy", 0.04)
 	pet_fed.emit(pet_id, fid, gain)
 	return {
 		"ok": true,
@@ -364,6 +367,9 @@ func attempt_tame_nearby(player: Node2D, inv: InventoryManager = null, slot_inde
 	var success: bool = force_success or (randf() < chance)
 
 	if success:
+		var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+		if am and am.has_method("play_sfx_by_id"):
+			am.play_sfx_by_id(&"pet_happy", 0.04)
 		var already: bool = has_pet(best_pet_id)
 		if already:
 			var lv := add_pet_loyalty(best_pet_id, 20)

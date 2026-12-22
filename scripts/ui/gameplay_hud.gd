@@ -102,7 +102,10 @@ var _guild_rank_badge: Label = null
 var _time_badge_box: HBoxContainer = null
 var _time_badge_dot: ColorRect = null
 var _time_badge_label: Label = null
+var _weather_badge_dot: ColorRect = null
+var _weather_badge_label: Label = null
 var _is_outdoor_scene: bool = false
+var _current_zone_id: StringName = &""
 var _ach_toast_panel: PanelContainer = null
 var _ach_toast_title: Label = null
 var _ach_toast_desc: Label = null
@@ -794,6 +797,28 @@ func _setup_minimap_hotkey_badge() -> void:
 	_time_badge_label.add_theme_constant_override("outline_size", 2)
 	_time_badge_label.text = "Pagi"
 	_time_badge_box.add_child(_time_badge_label)
+
+	_weather_badge_dot = ColorRect.new()
+	_weather_badge_dot.name = "WeatherDot"
+	_weather_badge_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weather_badge_dot.custom_minimum_size = Vector2(4.0, 4.0)
+	_weather_badge_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_weather_badge_dot.color = Color(1.0, 0.94, 0.56)
+	_time_badge_box.add_child(_weather_badge_dot)
+
+	_weather_badge_label = Label.new()
+	_weather_badge_label.name = "WeatherLabel"
+	_weather_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weather_badge_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _font_compact:
+		_weather_badge_label.add_theme_font_override("font", _font_compact)
+	_weather_badge_label.add_theme_font_size_override("font_size", 8)
+	_weather_badge_label.add_theme_color_override("font_color", Color(0.76, 0.94, 1.0))
+	_weather_badge_label.add_theme_color_override("font_outline_color", Color(0.04, 0.06, 0.12))
+	_weather_badge_label.add_theme_constant_override("outline_size", 2)
+	_weather_badge_label.text = "Cerah"
+	_time_badge_box.add_child(_weather_badge_label)
+
 	minimap_widget.add_child(_time_badge_box)
 
 
@@ -815,6 +840,14 @@ func _refresh_time_badge() -> void:
 	if _time_badge_label:
 		_time_badge_label.text = String(st["label"])
 		_time_badge_label.add_theme_color_override("font_color", col)
+	if _weather_badge_label and dm.has_method("get_effective_weather_for_zone"):
+		var w_id: StringName = dm.get_effective_weather_for_zone(_current_zone_id)
+		var wi: Dictionary = WeatherOverlay.get_weather_badge_info(w_id)
+		var wcol: Color = wi["color"] as Color
+		_weather_badge_label.text = String(wi["short"])
+		_weather_badge_label.add_theme_color_override("font_color", wcol)
+		if _weather_badge_dot:
+			_weather_badge_dot.color = wcol
 
 
 func _refresh_combat_cooldowns() -> void:
@@ -959,8 +992,10 @@ func bind_player(player: Player, world: Node2D = null) -> void:
 	if minimap_zone_label and world and "level_name" in world:
 		minimap_zone_label.text = _shorten_zone_title(str(world.get("level_name")))
 	_is_outdoor_scene = false
+	_current_zone_id = &""
 	if world:
 		var base: String = world.scene_file_path.get_file().get_basename().to_lower() if not world.scene_file_path.is_empty() else world.name.to_snake_case()
+		_current_zone_id = StringName(base)
 		_is_outdoor_scene = base in ["campus_tuguran", "untidar_wilds", "dungeon_frontier", "outdoor_test", "field_greenwind_plains", "field_moonshade_forest", "field_sunscorch_ruins"]
 	_refresh_time_badge()
 	refresh_from_player()
@@ -1049,7 +1084,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ShopUI.is_any_open() or InventoryUI.is_any_open() or QuestUI.is_any_open() or VictoryUI.is_any_open():
 		return
 	if is_inside_tree():
-		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui", &"pet_ui", &"fishing_ui", &"codex_ui"]:
+		for grp in [&"forge_ui", &"bank_storage_ui", &"customizer_ui", &"fast_travel_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui", &"pet_ui", &"fishing_ui", &"codex_ui", &"bounty_board_ui"]:
 			for mn in get_tree().get_nodes_in_group(grp):
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
 					return

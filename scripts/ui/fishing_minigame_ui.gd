@@ -252,7 +252,7 @@ func attempt_reel(forced_cursor: float = -1.0) -> Dictionary:
 
 	if result_kind == &"miss":
 		if am and am.has_method("play_sfx_by_id"):
-			am.play_sfx_by_id(&"ui_click", 0.14)
+			am.play_sfx_by_id(&"fishing_splash", 0.12)
 		if eb and eb.has_signal("show_floating_text"):
 			eb.show_floating_text.emit("Ikan terlepas! Coba lagi...", toast_pos, Color(0.86, 0.72, 0.62))
 	else:
@@ -268,7 +268,9 @@ func attempt_reel(forced_cursor: float = -1.0) -> Dictionary:
 		if dm and dm.has_method("record_fish_caught"):
 			dm.record_fish_caught()
 		if am and am.has_method("play_sfx_by_id"):
-			am.play_sfx_by_id(&"level_up" if result_kind == &"perfect" else &"item_pickup", 0.05)
+			am.play_sfx_by_id(&"fishing_splash", 0.05)
+			if result_kind == &"perfect":
+				am.play_sfx_by_id(&"level_up", 0.03)
 		if eb and eb.has_signal("show_floating_text") and item_res:
 			var prefix: String = "★ PERFECT CATCH: " if result_kind == &"perfect" else "Tangkapan: "
 			var col: Color = Color(1.0, 0.88, 0.30) if result_kind == &"perfect" else Color(0.54, 0.96, 1.0)

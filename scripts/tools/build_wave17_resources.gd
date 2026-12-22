@@ -86,6 +86,8 @@ func _build_legendary_equipment() -> void:
 	wings.bonus_crit_chance = 0.10
 	wings.bonus_skill_power = 10
 	wings.icon = _load_tex("res://assets/items/aether_valkyrie_wings.png")
+	wings.visual_layer = &"AccessoryBack"
+	wings.visual_texture = _load_tex("res://assets/characters/equipment/aether_valkyrie_wings_sheet.png")
 	_save(wings, "res://resources/equipment/aether_valkyrie_wings.tres")
 
 	# 2. Legendary Weapon — Aetherblade (Forge Craftable Endgame Blade!)

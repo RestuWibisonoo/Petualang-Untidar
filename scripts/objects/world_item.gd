@@ -217,6 +217,9 @@ func _sync_card_drop_pillar() -> void:
 	_card_pillar_root.add_child(halo)
 
 	add_child(_card_pillar_root)
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"card_drop", 0.03)
 
 
 func _on_body_entered(body: Node2D) -> void:

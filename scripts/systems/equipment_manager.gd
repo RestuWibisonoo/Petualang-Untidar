@@ -402,6 +402,7 @@ func equip_extra_accessory_from_inventory(slot_index: int, extra_index: int) -> 
 		return false
 	_extra_accessories[extra_index] = new_acc
 	recalculate_stats()
+	_sync_extra_accessory_visuals()
 	extra_accessory_changed.emit(extra_index, new_acc)
 	equipment_changed.emit(EquipmentData.EquipmentSlot.ACCESSORY, get_equipped_item(EquipmentData.EquipmentSlot.ACCESSORY))
 	var event_bus := _get_event_bus()
@@ -424,6 +425,7 @@ func equip_extra_accessory_direct(item_data: EquipmentData, extra_index: int) ->
 			return false
 	_extra_accessories[extra_index] = item_data
 	recalculate_stats()
+	_sync_extra_accessory_visuals()
 	extra_accessory_changed.emit(extra_index, item_data)
 	equipment_changed.emit(EquipmentData.EquipmentSlot.ACCESSORY, get_equipped_item(EquipmentData.EquipmentSlot.ACCESSORY))
 	return true
@@ -443,6 +445,7 @@ func unequip_extra_accessory_to_inventory(extra_index: int) -> bool:
 			return false
 	_extra_accessories[extra_index] = null
 	recalculate_stats()
+	_sync_extra_accessory_visuals()
 	extra_accessory_changed.emit(extra_index, null)
 	equipment_changed.emit(EquipmentData.EquipmentSlot.ACCESSORY, get_equipped_item(EquipmentData.EquipmentSlot.ACCESSORY))
 	return true
@@ -713,20 +716,64 @@ func sync_modular_visuals(vis: ModularVisuals) -> void:
 				vis.set_layer_texture(layer_name, null)
 				vis.set_layer_visible(layer_name, false)
 
-	# Apply all currently equipped items
+	# Apply all currently equipped items (Weapon, Head, Body)
 	for slot in _equipped_items.keys():
+		if slot == EquipmentData.EquipmentSlot.ACCESSORY:
+			continue
 		var equip: EquipmentData = _equipped_items[slot]
 		_apply_visual_layer(vis, slot, equip)
+
+	# Apply all 3 Accessory slots (#1 + extra #2 & #3) cleanly across Front & Back layers!
+	_apply_all_accessory_visuals(vis)
+
+
+func _resolve_modular_visuals() -> ModularVisuals:
+	var vis := modular_visuals
+	if not vis and get_parent():
+		vis = get_parent().get_node_or_null("ModularVisuals") as ModularVisuals
+	return vis
+
+
+func _sync_extra_accessory_visuals() -> void:
+	var vis := _resolve_modular_visuals()
+	if vis:
+		_apply_all_accessory_visuals(vis)
+
+
+func _apply_all_accessory_visuals(vis: ModularVisuals) -> void:
+	if not vis:
+		return
+	for acc_layer in [ModularVisuals.LAYER_ACCESSORY_FRONT, ModularVisuals.LAYER_ACCESSORY_BACK]:
+		if vis.has_layer(acc_layer):
+			if vis.has_method("restore_default_layer"):
+				vis.restore_default_layer(acc_layer)
+			else:
+				vis.set_layer_texture(acc_layer, null)
+				vis.set_layer_visible(acc_layer, false)
+
+	for acc in get_all_accessories():
+		if not acc:
+			continue
+		var target_layer: StringName = ModularVisuals.LAYER_ACCESSORY_FRONT
+		if acc.visual_layer != &"":
+			target_layer = _normalize_visual_layer(acc.visual_layer)
+		if vis.has_layer(target_layer):
+			if acc.visual_texture != null:
+				vis.set_layer_texture(target_layer, acc.visual_texture)
+				vis.set_layer_visible(target_layer, true)
+			elif target_layer == ModularVisuals.LAYER_ACCESSORY_FRONT:
+				vis.set_layer_visible(target_layer, true)
 
 
 func _on_equipment_updated(slot: EquipmentData.EquipmentSlot, item_data: EquipmentData, previous_item: EquipmentData = null) -> void:
 	recalculate_stats()
 
-	var vis := modular_visuals
-	if not vis and get_parent():
-		vis = get_parent().get_node_or_null("ModularVisuals") as ModularVisuals
+	var vis := _resolve_modular_visuals()
 	if vis:
-		_apply_visual_layer(vis, slot, item_data, previous_item)
+		if slot == EquipmentData.EquipmentSlot.ACCESSORY:
+			_apply_all_accessory_visuals(vis)
+		else:
+			_apply_visual_layer(vis, slot, item_data, previous_item)
 
 	equipment_changed.emit(slot, item_data)
 

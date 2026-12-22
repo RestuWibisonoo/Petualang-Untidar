@@ -18,6 +18,10 @@ const BGM_REGISTRY: Dictionary = {
 	&"wilds": "res://assets/audio/bgm/bgm_wilds.ogg",
 	&"combat_arena": "res://assets/audio/bgm/bgm_combat_arena.ogg",
 	&"dungeon_boss": "res://assets/audio/bgm/bgm_dungeon_boss.ogg",
+	&"ro_plains": "res://assets/audio/bgm/bgm_ro_plains.ogg",
+	&"ro_forest": "res://assets/audio/bgm/bgm_ro_forest.ogg",
+	&"ro_desert": "res://assets/audio/bgm/bgm_ro_desert.ogg",
+	&"endless_spire": "res://assets/audio/bgm/bgm_endless_spire.ogg",
 }
 
 const SFX_REGISTRY: Dictionary = {
@@ -41,6 +45,9 @@ const SFX_REGISTRY: Dictionary = {
 	&"crate_break": "res://assets/audio/sfx/sfx_crate_break.wav",
 	&"whirlwind": "res://assets/audio/sfx/sfx_whirlwind.wav",
 	&"footstep": "res://assets/audio/sfx/sfx_footstep.wav",
+	&"card_drop": "res://assets/audio/sfx/sfx_card_drop.wav",
+	&"pet_happy": "res://assets/audio/sfx/sfx_pet_happy.wav",
+	&"fishing_splash": "res://assets/audio/sfx/sfx_fishing_splash.wav",
 }
 
 var _bgm_player: AudioStreamPlayer
@@ -192,6 +199,8 @@ func get_bgm_stream(bgm_id: StringName) -> AudioStream:
 		return null
 	var stream := load(path) as AudioStream
 	if stream:
+		if stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = true
 		_bgm_cache[bgm_id] = stream
 	return stream
 

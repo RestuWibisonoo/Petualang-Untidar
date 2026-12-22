@@ -38,6 +38,8 @@ var full_map_overlay: FullMapOverlay = null
 var occlusion_fader: OcclusionFader = null
 var pet_companion: PetCompanion = null
 var mercenary_companion: MercenaryCompanion = null
+var weather_overlay: WeatherOverlay = null
+var bounty_board_ui: BountyBoardUI = null
 
 
 func _ready() -> void:
@@ -140,6 +142,12 @@ func _ready() -> void:
 		var codex_ui := CodexUI.new()
 		codex_ui.name = "CodexUI"
 		$HUD.add_child(codex_ui)
+	if has_node("HUD"):
+		bounty_board_ui = get_node_or_null("HUD/BountyBoardUI") as BountyBoardUI
+		if not bounty_board_ui:
+			bounty_board_ui = BountyBoardUI.new()
+			bounty_board_ui.name = "BountyBoardUI"
+			$HUD.add_child(bounty_board_ui)
 
 	# Ensure SkillTreeUI exists in HUD
 	if not get_node_or_null("HUD/SkillTreeUI") and has_node("HUD"):
@@ -203,6 +211,13 @@ func _ready() -> void:
 	# Announce area entry for exploration & labyrinth trial quest objectives + auto-discover Fast Travel waypoints
 	var eb_area := get_node_or_null("/root/EventBus")
 	var area_key: String = scene_file_path.get_file().get_basename() if not scene_file_path.is_empty() else name.to_snake_case()
+	if WeatherOverlay.is_outdoor_zone(StringName(area_key)):
+		weather_overlay = get_node_or_null("WeatherOverlay") as WeatherOverlay
+		if not weather_overlay:
+			weather_overlay = WeatherOverlay.new()
+			weather_overlay.name = "WeatherOverlay"
+			add_child(weather_overlay)
+		weather_overlay.bind_zone(StringName(area_key))
 	if eb_area and eb_area.has_signal("area_entered"):
 		if not area_key.is_empty():
 			eb_area.area_entered.emit(StringName(area_key))

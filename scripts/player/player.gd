@@ -78,6 +78,17 @@ var _action_suppress_timer: float = 0.0
 var _action_suppress_until_physics_frame: int = -1
 var _riposte_crit_ready: bool = false
 var _ambush_timer: float = 0.0
+var _aura_root: Node2D = null
+var _aura_floor_root: Node2D = null
+var _aura_floor_inner: Node2D = null
+var _aura_refine_particles: CPUParticles2D = null
+var _aura_elapsed: float = 0.0
+var _aura_state_cache: Dictionary = {
+	"enabled": true,
+	"refine_tier": 0,
+	"floor_aura_active": false,
+	"visible": false,
+}
 
 
 func _ready() -> void:
@@ -100,6 +111,7 @@ func _ready() -> void:
 	_setup_combat_nodes()
 	_setup_guard_visual()
 	_setup_progression_nodes()
+	_setup_player_aura_fx()
 
 	current_stamina = max_stamina
 	if health_component and not health_component.died.is_connected(_on_health_died):
@@ -129,6 +141,11 @@ func _process(delta: float) -> void:
 				roundf(randf_range(-cur_mag, cur_mag)),
 				roundf(randf_range(-cur_mag, cur_mag))
 			)
+	if _aura_floor_root and is_instance_valid(_aura_floor_root) and _aura_floor_root.visible:
+		_aura_elapsed += delta
+		if _aura_floor_inner and is_instance_valid(_aura_floor_inner):
+			_aura_floor_inner.rotation = fposmod(_aura_elapsed * 1.15, TAU)
+		_aura_floor_root.modulate.a = 0.78 + 0.18 * sin(_aura_elapsed * 3.4)
 
 
 func _physics_process(delta: float) -> void:
@@ -188,7 +205,7 @@ func is_gameplay_input_blocked() -> bool:
 	if InventoryUI.is_any_open() or QuestUI.is_any_open():
 		return true
 	if is_inside_tree():
-		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui", &"pet_ui", &"fishing_ui", &"codex_ui"]:
+		for grp in [&"shop_ui", &"full_map_ui", &"customizer_ui", &"forge_ui", &"fast_travel_ui", &"victory_ui", &"bank_storage_ui", &"skill_tree_ui", &"intro_cutscene_ui", &"kafra_ui", &"pet_ui", &"fishing_ui", &"codex_ui", &"bounty_board_ui"]:
 			var modal_nodes := get_tree().get_nodes_in_group(grp)
 			for mn in modal_nodes:
 				if mn is CanvasLayer and (mn as CanvasLayer).visible:
@@ -417,6 +434,152 @@ func _setup_progression_nodes() -> void:
 func _on_character_stats_changed() -> void:
 	if character_stats:
 		character_stats.sync_with_player(self)
+	refresh_player_aura()
+
+
+func _setup_player_aura_fx() -> void:
+	if _aura_root and is_instance_valid(_aura_root):
+		refresh_player_aura()
+		return
+	_aura_root = Node2D.new()
+	_aura_root.name = "PlayerAuraFX"
+	_aura_root.position = Vector2(0.0, 4.0)
+	add_child(_aura_root)
+
+	# 1. Classic RO Lv.10+ / Active 2/2 Armor Set rotating floor halo (z_index = -1 under feet)
+	_aura_floor_root = Node2D.new()
+	_aura_floor_root.name = "FloorAura"
+	_aura_floor_root.z_index = -1
+	_aura_floor_root.scale = Vector2(1.0, 0.56) # Top-down perspective ellipse!
+	_aura_floor_root.visible = false
+	_aura_root.add_child(_aura_floor_root)
+
+	var disc := Polygon2D.new()
+	disc.name = "AuraDisc"
+	var disc_pts := PackedVector2Array()
+	for i in range(16):
+		var ang: float = (float(i) / 16.0) * TAU
+		disc_pts.append(Vector2(cos(ang), sin(ang)) * 15.0)
+	disc.polygon = disc_pts
+	disc.color = Color(0.42, 0.80, 1.0, 0.22)
+	_aura_floor_root.add_child(disc)
+
+	var outer_ring := Line2D.new()
+	outer_ring.name = "OuterRing"
+	outer_ring.width = 1.4
+	outer_ring.default_color = Color(1.0, 0.88, 0.36, 0.82)
+	outer_ring.closed = true
+	for i in range(16):
+		var ang: float = (float(i) / 16.0) * TAU
+		outer_ring.add_point(Vector2(cos(ang), sin(ang)) * 16.0)
+	_aura_floor_root.add_child(outer_ring)
+
+	_aura_floor_inner = Node2D.new()
+	_aura_floor_inner.name = "InnerSpin"
+	_aura_floor_root.add_child(_aura_floor_inner)
+
+	var star_ring := Line2D.new()
+	star_ring.name = "RuneDiamond"
+	star_ring.width = 1.2
+	star_ring.default_color = Color(0.56, 0.90, 1.0, 0.88)
+	star_ring.closed = true
+	for i in range(8):
+		var ang: float = (float(i) / 8.0) * TAU
+		var rad: float = 13.5 if (i % 2 == 0) else 7.5
+		star_ring.add_point(Vector2(cos(ang), sin(ang)) * rad)
+	_aura_floor_inner.add_child(star_ring)
+
+	# 2. Over-Refine (+5 / +6 / +7) weapon sparkle emitter (lightweight CPUParticles2D)
+	_aura_refine_particles = CPUParticles2D.new()
+	_aura_refine_particles.name = "RefineSparkles"
+	_aura_refine_particles.z_index = 2
+	_aura_refine_particles.position = Vector2(0.0, -8.0)
+	_aura_refine_particles.emitting = false
+	_aura_refine_particles.amount = 10
+	_aura_refine_particles.lifetime = 0.85
+	_aura_refine_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	_aura_refine_particles.emission_sphere_radius = 11.0
+	_aura_refine_particles.direction = Vector2(0.0, -1.0)
+	_aura_refine_particles.spread = 50.0
+	_aura_refine_particles.gravity = Vector2(0.0, -18.0)
+	_aura_refine_particles.initial_velocity_min = 6.0
+	_aura_refine_particles.initial_velocity_max = 16.0
+	_aura_refine_particles.scale_amount_min = 1.4
+	_aura_refine_particles.scale_amount_max = 2.2
+	_aura_refine_particles.color = Color(0.36, 0.72, 1.0, 0.92)
+	_aura_root.add_child(_aura_refine_particles)
+
+	if equipment_manager:
+		if not equipment_manager.equipment_changed.is_connected(_on_equipment_aura_refresh):
+			equipment_manager.equipment_changed.connect(_on_equipment_aura_refresh)
+		if equipment_manager.has_signal("equipment_upgraded") and not equipment_manager.equipment_upgraded.is_connected(_on_upgrade_aura_refresh):
+			equipment_manager.equipment_upgraded.connect(_on_upgrade_aura_refresh)
+	if is_inside_tree():
+		var dm := get_node_or_null("/root/DataManager")
+		if dm and dm.has_signal("aura_setting_changed") and not dm.aura_setting_changed.is_connected(_on_aura_setting_changed):
+			dm.aura_setting_changed.connect(_on_aura_setting_changed)
+	refresh_player_aura()
+
+
+func _on_equipment_aura_refresh(_slot: EquipmentData.EquipmentSlot, _item: EquipmentData) -> void:
+	refresh_player_aura()
+
+
+func _on_upgrade_aura_refresh(_item_id: StringName, _new_level: int) -> void:
+	refresh_player_aura()
+
+
+func _on_aura_setting_changed(_enabled: bool) -> void:
+	refresh_player_aura()
+
+
+func refresh_player_aura() -> void:
+	var enabled: bool = true
+	if is_inside_tree():
+		var dm := get_node_or_null("/root/DataManager")
+		if dm and "aura_enabled" in dm:
+			enabled = bool(dm.aura_enabled)
+
+	var refine_lv: int = 0
+	var has_armor_set: bool = false
+	if equipment_manager:
+		var wep := equipment_manager.get_equipped_item(EquipmentData.EquipmentSlot.WEAPON)
+		if wep and wep.item_id != &"":
+			refine_lv = equipment_manager.get_item_upgrade_level(wep.item_id)
+		has_armor_set = equipment_manager.get_active_armor_set_id() != &""
+
+	var player_lv: int = character_stats.level if character_stats else 1
+	var floor_active: bool = enabled and (player_lv >= 10 or has_armor_set)
+	var refine_tier: int = refine_lv if (enabled and refine_lv >= 5) else 0
+
+	if _aura_floor_root and is_instance_valid(_aura_floor_root):
+		_aura_floor_root.visible = floor_active
+	if _aura_refine_particles and is_instance_valid(_aura_refine_particles):
+		if refine_tier >= 7:
+			_aura_refine_particles.color = Color(1.0, 0.88, 0.30, 0.96)
+			_aura_refine_particles.amount = 16
+			_aura_refine_particles.emitting = true
+		elif refine_tier == 6:
+			_aura_refine_particles.color = Color(0.76, 0.46, 1.0, 0.94)
+			_aura_refine_particles.amount = 13
+			_aura_refine_particles.emitting = true
+		elif refine_tier == 5:
+			_aura_refine_particles.color = Color(0.36, 0.74, 1.0, 0.92)
+			_aura_refine_particles.amount = 10
+			_aura_refine_particles.emitting = true
+		else:
+			_aura_refine_particles.emitting = false
+
+	_aura_state_cache = {
+		"enabled": enabled,
+		"refine_tier": refine_tier,
+		"floor_aura_active": floor_active,
+		"visible": floor_active or refine_tier >= 5,
+	}
+
+
+func get_player_aura_state() -> Dictionary:
+	return _aura_state_cache.duplicate()
 
 
 func _on_item_added_codex_track(item_data: ItemData, _qty: int, _slot_idx: int) -> void:

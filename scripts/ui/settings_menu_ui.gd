@@ -17,6 +17,8 @@ signal closed
 @onready var close_btn: Button = %CloseSettingsButton
 
 var _time_mode_btn: Button = null
+var _weather_mode_btn: Button = null
+var _aura_toggle_btn: Button = null
 var _is_open: bool = false
 
 
@@ -44,7 +46,7 @@ func _setup_time_mode_row() -> void:
 		return
 	var panel := get_node_or_null("CenterContainer/Panel") as PanelContainer
 	if panel:
-		panel.custom_minimum_size = Vector2(288.0, 206.0)
+		panel.custom_minimum_size = Vector2(296.0, 260.0)
 	var title := vbox.get_node_or_null("Title") as Label
 	if title:
 		title.text = "PENGATURAN GAME"
@@ -69,7 +71,90 @@ func _setup_time_mode_row() -> void:
 
 	vbox.add_child(row)
 	vbox.move_child(row, close_btn.get_index())
+
+	# Weather Mode Row (Wave 18)
+	var w_row := HBoxContainer.new()
+	w_row.name = "WeatherModeRow"
+	w_row.add_theme_constant_override("separation", 8)
+
+	var w_lbl := Label.new()
+	w_lbl.text = "Cuaca"
+	w_lbl.custom_minimum_size = Vector2(56.0, 0.0)
+	w_lbl.add_theme_font_size_override("font_size", 8)
+	w_row.add_child(w_lbl)
+
+	_weather_mode_btn = Button.new()
+	_weather_mode_btn.name = "WeatherModeButton"
+	_weather_mode_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_weather_mode_btn.custom_minimum_size = Vector2(0.0, 22.0)
+	_weather_mode_btn.add_theme_font_size_override("font_size", 8)
+	_weather_mode_btn.pressed.connect(_on_weather_mode_pressed)
+	w_row.add_child(_weather_mode_btn)
+
+	vbox.add_child(w_row)
+	vbox.move_child(w_row, close_btn.get_index())
+
+	# Visual Aura Toggle Row (Wave 18)
+	var a_row := HBoxContainer.new()
+	a_row.name = "AuraToggleRow"
+	a_row.add_theme_constant_override("separation", 8)
+
+	var a_lbl := Label.new()
+	a_lbl.text = "Aura"
+	a_lbl.custom_minimum_size = Vector2(56.0, 0.0)
+	a_lbl.add_theme_font_size_override("font_size", 8)
+	a_row.add_child(a_lbl)
+
+	_aura_toggle_btn = Button.new()
+	_aura_toggle_btn.name = "AuraToggleButton"
+	_aura_toggle_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_aura_toggle_btn.custom_minimum_size = Vector2(0.0, 22.0)
+	_aura_toggle_btn.add_theme_font_size_override("font_size", 8)
+	_aura_toggle_btn.pressed.connect(_on_aura_toggle_pressed)
+	a_row.add_child(_aura_toggle_btn)
+
+	vbox.add_child(a_row)
+	vbox.move_child(a_row, close_btn.get_index())
+
 	_refresh_time_mode_button()
+	_refresh_weather_mode_button()
+	_refresh_aura_toggle_button()
+
+
+func _on_weather_mode_pressed() -> void:
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"ui_click", 0.04)
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if dm and dm.has_method("cycle_weather_mode"):
+		dm.cycle_weather_mode()
+		_refresh_weather_mode_button()
+
+
+func _refresh_weather_mode_button() -> void:
+	if not _weather_mode_btn:
+		return
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var lbl: String = dm.get_weather_mode_label() if (dm and dm.has_method("get_weather_mode_label")) else "Otomatis"
+	_weather_mode_btn.text = "Cuaca: %s" % lbl
+
+
+func _on_aura_toggle_pressed() -> void:
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"ui_click", 0.04)
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if dm and dm.has_method("toggle_aura_enabled"):
+		dm.toggle_aura_enabled()
+		_refresh_aura_toggle_button()
+
+
+func _refresh_aura_toggle_button() -> void:
+	if not _aura_toggle_btn:
+		return
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var on: bool = bool(dm.aura_enabled) if (dm and "aura_enabled" in dm) else true
+	_aura_toggle_btn.text = "Aura Visual: %s" % ("ON" if on else "OFF")
 
 
 func _on_time_mode_pressed() -> void:
@@ -133,6 +218,8 @@ func _sync_from_audio_manager() -> void:
 		sfx_slider.set_value_no_signal(s_vol * 100.0)
 	_refresh_labels(m_vol, b_vol, s_vol)
 	_refresh_time_mode_button()
+	_refresh_weather_mode_button()
+	_refresh_aura_toggle_button()
 
 
 func _refresh_labels(m_vol: float, b_vol: float, s_vol: float) -> void:

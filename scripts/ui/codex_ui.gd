@@ -371,7 +371,7 @@ func select_tab(tab_idx: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open() or FishingMiniGameUI.is_any_open():
+	if IntroCutsceneUI.is_any_open() or KafraServiceUI.is_any_open() or FishingMiniGameUI.is_any_open() or BountyBoardUI.is_any_open():
 		return
 	if DialogueUI.instance != null and is_instance_valid(DialogueUI.instance) and DialogueUI.instance.is_active():
 		return

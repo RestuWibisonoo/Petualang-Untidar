@@ -65,7 +65,7 @@ func _build_ui() -> void:
 	dim.add_child(cc)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(286.0, 224.0)
+	panel.custom_minimum_size = Vector2(286.0, 248.0)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.06, 0.10, 0.22, 0.98)
 	sb.border_color = Color(0.42, 0.78, 1.0, 0.96)
@@ -128,6 +128,11 @@ func _build_ui() -> void:
 	_quest_btn.pressed.connect(_on_quest_pressed)
 	_quest_btn.visible = false
 	vb.add_child(_quest_btn)
+
+	var btn_bounty := _make_service_btn("6. Papan Bounty (Hunting Board)", Color(1.0, 0.88, 0.34))
+	btn_bounty.name = "KafraBountyButton"
+	btn_bounty.pressed.connect(_on_bounty_pressed)
+	vb.add_child(btn_bounty)
 
 	_status_label = Label.new()
 	_status_label.text = ""
@@ -255,6 +260,12 @@ func _on_bank_pressed() -> void:
 	var pl := _target_player
 	close_ui()
 	BankStorageUI.open_default(pl)
+
+
+func _on_bounty_pressed() -> void:
+	var pl := _target_player
+	close_ui()
+	BountyBoardUI.open_default(pl)
 
 
 func _on_warp_pressed() -> void:

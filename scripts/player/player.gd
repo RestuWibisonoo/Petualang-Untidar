@@ -185,6 +185,11 @@ func _physics_process(delta: float) -> void:
 		_tick_sitting_regen(delta)
 	if character_stats and not is_gameplay_input_blocked():
 		character_stats.tick_buffs(delta)
+	# CrossCode Hold-to-Auto-Combo: holding Attack ([J] / LMB) smoothly initiates attacks from Idle/Move!
+	if not is_action_input_blocked() and Input.is_action_pressed("attack") and state_machine:
+		var cur_st: StringName = state_machine.get_current_state_name()
+		if cur_st == &"idle" or cur_st == &"move":
+			trigger_attack()
 	_update_guard_visual()
 	var is_rolling: bool = state_machine != null and state_machine.get_current_state_name() == &"roll"
 	if not is_rolling and not is_sprinting and not is_guarding and _stamina_regen_delay_timer <= 0.0 and current_stamina < max_stamina:
@@ -1345,6 +1350,12 @@ func _spawn_wing_teleport_vfx(origin: Vector2, col: Color) -> void:
 		tw.chain().tween_callback(dot.queue_free)
 
 
+static func rotate_input_by_camera_yaw(raw_dir: Vector2, camera_yaw: float) -> Vector2:
+	if raw_dir.length_squared() <= 0.0001 or absf(camera_yaw) < 0.0001:
+		return raw_dir
+	return raw_dir.rotated(-camera_yaw)
+
+
 func get_movement_input() -> Vector2:
 	if is_gameplay_input_blocked():
 		return Vector2.ZERO
@@ -1356,7 +1367,22 @@ func get_movement_input() -> Vector2:
 	if dir == Vector2.ZERO and touch_input_direction != Vector2.ZERO:
 		dir = touch_input_direction.normalized()
 
+	if dir != Vector2.ZERO:
+		var stage := World25DStage.get_active()
+		if stage:
+			dir = rotate_input_by_camera_yaw(dir, stage.get_camera_yaw())
+
 	return dir
+
+
+func get_mouse_aim_direction(fallback_dir: Vector2 = Vector2.DOWN) -> Vector2:
+	var stage := World25DStage.get_active()
+	if stage and stage.has_valid_mouse_aim():
+		var target_2d: Vector2 = stage.get_mouse_aim_world_2d()
+		var diff: Vector2 = target_2d - global_position
+		if diff.length_squared() > 16.0:
+			return diff.normalized()
+	return fallback_dir.normalized() if fallback_dir.length_squared() > 0.001 else Vector2.DOWN
 
 
 func get_facing_direction_name() -> StringName:
@@ -1692,6 +1718,9 @@ func trigger_attack() -> void:
 
 
 func trigger_heavy_attack() -> bool:
+	var stage := World25DStage.get_active()
+	if stage and stage.is_rmb_orbit_dragging():
+		return false
 	if is_action_input_blocked() or heavy_cooldown_timer > 0.0 or not state_machine:
 		return false
 	stop_sitting()

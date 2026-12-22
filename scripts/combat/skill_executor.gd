@@ -130,6 +130,9 @@ static func execute_skill(player: Player, skill_id: StringName, slot_index: int 
 
 
 static func _resolve_aim_dir(player: Player, max_range: float) -> Vector2:
+	var stage := World25DStage.get_active()
+	if stage and stage.has_valid_mouse_aim():
+		return player.get_mouse_aim_direction(player.last_movement_direction)
 	var dir: Vector2 = player.current_input_direction if player.current_input_direction.length_squared() > 0.01 else player.last_movement_direction
 	if dir.length_squared() <= 0.001:
 		dir = Vector2.DOWN

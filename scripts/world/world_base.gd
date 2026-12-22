@@ -40,6 +40,7 @@ var pet_companion: PetCompanion = null
 var mercenary_companion: MercenaryCompanion = null
 var weather_overlay: WeatherOverlay = null
 var bounty_board_ui: BountyBoardUI = null
+var world_25d_stage: World25DStage = null
 
 
 func _ready() -> void:
@@ -207,6 +208,9 @@ func _ready() -> void:
 	# Auto-spawn / bind Classic RO PetCompanion & MercenaryCompanion in YSortEntities
 	_setup_pet_companion()
 	_setup_mercenary_companion()
+
+	# Mount Hybrid 2.5D HD-2D Live Projection Stage (RO Classic 2002 x Eastward x CrossCode)
+	_setup_world_25d_stage()
 
 	# Announce area entry for exploration & labyrinth trial quest objectives + auto-discover Fast Travel waypoints
 	var eb_area := get_node_or_null("/root/EventBus")
@@ -736,3 +740,18 @@ func _sync_mercenary_companion_entity(active_merc_id: StringName) -> void:
 		mercenary_companion.bind_to_player(player, active_merc_id)
 	else:
 		mercenary_companion.set_mercenary_type(active_merc_id)
+
+
+func _setup_world_25d_stage() -> void:
+	# Hide legacy 2D debug header labels unconditionally for clean editorial presentation
+	var legacy_debug := get_node_or_null("HUD/MarginContainer") as Control
+	if legacy_debug:
+		legacy_debug.visible = false
+	if zone_label:
+		zone_label.visible = false
+	if world_25d_stage and is_instance_valid(world_25d_stage):
+		return
+	world_25d_stage = World25DStage.new()
+	world_25d_stage.name = "World25DStage"
+	add_child(world_25d_stage)
+	world_25d_stage.bind_world(self)

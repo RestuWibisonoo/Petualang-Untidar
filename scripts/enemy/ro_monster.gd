@@ -231,6 +231,9 @@ func _fire_enemy_orb(dir: Vector2, dmg: int, spd: float, col: Color) -> void:
 func _spawn_mvp_radial_slam(radius: float, col: Color) -> void:
 	if not is_inside_tree() or not get_parent():
 		return
+	var stage_3d := World25DStage.get_active()
+	if stage_3d:
+		stage_3d.spawn_danger_telegraph(global_position, radius, 0.42)
 	var fx := Node2D.new()
 	fx.global_position = global_position
 	fx.z_index = 8

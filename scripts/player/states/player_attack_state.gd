@@ -99,17 +99,13 @@ func enter(_msg: Dictionary = {}) -> void:
 	if not _slash_texture and ResourceLoader.exists("res://assets/effects/slash_arc.png"):
 		_slash_texture = load("res://assets/effects/slash_arc.png") as Texture2D
 
-	# 1. Determine attack direction (allow crisp 8-way re-aiming between combo hits!)
-	var live_dir := player.get_movement_input()
-	if live_dir != Vector2.ZERO:
-		_attack_direction = live_dir.normalized()
-	elif player.current_input_direction != Vector2.ZERO:
-		_attack_direction = player.current_input_direction.normalized()
-	elif player.last_movement_direction != Vector2.ZERO:
-		_attack_direction = player.last_movement_direction.normalized()
-	else:
-		_attack_direction = Vector2.DOWN
-
+	# 1. Determine attack direction (CrossCode 360-deg mouse aim in 2.5D mode, else 8-way input!)
+	var fallback_dir: Vector2 = player.get_movement_input()
+	if fallback_dir == Vector2.ZERO:
+		fallback_dir = player.current_input_direction if player.current_input_direction != Vector2.ZERO else player.last_movement_direction
+	if fallback_dir == Vector2.ZERO:
+		fallback_dir = Vector2.DOWN
+	_attack_direction = player.get_mouse_aim_direction(fallback_dir)
 	player.last_movement_direction = _attack_direction
 
 	# 2. Resolve per-stage timing, reach, damage, knockback, and juice
@@ -247,7 +243,7 @@ func physics_update(delta: float) -> void:
 		if can_dash_cancel() and Input.is_action_just_pressed("dodge"):
 			if player.trigger_dodge():
 				return
-		if not is_heavy_attack and Input.is_action_just_pressed("attack"):
+		if not is_heavy_attack and (Input.is_action_just_pressed("attack") or (_combo_window_open and Input.is_action_pressed("attack"))):
 			buffer_combo_input()
 
 	var hitbox := player.hitbox_component
@@ -290,6 +286,11 @@ func physics_update(delta: float) -> void:
 				_spawn_staff_cast_vfx()
 			else:
 				_spawn_slash_vfx()
+				var stage_3d := World25DStage.get_active()
+				if stage_3d:
+					var scol: Color = Color(1.0, 0.84, 0.30, 0.92) if (is_heavy_attack or combo_stage == 3) else Color(0.86, 0.96, 1.0, 0.88)
+					stage_3d.spawn_slash_arc_3d(player.global_position, _attack_direction, _stage_reach + 6.0, scol)
+					stage_3d.trigger_player_squash(1.20, 0.84)
 				var audio_mgr := player.get_node_or_null("/root/AudioManager") if player.is_inside_tree() else null
 				if audio_mgr and audio_mgr.has_method("play_sfx_by_id"):
 					var pitch_jitter: float = 0.04 if is_heavy_attack else (0.08 + combo_stage * 0.03)

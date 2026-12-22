@@ -4,7 +4,7 @@ extends State
 ## EnemyAttackState.gd
 ## Enemy executes a melee attack with startup, active hit window, and recovery.
 
-@export var startup_duration: float = 0.15
+@export var startup_duration: float = 0.36
 @export var active_duration: float = 0.15
 @export var recovery_duration: float = 0.20
 @export var attack_reach: float = 15.0
@@ -62,6 +62,12 @@ func enter(_msg: Dictionary = {}) -> void:
 		enemy.hitbox_component.position = Vector2(0.0, 4.0) + _attack_direction * attack_reach
 		enemy.hitbox_component.reset_hit_targets()
 		enemy.hitbox_component.is_active = false
+		# CrossCode 3D Red Ground Danger Telegraph before swing!
+		var stage := World25DStage.get_active()
+		if stage:
+			var hit_world_pos: Vector2 = enemy.global_position + enemy.hitbox_component.position
+			var rad_px: float = maxf(14.0, enemy.hitbox_radius + 4.0) if "hitbox_radius" in enemy else 16.0
+			stage.spawn_danger_telegraph(hit_world_pos, rad_px, startup_duration)
 
 
 func physics_update(delta: float) -> void:

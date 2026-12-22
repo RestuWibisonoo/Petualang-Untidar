@@ -1,108 +1,135 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ui/button_normal.png" id="1_btn_norm"]
-[ext_resource type="Texture2D" path="res://assets/ui/button_hover.png" id="2_btn_hov"]
-[ext_resource type="Texture2D" path="res://assets/ui/button_pressed.png" id="3_btn_prs"]
-[ext_resource type="Texture2D" path="res://assets/ui/button_disabled.png" id="4_btn_dis"]
-[ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="5_panel_gold"]
-[ext_resource type="Texture2D" path="res://assets/ui/bar_frame.png" id="6_bar_bg"]
-[ext_resource type="Texture2D" path="res://assets/ui/bar_fill_exp.png" id="7_bar_fill"]
 [ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel.ttf" id="8_font_reg"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_norm"]
-texture = ExtResource("1_btn_norm")
-texture_margin_left = 6.0
-texture_margin_top = 5.0
-texture_margin_right = 6.0
-texture_margin_bottom = 5.0
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_hov"]
-texture = ExtResource("2_btn_hov")
-texture_margin_left = 6.0
-texture_margin_top = 5.0
-texture_margin_right = 6.0
-texture_margin_bottom = 5.0
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_prs"]
-texture = ExtResource("3_btn_prs")
-texture_margin_left = 6.0
-texture_margin_top = 5.0
-texture_margin_right = 6.0
-texture_margin_bottom = 5.0
-content_margin_left = 6.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_norm"]
+content_margin_left = 7.0
 content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 2.0
+content_margin_right = 7.0
+content_margin_bottom = 4.0
+bg_color = Color(0.105, 0.135, 0.215, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.875, 0.816, 0.651, 0.62)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_dis"]
-texture = ExtResource("4_btn_dis")
-texture_margin_left = 6.0
-texture_margin_top = 5.0
-texture_margin_right = 6.0
-texture_margin_bottom = 5.0
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hov"]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+content_margin_bottom = 4.0
+bg_color = Color(0.165, 0.215, 0.335, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.965, 0.847, 0.478, 0.96)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_prs"]
+content_margin_left = 7.0
+content_margin_top = 5.0
+content_margin_right = 7.0
 content_margin_bottom = 3.0
+bg_color = Color(0.085, 0.115, 0.185, 1.0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1.0, 0.88, 0.42, 1.0)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-texture = ExtResource("5_panel_gold")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_dis"]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+content_margin_bottom = 4.0
+bg_color = Color(0.075, 0.095, 0.145, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.46, 0.56, 0.42)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_bg"]
-texture = ExtResource("6_bar_bg")
-texture_margin_left = 3.0
-texture_margin_top = 3.0
-texture_margin_right = 3.0
-texture_margin_bottom = 3.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.078, 0.098, 0.149, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.875, 0.816, 0.651, 0.78)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bar_fill"]
-texture = ExtResource("7_bar_fill")
-texture_margin_left = 2.0
-texture_margin_top = 2.0
-texture_margin_right = 2.0
-texture_margin_bottom = 2.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.055, 0.07, 0.115, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.54, 0.58, 0.68, 0.45)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.94, 0.78, 0.30, 1.0)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
 
 [resource]
 default_font = ExtResource("8_font_reg")
 default_font_size = 8
-Button/colors/font_color = Color(0.96, 0.97, 1, 1)
-Button/colors/font_disabled_color = Color(0.7, 0.75, 0.84, 0.92)
-Button/colors/font_focus_color = Color(1, 0.92, 0.55, 1)
-Button/colors/font_hover_color = Color(1, 0.92, 0.55, 1)
+Button/colors/font_color = Color(0.96, 0.965, 0.985, 1)
+Button/colors/font_disabled_color = Color(0.62, 0.67, 0.76, 0.88)
+Button/colors/font_focus_color = Color(1, 0.92, 0.56, 1)
+Button/colors/font_hover_color = Color(1, 0.92, 0.56, 1)
 Button/colors/font_outline_color = Color(0.05, 0.07, 0.14, 0.95)
-Button/colors/font_pressed_color = Color(1, 0.85, 0.35, 1)
+Button/colors/font_pressed_color = Color(1, 0.85, 0.38, 1)
 Button/constants/outline_size = 0
 Button/font_sizes/font_size = 8
 Button/fonts/font = ExtResource("8_font_reg")
-Button/styles/disabled = SubResource("StyleBoxTexture_btn_dis")
-Button/styles/focus = SubResource("StyleBoxTexture_btn_hov")
-Button/styles/hover = SubResource("StyleBoxTexture_btn_hov")
-Button/styles/normal = SubResource("StyleBoxTexture_btn_norm")
-Button/styles/pressed = SubResource("StyleBoxTexture_btn_prs")
-Label/colors/font_color = Color(0.95, 0.96, 1, 1)
+Button/styles/disabled = SubResource("StyleBoxFlat_btn_dis")
+Button/styles/focus = SubResource("StyleBoxFlat_btn_hov")
+Button/styles/hover = SubResource("StyleBoxFlat_btn_hov")
+Button/styles/normal = SubResource("StyleBoxFlat_btn_norm")
+Button/styles/pressed = SubResource("StyleBoxFlat_btn_prs")
+Label/colors/font_color = Color(0.95, 0.955, 0.98, 1)
 Label/colors/font_outline_color = Color(0.05, 0.07, 0.14, 0.96)
-Label/colors/font_shadow_color = Color(0.04, 0.06, 0.12, 0.92)
+Label/colors/font_shadow_color = Color(0.04, 0.06, 0.12, 0.85)
 Label/constants/line_spacing = 3
 Label/constants/outline_size = 0
 Label/constants/shadow_offset_x = 1
 Label/constants/shadow_offset_y = 1
 Label/font_sizes/font_size = 8
 Label/fonts/font = ExtResource("8_font_reg")
-PanelContainer/styles/panel = SubResource("StyleBoxTexture_panel")
-ProgressBar/styles/background = SubResource("StyleBoxTexture_bar_bg")
-ProgressBar/styles/fill = SubResource("StyleBoxTexture_bar_fill")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_bar_bg")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_bar_fill")
 RichTextLabel/font_sizes/normal_font_size = 8
 RichTextLabel/fonts/normal_font = ExtResource("8_font_reg")
 TextEdit/font_sizes/font_size = 8

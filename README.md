@@ -8,7 +8,7 @@
 - **Game Engine:** Godot Engine `4.7.2`
 - **Bahasa Pemrograman:** GDScript 2.0 (Strict Typing)
 - **Renderer:** `GL Compatibility` (OpenGL ES 3.0 / WebGL 2.0, optimal 60 FPS di Web & Android)
-- **Resolusi & Visual:** `640×360` pixel-crisp (`Nearest` texture filter, Y-Sort depth sorting, auto-transparency `OcclusionFader`)
+- **Visual & Kamera:** **Hybrid 2.5D HD-2D Live Projection (`World25DStage`)** — dunia 3D low-poly pixel-art tajam (`640×360` `Nearest`, pencahayaan matahari & bayangan lembut ala *Eastward*, air cekung ber-shader, jembatan 3D, tebing/gedung 3D + auto-occlusion fade, rumput bergoyang `MultiMesh`) dengan **kamera orbit 360° bebas + zoom** ala *Ragnarok Online Classic (2002)* serta karakter/monster/MVP **2D Pixel-Art Billboard (`Sprite3D`)** berhadap relatif kamera!
 - **Target Platform:** Web (HTML5/Wasm), Android (APK/AAB), Desktop (macOS/Windows/Linux)
 - **Karakter:** Modular Character Rig 10-layer dengan kustomisasi nama, kulit, rambut, dan seragam/almamater secara *real-time* (`modular_recolor.gdshader`)
 
@@ -42,9 +42,9 @@
 
 ## Fitur Utama Gameplay & RPG
 
-- **Sistem Combat Action-RPG Responsif:**
-  - **3-Hit Combo `[J]` / Klik Kiri**, **Heavy Cleave `[L]` / Klik Kanan**, **Dash / Dodge Roll `[Spasi]`** dengan *i-frame*, **Sprint `[Shift]`**.
-  - **Guard & Perfect Parry `[F]`**: menahan serangan (~70% reduksi) atau menangkis tepat waktu (0 damage, *hitstop*, refund stamina, langsung **STUN** musuh!).
+- **Sistem Combat Action-RPG Responsif (*CrossCode × RO Classic*):**
+  - **360° Mouse Cursor Aiming & Kiting** di bidang tanah 3D (lengkap 3D Ground Aim Reticle — bisa mundur sambil menembak panah/sihir!), **Hold-to-Auto-Combo** (tahan `Klik Kiri` / `[J]`), **Heavy Cleave `[L]` / Klik Kanan cepat**, **Dash / Dodge Roll `[Spasi]`** dengan *i-frame*, **Sprint `[Shift]`**, serta **3D Slash Arcs & Directional Hit-Sparks**.
+  - **Guard & Perfect Parry `[F]` + 3D Red Ground Danger Telegraphs**: musuh menampilkan *wind-up* `0.36s` dan cincin bahaya merah 3D di tanah sebelum menyerang agar *Dodge* & *Perfect Parry* (0 damage, *hitstop*, refund stamina, langsung **STUN** musuh!) terasa super taktis dan memuaskan!
   - **4 Active Skill Slots Bebas (`[R]`, `[V]`, `[1]`, `[2]`):** terpasang di **Bottom-Center Active Skill Bar** pada HUD (dengan *auto-fade* saat pemain mendekat) dan dapat diisi bebas dengan **18 Active Skill** dari pohon mana pun maupun Buku Skill yang telah dipelajari (termasuk *Arcane Bolt*, *Whirlwind Slash*, *Sword Wave*, *Shadow Step*, *Phantom Flurry*, *Arcane Nova*, *Flame Cleave*, *Aegis Shockwave*, *Venom Kunai*, *Mirage Strike*, *Meteor Flare*, *Frost Lance*, *Second Wind*, *Brave Aura*, *Swift Aura*, *Barrier Aura*, *Lucky Strike*, dan *Execution Slash*).
   - **Efek Status & Buff Tempur (`Burn`, `Poison`, `Slow`, `Aura Buffs`):** DoT api/racun berkala, perlambatan es, aura buff `+ATK` / `+SPD` / `+DEF` + Heal, serta serangan *Execute* & *Jackpot Gold*.
 - **Sistem Skill Tree Bebas ala Toram Online (Classless Free-Build) `[T]`:**
@@ -102,8 +102,10 @@
 
 | Aksi | Tombol |
 |---|---|
-| Bergerak (8 arah) | `W A S D` atau Tombol Panah |
-| Serangan Kombo 3-Hit | `J` atau `Klik Kiri` |
+| Bergerak (8 arah, relatif arah kamera 360°) | `W A S D` atau Tombol Panah |
+| Putar Kamera 360° | Tahan `Klik Kanan` / `Klik Tengah` + Geser, `[` / `]`, `PgUp` / `PgDn`, atau tombol HUD `⟲` / `⟳` |
+| Zoom Kamera & Reset Utara | `Scroll Mouse` (Zoom In/Out) • `Home` atau klik Kompas `N` (Reset Utara) |
+| Serangan Kombo 3-Hit (Hold-to-Auto-Combo & 360° Aim) | `J` atau tahan `Klik Kiri` |
 | Heavy Cleave | `L` atau `Klik Kanan` |
 | Dash / Dodge Roll | `Spasi` |
 | Sprint | Tahan `Shift` |

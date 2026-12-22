@@ -157,7 +157,15 @@ func enter(_msg: Dictionary = {}) -> void:
 		_stage_reach = attack_reach
 		_stage_lunge = cfg.stage_1_lunge_speed if cfg else 75.0
 
-	# 3. Apply Class & Skill Tree modifiers (Attack Speed, Combo/Heavy scaling, Critical Strike!)
+	# 3. Apply Weapon Style & Class/Skill Tree modifiers (Greatsword cleave, Attack Speed, Crit!)
+	var w_style: StringName = player.get_equipped_weapon_style()
+	if w_style == &"greatsword":
+		_stage_reach += 8.0
+		target_radius += 7.0
+		base_dmg = int(round(float(base_dmg) * 1.25))
+		base_kb *= 1.30
+		_stage_startup += 0.03
+
 	var cs_b: Dictionary = player.character_stats.get_class_skill_bonuses() if player.character_stats else {}
 	var atk_spd: float = player.character_stats.attack_speed_mult if player.character_stats else 1.0
 	var spd_div: float = maxf(0.65, atk_spd)
@@ -252,15 +260,28 @@ func physics_update(delta: float) -> void:
 
 	# Phase 2: Active Hit Window
 	elif _attack_elapsed < (_stage_startup + _stage_active):
-		var is_staff_ranged: bool = (not is_heavy_attack and player.get_equipped_weapon_style() == &"staff")
-		if hitbox and not hitbox.is_active and not is_staff_ranged:
+		var w_style: StringName = player.get_equipped_weapon_style()
+		var is_staff_ranged: bool = (not is_heavy_attack and w_style == &"staff")
+		var is_bow_ranged: bool = (w_style == &"bow")
+		var is_ranged_attack: bool = is_staff_ranged or is_bow_ranged
+		if hitbox and not hitbox.is_active and not is_ranged_attack:
 			hitbox.is_active = true
 			# Crisp forward micro-lunge momentum on blade release!
 			if player.velocity_component and _stage_lunge > 0.0:
 				player.velocity_component.velocity = _attack_direction * _stage_lunge
 		if not _slash_spawned:
 			_slash_spawned = true
-			if is_staff_ranged:
+			if is_bow_ranged:
+				var bow_dmg: int = player.hitbox_component.damage if player.hitbox_component else stage_1_damage
+				var bow_crit: bool = player.hitbox_component.is_critical if player.hitbox_component else false
+				if is_heavy_attack:
+					player.fire_bow_volley(_attack_direction, int(round(float(bow_dmg) * 0.72)), true)
+				else:
+					player.fire_bow_arrow(_attack_direction, bow_dmg, bow_crit, false)
+				if player.velocity_component and _stage_lunge > 0.0:
+					player.velocity_component.velocity = -_attack_direction * (_stage_lunge * 0.22)
+				_spawn_staff_cast_vfx()
+			elif is_staff_ranged:
 				var staff_dmg: int = player.hitbox_component.damage if player.hitbox_component else stage_1_damage
 				var staff_crit: bool = player.hitbox_component.is_critical if player.hitbox_component else false
 				player.fire_staff_basic_bolt(_attack_direction, staff_dmg, staff_crit)
@@ -361,8 +382,11 @@ func _spawn_slash_vfx() -> void:
 	if not host:
 		return
 
+	var is_gs: bool = player.get_equipped_weapon_style() == &"greatsword"
 	if is_heavy_attack:
 		# Dramatic twin opposing golden whirlwind arcs for Heavy Cleave!
+		var h_sc: Vector2 = Vector2(2.05, 2.05) if is_gs else Vector2(1.55, 1.55)
+		var h_col: Color = Color(1.0, 0.56, 0.28, 1.0) if is_gs else Color(1.0, 0.88, 0.38, 1.0)
 		for i in range(2):
 			var angle_offset: float = 0.0 if i == 0 else PI
 			_spawn_single_arc(
@@ -370,8 +394,8 @@ func _spawn_slash_vfx() -> void:
 				player.global_position + Vector2(0, -4),
 				_attack_direction.angle() + angle_offset,
 				i == 1,
-				Vector2(1.55, 1.55),
-				Color(1.0, 0.88, 0.38, 1.0),
+				h_sc,
+				h_col,
 				_stage_active + 0.08
 			)
 		return
@@ -384,6 +408,9 @@ func _spawn_slash_vfx() -> void:
 	elif combo_stage == 3:
 		scale_vec = Vector2(1.48, 1.48)
 		tint = Color(1.0, 0.86, 0.36, 1.0)
+	if is_gs:
+		scale_vec *= 1.35
+		tint = Color(1.0, 0.66, 0.34, 1.0) if combo_stage == 3 else Color(1.0, 0.82, 0.52, 1.0)
 
 	_spawn_single_arc(
 		host,

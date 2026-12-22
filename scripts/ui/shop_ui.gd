@@ -37,6 +37,14 @@ const SHOP_CATALOG: Array[Dictionary] = [
 	{"item_id": &"tome_cryomancer", "price": 130, "min_rank": &"D", "category": &"class", "summary": "[Tome Pohon +1 SP] Cryomancer Arts (Ganti slot MAG / DEF)"},
 	{"item_id": &"twin_daggers", "price": 75, "min_rank": &"E", "category": &"class", "summary": "[Belati] +9 ATK, +10% Crit, +18% ASPD"},
 	{"item_id": &"apprentice_staff", "price": 75, "min_rank": &"E", "category": &"class", "summary": "[Tongkat] +10 ATK, +8% Crit • Serangan Jarak Jauh"},
+	{"item_id": &"hunter_shortbow", "price": 85, "min_rank": &"E", "category": &"gear", "summary": "[Busur] +11 ATK, +10% Crit, +10% ASPD • Panah & Volley [L]"},
+	{"item_id": &"titan_greatsword", "price": 95, "min_rank": &"E", "category": &"gear", "summary": "[Pedang Besar] +16 ATK, +3 DEF, +25 HP • Cleave Raksasa"},
+	{"item_id": &"mana_crystal_charm", "price": 110, "min_rank": &"E", "category": &"gear", "summary": "[Aksesoris] +10 Skill Power, +25 Max STA"},
+	{"item_id": &"arcane_hood", "price": 115, "min_rank": &"D", "category": &"gear", "summary": "[Set Arcane] +3 DEF, +15 HP, +6 SkPwr, +15 STA (Head)"},
+	{"item_id": &"arcane_robe", "price": 145, "min_rank": &"D", "category": &"gear", "summary": "[Set Arcane] +5 DEF, +25 HP, +8 SkPwr, +20 STA (Body)"},
+	{"item_id": &"ranger_hood", "price": 115, "min_rank": &"D", "category": &"gear", "summary": "[Set Windrunner] +3 DEF, +15 HP, +10 SPD, +6% Crit (Head)"},
+	{"item_id": &"ranger_cloak", "price": 145, "min_rank": &"D", "category": &"gear", "summary": "[Set Windrunner] +5 DEF, +25 HP, +12 SPD, +8% ASPD (Body)"},
+	{"item_id": &"feather_boots_charm", "price": 120, "min_rank": &"D", "category": &"gear", "summary": "[Aksesoris] +20 SPD, +10% ASPD"},
 	{"item_id": &"book_second_wind", "price": 90, "min_rank": &"E", "category": &"class", "summary": "[Buku Aktif] Second Wind (+35%+ HP & +40+ STA)"},
 	{"item_id": &"book_brave_aura", "price": 95, "min_rank": &"E", "category": &"class", "summary": "[Buku Aktif] Brave Aura (Buff +6..+14 ATK 20d)"},
 	{"item_id": &"book_lucky_strike", "price": 100, "min_rank": &"E", "category": &"class", "summary": "[Buku Aktif] Lucky Strike (Crit Tinggi + Koin JACKPOT)"},
@@ -462,14 +470,15 @@ func _populate_sell_rows() -> void:
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		hbox.add_child(icon_rect)
 
+		var is_fav: bool = inv.is_slot_favorite(slot_idx)
 		var name_lbl := Label.new()
 		name_lbl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if _font_bold:
 			name_lbl.add_theme_font_override("font", _font_bold)
 		name_lbl.add_theme_font_size_override("font_size", 8)
-		name_lbl.add_theme_color_override("font_color", item.get_rarity_color())
-		name_lbl.text = "%s  x%d" % [item.item_name, qty]
+		name_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.36) if is_fav else item.get_rarity_color())
+		name_lbl.text = ("%s%s  x%d" % ["★ " if is_fav else "", item.item_name, qty])
 		hbox.add_child(name_lbl)
 
 		var val_lbl := Label.new()
@@ -485,15 +494,16 @@ func _populate_sell_rows() -> void:
 
 		var sell_one_btn := Button.new()
 		sell_one_btn.focus_mode = Control.FOCUS_NONE
-		sell_one_btn.custom_minimum_size = Vector2(48, 20)
+		sell_one_btn.custom_minimum_size = Vector2(54, 20)
 		if _font_bold:
 			sell_one_btn.add_theme_font_override("font", _font_bold)
 		sell_one_btn.add_theme_font_size_override("font_size", 8)
-		sell_one_btn.text = "Jual 1"
+		sell_one_btn.text = "★ Kunci" if is_fav else "Jual 1"
+		sell_one_btn.disabled = is_fav
 		sell_one_btn.pressed.connect(func(): sell_slot(slot_idx, 1))
 		hbox.add_child(sell_one_btn)
 
-		if qty > 1:
+		if qty > 1 and not is_fav:
 			var sell_all_btn := Button.new()
 			sell_all_btn.focus_mode = Control.FOCUS_NONE
 			sell_all_btn.custom_minimum_size = Vector2(56, 20)
@@ -570,6 +580,10 @@ func sell_slot(slot_index: int, quantity: int = 1) -> bool:
 	var stats := _get_stats()
 	var inv := _get_inv()
 	if not stats or not inv or not inv.is_valid_slot(slot_index):
+		return false
+
+	if inv.is_slot_favorite(slot_index):
+		_set_status("Item terkunci ★! Buka kunci di Tas [I] dulu sebelum menjual.", Color(1.0, 0.80, 0.34))
 		return false
 
 	var slot_data := inv.get_slot_data(slot_index)

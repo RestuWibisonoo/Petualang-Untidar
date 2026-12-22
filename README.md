@@ -50,8 +50,11 @@
   - **8 Pohon Skill Terbuka Sejak Awal (`1 Shared SP Pool`, mulai 2 SP di Lv.1 & +2 SP tiap naik level):** `Attack Arts`, `Magic Arts`, `Defense Arts`, `Agility Arts`, `Vitality Arts`, `Battle Arts`, `Support Arts`, dan `Fortune Arts` (meningkatkan Gold/EXP sekaligus **Luck Drop Bonus (`LUCKY DROP!`)**).
   - **Point-Threshold Progression & Leveling `Lv.0 → Lv.5`:** setiap pohon memiliki 6 node across 3 tier (*Tier 1 = 0 SP*, *Tier 2 = 3 SP di pohon*, *Tier 3 = 6 SP di pohon*) yang dapat ditingkatkan hingga `Lv.5` (menskalakan pasif serta `+10%` damage / `-4%` cooldown skill aktif tiap level).
   - **4 Alternate Secret Tree Tomes (`Pyromancer Arts`, `Cryomancer Arts`, `Nightblade Arts`, `Vanguard Arts`):** diperoleh lewat Toko (`BUKU & TOME`), Quest, dan Peti Rahasia Perpustakaan; memberikan bonus `+1 SP` saat dipelajari dan dapat mengganti slot pohon dasar kompatibel kapan saja dengan **auto-refund 100% SP**!
-  - **15 Collectible Skill Books (Grimoire) & `[SWAP]` Socket Nodes:** tersebar di Toko, Peti Rahasia (GKU, Lembah Tidar, Zona Gerbang Dungeon, Dungeon Lt. 1 & Lt. 2), Ujian 3 Wave Arena, Mini-Boss Sentinel, dan Boss Gorgon; bebas ditukar ke **Socket `[SWAP]`** lintas pohon mana pun sambil **mempertahankan level node (`Lv.1..5`)**, lengkap dengan **Dynamic Build Title** otomatis (*Adventurer*, *Spellblade*, *Iron Paladin*, *Fortune Hunter*, *Grand Freelancer*, dll.) dan tombol **Respec Semua Pohon (50 Koin)**.
-  - **4 Senjata Bergaya Khusus:** *Twin Daggers* & *Apprentice Staff* (Toko) serta *Shadow Fang* & *Astral Grimoire* (crafting di Bengkel Fakultas Teknik) — memakai *Staff* mengubah serangan dasar menjadi tembakan proyektil *Magic Bolt* jarak jauh!
+  - **15 Collectible Skill Books (Grimoire) & `[SWAP]` Socket Nodes:** tersebar di Toko, Peti Rahasia (GKU, Lembah Tidar, Zona Gerbang Dungeon, Dungeon Lt. 1 & Lt. 2), Ujian 3 Wave Arena, Mini-Boss Sentinel, dan Boss Gorgon; bebas ditukar ke **Socket `[SWAP]`** lintas pohon mana pun sambil **mempertahankan level node (`Lv.1..5`)**, lengkap dengan **Dynamic Build Title** otomatis (*Adventurer*, *Spellblade*, *Iron Paladin*, *Wind Ranger*, *Archmage*, *Iron Juggernaut*, *Shadow Assassin*, *Arcane Archer*, *Grand Freelancer*, dll.) dan tombol **Respec Semua Pohon (50 Koin)**.
+- **Inventaris Laci Bawah ala Growtopia (`40 → 60 Slot`) & Gear-Driven Archetype ala Terraria/Toram:**
+  - **Laci Bawah Expandable (`[I]` / `[C]`):** menyisakan jendela transparan di atas layar agar **karakter terlihat LIVE** saat mengganti senjata, helm, dan zirah; dapat dilebarkan penuh (`▲ Penuh` / `▼ Laci`), lengkap **6 Tab Filter** (`Semua`, `Gear`, `Kartu`, `Buku`, `Bekal`, `Bahan`), **Double-Click Pakai Cepat**, **Auto-Sort** (0% item hilang), **Favorite Lock `★`** (anti-buang & anti-jual), **Backpack Upgrade** (`40 → 50` 150G, `50 → 60` 300G), dan tombol **`Simpan Cepat` (Quick-Stack)** di Brankas Bank!
+  - **5 Gaya Senjata & Quick Weapon Swap (`[Tab]`):** *Sword*, *Dagger*, *Staff* (*Magic Bolt*), **Bow** (*Hunter Shortbow*, *Windrunner Longbow* — tembakan panah cepat + **Heavy `[L]` 3-Arrow Piercing Volley** `-12°/0°/+12°`), dan **Greatsword** (*Titan Greatsword*, *Dragonbone Halberd* — jangkauan lebar, +25% damage & knockback masif). Pasang senjata cadangan di **Slot 2 `[Tab]`** lalu tukar instan saat bertempur!
+  - **3 Slot Aksesoris ala Terraria & 4 Armor Set Bonus (2/2):** pasang hingga 3 aksesoris sekaligus (*Mana Crystal Charm*, *Feather Boots Charm*, *Berserker Fang Ring*, dll.), dan aktifkan bonus **2-Piece Set** (*Arcane Robe*, *Windrunner*, *Shadowstrike*, *Iron Vanguard*) yang otomatis menyinergikan stat & **Dynamic Archetype Title**!
 - **Ekspansi Ragnarok Online Classic (Field Besar, 2 Field Dungeon, Elemental Converters, Refine +1..+7, 20 Monster Cards & World Atlas):**
   - **3 Medan Luas `96×64` & 2 RO Field Dungeon `72×52` Terhubung via Glowing Auto-Trigger Warp Portal:** *Greenwind Plains*, *Moonshade Forest* → **Moonshade Crypt**, dan *Sunscorch Ruins* → **Sunscorch Pyramid**, dengan *organic periodic respawn* (monster ~20d, MVP ~65d) serta perlindungan anti-warp-loop (`0.65s` arrival grace + safe spawn spacing).
   - **25 Monster Baru & 5 Field/Dungeon MVP (`King Poring`, `Moonlight Fox`, `Pharaoh Guardian`, `Empress Kitsune`, `Sovereign Osiris`):** perilaku klasik RO (**Passive Mobs**, **Pack-Assist `115px`**, **Kelemahan Elemen `1.5×`/`1.35×`** lengkap floating text `"WEAK!"`, *nameplate* level, dan fanfare mahkota emas `"MVP!"`).
@@ -95,6 +98,7 @@
 | Active Skill Slot 1 & 2 (Kustom di `[T]`) | `R` / `V` |
 | Active Skill Slot 3 & 4 (Kustom di `[T]`) | `1` / `2` |
 | Quick Fly Wing (Teleport Acak Aman di Field / RO Dungeon) | `3` |
+| Tukar Senjata Aktif ↔ Senjata Cadangan (Quick Weapon Swap) | `Tab` |
 | Quick Health Potion | `K` |
 | Quick Stamina Tonic | `G` |
 | Duduk Istirahat / Sit-to-Regen (`+HP/STA`) | `X` |
@@ -121,8 +125,8 @@
    godot --path .
    ```
 
-### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro Cutscene + RO Expansion & Dungeons)
-Proyek dilengkapi **18 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Field/Dungeon Audit & Refine/Endow Verification):
+### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro + RO + Growtopia Inventory & Archetypes)
+Proyek dilengkapi **19 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Field/Dungeon Audit, Refine/Endow, & Growtopia Drawer / Gear Archetype Verification):
 ```bash
 for t in \
   tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \
@@ -132,7 +136,8 @@ for t in \
   tests/runtime_validation_phase_5.gd tests/runtime_validation_phase_6.gd \
   tests/runtime_validation_phase_7.gd tests/runtime_validation_phase_8.gd \
   tests/test_class_and_skill_tree.gd tests/test_intro_cutscene.gd \
-  tests/test_ragnarok_expansion.gd tests/test_ro_dungeons_and_refine.gd; do
+  tests/test_ragnarok_expansion.gd tests/test_ro_dungeons_and_refine.gd \
+  tests/test_growtopia_inventory_and_archetypes.gd; do
   godot --headless --path . --script "$t" || exit 1
 done
 ```

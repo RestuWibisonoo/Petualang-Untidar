@@ -1,30 +1,37 @@
-[gd_scene format=3 uid="uid://bvyinvui001"]
+[gd_scene format=3 uid="uid://dinvui12345"]
 
-[ext_resource type="Script" path="res://scripts/ui/inventory_ui.gd" id="1_invui"]
+[ext_resource type="Script" path="res://scripts/ui/inventory_ui.gd" id="1_script"]
 [ext_resource type="Theme" path="res://resources/ui/untidar_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/ui/panel_frame_gold.png" id="3_panel"]
-[ext_resource type="Texture2D" path="res://assets/ui/panel_header_bar.png" id="4_header"]
 [ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_bold.ttf" id="5_font_bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/untidar_pixel_compact.ttf" id="6_font_cmp"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_panel"]
-texture = ExtResource("3_panel")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drawer"]
+bg_color = Color(0.06, 0.085, 0.145, 0.96)
+border_width_left = 2
+border_width_top = 3
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.76, 0.34, 0.96)
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_header"]
-texture = ExtResource("4_header")
-texture_margin_left = 6.0
-texture_margin_top = 4.0
-texture_margin_right = 6.0
-texture_margin_bottom = 4.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_subbox"]
+bg_color = Color(0.09, 0.125, 0.21, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.30, 0.42, 0.64, 0.85)
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
 
 [node name="InventoryUI" type="CanvasLayer"]
 layer = 25
-visible = false
-script = ExtResource("1_invui")
+script = ExtResource("1_script")
 
 [node name="MainPanel" type="Control" parent="."]
 layout_mode = 3
@@ -35,308 +42,554 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 
-[node name="Backdrop" type="ColorRect" parent="MainPanel"]
+[node name="Overlay" type="ColorRect" parent="MainPanel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.35)
+color = Color(0.02, 0.04, 0.08, 0.16)
 
 [node name="PanelContainer" type="PanelContainer" parent="MainPanel"]
-custom_minimum_size = Vector2(560, 300)
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -150.0
-offset_right = 280.0
-offset_bottom = 150.0
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -208.0
+offset_right = -6.0
+offset_bottom = -2.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_drawer")
 
 [node name="VBox" type="VBoxContainer" parent="MainPanel/PanelContainer"]
 layout_mode = 2
+theme_override_constants/separation = 3
 
-[node name="HeaderPanel" type="PanelContainer" parent="MainPanel/PanelContainer/VBox"]
-custom_minimum_size = Vector2(0, 26)
+[node name="HeaderHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+theme_override_constants/separation = 4
 
-[node name="HBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/HeaderPanel"]
+[node name="TitleLabel" type="Label" parent="MainPanel/PanelContainer/VBox/HeaderHBox"]
+unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
-
-[node name="Margin" type="Control" parent="MainPanel/PanelContainer/VBox/HeaderPanel/HBox"]
-custom_minimum_size = Vector2(8, 0)
-layout_mode = 2
-
-[node name="TitleLabel" type="Label" parent="MainPanel/PanelContainer/VBox/HeaderPanel/HBox"]
-layout_mode = 2
-size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.36, 1)
 theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
-text = "TAS & STATUS PETUALANG"
-vertical_alignment = 1
+text = "TAS 0/40"
 
-[node name="CloseButton" type="Button" parent="MainPanel/PanelContainer/VBox/HeaderPanel/HBox" unique_id=7410293]
+[node name="ArchetypeBadgeLabel" type="Label" parent="MainPanel/PanelContainer/VBox/HeaderHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 20)
+texture_filter = 1
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.56, 0.92, 1, 1)
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Adventurer • 0G"
+clip_text = true
+
+[node name="UpgradeBagBtn" type="Button" parent="MainPanel/PanelContainer/VBox/HeaderHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(78, 17)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "+10 Slot (150G)"
+
+[node name="SortBtn" type="Button" parent="MainPanel/PanelContainer/VBox/HeaderHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(46, 17)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Urutkan"
+
+[node name="ExpandDrawerBtn" type="Button" parent="MainPanel/PanelContainer/VBox/HeaderHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(48, 17)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "▲ Penuh"
+
+[node name="CloseButton" type="Button" parent="MainPanel/PanelContainer/VBox/HeaderHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(20, 17)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
 text = "X"
 
 [node name="ContentHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
-[node name="LeftMargin" type="Control" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
-custom_minimum_size = Vector2(4, 0)
+[node name="BagSection" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 3
 
-[node name="InventorySection" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
-custom_minimum_size = Vector2(185, 0)
+[node name="FilterHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/BagSection"]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 2
 
-[node name="InvTitle" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/InventorySection"]
+[node name="BagScroll" type="ScrollContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/BagSection"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("5_font_bold")
-theme_override_font_sizes/font_size = 8
-text = "Inventaris (20 Slot)"
-
-[node name="GridScroll" type="ScrollContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/InventorySection"]
-layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="GridContainer" type="GridContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/InventorySection/GridScroll" unique_id=8923145]
+[node name="GridContainer" type="GridContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/BagSection/BagScroll"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 3
-theme_override_constants/v_separation = 3
-columns = 5
-
-[node name="DetailSection" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
-custom_minimum_size = Vector2(165, 0)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/h_separation = 3
+theme_override_constants/v_separation = 3
+columns = 9
 
-[node name="DetailHeader" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
+[node name="RightPane" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
+custom_minimum_size = Vector2(268, 0)
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 3
 
-[node name="ItemIcon" type="TextureRect" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/DetailHeader" unique_id=123049]
+[node name="RightTabHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="DetailEquipTabBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/RightTabHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(30, 30)
+texture_filter = 1
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 8
+text = "Detail & Equip"
+
+[node name="StatsTabBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/RightTabHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font_bold")
+theme_override_font_sizes/font_size = 8
+text = "Status & Set"
+
+[node name="DetailEquipBox" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 3
+
+[node name="DetailPanel" type="PanelContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_subbox")
+
+[node name="DetailVBox" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="DetailTop" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ItemIcon" type="TextureRect" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox/DetailTop"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NamesVBox" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/DetailHeader"]
+[node name="InfoVBox" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox/DetailTop"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 0
 
-[node name="ItemNameLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/DetailHeader/NamesVBox" unique_id=234059]
+[node name="ItemNameLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox/DetailTop/InfoVBox"]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
 text = "Pilih Barang"
+clip_text = true
 
-[node name="ItemTypeLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/DetailHeader/NamesVBox" unique_id=345069]
+[node name="ItemTypeLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox/DetailTop/InfoVBox"]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_colors/font_color = Color(0.66, 0.76, 0.88, 1)
 theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
-text = "Pilih slot untuk detail"
+text = "Klik 2x di tas untuk pakai cepat"
+clip_text = true
 
-[node name="HSeparator" type="HSeparator" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
-layout_mode = 2
-
-[node name="ItemDescLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection" unique_id=456079]
+[node name="ItemStatsLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
+texture_filter = 1
 layout_mode = 2
-theme_override_constants/line_spacing = 3
+theme_override_colors/font_color = Color(0.46, 0.96, 0.62, 1)
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
-autowrap_mode = 3
+autowrap_mode = 2
 
-[node name="ItemStatsLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection" unique_id=567089]
+[node name="ItemDescLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox"]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.85, 0.45, 1)
+theme_override_colors/font_color = Color(0.84, 0.88, 0.94, 1)
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
+autowrap_mode = 2
 
-[node name="Spacer" type="Control" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
+[node name="ActionHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox"]
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_constants/separation = 3
 
-[node name="ActionButtons" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection"]
-layout_mode = 2
-alignment = 1
-
-[node name="EquipButton" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/ActionButtons" unique_id=678099]
+[node name="EquipButton" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox/ActionHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(70, 22)
+texture_filter = 1
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
-text = "Gunakan"
+text = "Pasang"
 
-[node name="DropButton" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/DetailSection/ActionButtons" unique_id=789109]
+[node name="SecondaryEquipBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox/ActionHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 22)
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(58, 18)
 layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Slot 2 [Tab]"
+
+[node name="FavoriteBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox/ActionHBox"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(44, 18)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "★ Kunci"
+
+[node name="DropButton" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/DetailPanel/DetailVBox/ActionHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(42, 18)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
 text = "Buang"
 
-[node name="StatsSection" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
-custom_minimum_size = Vector2(170, 0)
+[node name="EquipScroll" type="ScrollContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox"]
 layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="EquipTitle" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection"]
+[node name="EquipVBox" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="WeaponRow" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="WeaponSlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox/WeaponRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(0, 17)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Wpn 1: Kosong"
+alignment = 0
+clip_text = true
+
+[node name="SecondaryWeaponBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox/WeaponRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(0, 17)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Wpn 2: Kosong"
+alignment = 0
+clip_text = true
+
+[node name="SwapWeaponBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox/WeaponRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(26, 17)
+layout_mode = 2
+focus_mode = 0
 theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
-text = "Perlengkapan"
+text = "⇄"
 
-[node name="WeaponSlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection" unique_id=890119]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 20)
+[node name="ArmorRow" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
-text = "Senjata: Kosong"
-alignment = 0
+theme_override_constants/separation = 2
 
-[node name="BodySlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection" unique_id=901129]
+[node name="HeadSlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox/ArmorRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 20)
+texture_filter = 1
+custom_minimum_size = Vector2(0, 17)
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
-text = "Zirah: Kosong"
-alignment = 0
-
-[node name="HeadSlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection" unique_id=121139]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
 text = "Kepala: Kosong"
 alignment = 0
+clip_text = true
 
-[node name="AccessorySlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection" unique_id=231149]
+[node name="BodySlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox/ArmorRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 20)
+texture_filter = 1
+custom_minimum_size = Vector2(0, 17)
 layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
-text = "Aksesoris: Kosong"
+text = "Zirah: Kosong"
 alignment = 0
+clip_text = true
 
-[node name="HSep2" type="HSeparator" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection"]
+[node name="AccRow" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox"]
 layout_mode = 2
+theme_override_constants/separation = 2
 
-[node name="ProgressionHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection"]
-layout_mode = 2
-
-[node name="LevelLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/ProgressionHBox" unique_id=341159]
+[node name="AccessorySlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox/AccRow"]
 unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(0, 17)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Aks 1: Kosong"
+alignment = 0
+clip_text = true
+
+[node name="Accessory2SlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox/AccRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(0, 17)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Aks 2: Kosong"
+alignment = 0
+clip_text = true
+
+[node name="Accessory3SlotBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox/AccRow"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(0, 17)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Aks 3: Kosong"
+alignment = 0
+clip_text = true
+
+[node name="CardBadgesGrid" type="GridContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="SetBonusLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/DetailEquipBox/EquipScroll/EquipVBox"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.80, 0.94, 1)
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Set Armor: Pasang Kepala + Zirah sejenis (2/2)"
+autowrap_mode = 2
+
+[node name="StatsSection" type="VBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 3
+
+[node name="ProgressionHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection"]
+layout_mode = 2
+
+[node name="LevelLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/ProgressionHBox"]
+unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
 text = "Level 1"
 
-[node name="ExpLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/ProgressionHBox" unique_id=451169]
+[node name="ExpLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/ProgressionHBox"]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_colors/font_color = Color(0.7, 0.76, 0.84, 1)
 theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
 text = "0 / 100 EXP"
 horizontal_alignment = 2
 
-[node name="ExpBar" type="ProgressBar" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection" unique_id=561179]
+[node name="ExpBar" type="ProgressBar" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 show_percentage = false
 
-[node name="StatsGrid" type="GridContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection"]
+[node name="StatsGrid" type="GridContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection"]
 layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 2
 columns = 2
 
-[node name="HpLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/StatsGrid" unique_id=671189]
+[node name="HpLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/StatsGrid"]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
-text = "HP: 100/100"
+text = "HP: 100 / 100"
 
-[node name="AtkLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/StatsGrid" unique_id=781199]
+[node name="AtkLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/StatsGrid"]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
-text = "ATK: 15"
+text = "Serangan: 15"
 
-[node name="DefLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/StatsGrid" unique_id=891209]
+[node name="DefLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/StatsGrid"]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
-text = "DEF: 0"
+text = "Pertahanan: 0"
 
-[node name="SpdLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/StatsGrid" unique_id=901219]
+[node name="SpdLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/StatsGrid"]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("6_font_cmp")
 theme_override_font_sizes/font_size = 8
-text = "SPD: 120"
+text = "Kecepatan: 120"
 
-[node name="StatPointsLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection" unique_id=112239]
+[node name="AdvancedStatsLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection"]
 unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.88, 1, 1)
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Crit: 0% • ASPD: 100% • Skill Pwr: 0"
+autowrap_mode = 2
+
+[node name="StatPointsLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection"]
+unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
-text = "Poin Stat: 0"
+text = "Poin Tersedia: 0"
 
-[node name="AllocHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection"]
+[node name="AllocHBox" type="HBoxContainer" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection"]
 layout_mode = 2
+theme_override_constants/separation = 3
 
-[node name="AddHpBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/AllocHBox" unique_id=223349]
+[node name="AddHpBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/AllocHBox"]
 unique_name_in_owner = true
+texture_filter = 1
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
 text = "+HP"
 
-[node name="AddAtkBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/AllocHBox" unique_id=334459]
+[node name="AddAtkBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/AllocHBox"]
 unique_name_in_owner = true
+texture_filter = 1
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
 text = "+ATK"
 
-[node name="AddDefBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/StatsSection/AllocHBox" unique_id=445569]
+[node name="AddDefBtn" type="Button" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection/AllocHBox"]
 unique_name_in_owner = true
+texture_filter = 1
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = ExtResource("5_font_bold")
 theme_override_font_sizes/font_size = 8
 text = "+DEF"
 
-[node name="RightMargin" type="Control" parent="MainPanel/PanelContainer/VBox/ContentHBox"]
-custom_minimum_size = Vector2(4, 0)
+[node name="StatsSetSummaryLabel" type="Label" parent="MainPanel/PanelContainer/VBox/ContentHBox/RightPane/StatsSection"]
+unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 2
-
-[node name="BottomMargin" type="Control" parent="MainPanel/PanelContainer/VBox"]
-custom_minimum_size = Vector2(0, 6)
-layout_mode = 2
-
+theme_override_colors/font_color = Color(1, 0.88, 0.44, 1)
+theme_override_fonts/font = ExtResource("6_font_cmp")
+theme_override_font_sizes/font_size = 8
+text = "Build: Adventurer • Set: Belum Aktif"
+autowrap_mode = 2

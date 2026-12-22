@@ -630,21 +630,112 @@ func fire_staff_basic_bolt(dir: Vector2, bolt_dmg: int, is_crit: bool) -> void:
 	bolt.hit_label = "MAGIC BOLT"
 	if endow_elem == &"fire":
 		bolt.projectile_color = Color(1.0, 0.56, 0.24)
+		bolt.trail_color_a = Color(1.0, 0.60, 0.24, 0.85)
+		bolt.trail_color_b = Color(1.0, 0.28, 0.14, 0.80)
 	elif endow_elem == &"ice":
 		bolt.projectile_color = Color(0.52, 0.92, 1.0)
+		bolt.trail_color_a = Color(0.56, 0.94, 1.0, 0.85)
+		bolt.trail_color_b = Color(0.32, 0.64, 1.0, 0.80)
 	elif endow_elem == &"holy":
 		bolt.projectile_color = Color(1.0, 0.92, 0.42)
+		bolt.trail_color_a = Color(1.0, 0.94, 0.56, 0.85)
+		bolt.trail_color_b = Color(1.0, 0.78, 0.24, 0.80)
+	else:
+		bolt.projectile_color = Color(0.68, 0.90, 1.0)
+		bolt.trail_color_a = Color(0.52, 0.88, 1.0, 0.85)
+		bolt.trail_color_b = Color(0.76, 0.50, 1.0, 0.80)
 	bolt.hitbox_radius = 8.0
 	bolt.visual_scale = Vector2(0.86, 0.86)
-	bolt.projectile_color = Color(0.68, 0.90, 1.0)
-	bolt.trail_color_a = Color(0.52, 0.88, 1.0, 0.85)
-	bolt.trail_color_b = Color(0.76, 0.50, 1.0, 0.80)
 	bolt.global_position = global_position + aim_dir * 8.0 + Vector2(0.0, -2.0)
 	var host: Node = get_parent() if get_parent() else self
 	host.add_child(bolt, true)
 	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
 	if am and am.has_method("play_sfx_by_id"):
 		am.play_sfx_by_id(&"arcane_bolt", 0.16)
+
+
+func fire_bow_arrow(dir: Vector2, arrow_dmg: int, is_crit: bool, piercing: bool = false, angle_offset_deg: float = 0.0) -> ArcaneBoltProjectile:
+	var base_aim: Vector2 = resolve_ranged_aim_direction(dir.normalized(), 20.0, 260.0) if is_zero_approx(angle_offset_deg) else dir.normalized().rotated(deg_to_rad(angle_offset_deg))
+	var endow_elem: StringName = get_active_weapon_element()
+	var arrow := ArcaneBoltProjectile.new()
+	arrow.name = "HunterArrow"
+	arrow.direction = base_aim
+	arrow.caster = self
+	arrow.damage = maxi(8, arrow_dmg)
+	arrow.speed = 360.0
+	arrow.lifetime = 0.78
+	arrow.knockback_force = 110.0 if piercing else 85.0
+	arrow.is_critical = is_crit
+	arrow.is_skill_hit = false
+	arrow.piercing = piercing
+	arrow.attack_element = endow_elem
+	arrow.hit_label = "VOLLEY ARROW" if piercing else "ARROW SHOT"
+	arrow.hitbox_radius = 7.0
+	arrow.visual_scale = Vector2(1.15, 0.45)
+	if endow_elem == &"fire":
+		arrow.projectile_color = Color(1.0, 0.58, 0.24)
+		arrow.trail_color_a = Color(1.0, 0.64, 0.28, 0.88)
+		arrow.trail_color_b = Color(1.0, 0.30, 0.14, 0.76)
+	elif endow_elem == &"ice":
+		arrow.projectile_color = Color(0.56, 0.94, 1.0)
+		arrow.trail_color_a = Color(0.62, 0.96, 1.0, 0.88)
+		arrow.trail_color_b = Color(0.32, 0.66, 1.0, 0.76)
+	elif endow_elem == &"holy":
+		arrow.projectile_color = Color(1.0, 0.94, 0.46)
+		arrow.trail_color_a = Color(1.0, 0.96, 0.62, 0.88)
+		arrow.trail_color_b = Color(1.0, 0.78, 0.24, 0.76)
+	else:
+		arrow.projectile_color = Color(1.0, 0.96, 0.74) if not piercing else Color(0.66, 1.0, 0.76)
+		arrow.trail_color_a = Color(1.0, 0.92, 0.56, 0.85) if not piercing else Color(0.46, 0.98, 0.66, 0.88)
+		arrow.trail_color_b = Color(0.86, 0.94, 1.0, 0.72)
+	arrow.global_position = global_position + base_aim * 10.0 + Vector2(0.0, -3.0)
+	var host: Node = get_parent() if get_parent() else self
+	host.add_child(arrow, true)
+	if is_zero_approx(angle_offset_deg):
+		var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+		if am and am.has_method("play_sfx_by_id"):
+			am.play_sfx_by_id(&"sword_swing", 0.22)
+	return arrow
+
+
+func fire_bow_volley(dir: Vector2, arrow_dmg: int, is_crit: bool = true) -> Array[ArcaneBoltProjectile]:
+	var center_aim: Vector2 = resolve_ranged_aim_direction(dir.normalized(), 20.0, 260.0)
+	var spawned: Array[ArcaneBoltProjectile] = []
+	for deg in [-12.0, 0.0, 12.0]:
+		var arr := fire_bow_arrow(center_aim, arrow_dmg, is_crit, true, deg)
+		if arr:
+			spawned.append(arr)
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"arcane_bolt", 0.10)
+	return spawned
+
+
+func trigger_weapon_swap() -> bool:
+	if is_dead or is_action_input_blocked() or not equipment_manager:
+		return false
+	if state_machine:
+		var cur := state_machine.get_current_state_name()
+		if cur != &"idle" and cur != &"move":
+			return false
+	if not equipment_manager.swap_active_weapon():
+		if is_inside_tree():
+			var eb_n := get_node_or_null("/root/EventBus")
+			if eb_n and eb_n.has_signal("show_floating_text"):
+				eb_n.show_floating_text.emit("Pasang Senjata di Slot 2 [I] untuk tukar [Tab]!", global_position + Vector2(0.0, -22.0), Color(0.86, 0.90, 0.98))
+		return false
+	stop_sitting()
+	var active_w := equipment_manager.get_equipped_item(EquipmentData.EquipmentSlot.WEAPON)
+	var style_label: String = String(get_equipped_weapon_style()).capitalize()
+	var w_name: String = active_w.item_name if active_w else "Tangan Kosong"
+	if is_inside_tree():
+		var am := get_node_or_null("/root/AudioManager")
+		if am and am.has_method("play_sfx_by_id"):
+			am.play_sfx_by_id(&"equip_item", 0.05)
+		var eb := get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("show_floating_text"):
+			eb.show_floating_text.emit("⇄ %s (%s)" % [w_name, style_label], global_position + Vector2(0.0, -24.0), Color(0.56, 0.96, 1.0))
+	return true
 
 
 func can_heavy_attack() -> bool:

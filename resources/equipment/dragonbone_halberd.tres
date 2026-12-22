@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/dragonbone_halberd.png" id="1_j0f4j"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_pqe10"]
+[ext_resource type="Texture2D" path="res://assets/characters/equipment/dragonbone_halberd_sheet.png" id="3_fx1wx"]
+
+[resource]
+script = ExtResource("2_pqe10")
+attack_bonus = 28
+defense_bonus = 6
+health_bonus = 45
+weapon_style = &"greatsword"
+archetype_tag = &"heavy"
+bonus_crit_chance = 0.1
+visual_layer = &"Weapon"
+visual_texture = ExtResource("3_fx1wx")
+item_id = &"dragonbone_halberd"
+item_name = "Dragonbone Halberd"
+description = "Tombak kapak tulang naga kuno dengan ayunan raksasa penghancur barisan musuh."
+icon = ExtResource("1_j0f4j")
+item_type = 2
+rarity = 3
+max_stack = 1
+sell_value = 135
+is_stackable = false

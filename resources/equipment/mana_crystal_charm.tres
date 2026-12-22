@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/mana_crystal_charm.png" id="1_ppotj"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_31jq0"]
+
+[resource]
+script = ExtResource("2_31jq0")
+equipment_slot = 3
+archetype_tag = &"mage"
+bonus_skill_power = 10
+bonus_stamina = 25.0
+item_id = &"mana_crystal_charm"
+item_name = "Mana Crystal Charm"
+description = "Kristal sihir murni yang memperkuat daya skill dan kapasitas stamina."
+icon = ExtResource("1_ppotj")
+item_type = 3
+rarity = 2
+max_stack = 1
+sell_value = 55
+is_stackable = false

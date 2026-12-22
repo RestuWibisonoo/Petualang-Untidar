@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/berserker_fang_ring.png" id="1_r2wfd"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_0x01a"]
+
+[resource]
+script = ExtResource("2_0x01a")
+equipment_slot = 3
+attack_bonus = 8
+health_bonus = 20
+archetype_tag = &"heavy"
+bonus_crit_chance = 0.12
+item_id = &"berserker_fang_ring"
+item_name = "Berserker Fang Ring"
+description = "Cincin taring kuno pemberi kekuatan serang ganas dan peluang kritikal tinggi."
+icon = ExtResource("1_r2wfd")
+item_type = 3
+rarity = 3
+max_stack = 1
+sell_value = 95
+is_stackable = false

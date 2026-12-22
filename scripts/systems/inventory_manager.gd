@@ -10,9 +10,13 @@ signal item_removed(item_data: ItemData, quantity: int, slot_index: int)
 signal inventory_changed
 signal slot_updated(slot_index: int)
 
-@export var slot_capacity: int = 20
+const DEFAULT_SLOT_CAPACITY: int = 40
+const MAX_SLOT_CAPACITY: int = 60
+
+@export var slot_capacity: int = DEFAULT_SLOT_CAPACITY
 
 var _slots: Array[InventorySlot] = []
+var _favorite_slots: Dictionary = {} # int slot_index -> bool
 var _suppress_batch_events: bool = false
 
 static var instance: InventoryManager = null
@@ -38,8 +42,155 @@ static func get_default() -> InventoryManager:
 
 func initialize_slots() -> void:
 	_slots.clear()
+	_favorite_slots.clear()
 	for i in range(slot_capacity):
 		_slots.append(InventorySlot.new())
+
+
+func expand_capacity(extra_slots: int = 10) -> bool:
+	if extra_slots <= 0 or slot_capacity >= MAX_SLOT_CAPACITY:
+		return false
+	var target_cap: int = mini(MAX_SLOT_CAPACITY, slot_capacity + extra_slots)
+	if target_cap <= slot_capacity:
+		return false
+	slot_capacity = target_cap
+	while _slots.size() < slot_capacity:
+		_slots.append(InventorySlot.new())
+	inventory_changed.emit()
+	var event_bus := _get_event_bus()
+	if event_bus and event_bus.has_signal("inventory_updated"):
+		event_bus.inventory_updated.emit()
+	return true
+
+
+func is_slot_favorite(slot_index: int) -> bool:
+	if not is_valid_slot(slot_index):
+		return false
+	if _slots[slot_index].is_empty():
+		_favorite_slots.erase(slot_index)
+		return false
+	return bool(_favorite_slots.get(slot_index, false))
+
+
+func set_slot_favorite(slot_index: int, fav: bool) -> void:
+	if not is_valid_slot(slot_index):
+		return
+	if fav and not _slots[slot_index].is_empty():
+		_favorite_slots[slot_index] = true
+	else:
+		_favorite_slots.erase(slot_index)
+	slot_updated.emit(slot_index)
+	inventory_changed.emit()
+
+
+func toggle_slot_favorite(slot_index: int) -> bool:
+	if not is_valid_slot(slot_index) or _slots[slot_index].is_empty():
+		return false
+	var next_state: bool = not is_slot_favorite(slot_index)
+	set_slot_favorite(slot_index, next_state)
+	return next_state
+
+
+func get_used_slot_count() -> int:
+	var used: int = 0
+	for slot in _slots:
+		if not slot.is_empty():
+			used += 1
+	return used
+
+
+func sort_inventory() -> void:
+	var stack_groups: Dictionary = {} # StringName -> {"item": ItemData, "qty": int, "fav": bool}
+	var entries: Array[Dictionary] = []
+
+	for i in range(_slots.size()):
+		var slot := _slots[i]
+		if slot.is_empty() or slot.item_data == null or slot.quantity <= 0:
+			continue
+		var fav: bool = bool(_favorite_slots.get(i, false))
+		var item: ItemData = slot.item_data
+		if item.is_stackable and item.max_stack > 1:
+			if not stack_groups.has(item.item_id):
+				stack_groups[item.item_id] = {"item": item, "qty": slot.quantity, "fav": fav}
+			else:
+				var g: Dictionary = stack_groups[item.item_id]
+				g["qty"] = int(g["qty"]) + slot.quantity
+				g["fav"] = bool(g["fav"]) or fav
+		else:
+			entries.append({"item": item, "qty": 1, "fav": fav})
+
+	for iid in stack_groups.keys():
+		var g: Dictionary = stack_groups[iid]
+		var item: ItemData = g["item"] as ItemData
+		var rem: int = int(g["qty"])
+		var fav: bool = bool(g["fav"])
+		var cap: int = maxi(1, item.max_stack)
+		while rem > 0:
+			var chunk: int = mini(rem, cap)
+			entries.append({"item": item, "qty": chunk, "fav": fav})
+			rem -= chunk
+
+	entries.sort_custom(_compare_sort_entries)
+
+	_favorite_slots.clear()
+	for i in range(_slots.size()):
+		if i < entries.size():
+			var e: Dictionary = entries[i]
+			_slots[i].item_data = e["item"] as ItemData
+			_slots[i].quantity = int(e["qty"])
+			if bool(e["fav"]):
+				_favorite_slots[i] = true
+		else:
+			_slots[i].clear()
+		slot_updated.emit(i)
+
+	inventory_changed.emit()
+	var event_bus := _get_event_bus()
+	if event_bus and event_bus.has_signal("inventory_updated"):
+		event_bus.inventory_updated.emit()
+
+
+func _get_sort_category_rank(item: ItemData) -> int:
+	if item is EquipmentData:
+		var eq := item as EquipmentData
+		match eq.equipment_slot:
+			EquipmentData.EquipmentSlot.WEAPON:
+				return 0
+			EquipmentData.EquipmentSlot.HEAD, EquipmentData.EquipmentSlot.BODY:
+				return 1
+			EquipmentData.EquipmentSlot.ACCESSORY:
+				return 2
+	match item.item_type:
+		ItemData.ItemType.MONSTER_CARD:
+			return 3
+		ItemData.ItemType.CLASS_EMBLEM, ItemData.ItemType.SKILL_BOOK:
+			return 4
+		ItemData.ItemType.CONSUMABLE:
+			return 5
+		ItemData.ItemType.MATERIAL:
+			return 6
+		ItemData.ItemType.QUEST_ITEM:
+			return 7
+		_:
+			return 8
+
+
+func _compare_sort_entries(a: Dictionary, b: Dictionary) -> bool:
+	var item_a: ItemData = a["item"] as ItemData
+	var item_b: ItemData = b["item"] as ItemData
+	var rank_a: int = _get_sort_category_rank(item_a)
+	var rank_b: int = _get_sort_category_rank(item_b)
+	if rank_a != rank_b:
+		return rank_a < rank_b
+	var rar_a: int = int(item_a.rarity)
+	var rar_b: int = int(item_b.rarity)
+	if rar_a != rar_b:
+		return rar_a > rar_b
+	var name_a: String = item_a.item_name.to_lower()
+	var name_b: String = item_b.item_name.to_lower()
+	if name_a != name_b:
+		return name_a < name_b
+	return int(a["qty"]) > int(b["qty"])
 
 
 func get_slot_count() -> int:
@@ -67,7 +218,8 @@ func get_slot_data(index: int) -> Dictionary:
 		"slot_index": index,
 		"is_empty": slot.is_empty(),
 		"quantity": slot.quantity,
-		"item_data": slot.item_data.duplicate(true) if slot.item_data else null
+		"item_data": slot.item_data.duplicate(true) if slot.item_data else null,
+		"is_favorite": is_slot_favorite(index)
 	}
 
 
@@ -313,6 +465,7 @@ func remove_item(item_id: StringName, quantity: int = 1) -> bool:
 			remaining -= removed
 			if slot.quantity <= 0:
 				slot.clear()
+				_favorite_slots.erase(i)
 			slot_updated.emit(i)
 			item_removed.emit(item_ref, removed, i)
 			if remaining <= 0:
@@ -339,6 +492,7 @@ func remove_item_from_slot(slot_index: int, quantity: int = 1) -> bool:
 	slot.quantity -= quantity
 	if slot.quantity <= 0:
 		slot.clear()
+		_favorite_slots.erase(slot_index)
 
 	slot_updated.emit(slot_index)
 	item_removed.emit(item_ref, quantity, slot_index)
@@ -383,9 +537,13 @@ func move_item(from_slot: int, to_slot: int) -> bool:
 
 	# Case 1: Target slot is empty -> clean move
 	if dst.is_empty():
+		var src_fav: bool = bool(_favorite_slots.get(from_slot, false))
 		dst.item_data = src.item_data
 		dst.quantity = src.quantity
 		src.clear()
+		_favorite_slots.erase(from_slot)
+		if src_fav:
+			_favorite_slots[to_slot] = true
 		slot_updated.emit(from_slot)
 		slot_updated.emit(to_slot)
 		inventory_changed.emit()
@@ -395,11 +553,15 @@ func move_item(from_slot: int, to_slot: int) -> bool:
 	if src.item_data.is_stackable and dst.item_data.item_id == src.item_data.item_id:
 		var space := dst.get_remaining_space()
 		if space > 0:
+			var src_fav_m: bool = bool(_favorite_slots.get(from_slot, false))
 			var to_transfer := mini(src.quantity, space)
 			dst.quantity += to_transfer
 			src.quantity -= to_transfer
+			if src_fav_m:
+				_favorite_slots[to_slot] = true
 			if src.quantity <= 0:
 				src.clear()
+				_favorite_slots.erase(from_slot)
 			slot_updated.emit(from_slot)
 			slot_updated.emit(to_slot)
 			inventory_changed.emit()
@@ -425,6 +587,17 @@ func swap_items(slot_a: int, slot_b: int) -> bool:
 
 	b.item_data = temp_item
 	b.quantity = temp_qty
+
+	var fav_a: bool = bool(_favorite_slots.get(slot_a, false))
+	var fav_b: bool = bool(_favorite_slots.get(slot_b, false))
+	if fav_b and not a.is_empty():
+		_favorite_slots[slot_a] = true
+	else:
+		_favorite_slots.erase(slot_a)
+	if fav_a and not b.is_empty():
+		_favorite_slots[slot_b] = true
+	else:
+		_favorite_slots.erase(slot_b)
 
 	slot_updated.emit(slot_a)
 	slot_updated.emit(slot_b)
@@ -468,6 +641,7 @@ func replace_slot_item(slot_index: int, new_item: ItemData, new_quantity: int = 
 		slot.quantity = target_quantity
 	else:
 		slot.clear()
+		_favorite_slots.erase(slot_index)
 
 	slot_updated.emit(slot_index)
 	inventory_changed.emit()
@@ -495,6 +669,7 @@ func set_slot(slot_index: int, item_data: ItemData, quantity: int = -1) -> bool:
 		slot.quantity = target_quantity
 	else:
 		slot.clear()
+		_favorite_slots.erase(slot_index)
 
 	slot_updated.emit(slot_index)
 	inventory_changed.emit()
@@ -512,6 +687,7 @@ func clear_slot(slot_index: int) -> bool:
 
 
 func clear_inventory() -> void:
+	_favorite_slots.clear()
 	for i in range(_slots.size()):
 		_slots[i].clear()
 		slot_updated.emit(i)
@@ -520,6 +696,7 @@ func clear_inventory() -> void:
 
 func export_save_data() -> Dictionary:
 	var saved_slots: Array[Dictionary] = []
+	var fav_indices: Array[int] = []
 	for i in range(_slots.size()):
 		var slot := _slots[i]
 		if not slot.is_empty() and slot.item_data != null:
@@ -528,18 +705,26 @@ func export_save_data() -> Dictionary:
 				"item_id": String(slot.item_data.item_id),
 				"quantity": slot.quantity
 			})
+			if bool(_favorite_slots.get(i, false)):
+				fav_indices.append(i)
 	return {
 		"slot_capacity": slot_capacity,
-		"slots": saved_slots
+		"slots": saved_slots,
+		"favorite_slots": fav_indices
 	}
 
 
 func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
-	var target_cap: int = maxi(1, int(data.get("slot_capacity", slot_capacity)))
+	var raw_cap: int = int(data.get("slot_capacity", DEFAULT_SLOT_CAPACITY))
+	# Auto-migrate legacy 20-slot player saves to 40 slots while preserving expanded capacities (40..60)
+	if raw_cap == 20:
+		raw_cap = DEFAULT_SLOT_CAPACITY
+	var target_cap: int = clampi(raw_cap, 1, MAX_SLOT_CAPACITY)
 	if target_cap != slot_capacity or _slots.size() != target_cap:
 		slot_capacity = target_cap
 		initialize_slots()
 	else:
+		_favorite_slots.clear()
 		for i in range(_slots.size()):
 			_slots[i].clear()
 
@@ -557,6 +742,13 @@ func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
 			if resolved and validate_item_state(resolved, qty):
 				_slots[idx].item_data = resolved
 				_slots[idx].quantity = qty
+
+	var raw_favs: Variant = data.get("favorite_slots", [])
+	if raw_favs is Array:
+		for f_val in raw_favs:
+			var f_idx: int = int(f_val)
+			if is_valid_slot(f_idx) and not _slots[f_idx].is_empty():
+				_favorite_slots[f_idx] = true
 
 	for i in range(_slots.size()):
 		slot_updated.emit(i)

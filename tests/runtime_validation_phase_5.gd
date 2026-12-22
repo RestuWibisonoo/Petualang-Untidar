@@ -262,11 +262,12 @@ func test_runtime_full_inventory_pickup_rejection() -> void:
 	var player: Player = arena.player
 	player.global_position = Vector2(0, 0)
 
-	# Completely fill player's 20 inventory slots with dummy items
+	# Completely fill all inventory slots with dummy items
 	var sword_res: ItemData = load("res://resources/equipment/wooden_sword.tres") as ItemData
-	for i in range(20):
+	var cap: int = player.inventory_manager.get_slot_count()
+	for i in range(cap):
 		player.inventory_manager.add_item(sword_res, 1)
-	_assert_test(player.inventory_manager.is_full(), "Player inventory is 100% full (20/20 slots)")
+	_assert_test(player.inventory_manager.is_full(), "Player inventory is 100%% full (%d/%d slots)" % [cap, cap])
 
 	# Drop a potion right under the player
 	var world_item_scene: PackedScene = load("res://scenes/objects/world_item.tscn")
@@ -309,9 +310,10 @@ func test_runtime_partial_pickup_and_remainder() -> void:
 	player.global_position = Vector2(0, 0)
 	player.inventory_manager.clear_inventory()
 
-	# Fill 19 slots with swords, and 1 slot with 16 potions (so exactly 4 spaces remain)
+	# Fill (capacity - 1) slots with swords, and 1 slot with 16 potions (so exactly 4 spaces remain)
 	var sword_res: ItemData = load("res://resources/equipment/wooden_sword.tres") as ItemData
-	for i in range(19):
+	var cap2: int = player.inventory_manager.get_slot_count()
+	for i in range(cap2 - 1):
 		player.inventory_manager.add_item(sword_res, 1)
 	var potion_res: ItemData = load("res://resources/items/health_potion.tres") as ItemData
 	player.inventory_manager.add_item(potion_res, 16)

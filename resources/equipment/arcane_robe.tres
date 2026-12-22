@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/arcane_robe.png" id="1_qivsl"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_lwkkg"]
+[ext_resource type="Texture2D" path="res://assets/characters/equipment/arcane_robe_sheet.png" id="3_g6twn"]
+
+[resource]
+script = ExtResource("2_lwkkg")
+equipment_slot = 2
+defense_bonus = 5
+health_bonus = 25
+archetype_tag = &"mage"
+armor_set_id = &"arcane"
+bonus_skill_power = 8
+bonus_stamina = 20.0
+visual_layer = &"Armor"
+visual_texture = ExtResource("3_g6twn")
+item_id = &"arcane_robe"
+item_name = "Arcane Robe"
+description = "Jubah sihir berlapis rune (Set Arcane Robe 2/2: +12 Skill Power, +25 STA, -15% Skill CD)."
+icon = ExtResource("1_qivsl")
+item_type = 3
+rarity = 2
+max_stack = 1
+sell_value = 70
+is_stackable = false

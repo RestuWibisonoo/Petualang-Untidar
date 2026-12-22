@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/vanguard_plate.png" id="1_vv2df"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_ufjhq"]
+[ext_resource type="Texture2D" path="res://assets/characters/equipment/vanguard_plate_sheet.png" id="3_dfs62"]
+
+[resource]
+script = ExtResource("2_ufjhq")
+equipment_slot = 2
+defense_bonus = 11
+health_bonus = 65
+archetype_tag = &"heavy"
+armor_set_id = &"vanguard"
+visual_layer = &"Armor"
+visual_texture = ExtResource("3_dfs62")
+item_id = &"vanguard_plate"
+item_name = "Vanguard Plate"
+description = "Zirah pelat baja tebal (Set Iron Vanguard 2/2: +75 HP, +10 DEF, +15% Guard)."
+icon = ExtResource("1_vv2df")
+item_type = 3
+rarity = 3
+max_stack = 1
+sell_value = 120
+is_stackable = false

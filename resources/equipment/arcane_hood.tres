@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/arcane_hood.png" id="1_akkq5"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_l5cko"]
+[ext_resource type="Texture2D" path="res://assets/characters/equipment/arcane_hood_sheet.png" id="3_ttyvt"]
+
+[resource]
+script = ExtResource("2_l5cko")
+equipment_slot = 1
+defense_bonus = 3
+health_bonus = 15
+archetype_tag = &"mage"
+armor_set_id = &"arcane"
+bonus_skill_power = 6
+bonus_stamina = 15.0
+visual_layer = &"Headgear"
+visual_texture = ExtResource("3_ttyvt")
+item_id = &"arcane_hood"
+item_name = "Arcane Hood"
+description = "Tudung penyihir safir (Set Arcane Robe 2/2: +12 Skill Power, +25 STA, -15% Skill CD)."
+icon = ExtResource("1_akkq5")
+item_type = 3
+rarity = 2
+max_stack = 1
+sell_value = 55
+is_stackable = false

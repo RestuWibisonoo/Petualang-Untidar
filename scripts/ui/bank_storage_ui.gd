@@ -30,6 +30,7 @@ var _detail_name: Label = null
 var _detail_desc: Label = null
 var _action_one_btn: Button = null
 var _action_all_btn: Button = null
+var _quick_stack_btn: Button = null
 var _status_label: Label = null
 
 static var instance: BankStorageUI = null
@@ -147,8 +148,20 @@ func _build_ui() -> void:
 		_capacity_label.add_theme_font_override("font", _font_cmp)
 	_capacity_label.add_theme_font_size_override("font_size", 8)
 	_capacity_label.add_theme_color_override("font_color", Color(0.72, 0.90, 1.0))
-	_capacity_label.text = "Tas 0/20 • Brankas 0/20"
+	_capacity_label.text = "Tas 0/40 • Brankas 0/20"
 	header.add_child(_capacity_label)
+
+	_quick_stack_btn = Button.new()
+	_quick_stack_btn.name = "QuickStackButton"
+	_quick_stack_btn.focus_mode = Control.FOCUS_NONE
+	_quick_stack_btn.custom_minimum_size = Vector2(82, 20)
+	if _font_bold:
+		_quick_stack_btn.add_theme_font_override("font", _font_bold)
+	_quick_stack_btn.add_theme_font_size_override("font_size", 8)
+	_quick_stack_btn.text = "Simpan Cepat"
+	_quick_stack_btn.tooltip_text = "Tumpuk otomatis item non-★ dari Tas ke item serupa di Brankas."
+	_quick_stack_btn.pressed.connect(quick_stack_to_bank)
+	header.add_child(_quick_stack_btn)
 
 	var close_btn := Button.new()
 	close_btn.name = "CloseButton"
@@ -282,18 +295,31 @@ func _make_storage_pane(heading: String, side: StringName) -> PanelContainer:
 	lbl.text = heading
 	vb.add_child(lbl)
 
-	var center := CenterContainer.new()
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vb.add_child(center)
-
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 4)
-	center.add_child(grid)
 
+	if side == &"inv":
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		vb.add_child(scroll)
+
+		var center := CenterContainer.new()
+		center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(center)
+		center.add_child(grid)
+	else:
+		var center := CenterContainer.new()
+		center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		vb.add_child(center)
+		center.add_child(grid)
+
+	var initial_count: int = InventoryManager.DEFAULT_SLOT_CAPACITY if side == &"inv" else 20
 	var buttons: Array[Button] = []
-	for i in range(20):
+	for i in range(initial_count):
 		var btn := _create_slot_button(side, i)
 		grid.add_child(btn)
 		buttons.append(btn)
@@ -414,13 +440,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _ensure_inv_slot_buttons(target_count: int) -> void:
+	if not _inv_grid:
+		return
+	var cap: int = maxi(1, target_count)
+	while _inv_buttons.size() < cap:
+		var idx: int = _inv_buttons.size()
+		var btn := _create_slot_button(&"inv", idx)
+		_inv_grid.add_child(btn)
+		_inv_buttons.append(btn)
+	for i in range(_inv_buttons.size()):
+		_inv_buttons[i].visible = i < cap
+
+
 func refresh_ui() -> void:
 	var inv := _get_inv()
 	var dm := _get_dm()
 	var eqm := _get_equip()
 
+	var inv_cap_live: int = inv.get_slot_count() if inv else InventoryManager.DEFAULT_SLOT_CAPACITY
+	_ensure_inv_slot_buttons(inv_cap_live)
+
 	var inv_used: int = 0
-	for i in range(_inv_buttons.size()):
+	for i in range(inv_cap_live):
 		var btn := _inv_buttons[i]
 		var selected: bool = (_selected_side == &"inv" and _selected_slot == i)
 		if _slot_style_normal and _slot_style_selected:
@@ -428,9 +470,10 @@ func refresh_ui() -> void:
 		var data: Dictionary = inv.get_slot_data(i) if inv else {}
 		if not data.is_empty() and not data.get("is_empty", true):
 			inv_used += 1
-			_render_slot_visual(btn, data.get("item_data") as ItemData, int(data.get("quantity", 1)), eqm)
+			var is_fav: bool = bool(data.get("is_favorite", false))
+			_render_slot_visual(btn, data.get("item_data") as ItemData, int(data.get("quantity", 1)), eqm, is_fav)
 		else:
-			_render_slot_visual(btn, null, 0, eqm)
+			_render_slot_visual(btn, null, 0, eqm, false)
 
 	var bank_used: int = 0
 	for i in range(_bank_buttons.size()):
@@ -441,19 +484,67 @@ func refresh_ui() -> void:
 		var bdata: Dictionary = dm.get_bank_slot(i) if (dm and dm.has_method("get_bank_slot")) else {}
 		if not bdata.is_empty() and not bdata.get("is_empty", true):
 			bank_used += 1
-			_render_slot_visual(btn, bdata.get("item_data") as ItemData, int(bdata.get("quantity", 1)), eqm)
+			_render_slot_visual(btn, bdata.get("item_data") as ItemData, int(bdata.get("quantity", 1)), eqm, false)
 		else:
-			_render_slot_visual(btn, null, 0, eqm)
+			_render_slot_visual(btn, null, 0, eqm, false)
 
 	if _capacity_label:
-		var inv_cap: int = inv.slot_capacity if inv else 20
+		var inv_cap: int = inv.slot_capacity if inv else InventoryManager.DEFAULT_SLOT_CAPACITY
 		var bank_cap: int = dm.get_bank_capacity() if (dm and dm.has_method("get_bank_capacity")) else 20
 		_capacity_label.text = "Tas %d/%d  •  Brankas %d/%d" % [inv_used, inv_cap, bank_used, bank_cap]
 
 	_refresh_detail_bar()
 
 
-func _render_slot_visual(btn: Button, item: ItemData, qty: int, eqm: EquipmentManager) -> void:
+func quick_stack_to_bank() -> int:
+	var inv := _get_inv()
+	var dm := _get_dm()
+	if not inv or not dm or not dm.has_method("get_bank_slot") or not dm.has_method("deposit_to_bank"):
+		return 0
+
+	var bank_ids: Dictionary = {}
+	var bank_cap: int = dm.get_bank_capacity() if dm.has_method("get_bank_capacity") else 20
+	for b_idx in range(bank_cap):
+		var bd: Dictionary = dm.get_bank_slot(b_idx)
+		if not bd.is_empty() and not bd.get("is_empty", true):
+			var biid: StringName = bd.get("item_id", &"") as StringName
+			if biid != &"":
+				bank_ids[biid] = true
+
+	if bank_ids.is_empty():
+		_set_status("Brankas masih kosong — simpan minimal 1 item dulu untuk Simpan Cepat.", Color(0.82, 0.88, 0.96))
+		return 0
+
+	var total_moved: int = 0
+	for i in range(inv.get_slot_count()):
+		if inv.is_slot_favorite(i):
+			continue
+		var sd := inv.get_slot_data(i)
+		if sd.is_empty() or sd.get("is_empty", true):
+			continue
+		var item := sd.get("item_data") as ItemData
+		if not item or not bank_ids.has(item.item_id):
+			continue
+		if dm.has_method("can_store_item_in_bank") and not dm.can_store_item_in_bank(item):
+			continue
+		var moved: int = dm.deposit_to_bank(inv, i, -1)
+		if moved > 0:
+			total_moved += moved
+			item_deposited.emit(item.item_id, moved)
+
+	if total_moved > 0:
+		var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+		if am and am.has_method("play_sfx_by_id"):
+			am.play_sfx_by_id(&"equip_item", 0.05)
+		_set_status("Simpan Cepat: %d item non-★ otomatis ditumpuk ke Brankas!" % total_moved, Color(0.46, 1.0, 0.64))
+	else:
+		_set_status("Tidak ada item serupa (non-★) di Tas yang bisa ditumpuk ke Brankas.", Color(0.84, 0.90, 0.98))
+
+	refresh_ui()
+	return total_moved
+
+
+func _render_slot_visual(btn: Button, item: ItemData, qty: int, eqm: EquipmentManager, is_fav: bool = false) -> void:
 	var icon_rect := btn.get_node_or_null("Icon") as TextureRect
 	var qty_lbl := btn.get_node_or_null("Qty") as Label
 	var up_lbl := btn.get_node_or_null("UpgradeBadge") as Label
@@ -466,8 +557,13 @@ func _render_slot_visual(btn: Button, item: ItemData, qty: int, eqm: EquipmentMa
 			qty_lbl.visible = true
 		if up_lbl:
 			var up_lv: int = eqm.get_item_upgrade_level(item.item_id) if (eqm and item is EquipmentData) else 0
-			up_lbl.text = "+%d" % up_lv if up_lv > 0 else ""
-			up_lbl.visible = up_lv > 0
+			var badge_txt: String = ""
+			if is_fav:
+				badge_txt += "★"
+			if up_lv > 0:
+				badge_txt += "+%d" % up_lv
+			up_lbl.text = badge_txt
+			up_lbl.visible = not badge_txt.is_empty()
 	else:
 		if icon_rect:
 			icon_rect.texture = null

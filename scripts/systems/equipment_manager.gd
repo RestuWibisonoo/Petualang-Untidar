@@ -6,19 +6,68 @@ extends Node
 ## Guarantees atomic equip/unequip swaps, stat recalculations, and modular visual synchronization.
 
 signal equipment_changed(slot: EquipmentData.EquipmentSlot, item_data: EquipmentData)
+signal secondary_weapon_changed(item_data: EquipmentData)
+signal extra_accessory_changed(extra_index: int, item_data: EquipmentData)
 signal card_changed(slot: EquipmentData.EquipmentSlot, card_data: ItemData)
 signal stats_recalculated(bonuses: Dictionary)
 signal equipment_upgraded(item_id: StringName, new_level: int)
 
 const MAX_UPGRADE_LEVEL: int = 7
 const SAFE_REFINE_LIMIT: int = 4
+const EXTRA_ACCESSORY_SLOTS: int = 2 # Total 3 Accessory slots (ACCESSORY + 2 extra)
+
+const ARMOR_SET_DEFINITIONS: Dictionary = {
+	&"arcane": {
+		"name": "Arcane Robe",
+		"summary": "+12 Skill Power, +25 STA, -15% Skill CD",
+		"color": Color(0.56, 0.72, 1.0, 1.0),
+		"bonuses": {
+			"skill_power": 12,
+			"stamina": 25.0,
+			"skill_cd_mult": -0.15,
+			"stamina_regen_mult": 0.20,
+		},
+	},
+	&"ranger": {
+		"name": "Windrunner",
+		"summary": "+22 SPD, +12% Crit, +14% ASPD",
+		"color": Color(0.46, 0.96, 0.62, 1.0),
+		"bonuses": {
+			"speed": 22.0,
+			"crit_chance": 0.12,
+			"attack_speed_bonus": 0.14,
+		},
+	},
+	&"shadow": {
+		"name": "Shadowstrike",
+		"summary": "+15% Crit, +25% Crit DMG, -20% Dash CD",
+		"color": Color(0.78, 0.50, 1.0, 1.0),
+		"bonuses": {
+			"crit_chance": 0.15,
+			"crit_damage_mult": 0.25,
+			"dash_cd_mult": -0.20,
+		},
+	},
+	&"vanguard": {
+		"name": "Iron Vanguard",
+		"summary": "+75 HP, +10 DEF, +15% Guard",
+		"color": Color(1.0, 0.78, 0.36, 1.0),
+		"bonuses": {
+			"hp": 75,
+			"def": 10,
+			"guard_damage_reduction_bonus": 0.15,
+		},
+	},
+}
 
 @export var inventory_manager: InventoryManager
 @export var character_stats: CharacterStats
 @export var modular_visuals: ModularVisuals
 
 var _equipped_items: Dictionary = {} # EquipmentData.EquipmentSlot -> EquipmentData
-var _upgrade_levels: Dictionary = {} # StringName (item_id) -> int (1..3)
+var _secondary_weapon: EquipmentData = null # Holstered Weapon Slot 2 ([Tab] quick swap; grants 0 stats until active)
+var _extra_accessories: Array[EquipmentData] = [null, null] # Terraria-style Accessory slots #2 & #3
+var _upgrade_levels: Dictionary = {} # StringName (item_id) -> int (1..7)
 var _socketed_cards: Dictionary = {} # EquipmentData.EquipmentSlot -> ItemData (Monster Card)
 
 static var instance: EquipmentManager = null
@@ -135,23 +184,30 @@ func get_total_bonuses() -> Dictionary:
 	var total_crit: float = 0.0
 	var total_atk_spd: float = 0.0
 
+	var active_items: Array[EquipmentData] = []
 	for slot in _equipped_items.keys():
-		var item: EquipmentData = _equipped_items[slot]
+		var item: EquipmentData = _equipped_items[slot] as EquipmentData
 		if item:
-			total_atk += item.attack_bonus
-			total_def += item.defense_bonus
-			total_hp += item.health_bonus
-			total_spd += item.movement_speed_bonus
-			total_crit += item.bonus_crit_chance
-			total_atk_spd += item.attack_speed_bonus
-			var up_lv: int = get_item_upgrade_level(item.item_id)
-			if up_lv > 0:
-				var up_b := get_upgrade_stat_bonus(item, up_lv)
-				total_atk += int(up_b["attack"])
-				total_def += int(up_b["defense"])
-				total_hp += int(up_b["health"])
-				total_spd += float(up_b["movement_speed"])
-				total_crit += float(up_b.get("crit_chance", 0.0))
+			active_items.append(item)
+	for extra_acc in _extra_accessories:
+		if extra_acc:
+			active_items.append(extra_acc)
+
+	for item in active_items:
+		total_atk += item.attack_bonus
+		total_def += item.defense_bonus
+		total_hp += item.health_bonus
+		total_spd += item.movement_speed_bonus
+		total_crit += item.bonus_crit_chance
+		total_atk_spd += item.attack_speed_bonus
+		var up_lv: int = get_item_upgrade_level(item.item_id)
+		if up_lv > 0:
+			var up_b := get_upgrade_stat_bonus(item, up_lv)
+			total_atk += int(up_b["attack"])
+			total_def += int(up_b["defense"])
+			total_hp += int(up_b["health"])
+			total_spd += float(up_b["movement_speed"])
+			total_crit += float(up_b.get("crit_chance", 0.0))
 
 	return {
 		"attack": total_atk,
@@ -161,6 +217,235 @@ func get_total_bonuses() -> Dictionary:
 		"crit_chance": total_crit,
 		"attack_speed_bonus": total_atk_spd,
 	}
+
+
+func get_secondary_weapon() -> EquipmentData:
+	return _secondary_weapon
+
+
+func get_extra_accessory(extra_index: int) -> EquipmentData:
+	if extra_index < 0 or extra_index >= _extra_accessories.size():
+		return null
+	return _extra_accessories[extra_index]
+
+
+func get_all_accessories() -> Array[EquipmentData]:
+	var out: Array[EquipmentData] = []
+	out.append(get_equipped_item(EquipmentData.EquipmentSlot.ACCESSORY))
+	for a in _extra_accessories:
+		out.append(a)
+	return out
+
+
+func get_active_armor_set_id() -> StringName:
+	var head := get_equipped_item(EquipmentData.EquipmentSlot.HEAD)
+	var body := get_equipped_item(EquipmentData.EquipmentSlot.BODY)
+	if not head or not body:
+		return &""
+	if head.armor_set_id == &"" or head.armor_set_id != body.armor_set_id:
+		return &""
+	if not ARMOR_SET_DEFINITIONS.has(head.armor_set_id):
+		return &""
+	return head.armor_set_id
+
+
+func get_active_armor_set_info() -> Dictionary:
+	var sid: StringName = get_active_armor_set_id()
+	if sid == &"":
+		return {}
+	var def: Dictionary = ARMOR_SET_DEFINITIONS[sid] as Dictionary
+	return {
+		"set_id": sid,
+		"name": String(def.get("name", String(sid).capitalize())),
+		"summary": String(def.get("summary", "")),
+		"color": def.get("color", Color(0.56, 0.90, 1.0)) as Color,
+		"pieces": 2,
+		"bonuses": (def.get("bonuses", {}) as Dictionary).duplicate(),
+	}
+
+
+func get_gear_archetype_bonuses() -> Dictionary:
+	var out: Dictionary = {
+		"hp": 0,
+		"atk": 0,
+		"def": 0,
+		"speed": 0.0,
+		"crit_chance": 0.0,
+		"crit_damage_mult": 0.0,
+		"attack_speed_bonus": 0.0,
+		"stamina": 0.0,
+		"stamina_regen_mult": 0.0,
+		"skill_power": 0,
+		"skill_cd_mult": 0.0,
+		"dash_cd_mult": 0.0,
+		"guard_damage_reduction_bonus": 0.0,
+	}
+	# Sum extra item properties (skill_power & stamina) from active gear + 3 accessories
+	var active_items: Array[EquipmentData] = []
+	for slot in _equipped_items.keys():
+		var item: EquipmentData = _equipped_items[slot] as EquipmentData
+		if item:
+			active_items.append(item)
+	for extra_acc in _extra_accessories:
+		if extra_acc:
+			active_items.append(extra_acc)
+	for item in active_items:
+		out["skill_power"] = int(out["skill_power"]) + item.bonus_skill_power
+		out["stamina"] = float(out["stamina"]) + item.bonus_stamina
+
+	# Add 2-piece Armor Set Bonus if active
+	var sid: StringName = get_active_armor_set_id()
+	if sid != &"" and ARMOR_SET_DEFINITIONS.has(sid):
+		var sb: Dictionary = (ARMOR_SET_DEFINITIONS[sid] as Dictionary).get("bonuses", {}) as Dictionary
+		for k in sb.keys():
+			var v: Variant = sb[k]
+			match str(k):
+				"hp", "atk", "def", "skill_power":
+					out[k] = int(out.get(k, 0)) + int(v)
+				_:
+					out[k] = float(out.get(k, 0.0)) + float(v)
+	return out
+
+
+func equip_secondary_weapon_from_inventory(slot_index: int) -> bool:
+	var inv := _get_inv()
+	if not inv or not inv.is_valid_slot(slot_index):
+		return false
+	var slot_data := inv.get_slot_data(slot_index)
+	if slot_data.is_empty() or slot_data.get("is_empty", true) or not (slot_data.get("item_data") is EquipmentData):
+		return false
+	var preview := slot_data["item_data"] as EquipmentData
+	if preview.equipment_slot != EquipmentData.EquipmentSlot.WEAPON:
+		return false
+	var old_sec: EquipmentData = _secondary_weapon
+	var old_qty: int = 1 if old_sec != null else 0
+	var new_sec := inv.replace_slot_item(slot_index, old_sec, old_qty) as EquipmentData
+	if not new_sec:
+		return false
+	_secondary_weapon = new_sec
+	secondary_weapon_changed.emit(_secondary_weapon)
+	var event_bus := _get_event_bus()
+	if event_bus and event_bus.has_signal("equipment_changed"):
+		event_bus.equipment_changed.emit(&"secondary_weapon", _secondary_weapon)
+	return true
+
+
+func equip_secondary_weapon_direct(item_data: EquipmentData) -> bool:
+	if item_data == null or item_data.equipment_slot != EquipmentData.EquipmentSlot.WEAPON:
+		return false
+	var inv := _get_inv()
+	var old_sec: EquipmentData = _secondary_weapon
+	if old_sec != null and inv:
+		if not inv.can_fit_item(old_sec, 1):
+			return false
+		if inv.add_item(old_sec, 1) < 1:
+			return false
+	_secondary_weapon = item_data
+	secondary_weapon_changed.emit(_secondary_weapon)
+	var event_bus := _get_event_bus()
+	if event_bus and event_bus.has_signal("equipment_changed"):
+		event_bus.equipment_changed.emit(&"secondary_weapon", _secondary_weapon)
+	return true
+
+
+func unequip_secondary_weapon_to_inventory() -> bool:
+	if _secondary_weapon == null:
+		return false
+	var inv := _get_inv()
+	var old_sec: EquipmentData = _secondary_weapon
+	if inv:
+		if not inv.can_fit_item(old_sec, 1):
+			return false
+		if inv.add_item(old_sec, 1) < 1:
+			return false
+	_secondary_weapon = null
+	secondary_weapon_changed.emit(null)
+	var event_bus := _get_event_bus()
+	if event_bus and event_bus.has_signal("equipment_changed"):
+		event_bus.equipment_changed.emit(&"secondary_weapon", null)
+	return true
+
+
+func swap_active_weapon() -> bool:
+	var primary := get_equipped_item(EquipmentData.EquipmentSlot.WEAPON)
+	var secondary := _secondary_weapon
+	if primary == null and secondary == null:
+		return false
+	if secondary == null:
+		return false
+	_secondary_weapon = primary
+	if secondary != null:
+		_equipped_items[EquipmentData.EquipmentSlot.WEAPON] = secondary
+	else:
+		_equipped_items.erase(EquipmentData.EquipmentSlot.WEAPON)
+	_on_equipment_updated(EquipmentData.EquipmentSlot.WEAPON, secondary, primary)
+	secondary_weapon_changed.emit(_secondary_weapon)
+	return true
+
+
+func equip_extra_accessory_from_inventory(slot_index: int, extra_index: int) -> bool:
+	if extra_index < 0 or extra_index >= _extra_accessories.size():
+		return false
+	var inv := _get_inv()
+	if not inv or not inv.is_valid_slot(slot_index):
+		return false
+	var slot_data := inv.get_slot_data(slot_index)
+	if slot_data.is_empty() or slot_data.get("is_empty", true) or not (slot_data.get("item_data") is EquipmentData):
+		return false
+	var preview := slot_data["item_data"] as EquipmentData
+	if preview.equipment_slot != EquipmentData.EquipmentSlot.ACCESSORY:
+		return false
+	var old_acc: EquipmentData = _extra_accessories[extra_index]
+	var old_qty: int = 1 if old_acc != null else 0
+	var new_acc := inv.replace_slot_item(slot_index, old_acc, old_qty) as EquipmentData
+	if not new_acc:
+		return false
+	_extra_accessories[extra_index] = new_acc
+	recalculate_stats()
+	extra_accessory_changed.emit(extra_index, new_acc)
+	equipment_changed.emit(EquipmentData.EquipmentSlot.ACCESSORY, get_equipped_item(EquipmentData.EquipmentSlot.ACCESSORY))
+	var event_bus := _get_event_bus()
+	if event_bus and event_bus.has_signal("equipment_changed"):
+		event_bus.equipment_changed.emit(StringName("accessory_%d" % (extra_index + 2)), new_acc)
+	return true
+
+
+func equip_extra_accessory_direct(item_data: EquipmentData, extra_index: int) -> bool:
+	if item_data == null or item_data.equipment_slot != EquipmentData.EquipmentSlot.ACCESSORY:
+		return false
+	if extra_index < 0 or extra_index >= _extra_accessories.size():
+		return false
+	var inv := _get_inv()
+	var old_acc: EquipmentData = _extra_accessories[extra_index]
+	if old_acc != null and inv:
+		if not inv.can_fit_item(old_acc, 1):
+			return false
+		if inv.add_item(old_acc, 1) < 1:
+			return false
+	_extra_accessories[extra_index] = item_data
+	recalculate_stats()
+	extra_accessory_changed.emit(extra_index, item_data)
+	equipment_changed.emit(EquipmentData.EquipmentSlot.ACCESSORY, get_equipped_item(EquipmentData.EquipmentSlot.ACCESSORY))
+	return true
+
+
+func unequip_extra_accessory_to_inventory(extra_index: int) -> bool:
+	if extra_index < 0 or extra_index >= _extra_accessories.size():
+		return false
+	var old_acc: EquipmentData = _extra_accessories[extra_index]
+	if old_acc == null:
+		return false
+	var inv := _get_inv()
+	if inv:
+		if not inv.can_fit_item(old_acc, 1):
+			return false
+		if inv.add_item(old_acc, 1) < 1:
+			return false
+	_extra_accessories[extra_index] = null
+	recalculate_stats()
+	extra_accessory_changed.emit(extra_index, null)
+	equipment_changed.emit(EquipmentData.EquipmentSlot.ACCESSORY, get_equipped_item(EquipmentData.EquipmentSlot.ACCESSORY))
+	return true
 
 
 func get_equipped_weapon_style() -> StringName:
@@ -183,6 +468,13 @@ func equip_from_inventory(slot_index: int) -> bool:
 
 	var new_equip_preview := slot_data["item_data"] as EquipmentData
 	var target_slot := new_equip_preview.equipment_slot
+
+	# Terraria-style 3 Accessory slots: if Slot #1 is filled, auto-fill empty Slot #2 or #3 first!
+	if target_slot == EquipmentData.EquipmentSlot.ACCESSORY and has_equipped(EquipmentData.EquipmentSlot.ACCESSORY):
+		for extra_idx in range(_extra_accessories.size()):
+			if _extra_accessories[extra_idx] == null:
+				return equip_extra_accessory_from_inventory(slot_index, extra_idx)
+
 	var old_equip := get_equipped_item(target_slot)
 	var old_qty := 1 if old_equip != null else 0
 
@@ -206,6 +498,12 @@ func equip_item_direct(item_data: EquipmentData) -> bool:
 	var target_slot := item_data.equipment_slot
 	if int(target_slot) < 0 or int(target_slot) > 3:
 		return false
+
+	# Terraria-style 3 Accessory slots: auto-fill empty Slot #2 or #3 before swapping #1
+	if target_slot == EquipmentData.EquipmentSlot.ACCESSORY and has_equipped(EquipmentData.EquipmentSlot.ACCESSORY):
+		for extra_idx in range(_extra_accessories.size()):
+			if _extra_accessories[extra_idx] == null:
+				return equip_extra_accessory_direct(item_data, extra_idx)
 
 	var inv := _get_inv()
 	var old_equip := get_equipped_item(target_slot)
@@ -387,6 +685,8 @@ func recalculate_stats() -> void:
 	if stats:
 		if stats.has_method("set_card_bonuses"):
 			stats.set_card_bonuses(get_card_bonuses(), false)
+		if stats.has_method("set_gear_archetype_bonuses"):
+			stats.set_gear_archetype_bonuses(get_gear_archetype_bonuses(), false)
 		stats.recalculate(bonuses)
 
 	stats_recalculated.emit(bonuses)
@@ -543,11 +843,25 @@ func export_save_data() -> Dictionary:
 				card_dict[String(get_slot_string_name(slot))] = String(c_item.item_id)
 		if not card_dict.is_empty():
 			result["cards"] = card_dict
+	if _secondary_weapon and _secondary_weapon.item_id != &"":
+		result["secondary_weapon"] = String(_secondary_weapon.item_id)
+	var extra_acc_saved: Array[String] = []
+	var has_any_extra: bool = false
+	for ea in _extra_accessories:
+		if ea and ea.item_id != &"":
+			extra_acc_saved.append(String(ea.item_id))
+			has_any_extra = true
+		else:
+			extra_acc_saved.append("")
+	if has_any_extra:
+		result["extra_accessories"] = extra_acc_saved
 	return result
 
 
 func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
 	_equipped_items.clear()
+	_secondary_weapon = null
+	_extra_accessories = [null, null]
 	_upgrade_levels.clear()
 	_socketed_cards.clear()
 
@@ -582,6 +896,21 @@ func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
 					if c_res and c_res.item_type == ItemData.ItemType.MONSTER_CARD:
 						var c_slot: EquipmentData.EquipmentSlot = slot_map[c_key]
 						_socketed_cards[c_slot] = c_res
+		if data.has("secondary_weapon"):
+			var sec_id := StringName(str(data["secondary_weapon"]))
+			if sec_id != &"":
+				var sec_res := item_resolver.call(sec_id) as EquipmentData
+				if sec_res and sec_res.equipment_slot == EquipmentData.EquipmentSlot.WEAPON:
+					_secondary_weapon = sec_res
+		var extra_raw: Variant = data.get("extra_accessories", null)
+		if extra_raw is Array:
+			var arr := extra_raw as Array
+			for idx in range(mini(arr.size(), _extra_accessories.size())):
+				var aid := StringName(str(arr[idx]))
+				if aid != &"":
+					var a_res := item_resolver.call(aid) as EquipmentData
+					if a_res and a_res.equipment_slot == EquipmentData.EquipmentSlot.ACCESSORY:
+						_extra_accessories[idx] = a_res
 
 	recalculate_stats()
 
@@ -596,3 +925,6 @@ func import_save_data(data: Dictionary, item_resolver: Callable) -> void:
 		equipment_changed.emit(slot_enum, eq)
 		var cd: ItemData = _socketed_cards.get(slot_enum, null) as ItemData
 		card_changed.emit(slot_enum, cd)
+	secondary_weapon_changed.emit(_secondary_weapon)
+	for idx in range(_extra_accessories.size()):
+		extra_accessory_changed.emit(idx, _extra_accessories[idx])

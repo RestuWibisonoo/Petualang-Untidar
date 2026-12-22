@@ -255,6 +255,21 @@ var _item_registry: Dictionary = {
 	&"card_tomb_hound": "res://resources/items/card_tomb_hound.tres",
 	&"card_obsidian_minotaur": "res://resources/items/card_obsidian_minotaur.tres",
 	&"card_sovereign_osiris_mvp": "res://resources/items/card_sovereign_osiris_mvp.tres",
+	&"hunter_shortbow": "res://resources/equipment/hunter_shortbow.tres",
+	&"windrunner_longbow": "res://resources/equipment/windrunner_longbow.tres",
+	&"titan_greatsword": "res://resources/equipment/titan_greatsword.tres",
+	&"dragonbone_halberd": "res://resources/equipment/dragonbone_halberd.tres",
+	&"arcane_hood": "res://resources/equipment/arcane_hood.tres",
+	&"arcane_robe": "res://resources/equipment/arcane_robe.tres",
+	&"ranger_hood": "res://resources/equipment/ranger_hood.tres",
+	&"ranger_cloak": "res://resources/equipment/ranger_cloak.tres",
+	&"shadow_mask": "res://resources/equipment/shadow_mask.tres",
+	&"shadow_garb": "res://resources/equipment/shadow_garb.tres",
+	&"vanguard_helm": "res://resources/equipment/vanguard_helm.tres",
+	&"vanguard_plate": "res://resources/equipment/vanguard_plate.tres",
+	&"mana_crystal_charm": "res://resources/equipment/mana_crystal_charm.tres",
+	&"feather_boots_charm": "res://resources/equipment/feather_boots_charm.tres",
+	&"berserker_fang_ring": "res://resources/equipment/berserker_fang_ring.tres",
 }
 
 # Persistent world state across scenes and saves

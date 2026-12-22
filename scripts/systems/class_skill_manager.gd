@@ -856,8 +856,47 @@ func respec_active_class(gold_cost: int = 50, stats_override: CharacterStats = n
 # DYNAMIC BUILD TITLE & COLOR (AUTO-DETECTED FROM CROSS-TREE SP ALLOCATION)
 # ==============================================================================
 
+func _resolve_gear_archetype_override(ranking: Array[Dictionary]) -> Dictionary:
+	var eqm := EquipmentManager.get_default()
+	if not eqm:
+		return {}
+	var active_set: StringName = eqm.get_active_armor_set_id()
+	var wep := eqm.get_equipped_item(EquipmentData.EquipmentSlot.WEAPON)
+	var w_style: StringName = wep.weapon_style if (wep and wep.weapon_style != &"") else &""
+	var dom_slot: StringName = (ranking[0]["slot_id"] as StringName) if not ranking.is_empty() else &""
+
+	if w_style == &"bow":
+		if active_set == &"arcane" or dom_slot == &"magic":
+			return {"title": "Arcane Archer", "color": Color(0.58, 0.84, 1.0, 1.0)}
+		if active_set == &"ranger":
+			return {"title": "Wind Ranger", "color": Color(0.46, 0.98, 0.64, 1.0)}
+		return {"title": "Ranger", "color": Color(0.50, 0.92, 0.58, 1.0)}
+	if w_style == &"greatsword":
+		if active_set == &"vanguard":
+			return {"title": "Iron Juggernaut", "color": Color(1.0, 0.72, 0.32, 1.0)}
+		return {"title": "Greatsword Knight", "color": Color(1.0, 0.62, 0.36, 1.0)}
+	if w_style == &"staff" and active_set == &"arcane":
+		return {"title": "Archmage", "color": Color(0.56, 0.74, 1.0, 1.0)}
+	if w_style == &"dagger" and active_set == &"shadow":
+		return {"title": "Shadow Assassin", "color": Color(0.84, 0.48, 1.0, 1.0)}
+	if active_set != &"":
+		match active_set:
+			&"arcane":
+				return {"title": "Arcane Weaver", "color": Color(0.56, 0.74, 1.0, 1.0)}
+			&"ranger":
+				return {"title": "Windrunner", "color": Color(0.46, 0.96, 0.62, 1.0)}
+			&"shadow":
+				return {"title": "Night Stalker", "color": Color(0.80, 0.50, 1.0, 1.0)}
+			&"vanguard":
+				return {"title": "Iron Vanguard", "color": Color(1.0, 0.78, 0.36, 1.0)}
+	return {}
+
+
 func get_dynamic_build_title() -> String:
 	var ranking := _get_sorted_tree_investments()
+	var gear_ov := _resolve_gear_archetype_override(ranking)
+	if not gear_ov.is_empty():
+		return String(gear_ov["title"])
 	if ranking.is_empty():
 		return "Adventurer"
 
@@ -900,6 +939,9 @@ func get_dynamic_build_title() -> String:
 
 func get_dynamic_build_color() -> Color:
 	var ranking := _get_sorted_tree_investments()
+	var gear_ov := _resolve_gear_archetype_override(ranking)
+	if not gear_ov.is_empty():
+		return gear_ov["color"] as Color
 	if ranking.is_empty():
 		return Color(0.80, 0.88, 0.98, 1.0)
 	if ranking.size() >= 3 and int(ranking[2]["sp"]) >= 3 and (int(ranking[0]["sp"]) - int(ranking[2]["sp"])) <= 1:

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/vanguard_helm.png" id="1_v3toa"]
+[ext_resource type="Script" path="res://scripts/resources/equipment_data.gd" id="2_k3dx0"]
+[ext_resource type="Texture2D" path="res://assets/characters/equipment/vanguard_helm_sheet.png" id="3_31d8s"]
+
+[resource]
+script = ExtResource("2_k3dx0")
+equipment_slot = 1
+defense_bonus = 7
+health_bonus = 40
+archetype_tag = &"heavy"
+armor_set_id = &"vanguard"
+visual_layer = &"Headgear"
+visual_texture = ExtResource("3_31d8s")
+item_id = &"vanguard_helm"
+item_name = "Vanguard Helm"
+description = "Helm baja ksatria garda depan (Set Iron Vanguard 2/2: +75 HP, +10 DEF, +15% Guard)."
+icon = ExtResource("1_v3toa")
+item_type = 3
+rarity = 3
+max_stack = 1
+sell_value = 95
+is_stackable = false

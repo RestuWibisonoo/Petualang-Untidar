@@ -320,7 +320,18 @@ func _refresh_class_and_active_slots() -> void:
 		if _class_badge_icon and b_icon:
 			_class_badge_icon.texture = b_icon
 		if _class_badge_label:
-			_class_badge_label.text = b_title
+			var eqm_h: EquipmentManager = pl.equipment_manager if (pl and pl.equipment_manager) else EquipmentManager.get_default()
+			var swap_tag: String = ""
+			if eqm_h and eqm_h.get_secondary_weapon() != null:
+				var ws: StringName = eqm_h.get_equipped_weapon_style()
+				var w_short: String = "SWD"
+				match ws:
+					&"bow": w_short = "BOW"
+					&"greatsword": w_short = "GS"
+					&"staff": w_short = "STF"
+					&"dagger": w_short = "DAG"
+				swap_tag = " [%s ⇄Tab]" % w_short
+			_class_badge_label.text = "%s%s" % [b_title, swap_tag]
 			_class_badge_label.add_theme_color_override("font_color", b_col.lerp(Color.WHITE, 0.35))
 		if _class_badge_style:
 			_class_badge_style.border_color = Color(b_col.r, b_col.g, b_col.b, 0.94)
@@ -1003,6 +1014,8 @@ func _connect_event_bus() -> void:
 		eb.guild_rank_changed.connect(_on_guild_rank_changed)
 	if eb.has_signal("inventory_updated") and not eb.inventory_updated.is_connected(_on_inventory_updated):
 		eb.inventory_updated.connect(_on_inventory_updated)
+	if eb.has_signal("equipment_changed") and not eb.equipment_changed.is_connected(_on_hud_equipment_changed):
+		eb.equipment_changed.connect(_on_hud_equipment_changed)
 	if eb.has_signal("combat_combo_updated") and not eb.combat_combo_updated.is_connected(_on_combat_combo_updated):
 		eb.combat_combo_updated.connect(_on_combat_combo_updated)
 	if eb.has_signal("quest_accepted") and not eb.quest_accepted.is_connected(_on_quest_event_1):
@@ -1070,6 +1083,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			pl_f.use_quickslot_fly_wing()
 			_refresh_potion_count()
 		get_viewport().set_input_as_handled()
+	elif (InputMap.has_action("weapon_swap") and event.is_action_pressed("weapon_swap")) or (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).physical_keycode == KEY_TAB):
+		if FullMapOverlay.is_any_open():
+			return
+		var pl_w := _resolve_player()
+		if pl_w and pl_w.has_method("trigger_weapon_swap"):
+			pl_w.trigger_weapon_swap()
+			_refresh_class_and_active_slots()
+		get_viewport().set_input_as_handled()
+
+
+func _on_hud_equipment_changed(_slot_name: StringName, _item: Resource) -> void:
+	_refresh_class_and_active_slots()
 
 
 func toggle_minimap() -> void:

@@ -99,18 +99,19 @@ func _setup_player_3d_rig() -> void:
 	add_child(_player_root_3d)
 	_player_last_pos = _player_2d.global_position
 
-	# Composite 10-layer ModularVisuals into a 64x64 transparent SubViewport (crisp NEAREST!)
+	# Composite 10-layer ModularVisuals into a 96x96 transparent SubViewport (zero clipping for Wings/Halberd!)
 	_player_vp = SubViewport.new()
 	_player_vp.name = "PlayerCompositeVP"
-	_player_vp.size = Vector2i(64, 64)
+	_player_vp.size = Vector2i(96, 96)
 	_player_vp.transparent_bg = true
 	_player_vp.disable_3d = true
 	_player_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	_player_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_player_vp)
 
+	# Bottom of 32x32 centered sprite sits cleanly at y = 80 + 16 = 96 (exact ground baseline!)
 	var rig_center := Node2D.new()
-	rig_center.position = Vector2(32.0, 38.0)
+	rig_center.position = Vector2(48.0, 80.0)
 	_player_vp.add_child(rig_center)
 
 	_player_vp_layers.clear()
@@ -126,15 +127,15 @@ func _setup_player_3d_rig() -> void:
 	_player_sprite_3d = Sprite3D.new()
 	_player_sprite_3d.name = "PlayerBillboard"
 	_player_sprite_3d.texture = _player_vp.get_texture()
-	_player_sprite_3d.pixel_size = 1.0 / 26.0
-	_player_sprite_3d.position = Vector3(0.0, 1.05, 0.0)
+	_player_sprite_3d.pixel_size = 1.0 / PPM
+	_player_sprite_3d.position = Vector3(0.0, 48.0 / PPM - 0.12, 0.0)
 	_player_sprite_3d.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_player_sprite_3d.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_player_sprite_3d.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	_player_sprite_3d.shaded = false
 	_player_root_3d.add_child(_player_sprite_3d)
 
-	_player_shadow_3d = _create_shadow_mesh(1.15)
+	_player_shadow_3d = _create_shadow_mesh(1.10)
 	_player_root_3d.add_child(_player_shadow_3d)
 
 	# 3D RO Classic Lv.10 / 2-Piece Armor Set Golden-Azure Foot Ring
@@ -444,11 +445,11 @@ func _register_mirrored_entity(n2d: Node2D) -> void:
 	s3.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	s3.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	s3.shaded = false
-	var px_sz: float = 1.0 / 24.0
+	var px_sz: float = 1.0 / PPM
 	if n2d is BaseEnemy and (n2d as BaseEnemy).is_mvp_boss:
-		px_sz = 1.0 / 20.0
+		px_sz = 1.0 / 13.5
 	elif n2d is WorldItem:
-		px_sz = 1.0 / 28.0
+		px_sz = 1.0 / 20.0
 	s3.pixel_size = px_sz
 	root.add_child(s3)
 

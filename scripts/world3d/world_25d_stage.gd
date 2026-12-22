@@ -26,6 +26,8 @@ var _build_meta: Dictionary = {}
 var _occludable_buildings: Array[Dictionary] = []
 var _night_lights: Array[OmniLight3D] = []
 var _portal_rings: Array[Node3D] = []
+var _wind_trees: Array[Dictionary] = []
+var _wind_clock: float = 0.0
 var _floating_popups: Array[Dictionary] = []
 var _is_outdoor_3d: bool = true
 var _is_night_windows: bool = false
@@ -55,6 +57,9 @@ func _exit_tree() -> void:
 				eb.show_floating_text.disconnect(_on_floating_text_3d)
 			if eb.has_signal("damage_dealt") and eb.damage_dealt.is_connected(_on_damage_popup_3d):
 				eb.damage_dealt.disconnect(_on_damage_popup_3d)
+		var dm := get_node_or_null("/root/DataManager")
+		if dm and dm.has_signal("world_render_mode_changed") and dm.world_render_mode_changed.is_connected(_on_render_mode_changed):
+			dm.world_render_mode_changed.disconnect(_on_render_mode_changed)
 
 
 func _ready() -> void:
@@ -69,18 +74,20 @@ func _build_stage_nodes() -> void:
 
 	_svc = SubViewportContainer.new()
 	_svc.name = "World25DViewportContainer"
-	_svc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_svc.stretch = true
-	_svc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_svc.stretch = false
+	_svc.position = Vector2.ZERO
+	_svc.size = Vector2(1280.0, 720.0)
+	_svc.scale = Vector2(0.5, 0.5)
+	_svc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_svc)
 
 	_viewport_3d = SubViewport.new()
 	_viewport_3d.name = "World25DViewport"
-	_viewport_3d.size = Vector2i(640, 360)
+	_viewport_3d.size = Vector2i(1280, 720)
 	_viewport_3d.own_world_3d = true
 	_viewport_3d.transparent_bg = false
-	_viewport_3d.msaa_3d = Viewport.MSAA_DISABLED
+	_viewport_3d.msaa_3d = Viewport.MSAA_2X
 	_viewport_3d.handle_input_locally = false
 	_viewport_3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_svc.add_child(_viewport_3d)
@@ -89,38 +96,38 @@ func _build_stage_nodes() -> void:
 	_world_3d_root.name = "World3DRoot"
 	_viewport_3d.add_child(_world_3d_root)
 
-	# Eastward Warm Golden-Hour Sky & Atmosphere
+	# Vibrant Eastward x Octopath HD-2D Sky & LINEAR True-Color Atmosphere
 	_world_env = WorldEnvironment.new()
 	_world_env.name = "EastwardWorldEnvironment"
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	_sky_mat = ProceduralSkyMaterial.new()
-	_sky_mat.sky_top_color = Color(0.28, 0.56, 0.88)
-	_sky_mat.sky_horizon_color = Color(0.86, 0.88, 0.82)
-	_sky_mat.ground_bottom_color = Color(0.24, 0.34, 0.28)
-	_sky_mat.ground_horizon_color = Color(0.74, 0.80, 0.74)
+	_sky_mat.sky_top_color = Color(0.32, 0.62, 0.94)
+	_sky_mat.sky_horizon_color = Color(0.88, 0.93, 0.88)
+	_sky_mat.ground_bottom_color = Color(0.28, 0.42, 0.30)
+	_sky_mat.ground_horizon_color = Color(0.76, 0.84, 0.74)
 	sky.sky_material = _sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.88, 0.86, 0.82)
-	env.ambient_light_energy = 0.72
+	env.ambient_light_color = Color(0.96, 0.95, 0.90)
+	env.ambient_light_energy = 0.88
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.84, 0.88, 0.84)
-	env.fog_density = 0.0085
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_light_color = Color(0.88, 0.92, 0.88)
+	env.fog_density = 0.0018
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	_world_env.environment = env
 	_world_3d_root.add_child(_world_env)
 
-	# Sun DirectionalLight3D with soft shadows (disabled only in headless dummy driver for speed)
+	# Warm Sun DirectionalLight3D with gentle soft shadows
 	_sun_light = DirectionalLight3D.new()
 	_sun_light.name = "SunLight3D"
-	_sun_light.light_color = Color(1.0, 0.95, 0.84)
-	_sun_light.light_energy = 1.18
-	_sun_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	_sun_light.light_color = Color(1.0, 0.96, 0.86)
+	_sun_light.light_energy = 0.92
+	_sun_light.rotation_degrees = Vector3(-52.0, -30.0, 0.0)
 	_sun_light.shadow_enabled = (DisplayServer.get_name() != "headless")
-	_sun_light.shadow_opacity = 0.42
-	_sun_light.shadow_blur = 1.6
+	_sun_light.shadow_opacity = 0.32
+	_sun_light.shadow_blur = 1.8
 	_world_3d_root.add_child(_sun_light)
 
 	_orbit_cam = OrbitCamera3D.new()
@@ -149,6 +156,7 @@ func bind_world(world: WorldBase) -> void:
 	_occludable_buildings = _build_meta.get("occludable_buildings", []) as Array[Dictionary]
 	_night_lights = _build_meta.get("night_lights", []) as Array[OmniLight3D]
 	_portal_rings = _build_meta.get("portal_rings", []) as Array[Node3D]
+	_wind_trees = _build_meta.get("wind_trees", []) as Array[Dictionary]
 
 	if _orbit_cam and world.player:
 		_orbit_cam.bind_player(world.player)
@@ -157,7 +165,29 @@ func bind_world(world: WorldBase) -> void:
 
 	_apply_atmosphere_lighting(1.0)
 	_connect_popup_signals()
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if dm and dm.has_signal("world_render_mode_changed") and not dm.world_render_mode_changed.is_connected(_on_render_mode_changed):
+		dm.world_render_mode_changed.connect(_on_render_mode_changed)
+	var use_25d: bool = true
+	if dm and "world_render_mode" in dm:
+		use_25d = (dm.world_render_mode == &"25d")
+	apply_render_mode(use_25d)
 	stage_ready.emit()
+
+
+func _on_render_mode_changed(new_mode: StringName) -> void:
+	apply_render_mode(new_mode == &"25d")
+
+
+func apply_render_mode(is_25d: bool) -> void:
+	visible = is_25d
+	if _viewport_3d:
+		_viewport_3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_25d else SubViewport.UPDATE_DISABLED
+	if _world_2d and is_instance_valid(_world_2d):
+		for layer_name in ["GroundLayer", "WallDecorationLayer", "YSortEntities", "OverheadLayer", "Backdrop"]:
+			var ln := _world_2d.get_node_or_null(layer_name) as CanvasItem
+			if ln:
+				ln.visible = not is_25d
 
 
 func _connect_popup_signals() -> void:
@@ -239,9 +269,20 @@ func _process(delta: float) -> void:
 		_entity_sync.sync_frame(delta)
 
 	_update_portal_rings(delta)
+	_update_wind_trees(delta)
 	_update_building_occlusion(delta)
 	_apply_atmosphere_lighting(clampf(delta * 3.0, 0.0, 1.0))
 	_update_projected_popups(delta)
+
+
+func _update_wind_trees(delta: float) -> void:
+	if _wind_trees.is_empty():
+		return
+	_wind_clock += delta
+	for wt in _wind_trees:
+		var sp_v: Variant = wt.get("sprite", null)
+		if sp_v != null and is_instance_valid(sp_v):
+			(sp_v as Node3D).rotation.z = sin(_wind_clock * 1.85 + float(wt["phase"])) * 0.020
 
 
 func _update_portal_rings(delta: float) -> void:
@@ -289,27 +330,30 @@ func _apply_atmosphere_lighting(blend: float) -> void:
 		return
 	var env := _world_env.environment
 	if not _is_outdoor_3d:
-		# Cozy interior / atmospheric dungeon lighting
-		var kind: StringName = (_build_meta.get("profile", {}) as Dictionary).get("kind", &"dungeon") as StringName
+		var prof: Dictionary = _build_meta.get("profile", {}) as Dictionary
+		var kind: StringName = prof.get("kind", &"dungeon") as StringName
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = prof.get("bg_color", Color(0.06, 0.07, 0.11, 1.0)) as Color
+		env.fog_enabled = false
 		if kind == &"interior":
-			env.ambient_light_color = Color(0.95, 0.90, 0.82)
-			env.ambient_light_energy = 0.86
-			env.fog_enabled = false
-			_sun_light.light_color = Color(1.0, 0.94, 0.80)
-			_sun_light.light_energy = 0.72
-		elif kind == &"tower":
-			env.ambient_light_color = Color(0.76, 0.82, 0.96)
-			env.ambient_light_energy = 0.78
-			env.fog_light_color = Color(0.20, 0.24, 0.42)
+			env.ambient_light_color = Color(0.98, 0.94, 0.88)
+			env.ambient_light_energy = 0.95
 			_sun_light.light_color = Color(1.0, 0.96, 0.86)
-			_sun_light.light_energy = 1.05
+			_sun_light.light_energy = 0.65
+		elif kind == &"tower":
+			env.ambient_light_color = Color(0.86, 0.90, 1.0)
+			env.ambient_light_energy = 0.88
+			_sun_light.light_color = Color(1.0, 0.96, 0.88)
+			_sun_light.light_energy = 0.88
 		else:
-			env.ambient_light_color = Color(0.58, 0.64, 0.80)
-			env.ambient_light_energy = 0.68
-			env.fog_light_color = Color(0.14, 0.16, 0.24)
-			_sun_light.light_color = Color(0.88, 0.86, 1.0)
-			_sun_light.light_energy = 0.82
+			env.ambient_light_color = Color(0.76, 0.80, 0.92)
+			env.ambient_light_energy = 0.82
+			_sun_light.light_color = Color(0.94, 0.92, 1.0)
+			_sun_light.light_energy = 0.78
 		return
+	env.background_mode = Environment.BG_SKY
+	env.fog_enabled = true
+	env.fog_density = 0.0018
 
 	# Sync outdoor sky, sun & night lamps with DataManager Time-of-Day!
 	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
@@ -325,29 +369,29 @@ func _apply_atmosphere_lighting(blend: float) -> void:
 			period = &"sunset"
 			night_factor = 0.52
 
-	var sky_top := Color(0.28, 0.56, 0.88)
-	var sky_hor := Color(0.88, 0.90, 0.84)
-	var sun_col := Color(1.0, 0.96, 0.84)
-	var sun_e: float = 1.22
-	var amb_col := Color(0.88, 0.88, 0.84)
-	var amb_e: float = 0.74
-	var sun_pitch: float = -48.0
+	var sky_top := Color(0.32, 0.62, 0.94)
+	var sky_hor := Color(0.88, 0.93, 0.88)
+	var sun_col := Color(1.0, 0.97, 0.88)
+	var sun_e: float = 0.92
+	var amb_col := Color(0.96, 0.95, 0.90)
+	var amb_e: float = 0.88
+	var sun_pitch: float = -52.0
 
 	if period == &"sunset":
-		sky_top = Color(0.32, 0.34, 0.62)
-		sky_hor = Color(0.98, 0.66, 0.44)
-		sun_col = Color(1.0, 0.72, 0.42)
-		sun_e = 1.12
-		amb_col = Color(0.92, 0.72, 0.58)
-		amb_e = 0.66
-		sun_pitch = -28.0
+		sky_top = Color(0.36, 0.38, 0.68)
+		sky_hor = Color(1.0, 0.70, 0.46)
+		sun_col = Color(1.0, 0.78, 0.50)
+		sun_e = 0.96
+		amb_col = Color(0.96, 0.78, 0.64)
+		amb_e = 0.78
+		sun_pitch = -30.0
 	elif period == &"night":
-		sky_top = Color(0.06, 0.10, 0.24)
-		sky_hor = Color(0.16, 0.24, 0.44)
-		sun_col = Color(0.62, 0.74, 1.0)
-		sun_e = 0.68
-		amb_col = Color(0.46, 0.56, 0.80)
-		amb_e = 0.64
+		sky_top = Color(0.08, 0.12, 0.28)
+		sky_hor = Color(0.20, 0.28, 0.50)
+		sun_col = Color(0.68, 0.78, 1.0)
+		sun_e = 0.62
+		amb_col = Color(0.56, 0.66, 0.88)
+		amb_e = 0.74
 		sun_pitch = -58.0
 
 	if _sky_mat:

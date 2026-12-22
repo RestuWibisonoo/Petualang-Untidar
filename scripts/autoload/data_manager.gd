@@ -16,6 +16,7 @@ signal time_mode_changed(new_mode: StringName)
 signal bank_storage_changed
 signal aura_setting_changed(enabled: bool)
 signal weather_changed(new_weather: StringName)
+signal world_render_mode_changed(new_mode: StringName)
 signal bounties_changed
 signal bounty_completed(bounty_id: StringName)
 
@@ -454,6 +455,7 @@ var _discovered_waypoints: Dictionary = {&"campus_gate": true, &"campus_rektorat
 var world_time_hours: float = 9.0
 var time_mode: StringName = &"auto"
 var aura_enabled: bool = true
+var world_render_mode: StringName = &"25d"
 var weather_mode: StringName = &"auto"
 var current_weather: StringName = &"clear"
 var _weather_cycle_timer: float = 0.0
@@ -1175,6 +1177,23 @@ func set_aura_enabled(enabled: bool) -> void:
 func toggle_aura_enabled() -> bool:
 	set_aura_enabled(not aura_enabled)
 	return aura_enabled
+
+
+func set_world_render_mode(mode: StringName) -> void:
+	var resolved: StringName = &"2d" if mode == &"2d" else &"25d"
+	if world_render_mode == resolved:
+		return
+	world_render_mode = resolved
+	world_render_mode_changed.emit(world_render_mode)
+
+
+func toggle_world_render_mode() -> StringName:
+	set_world_render_mode(&"2d" if world_render_mode == &"25d" else &"25d")
+	return world_render_mode
+
+
+func get_world_render_mode_label() -> String:
+	return "2.5D Putar 360°" if world_render_mode == &"25d" else "2D Klasik"
 
 
 func set_weather_mode(mode: StringName) -> void:
@@ -2128,6 +2147,7 @@ func save_settings(settings_path: String = SETTINGS_SAVE_PATH) -> bool:
 	data["time_mode"] = String(time_mode)
 	data["weather_mode"] = String(weather_mode)
 	data["aura_enabled"] = aura_enabled
+	data["world_render_mode"] = String(world_render_mode)
 
 	var file := FileAccess.open(settings_path, FileAccess.WRITE)
 	if not file:
@@ -2161,6 +2181,7 @@ func load_settings(settings_path: String = SETTINGS_SAVE_PATH) -> Dictionary:
 		"time_mode": str(parsed.get("time_mode", "auto")),
 		"weather_mode": str(parsed.get("weather_mode", "auto")),
 		"aura_enabled": bool(parsed.get("aura_enabled", true)),
+		"world_render_mode": str(parsed.get("world_render_mode", "25d")),
 	}
 	var saved_tm := StringName(str(result["time_mode"]))
 	if TIME_MODES.has(saved_tm):
@@ -2171,6 +2192,9 @@ func load_settings(settings_path: String = SETTINGS_SAVE_PATH) -> Dictionary:
 	set_weather_mode(saved_wm if WEATHER_MODES.has(saved_wm) else &"auto")
 	aura_enabled = bool(result["aura_enabled"])
 	aura_setting_changed.emit(aura_enabled)
+	var saved_rm := StringName(str(result["world_render_mode"]))
+	world_render_mode = &"2d" if saved_rm == &"2d" else &"25d"
+	world_render_mode_changed.emit(world_render_mode)
 	var audio_mgr := get_node_or_null("/root/AudioManager")
 	if audio_mgr and audio_mgr.has_method("apply_audio_settings"):
 		audio_mgr.apply_audio_settings(result)

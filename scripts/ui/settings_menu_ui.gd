@@ -19,6 +19,7 @@ signal closed
 var _time_mode_btn: Button = null
 var _weather_mode_btn: Button = null
 var _aura_toggle_btn: Button = null
+var _render_mode_btn: Button = null
 var _is_open: bool = false
 
 
@@ -46,7 +47,7 @@ func _setup_time_mode_row() -> void:
 		return
 	var panel := get_node_or_null("CenterContainer/Panel") as PanelContainer
 	if panel:
-		panel.custom_minimum_size = Vector2(296.0, 260.0)
+		panel.custom_minimum_size = Vector2(304.0, 286.0)
 	var title := vbox.get_node_or_null("Title") as Label
 	if title:
 		title.text = "PENGATURAN GAME"
@@ -116,9 +117,50 @@ func _setup_time_mode_row() -> void:
 	vbox.add_child(a_row)
 	vbox.move_child(a_row, close_btn.get_index())
 
+	# World Render Mode Toggle Row (Wave 20: 2.5D 360° vs 2D Classic)
+	var r_row := HBoxContainer.new()
+	r_row.name = "RenderModeRow"
+	r_row.add_theme_constant_override("separation", 8)
+
+	var r_lbl := Label.new()
+	r_lbl.text = "Dunia"
+	r_lbl.custom_minimum_size = Vector2(56.0, 0.0)
+	r_lbl.add_theme_font_size_override("font_size", 8)
+	r_row.add_child(r_lbl)
+
+	_render_mode_btn = Button.new()
+	_render_mode_btn.name = "RenderModeButton"
+	_render_mode_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_render_mode_btn.custom_minimum_size = Vector2(0.0, 22.0)
+	_render_mode_btn.add_theme_font_size_override("font_size", 8)
+	_render_mode_btn.pressed.connect(_on_render_mode_pressed)
+	r_row.add_child(_render_mode_btn)
+
+	vbox.add_child(r_row)
+	vbox.move_child(r_row, close_btn.get_index())
+
 	_refresh_time_mode_button()
 	_refresh_weather_mode_button()
 	_refresh_aura_toggle_button()
+	_refresh_render_mode_button()
+
+
+func _on_render_mode_pressed() -> void:
+	var am := get_node_or_null("/root/AudioManager") if is_inside_tree() else null
+	if am and am.has_method("play_sfx_by_id"):
+		am.play_sfx_by_id(&"ui_click", 0.04)
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	if dm and dm.has_method("toggle_world_render_mode"):
+		dm.toggle_world_render_mode()
+		_refresh_render_mode_button()
+
+
+func _refresh_render_mode_button() -> void:
+	if not _render_mode_btn:
+		return
+	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null
+	var mode_lbl: String = dm.get_world_render_mode_label() if (dm and dm.has_method("get_world_render_mode_label")) else "2.5D Putar 360°"
+	_render_mode_btn.text = "Mode Dunia: %s" % mode_lbl
 
 
 func _on_weather_mode_pressed() -> void:
@@ -220,6 +262,7 @@ func _sync_from_audio_manager() -> void:
 	_refresh_time_mode_button()
 	_refresh_weather_mode_button()
 	_refresh_aura_toggle_button()
+	_refresh_render_mode_button()
 
 
 func _refresh_labels(m_vol: float, b_vol: float, s_vol: float) -> void:

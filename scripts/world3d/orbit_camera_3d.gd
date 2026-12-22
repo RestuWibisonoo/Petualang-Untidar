@@ -13,11 +13,11 @@ signal yaw_changed(new_yaw: float)
 signal zoom_changed(new_distance: float)
 
 const PIXELS_PER_METER: float = 16.0
-const MIN_ZOOM_DISTANCE: float = 7.5
-const MAX_ZOOM_DISTANCE: float = 16.0
-const DEFAULT_ZOOM_DISTANCE: float = 11.0
-const MIN_PITCH_DEG: float = 32.0
-const MAX_PITCH_DEG: float = 46.0
+const MIN_ZOOM_DISTANCE: float = 10.0
+const MAX_ZOOM_DISTANCE: float = 22.0
+const DEFAULT_ZOOM_DISTANCE: float = 14.5
+const MIN_PITCH_DEG: float = 34.0
+const MAX_PITCH_DEG: float = 48.0
 const DRAG_THRESHOLD_PX: float = 6.0
 
 var pitch_pivot: Node3D = null
@@ -67,9 +67,9 @@ func _build_rig() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "Camera3D"
-	camera.fov = 38.0
-	camera.near = 0.25
-	camera.far = 160.0
+	camera.fov = 28.0
+	camera.near = 0.35
+	camera.far = 200.0
 	camera.current = true
 	pitch_pivot.add_child(camera)
 

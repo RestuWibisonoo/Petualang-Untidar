@@ -50,7 +50,7 @@ func _cleanup_world(world: Node) -> void:
 
 func _run_all() -> void:
 	print("=================================================================")
-	print("   WAVE 19 TEST SUITE — 2.5D HD-2D WORLD, 360 CAMERA & UI")
+	print("   WAVE 19–20 TEST SUITE — HD-2D WORLD, 360 CAMERA & VISUAL AUDIT")
 	print("=================================================================")
 
 	test_1_world3d_textures_exist_and_load()
@@ -58,6 +58,7 @@ func _run_all() -> void:
 	await test_3_orbit_camera_360_zoom_and_projection()
 	test_4_camera_relative_facing_and_movement()
 	await test_5_crosscode_combat_feel_and_hud_overhaul()
+	await test_6_wave20_hd2d_visual_accuracy_and_toggle()
 
 	print("\n=================================================================")
 	print("RESULTS: %d PASSED | %d FAILED" % [_passed, _failed])
@@ -249,3 +250,113 @@ func test_5_crosscode_combat_feel_and_hud_overhaul() -> void:
 		_assert_test(aim_dir.is_finite() and absf(aim_dir.length() - 1.0) < 0.02, "Player.get_mouse_aim_direction() produces clean normalized aim vector")
 
 	await _cleanup_world(w)
+
+
+func _count_prism_meshes(node: Node) -> int:
+	var cnt: int = 0
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh is PrismMesh:
+		cnt += 1
+	for c in node.get_children():
+		cnt += _count_prism_meshes(c)
+	return cnt
+
+
+func _count_named_nodes(node: Node, target_name: String) -> int:
+	var cnt: int = 1 if node.name == target_name else 0
+	for c in node.get_children():
+		cnt += _count_named_nodes(c, target_name)
+	return cnt
+
+
+func test_6_wave20_hd2d_visual_accuracy_and_toggle() -> void:
+	print("\n--- 6. Wave 20 HD-2D Visual Audit (Exact Atlas Ground, Physics Classification, Hip Roofs, Octopath Trees & 2.5D/2D Toggle) ---")
+
+	# A. Physics-driven & exact biome atlas classification audit
+	_assert_test(
+		World25DBuilder.classify_tile(Vector2i(2, 1), false, &"campus") == &"ground"
+		and World25DBuilder.classify_tile(Vector2i(1, 1), false, &"campus") == &"ground"
+		and World25DBuilder.classify_tile(Vector2i(3, 1), false, &"campus") == &"ground"
+		and World25DBuilder.classify_tile(Vector2i(11, 1), false, &"campus") == &"ground"
+		and World25DBuilder.classify_tile(Vector2i(5, 2), false, &"campus") == &"ground"
+		and World25DBuilder.classify_tile(Vector2i(5, 3), false, &"campus") == &"ground",
+		"Campus walkable Row 1-3 tiles (Plaza, Park, Flowerbed, Zebra, Paving) classify strictly as &'ground'"
+	)
+	_assert_test(
+		World25DBuilder.classify_tile(Vector2i(4, 1), true, &"campus") == &"hedge"
+		and World25DBuilder.classify_tile(Vector2i(6, 1), true, &"campus") == &"fence"
+		and World25DBuilder.classify_tile(Vector2i(14, 1), true, &"campus") == &"fence"
+		and World25DBuilder.classify_tile(Vector2i(15, 1), true, &"campus") == &"fence_pillar",
+		"Campus solid tiles classify strictly as &'hedge', &'fence', and &'fence_pillar' (zero rock cliffs)"
+	)
+	_assert_test(
+		World25DBuilder.classify_tile(Vector2i(0, 1), true, &"plains") == &"water"
+		and World25DBuilder.classify_tile(Vector2i(1, 1), true, &"plains") == &"water"
+		and World25DBuilder.classify_tile(Vector2i(4, 0), false, &"plains") == &"ground"
+		and World25DBuilder.classify_tile(Vector2i(4, 1), true, &"plains") == &"bush_wall"
+		and World25DBuilder.classify_tile(Vector2i(5, 0), false, &"plains") == &"bridge"
+		and World25DBuilder.classify_tile(Vector2i(2, 1), true, &"plains") == &"cliff",
+		"RO Fields classify (0,1)/(1,1)->water, (4,0)->ground road, (4,1)->bush_wall, (5,0)->bridge, (2,1)->cliff"
+	)
+
+	# B. Live Campus Tuguran 3D audit: Exact Tileset Atlas ground, 0 rock walls, 1280x720 + FOV <= 30, Hip Roofs (0 PrismMesh), Sprite3D Trees
+	var campus := await _load_world("res://scenes/world/campus_tuguran.tscn")
+	var cst := campus.world_25d_stage if campus else null
+	_assert_test(cst != null, "Campus Tuguran mounts Wave 20 World25DStage cleanly")
+	if cst:
+		var vp3d := cst.get_node_or_null("World25DViewportContainer/World25DViewport") as SubViewport
+		var cam3d := cst.get_camera_3d()
+		_assert_test(vp3d != null and vp3d.size == Vector2i(1280, 720), "SubViewport renders at true 1280x720 HD-2D resolution (got %s)" % (str(vp3d.size) if vp3d else "null"))
+		_assert_test(cam3d != null and cam3d.fov <= 30.0, "Telephoto HD-2D camera FOV <= 30 deg (got %.1f)" % (cam3d.fov if cam3d else -1.0))
+
+		var cstats: Dictionary = cst.get_build_stats()
+		_assert_test(
+			int(cstats.get("ground_tiles", 0)) > 1000
+			and int(cstats.get("wall_tiles", 0)) == 0
+			and (int(cstats.get("hedge_tiles", 0)) > 0 or int(cstats.get("fence_tiles", 0)) > 0),
+			"Campus terrain has 0 rock walls, abundant walkable ground (%d), and proper hedges (%d) / fences (%d)" % [
+				int(cstats.get("ground_tiles", 0)), int(cstats.get("hedge_tiles", 0)), int(cstats.get("fence_tiles", 0))
+			]
+		)
+
+		var ground_mesh := cst.get_node_or_null("World25DViewportContainer/World25DViewport/World3DRoot/Terrain3D/Surface_GroundAtlas") as MeshInstance3D
+		var gmat := ground_mesh.material_override as StandardMaterial3D if ground_mesh else null
+		var gtex_path: String = gmat.albedo_texture.resource_path if (gmat and gmat.albedo_texture) else ""
+		_assert_test(ground_mesh != null and gtex_path.contains("campus"), "Campus Surface_GroundAtlas maps original campus TileSet texture directly ('%s')" % gtex_path)
+
+		var props_root := cst.get_node_or_null("World25DViewportContainer/World25DViewport/World3DRoot/WorldProps3D")
+		var prism_cnt: int = _count_prism_meshes(props_root) if props_root else -1
+		var hip_cnt: int = _count_named_nodes(props_root, "HipRoof3D") if props_root else 0
+		var tree_sp_cnt: int = _count_named_nodes(props_root, "TreePixelSprite3D") if props_root else 0
+		_assert_test(prism_cnt == 0 and hip_cnt > 0, "Campus buildings use 4-sided HipRoof3D ArrayMesh (%d) with 0 PrismMesh (%d)" % [hip_cnt, prism_cnt])
+		_assert_test(tree_sp_cnt > 0, "Campus trees render as Octopath-style pixel-art Sprite3D billboards (%d trees, 0 crossed-quads)" % tree_sp_cnt)
+
+		# C. Mode Dunia Toggle (2.5D <-> 2D Klasik) via DataManager
+		var dm := root.get_node_or_null("/root/DataManager")
+		_assert_test(dm != null and dm.has_method("set_world_render_mode"), "DataManager exposes world_render_mode API")
+		if dm:
+			dm.set_world_render_mode(&"2d")
+			await _wait_frames(2)
+			var is_2d_ok: bool = (not cst.visible) and campus.ground_layer != null and campus.ground_layer.visible
+			_assert_test(is_2d_ok, "Switching Mode Dunia to &'2d' hides World25DStage & restores crisp 2D GroundLayer")
+			dm.set_world_render_mode(&"25d")
+			await _wait_frames(2)
+			var is_25d_ok: bool = cst.visible and campus.ground_layer != null and (not campus.ground_layer.visible)
+			_assert_test(is_25d_ok, "Switching Mode Dunia back to &'25d' re-enables World25DStage & hides raw 2D GroundLayer")
+	await _cleanup_world(campus)
+
+	# D. Greenwind Plains water/bridge audit & Kantin interior audit
+	var plains := await _load_world("res://scenes/world/field_greenwind_plains.tscn")
+	var pst := plains.world_25d_stage if plains else null
+	var pstats: Dictionary = pst.get_build_stats() if pst else {}
+	_assert_test(int(pstats.get("water_tiles", 0)) > 0, "Greenwind Plains classifies real river tiles as sunken 3D water (water_tiles=%d)" % int(pstats.get("water_tiles", 0)))
+	await _cleanup_world(plains)
+
+	var kantin := await _load_world("res://scenes/world/kantin_interior.tscn")
+	var kst := kantin.world_25d_stage if kantin else null
+	var kenv := kst.get_node_or_null("World25DViewportContainer/World25DViewport/World3DRoot/EastwardWorldEnvironment") as WorldEnvironment if kst else null
+	var kground := kst.get_node_or_null("World25DViewportContainer/World25DViewport/World3DRoot/Terrain3D/Surface_GroundAtlas") as MeshInstance3D if kst else null
+	_assert_test(
+		kst != null and kground != null and kenv != null and kenv.environment != null and kenv.environment.background_mode == Environment.BG_COLOR,
+		"Interior (Kantin) renders clean diorama with exact TileSet floor & dark BG_COLOR framing"
+	)
+	await _cleanup_world(kantin)

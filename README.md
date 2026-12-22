@@ -8,7 +8,7 @@
 - **Game Engine:** Godot Engine `4.7.2`
 - **Bahasa Pemrograman:** GDScript 2.0 (Strict Typing)
 - **Renderer:** `GL Compatibility` (OpenGL ES 3.0 / WebGL 2.0, optimal 60 FPS di Web & Android)
-- **Visual & Kamera:** **Hybrid 2.5D HD-2D Live Projection (`World25DStage`)** — dunia 3D low-poly pixel-art tajam (`640×360` `Nearest`, pencahayaan matahari & bayangan lembut ala *Eastward*, air cekung ber-shader, jembatan 3D, tebing/gedung 3D + auto-occlusion fade, rumput bergoyang `MultiMesh`) dengan **kamera orbit 360° bebas + zoom** ala *Ragnarok Online Classic (2002)* serta karakter/monster/MVP **2D Pixel-Art Billboard (`Sprite3D`)** berhadap relatif kamera!
+- **Visual & Kamera:** **Hybrid HD-2D Live Projection (`World25DStage`)** — dirender pada `SubViewport` **`1280×720` + `MSAA_2X`** (supersampling 2× ke viewport `640×360`), kamera telephoto **`FOV 28°`** yang bisa diputar **360° bebas + zoom** ala *Ragnarok Online Classic (2002)*, lantai **Exact TileSet Atlas-UV** yang mempertahankan 100% seni pixel-art asli (*zebra crossing*, paving, karpet, sungai cekung ber-shader), gedung kampus beratap limas 4-sisi (*Hip Roof*) sejajar collider + kubah Masjid emas + auto-occlusion fade, pepohonan pixel-art **Octopath-style (`Sprite3D`)** bergoyang angin, pencahayaan hangat `TONE_MAPPER_LINEAR` ala *Eastward*, serta opsi **`Mode Dunia: 2.5D Putar 360° / 2D Klasik`** di Pengaturan!
 - **Target Platform:** Web (HTML5/Wasm), Android (APK/AAB), Desktop (macOS/Windows/Linux)
 - **Karakter:** Modular Character Rig 10-layer dengan kustomisasi nama, kulit, rambut, dan seragam/almamater secara *real-time* (`modular_recolor.gdshader`)
 
@@ -142,8 +142,8 @@
    godot --path .
    ```
 
-### Menjalankan Seluruh Test Suite (Phase 1–8 + Skill Tree + Intro + RO + Growtopia + Pets + Endless Spire/Mercenary/Codex)
-Proyek dilengkapi **21 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Reachability Audit, Refine/Endow, Growtopia Drawer / Archetypes, RO Pet Companions, & Endless Spire Endgame / AI Mercenaries / Codex):
+### Menjalankan Seluruh Test Suite (Phase 1–8 + Wave 10–20 HD-2D)
+Proyek dilengkapi **23 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Reachability Audit, Refine/Endow, Growtopia Drawer / Archetypes, RO Pet Companions, Endless Spire / AI Mercenaries / Codex, Wave 18 Weather/Bounty, & Wave 19–20 HD-2D 360° Camera/Visual Audit):
 ```bash
 for t in \
   tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \
@@ -156,7 +156,9 @@ for t in \
   tests/test_ragnarok_expansion.gd tests/test_ro_dungeons_and_refine.gd \
   tests/test_growtopia_inventory_and_archetypes.gd \
   tests/test_pets_and_life_skills.gd \
-  tests/test_endless_tower_mercenary_codex.gd; do
+  tests/test_endless_tower_mercenary_codex.gd \
+  tests/test_wave18_polish_weather_bounty.gd \
+  tests/test_world_25d_camera_and_ui.gd; do
   godot --headless --path . --script "$t" || exit 1
 done
 ```

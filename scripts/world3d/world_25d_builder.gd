@@ -1,25 +1,28 @@
 class_name World25DBuilder
 extends RefCounted
 
-## World25DBuilder.gd
-## Procedurally projects ANY existing 2D Petualang Untidar WorldBase (TileMapLayer + Buildings +
-## Props + Portals + Lamps) into a rich, batched 3D HD-2D environment (RO Classic 2002 x Eastward).
-## Uses batched SurfaceTool ArrayMeshes + MultiMeshInstance3D foliage for low draw calls & 60 FPS lock.
+## World25DBuilder.gd — Wave 20 HD-2D Remake (Octopath Traveler x RO Classic 2002 x Eastward)
+## - Physics-driven tile classification (reads TileData collision polygons + exact biome atlas coords)
+## - Exact TileSet Atlas-UV 3D ground mesh (preserves 100% of original 2D pixel art with half-texel inset!)
+## - Sunken 3D rivers/pits with vertical bank skirts + elevated wooden bridges with side posts
+## - Exact Collider-footprint 3D Campus Buildings with true 4-sided Hip Roofs, plinths, pilasters,
+##   Masjid golden dome, open-pillar Kafra/Gazebo pavilions, and clean entrance canopies (0 PrismMesh!)
+## - Octopath-style pixel-art Sprite3D trees using original crisp sprites + ground shadows + gentle wind sway
 
 const PPM: float = 16.0
+
 const WATER_SHADER_CODE: String = """
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, unshaded;
 uniform sampler2D water_tex : filter_nearest, repeat_enable;
 uniform sampler2D foam_tex : filter_nearest, repeat_enable;
-uniform vec4 tint_color : source_color = vec4(0.86, 0.96, 1.0, 0.84);
+uniform vec4 tint_color : source_color = vec4(0.88, 0.96, 1.0, 0.84);
 void fragment() {
-	vec2 uv1 = UV + vec2(TIME * 0.045, TIME * 0.022);
-	vec2 uv2 = UV * 1.4 - vec2(TIME * 0.032, -TIME * 0.028);
+	vec2 uv1 = UV + vec2(TIME * 0.04, TIME * 0.02);
+	vec2 uv2 = UV * 1.35 - vec2(TIME * 0.028, -TIME * 0.024);
 	vec4 w = texture(water_tex, uv1);
 	vec4 f = texture(foam_tex, uv2);
-	vec3 col = mix(w.rgb, f.rgb, 0.28) * tint_color.rgb;
-	ALBEDO = col;
+	ALBEDO = mix(w.rgb, f.rgb, 0.24) * tint_color.rgb;
 	ALPHA = tint_color.a;
 }
 """
@@ -29,16 +32,17 @@ shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 uniform sampler2D albedo_tex : source_color, filter_nearest;
 void vertex() {
-	float sway = sin(TIME * 2.4 + NODE_POSITION_WORLD.x * 1.7 + NODE_POSITION_WORLD.z * 1.3) * 0.08;
+	float sway = sin(TIME * 2.2 + NODE_POSITION_WORLD.x * 1.9 + NODE_POSITION_WORLD.z * 1.5) * 0.055;
 	if (UV.y < 0.65) {
 		VERTEX.x += sway * (1.0 - UV.y);
 	}
 }
 void fragment() {
 	vec4 c = texture(albedo_tex, UV);
-	if (c.a < 0.45) discard;
+	if (c.a < 0.48) discard;
 	ALBEDO = c.rgb;
-	ROUGHNESS = 0.92;
+	ROUGHNESS = 0.96;
+	SPECULAR = 0.0;
 }
 """
 
@@ -59,12 +63,13 @@ static func _get_tex(name: String) -> Texture2D:
 	return null
 
 
-static func _make_std_mat(tex_name: String, uv_scale: float = 0.5, alpha_cut: bool = false, cull_off: bool = false) -> StandardMaterial3D:
+static func _make_std_mat(tex_name: String, uv_scale: float = 1.0, alpha_cut: bool = false, cull_off: bool = false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = _get_tex(tex_name)
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mat.roughness = 0.92
+	mat.roughness = 0.96
 	mat.metallic = 0.0
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	mat.uv1_scale = Vector3(uv_scale, uv_scale, uv_scale)
 	if alpha_cut:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -74,127 +79,166 @@ static func _make_std_mat(tex_name: String, uv_scale: float = 0.5, alpha_cut: bo
 	return mat
 
 
-static func _detect_biome_profile(world: WorldBase) -> Dictionary:
+static func _make_atlas_mat(atlas_tex: Texture2D) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = atlas_tex
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.roughness = 0.96
+	mat.metallic = 0.0
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	return mat
+
+
+static func detect_biome_profile(world: WorldBase) -> Dictionary:
 	var base: String = world.scene_file_path.get_file().get_basename().to_lower() if not world.scene_file_path.is_empty() else world.name.to_snake_case()
 	if base.contains("interior"):
 		return {
 			"kind": &"interior",
 			"outdoor": false,
-			"ground1": "tex_wood_bridge.png",
-			"ground2": "tex_campus_plaza.png",
-			"path": "tex_campus_plaza.png",
+			"bg_color": Color(0.06, 0.07, 0.11, 1.0),
 			"wall": "tex_building_wall_cream.png",
 			"wall_cap": "tex_roof_slate.png",
-			"wall_height": 2.4,
+			"bank": "tex_dungeon_wall.png",
+			"horizon_tex": "tex_dungeon_floor.png",
 			"scatter_grass": false,
 		}
 	if base.contains("endless_tower"):
 		return {
 			"kind": &"tower",
 			"outdoor": false,
-			"ground1": "tex_tower_marble.png",
-			"ground2": "tex_ruin_stone.png",
-			"path": "tex_tower_marble.png",
+			"bg_color": Color(0.07, 0.09, 0.18, 1.0),
 			"wall": "tex_stone_pillar.png",
 			"wall_cap": "tex_tower_marble.png",
-			"wall_height": 2.3,
+			"bank": "tex_stone_pillar.png",
+			"horizon_tex": "tex_tower_marble.png",
 			"scatter_grass": false,
 		}
 	if base.contains("pyramid"):
 		return {
 			"kind": &"pyramid",
 			"outdoor": false,
-			"ground1": "tex_ruin_stone.png",
-			"ground2": "tex_desert_sand.png",
-			"path": "tex_ruin_stone.png",
+			"bg_color": Color(0.10, 0.07, 0.05, 1.0),
 			"wall": "tex_cliff_sandstone.png",
 			"wall_cap": "tex_ruin_stone.png",
-			"wall_height": 2.4,
+			"bank": "tex_cliff_sandstone.png",
+			"horizon_tex": "tex_ruin_stone.png",
 			"scatter_grass": false,
 		}
 	if base.contains("crypt") or base.contains("dungeon_floor") or base.contains("dungeon_room"):
 		return {
 			"kind": &"dungeon",
 			"outdoor": false,
-			"ground1": "tex_dungeon_floor.png",
-			"ground2": "tex_dungeon_floor.png",
-			"path": "tex_ruin_stone.png",
+			"bg_color": Color(0.05, 0.06, 0.10, 1.0),
 			"wall": "tex_dungeon_wall.png",
 			"wall_cap": "tex_dungeon_floor.png",
-			"wall_height": 2.3,
+			"bank": "tex_dungeon_wall.png",
+			"horizon_tex": "tex_dungeon_floor.png",
 			"scatter_grass": false,
 		}
 	if base.contains("sunscorch"):
 		return {
 			"kind": &"desert",
 			"outdoor": true,
-			"ground1": "tex_desert_sand.png",
-			"ground2": "tex_ruin_stone.png",
-			"path": "tex_dirt_trail.png",
 			"wall": "tex_cliff_sandstone.png",
 			"wall_cap": "tex_desert_sand.png",
-			"wall_height": 1.85,
+			"bank": "tex_cliff_sandstone.png",
+			"horizon_tex": "tex_desert_sand.png",
 			"scatter_grass": false,
 		}
 	if base.contains("moonshade"):
 		return {
 			"kind": &"forest",
 			"outdoor": true,
-			"ground1": "tex_forest_moss.png",
-			"ground2": "tex_grass_lush.png",
-			"path": "tex_dirt_trail.png",
 			"wall": "tex_cliff_moss.png",
 			"wall_cap": "tex_forest_moss.png",
-			"wall_height": 2.0,
+			"bank": "tex_dirt_trail.png",
+			"horizon_tex": "tex_forest_moss.png",
 			"scatter_grass": true,
 		}
 	if base.contains("greenwind") or base.contains("wilds"):
 		return {
-			"kind": &"plains",
+			"kind": &"plains" if base.contains("greenwind") else &"wilds",
 			"outdoor": true,
-			"ground1": "tex_grass_meadow.png",
-			"ground2": "tex_grass_lush.png",
-			"path": "tex_dirt_trail.png",
 			"wall": "tex_cliff_rock.png",
-			"wall_cap": "tex_grass_lush.png",
-			"wall_height": 1.75,
+			"wall_cap": "tex_grass_meadow.png",
+			"bank": "tex_dirt_trail.png",
+			"horizon_tex": "tex_grass_meadow.png",
 			"scatter_grass": true,
 		}
 	if base.contains("frontier") or base.contains("combat_arena") or base.contains("training"):
 		return {
 			"kind": &"frontier",
 			"outdoor": true,
-			"ground1": "tex_grass_lush.png",
-			"ground2": "tex_campus_plaza.png",
-			"path": "tex_dirt_trail.png",
 			"wall": "tex_cliff_rock.png",
 			"wall_cap": "tex_grass_lush.png",
-			"wall_height": 1.8,
+			"bank": "tex_dirt_trail.png",
+			"horizon_tex": "tex_grass_lush.png",
 			"scatter_grass": true,
 		}
-	# Default: Kampus Tuguran UNTIDAR
 	return {
 		"kind": &"campus",
 		"outdoor": true,
-		"ground1": "tex_grass_lush.png",
-		"ground2": "tex_campus_plaza.png",
-		"field": "tex_campus_field.png",
-		"path": "tex_campus_road.png",
 		"wall": "tex_cliff_rock.png",
 		"wall_cap": "tex_grass_lush.png",
-		"wall_height": 1.65,
+		"bank": "tex_dirt_trail.png",
+		"horizon_tex": "tex_grass_lush.png",
 		"scatter_grass": true,
 	}
 
 
-## Main entry: builds batched 3D terrain, sunken water, elevated bridges, walls/cliffs,
-## wind-swaying wild grass MultiMesh, 3D Campus Buildings, 3D Trees, Lamps & Portals.
-## Returns metadata dict: { "profile", "occludable_buildings", "night_lights", "portal_rings", "stats" }
+## Physics-driven + exact biome atlas tile classifier (100% faithful to every builder script!).
+static func classify_tile(atlas: Vector2i, is_solid: bool, kind: StringName) -> StringName:
+	if kind == &"campus":
+		if not is_solid:
+			return &"ground"
+		if atlas == Vector2i(4, 1):
+			return &"hedge"
+		if atlas == Vector2i(15, 1):
+			return &"fence_pillar"
+		if atlas == Vector2i(6, 1) or atlas == Vector2i(14, 1):
+			return &"fence"
+		return &"wall"
+
+	if kind in [&"plains", &"forest", &"desert", &"wilds"]:
+		if atlas == Vector2i(0, 1) or atlas == Vector2i(1, 1):
+			return &"water"
+		if atlas == Vector2i(5, 0) and not is_solid:
+			return &"bridge"
+		if atlas == Vector2i(4, 1):
+			return &"bush_wall"
+		if is_solid:
+			return &"cliff"
+		return &"ground"
+
+	if kind == &"interior":
+		if is_solid:
+			return &"interior_wall"
+		return &"ground"
+
+	# Dungeons, Crypt, Pyramid, Endless Spire, Frontier
+	if not is_solid:
+		if atlas == Vector2i(5, 0) and kind in [&"frontier", &"dungeon"]:
+			return &"bridge"
+		return &"ground"
+	if atlas == Vector2i(0, 1) or atlas == Vector2i(1, 1):
+		return &"water" if kind == &"frontier" else &"pit"
+	return &"wall"
+
+
+static func _is_pure_grass_tile(atlas: Vector2i, kind: StringName) -> bool:
+	if kind == &"campus":
+		return atlas in [Vector2i(0, 0), Vector2i(8, 0), Vector2i(9, 0), Vector2i(10, 0), Vector2i(13, 0)]
+	if kind in [&"plains", &"forest", &"wilds", &"frontier"]:
+		return atlas == Vector2i(0, 0) or atlas == Vector2i(1, 0)
+	return false
+
+
 static func build_world_3d(world: WorldBase, parent_root: Node3D) -> Dictionary:
-	var profile: Dictionary = _detect_biome_profile(world)
+	var profile: Dictionary = detect_biome_profile(world)
 	var occludables: Array[Dictionary] = []
 	var night_lights: Array[OmniLight3D] = []
 	var portal_rings: Array[Node3D] = []
+	var wind_trees: Array[Dictionary] = []
 	var grass_spots: Array[Vector2] = []
 
 	var terrain_root := Node3D.new()
@@ -205,25 +249,31 @@ static func build_world_3d(world: WorldBase, parent_root: Node3D) -> Dictionary:
 	props_root.name = "WorldProps3D"
 	parent_root.add_child(props_root)
 
-	var tile_count: int = _build_terrain_from_tilemap(world, profile, terrain_root, grass_spots)
+	var t_stats: Dictionary = _build_terrain_from_tilemap(world, profile, terrain_root, grass_spots)
 	var grass_count: int = 0
 	if bool(profile.get("scatter_grass", false)) and not grass_spots.is_empty():
-		grass_count = _build_wild_grass_multimesh(grass_spots, terrain_root, profile)
+		grass_count = _build_wild_grass_multimesh(grass_spots, terrain_root)
 
 	var prop_stats: Dictionary = _build_scene_structures_and_props(
-		world, profile, props_root, occludables, night_lights, portal_rings
+		world, profile, props_root, occludables, night_lights, portal_rings, wind_trees
 	)
 
-	# Distant seamless outer ground apron so 360-degree horizon never shows empty void!
-	_build_horizon_apron(world, profile, terrain_root)
+	if bool(profile.get("outdoor", true)):
+		_build_horizon_apron(world, profile, terrain_root)
 
 	return {
 		"profile": profile,
 		"occludable_buildings": occludables,
 		"night_lights": night_lights,
 		"portal_rings": portal_rings,
+		"wind_trees": wind_trees,
 		"stats": {
-			"tiles": tile_count,
+			"tiles": int(t_stats.get("tiles", 0)),
+			"ground_tiles": int(t_stats.get("ground", 0)),
+			"water_tiles": int(t_stats.get("water", 0)),
+			"hedge_tiles": int(t_stats.get("hedge", 0)),
+			"fence_tiles": int(t_stats.get("fence", 0)),
+			"wall_tiles": int(t_stats.get("wall", 0)),
 			"grass_tufts": grass_count,
 			"buildings": int(prop_stats.get("buildings", 0)),
 			"trees": int(prop_stats.get("trees", 0)),
@@ -239,73 +289,13 @@ static func _build_horizon_apron(world: WorldBase, profile: Dictionary, terrain_
 	var apron := MeshInstance3D.new()
 	apron.name = "HorizonGroundApron"
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(maxf(140.0, mb.size.x / PPM + 90.0), maxf(140.0, mb.size.y / PPM + 90.0))
+	pm.size = Vector2(maxf(160.0, mb.size.x / PPM + 110.0), maxf(160.0, mb.size.y / PPM + 110.0))
 	apron.mesh = pm
-	apron.position = Vector3(cx, -0.52, cz)
-	var tex_name: String = String(profile.get("ground1", "tex_grass_lush.png"))
-	var mat := _make_std_mat(tex_name, 28.0)
-	if not bool(profile.get("outdoor", true)):
-		mat.albedo_color = Color(0.18, 0.20, 0.28, 1.0)
-	else:
-		mat.albedo_color = Color(0.76, 0.80, 0.78, 1.0)
+	apron.position = Vector3(cx, -0.48, cz)
+	var mat := _make_std_mat(String(profile.get("horizon_tex", "tex_grass_lush.png")), 34.0)
+	mat.albedo_color = Color(0.86, 0.90, 0.86, 1.0)
 	apron.material_override = mat
 	terrain_root.add_child(apron)
-
-
-static func _classify_cell(atlas: Vector2i, kind: StringName, cell: Vector2i, bounds_tiles: Rect2i) -> StringName:
-	# Standard convention across all Petualang Untidar tilesets:
-	# Row 1+ (y >= 1) = solid cliffs/walls/fences (except bridge/water special indices checked below)
-	if kind == &"campus":
-		# Campus tileset (8x2): (0,0)/(1,0)=grass, (2,0)=plaza, (3,0)=road, (4,0)=field, (5,0)=water, (6,0)=bridge, (7,0)=dirt
-		if atlas.y >= 1:
-			if atlas.x == 5:
-				return &"water"
-			return &"wall"
-		match atlas.x:
-			2:
-				return &"ground2"
-			3:
-				return &"path"
-			4:
-				return &"field"
-			5:
-				return &"water"
-			6:
-				return &"bridge"
-			7:
-				return &"path"
-			_:
-				return &"ground1"
-	elif kind in [&"plains", &"forest", &"desert"]:
-		# RO Field tilesets (8x2): Row 0: 0/1=grass/sand, 2=trail/path, 3=flower/plaza, 4=water, 5=bridge, 6/7=deco; Row 1: solid walls/cliffs
-		if atlas.y >= 1:
-			if atlas.x == 4:
-				return &"water"
-			return &"wall"
-		match atlas.x:
-			2, 3:
-				return &"path" if atlas.x == 2 else &"ground2"
-			4:
-				return &"water"
-			5:
-				return &"bridge"
-			_:
-				return &"ground1"
-	elif kind == &"interior":
-		if atlas.y >= 1:
-			return &"wall"
-		if atlas.x >= 4:
-			return &"ground2"
-		return &"ground1"
-	else:
-		# Dungeons, Crypt, Pyramid, Endless Spire, Frontier
-		if atlas.y >= 1:
-			return &"wall"
-		if atlas.x == 2 or atlas.x == 3:
-			return &"path"
-		if atlas.x == 5:
-			return &"water" if kind == &"frontier" else &"ground2"
-		return &"ground1"
 
 
 static func _build_terrain_from_tilemap(
@@ -313,12 +303,11 @@ static func _build_terrain_from_tilemap(
 	profile: Dictionary,
 	terrain_root: Node3D,
 	out_grass_spots: Array[Vector2]
-) -> int:
+) -> Dictionary:
 	var ground_layer: TileMapLayer = world.ground_layer
 	if not ground_layer:
 		ground_layer = world.get_node_or_null("GroundLayer") as TileMapLayer
 	if not ground_layer:
-		# Fallback flat floor from map_bounds
 		var mb := world.map_bounds
 		var fallback := MeshInstance3D.new()
 		fallback.name = "FallbackFloor3D"
@@ -326,58 +315,97 @@ static func _build_terrain_from_tilemap(
 		pm.size = Vector2(maxf(12.0, mb.size.x / PPM), maxf(12.0, mb.size.y / PPM))
 		fallback.mesh = pm
 		fallback.position = Vector3((mb.position.x + mb.size.x * 0.5) / PPM, 0.0, (mb.position.y + mb.size.y * 0.5) / PPM)
-		fallback.material_override = _make_std_mat(String(profile.get("ground1", "tex_grass_lush.png")), 8.0)
+		fallback.material_override = _make_std_mat(String(profile.get("horizon_tex", "tex_grass_lush.png")), 8.0)
 		terrain_root.add_child(fallback)
-		return 1
+		return {"tiles": 1, "ground": 1, "water": 0, "hedge": 0, "fence": 0, "wall": 0}
 
 	var used_cells: Array[Vector2i] = ground_layer.get_used_cells()
 	if used_cells.is_empty():
-		return 0
+		return {"tiles": 0, "ground": 0, "water": 0, "hedge": 0, "fence": 0, "wall": 0}
 
 	var kind: StringName = profile["kind"] as StringName
-	var bounds_tiles: Rect2i = ground_layer.get_used_rect()
 	var buckets: Dictionary = {
-		&"ground1": [],
-		&"ground2": [],
-		&"field": [],
-		&"path": [],
-		&"water": [],
+		&"ground": [],
 		&"bridge": [],
+		&"water": [],
+		&"pit": [],
+		&"hedge": [],
+		&"fence": [],
+		&"fence_pillar": [],
+		&"bush_wall": [],
+		&"cliff": [],
 		&"wall": [],
+		&"interior_wall": [],
 	}
-	var wall_set: Dictionary = {}
+	var sunken_set: Dictionary = {}
+	var solid_sets: Dictionary = {
+		&"hedge": {}, &"fence": {}, &"fence_pillar": {},
+		&"bush_wall": {}, &"cliff": {}, &"wall": {}, &"interior_wall": {},
+	}
 
 	for cell in used_cells:
 		var atlas: Vector2i = ground_layer.get_cell_atlas_coords(cell)
-		var cat: StringName = _classify_cell(atlas, kind, cell, bounds_tiles)
+		var td: TileData = ground_layer.get_cell_tile_data(cell)
+		var is_solid: bool = (td != null and td.get_collision_polygons_count(0) > 0)
+		var cat: StringName = classify_tile(atlas, is_solid, kind)
 		(buckets[cat] as Array).append(cell)
-		if cat == &"wall":
-			wall_set[cell] = true
-		elif cat == &"ground1" and ((cell.x * 73 + cell.y * 137) % 5 == 0):
+		if cat == &"water" or cat == &"pit":
+			sunken_set[cell] = true
+		elif solid_sets.has(cat):
+			(solid_sets[cat] as Dictionary)[cell] = true
+		elif cat == &"ground" and _is_pure_grass_tile(atlas, kind) and ((cell.x * 73 + cell.y * 137) % 9 == 0):
 			out_grass_spots.append(Vector2((float(cell.x) + 0.5) * PPM, (float(cell.y) + 0.5) * PPM))
 
-	# Build each flat walkable surface bucket into 1 batched ArrayMesh!
-	var tex_map: Dictionary = {
-		&"ground1": String(profile.get("ground1", "tex_grass_lush.png")),
-		&"ground2": String(profile.get("ground2", "tex_campus_plaza.png")),
-		&"field": String(profile.get("field", profile.get("ground1", "tex_campus_field.png"))),
-		&"path": String(profile.get("path", "tex_dirt_trail.png")),
-	}
-	for bkey in [&"ground1", &"ground2", &"field", &"path"]:
-		var cells: Array = buckets[bkey] as Array
-		if cells.is_empty():
-			continue
-		var y_elev: float = 0.01 if bkey == &"path" else 0.0
-		var mi := _build_flat_tile_mesh(cells, y_elev, _make_std_mat(String(tex_map[bkey]), 1.0))
-		mi.name = "Surface_%s" % String(bkey)
-		terrain_root.add_child(mi)
+	# 1. EXACT ATLAS-UV GROUND MESH (Octopath Traveler HD-2D crisp original pixel art!)
+	var ground_cells: Array = buckets[&"ground"] as Array
+	if not ground_cells.is_empty():
+		var g_mesh := _build_exact_atlas_ground_mesh(ground_layer, ground_cells, 0.0, "Surface_GroundAtlas")
+		if g_mesh:
+			terrain_root.add_child(g_mesh)
 
-	# Sunken Water riverbed + animated shimmering surface!
+	# Optional secondary TileMapLayers (WallDecorationLayer, YSortEntities/SolidObjectsLayer, etc.):
+	# walkable cells -> exact atlas overlay; solid cells -> 3D hedges, fences, pillars & interior walls!
+	var extra_layers: Array[TileMapLayer] = []
+	var deco_layer := world.wall_deco_layer if world.wall_deco_layer else (world.get_node_or_null("WallDecorationLayer") as TileMapLayer)
+	if deco_layer and deco_layer != ground_layer:
+		extra_layers.append(deco_layer)
+	for parent_scan in [world, world.y_sort_entities if world.y_sort_entities else world.get_node_or_null("YSortEntities")]:
+		if parent_scan:
+			for ch in parent_scan.get_children():
+				if ch is TileMapLayer and ch != ground_layer and not extra_layers.has(ch):
+					extra_layers.append(ch as TileMapLayer)
+
+	var deco_idx: int = 0
+	for xl in extra_layers:
+		if xl.get_used_cells().is_empty():
+			continue
+		var is_solid_layer_hint: bool = xl.name.to_lower().contains("solid") or xl.name.to_lower().contains("wall")
+		var deco_walkable: Array = []
+		for dc in xl.get_used_cells():
+			var dtd: TileData = xl.get_cell_tile_data(dc)
+			var dis_solid: bool = (dtd != null and dtd.get_collision_polygons_count(0) > 0)
+			if not dis_solid and not (is_solid_layer_hint and xl.name.to_lower().contains("solid")):
+				deco_walkable.append(dc)
+			else:
+				var datlas: Vector2i = xl.get_cell_atlas_coords(dc)
+				var dcat: StringName = classify_tile(datlas, true, kind)
+				if solid_sets.has(dcat):
+					var sdict: Dictionary = solid_sets[dcat] as Dictionary
+					if not sdict.has(dc):
+						sdict[dc] = true
+						(buckets[dcat] as Array).append(dc)
+		if not deco_walkable.is_empty():
+			deco_idx += 1
+			var d_mesh := _build_exact_atlas_ground_mesh(xl, deco_walkable, 0.008 * float(deco_idx), "Surface_DecoAtlas_%d" % deco_idx)
+			if d_mesh:
+				terrain_root.add_child(d_mesh)
+
+	# 2. SUNKEN WATER & VERTICAL RIVERBANK SKIRTS
 	var water_cells: Array = buckets[&"water"] as Array
 	if not water_cells.is_empty():
 		var bed_mat := _make_std_mat("tex_dirt_trail.png", 1.0)
-		bed_mat.albedo_color = Color(0.28, 0.42, 0.52, 1.0)
-		var bed := _build_flat_tile_mesh(water_cells, -0.42, bed_mat)
+		bed_mat.albedo_color = Color(0.26, 0.42, 0.52, 1.0)
+		var bed := _build_flat_tile_mesh(water_cells, -0.36, bed_mat)
 		bed.name = "WaterBed3D"
 		terrain_root.add_child(bed)
 
@@ -388,19 +416,32 @@ static func _build_terrain_from_tilemap(
 		wmat.shader = _water_shader
 		wmat.set_shader_parameter("water_tex", _get_tex("tex_water_surface.png"))
 		wmat.set_shader_parameter("foam_tex", _get_tex("tex_water_foam.png"))
-		var wsurf := _build_flat_tile_mesh(water_cells, -0.18, wmat)
+		var wsurf := _build_flat_tile_mesh(water_cells, -0.12, wmat)
 		wsurf.name = "WaterSurface3D"
 		wsurf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		terrain_root.add_child(wsurf)
 
-	# Elevated wooden bridges!
+	# 3. SUNKEN DUNGEON PITS
+	var pit_cells: Array = buckets[&"pit"] as Array
+	if not pit_cells.is_empty():
+		var pit_mat := StandardMaterial3D.new()
+		pit_mat.albedo_color = Color(0.05, 0.06, 0.10, 1.0)
+		pit_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var pit_floor := _build_flat_tile_mesh(pit_cells, -0.45, pit_mat)
+		pit_floor.name = "PitFloor3D"
+		terrain_root.add_child(pit_floor)
+
+	if not sunken_set.is_empty():
+		var bank_mat := _make_std_mat(String(profile.get("bank", "tex_dirt_trail.png")), 1.0)
+		var bank_depth: float = -0.36 if not water_cells.is_empty() else -0.45
+		_build_sunken_bank_skirts(sunken_set, bank_depth, bank_mat, terrain_root)
+
+	# 4. ELEVATED WOODEN BRIDGES + UNDER-BRIDGE WATER
 	var bridge_cells: Array = buckets[&"bridge"] as Array
 	if not bridge_cells.is_empty():
-		var br_mat := _make_std_mat("tex_wood_bridge.png", 1.0)
-		var br := _build_flat_tile_mesh(bridge_cells, 0.07, br_mat)
+		var br := _build_flat_tile_mesh(bridge_cells, 0.07, _make_std_mat("tex_wood_bridge.png", 1.0))
 		br.name = "BridgeDeck3D"
 		terrain_root.add_child(br)
-		# Water underneath bridge for cohesive river flow!
 		if not _water_shader:
 			_water_shader = Shader.new()
 			_water_shader.code = WATER_SHADER_CODE
@@ -408,19 +449,146 @@ static func _build_terrain_from_tilemap(
 		wmat_b.shader = _water_shader
 		wmat_b.set_shader_parameter("water_tex", _get_tex("tex_water_surface.png"))
 		wmat_b.set_shader_parameter("foam_tex", _get_tex("tex_water_foam.png"))
-		var under_w := _build_flat_tile_mesh(bridge_cells, -0.18, wmat_b)
+		var under_w := _build_flat_tile_mesh(bridge_cells, -0.12, wmat_b)
 		under_w.name = "BridgeUnderWater3D"
 		terrain_root.add_child(under_w)
 
-	# Extruded 3D Walls / Cliffs (culled internal faces for ultra-fast GPU rendering!)
+	# 5. ACCURATELY HEIGHT-GRADED 3D HEDGES, FENCES, BUSHES, CLIFFS & WALLS
+	var hedge_cells: Array = buckets[&"hedge"] as Array
+	if not hedge_cells.is_empty():
+		var hmat := _make_std_mat("tex_grass_lush.png", 1.0)
+		hmat.albedo_color = Color(0.68, 0.90, 0.64, 1.0)
+		_build_extruded_blocks(hedge_cells, solid_sets[&"hedge"] as Dictionary, 0.68, hmat, hmat, terrain_root, "Hedges3D")
+
+	var fence_cells: Array = buckets[&"fence"] as Array
+	if not fence_cells.is_empty():
+		var fside := _make_std_mat("tex_dungeon_wall.png", 1.0)
+		fside.albedo_color = Color(0.76, 0.74, 0.72, 1.0)
+		var fcap := _make_std_mat("tex_campus_plaza.png", 1.0)
+		_build_extruded_blocks(fence_cells, solid_sets[&"fence"] as Dictionary, 0.88, fside, fcap, terrain_root, "Fences3D")
+
+	var pillar_cells: Array = buckets[&"fence_pillar"] as Array
+	if not pillar_cells.is_empty():
+		var pside := _make_std_mat("tex_stone_pillar.png", 1.0)
+		var pcap := _make_std_mat("tex_roof_gold_dome.png", 1.0)
+		_build_extruded_blocks(pillar_cells, solid_sets[&"fence_pillar"] as Dictionary, 1.15, pside, pcap, terrain_root, "FencePillars3D")
+
+	var bush_cells: Array = buckets[&"bush_wall"] as Array
+	if not bush_cells.is_empty():
+		var bmat := _make_std_mat("tex_forest_moss.png" if kind == &"forest" else "tex_grass_lush.png", 1.0)
+		bmat.albedo_color = Color(0.72, 0.92, 0.68, 1.0)
+		_build_extruded_blocks(bush_cells, solid_sets[&"bush_wall"] as Dictionary, 0.85, bmat, bmat, terrain_root, "BushWalls3D")
+
+	var cliff_cells: Array = buckets[&"cliff"] as Array
+	if not cliff_cells.is_empty():
+		var cside := _make_std_mat(String(profile.get("wall", "tex_cliff_rock.png")), 1.0)
+		var ccap := _make_std_mat(String(profile.get("wall_cap", "tex_grass_lush.png")), 1.0)
+		_build_extruded_blocks(cliff_cells, solid_sets[&"cliff"] as Dictionary, 1.55, cside, ccap, terrain_root, "Cliffs3D")
+
 	var wall_cells: Array = buckets[&"wall"] as Array
 	if not wall_cells.is_empty():
-		var wh: float = float(profile.get("wall_height", 1.8))
-		var wall_side_mat := _make_std_mat(String(profile.get("wall", "tex_cliff_rock.png")), 1.0)
-		var wall_cap_mat := _make_std_mat(String(profile.get("wall_cap", "tex_grass_lush.png")), 1.0)
-		_build_extruded_walls(wall_cells, wall_set, wh, wall_side_mat, wall_cap_mat, terrain_root)
+		var wside := _make_std_mat(String(profile.get("wall", "tex_dungeon_wall.png")), 1.0)
+		var wcap := _make_std_mat(String(profile.get("wall_cap", "tex_dungeon_floor.png")), 1.0)
+		var wh: float = 1.40 if kind == &"campus" else 2.0
+		_build_extruded_blocks(wall_cells, solid_sets[&"wall"] as Dictionary, wh, wside, wcap, terrain_root, "Walls3D")
 
-	return used_cells.size()
+	var int_wall_cells: Array = buckets[&"interior_wall"] as Array
+	if not int_wall_cells.is_empty():
+		var iw_side := _make_std_mat("tex_building_wall_cream.png", 1.0)
+		var iw_cap := _make_std_mat("tex_roof_slate.png", 1.0)
+		iw_cap.albedo_color = Color(0.36, 0.34, 0.40, 1.0)
+		_build_extruded_blocks(int_wall_cells, solid_sets[&"interior_wall"] as Dictionary, 1.55, iw_side, iw_cap, terrain_root, "InteriorWalls3D")
+
+	return {
+		"tiles": used_cells.size(),
+		"ground": ground_cells.size(),
+		"water": water_cells.size(),
+		"hedge": hedge_cells.size(),
+		"fence": fence_cells.size() + pillar_cells.size(),
+		"wall": cliff_cells.size() + wall_cells.size() + int_wall_cells.size(),
+	}
+
+
+static func _build_exact_atlas_ground_mesh(layer: TileMapLayer, cells: Array, y_elev: float, mesh_name: String) -> MeshInstance3D:
+	if not layer.tile_set:
+		return null
+	var first_src_id: int = layer.get_cell_source_id(cells[0] as Vector2i)
+	if first_src_id < 0:
+		return null
+	var atlas_src := layer.tile_set.get_source(first_src_id) as TileSetAtlasSource
+	if not atlas_src or not atlas_src.texture:
+		return null
+	var atlas_tex: Texture2D = atlas_src.texture
+	var tw: float = maxf(1.0, float(atlas_tex.get_width()))
+	var th: float = maxf(1.0, float(atlas_tex.get_height()))
+	var eps_u: float = 0.5 / tw
+	var eps_v: float = 0.5 / th
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var up := Vector3.UP
+
+	for c_v in cells:
+		var c: Vector2i = c_v as Vector2i
+		var ac: Vector2i = layer.get_cell_atlas_coords(c)
+		var reg: Rect2i = atlas_src.get_tile_texture_region(ac)
+		if reg.size.x <= 0 or reg.size.y <= 0:
+			continue
+		var u0: float = float(reg.position.x) / tw + eps_u
+		var v0: float = float(reg.position.y) / th + eps_v
+		var u1: float = float(reg.position.x + reg.size.x) / tw - eps_u
+		var v1: float = float(reg.position.y + reg.size.y) / th - eps_v
+		var x0: float = float(c.x)
+		var z0: float = float(c.y)
+		var x1: float = x0 + 1.0
+		var z1: float = z0 + 1.0
+		_add_quad(
+			st,
+			Vector3(x0, y_elev, z0), Vector3(x1, y_elev, z0),
+			Vector3(x1, y_elev, z1), Vector3(x0, y_elev, z1),
+			up,
+			Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)
+		)
+
+	var mi := MeshInstance3D.new()
+	mi.name = mesh_name
+	mi.mesh = st.commit()
+	mi.material_override = _make_atlas_mat(atlas_tex)
+	return mi
+
+
+static func _build_sunken_bank_skirts(sunken_set: Dictionary, depth_y: float, mat: Material, parent: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var has_any: bool = false
+	for c_v in sunken_set.keys():
+		var c: Vector2i = c_v as Vector2i
+		var x0: float = float(c.x)
+		var z0: float = float(c.y)
+		var x1: float = x0 + 1.0
+		var z1: float = z0 + 1.0
+		# North bank faces +Z into sunken cell
+		if not sunken_set.has(Vector2i(c.x, c.y - 1)):
+			has_any = true
+			_add_quad(st, Vector3(x0, 0.0, z0), Vector3(x1, 0.0, z0), Vector3(x1, depth_y, z0), Vector3(x0, depth_y, z0), Vector3(0, 0, 1), Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 0.4), Vector2(0, 0.4))
+		# South bank faces -Z into sunken cell
+		if not sunken_set.has(Vector2i(c.x, c.y + 1)):
+			has_any = true
+			_add_quad(st, Vector3(x1, 0.0, z1), Vector3(x0, 0.0, z1), Vector3(x0, depth_y, z1), Vector3(x1, depth_y, z1), Vector3(0, 0, -1), Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 0.4), Vector2(0, 0.4))
+		# West bank faces +X into sunken cell
+		if not sunken_set.has(Vector2i(c.x - 1, c.y)):
+			has_any = true
+			_add_quad(st, Vector3(x0, 0.0, z1), Vector3(x0, 0.0, z0), Vector3(x0, depth_y, z0), Vector3(x0, depth_y, z1), Vector3(1, 0, 0), Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 0.4), Vector2(0, 0.4))
+		# East bank faces -X into sunken cell
+		if not sunken_set.has(Vector2i(c.x + 1, c.y)):
+			has_any = true
+			_add_quad(st, Vector3(x1, 0.0, z0), Vector3(x1, 0.0, z1), Vector3(x1, depth_y, z1), Vector3(x1, depth_y, z0), Vector3(-1, 0, 0), Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 0.4), Vector2(0, 0.4))
+	if has_any:
+		var mi := MeshInstance3D.new()
+		mi.name = "SunkenBankSkirts3D"
+		mi.mesh = st.commit()
+		mi.material_override = mat
+		parent.add_child(mi)
 
 
 static func _add_quad(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, n: Vector3, uv0: Vector2, uv1: Vector2, uv2: Vector2, uv3: Vector2) -> void:
@@ -450,18 +618,13 @@ static func _build_flat_tile_mesh(cells: Array, y_elev: float, mat: Material) ->
 		var z0: float = float(c.y)
 		var x1: float = x0 + 1.0
 		var z1: float = z0 + 1.0
-		var u0: float = x0 * 0.25
-		var v0: float = z0 * 0.25
-		var u1: float = x1 * 0.25
-		var v1: float = z1 * 0.25
 		_add_quad(
 			st,
-			Vector3(x0, y_elev, z0),
-			Vector3(x1, y_elev, z0),
-			Vector3(x1, y_elev, z1),
-			Vector3(x0, y_elev, z1),
+			Vector3(x0, y_elev, z0), Vector3(x1, y_elev, z0),
+			Vector3(x1, y_elev, z1), Vector3(x0, y_elev, z1),
 			up,
-			Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)
+			Vector2(x0 * 0.25, z0 * 0.25), Vector2(x1 * 0.25, z0 * 0.25),
+			Vector2(x1 * 0.25, z1 * 0.25), Vector2(x0 * 0.25, z1 * 0.25)
 		)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
@@ -469,13 +632,14 @@ static func _build_flat_tile_mesh(cells: Array, y_elev: float, mat: Material) ->
 	return mi
 
 
-static func _build_extruded_walls(
+static func _build_extruded_blocks(
 	cells: Array,
-	wall_set: Dictionary,
+	block_set: Dictionary,
 	h: float,
 	side_mat: Material,
 	cap_mat: Material,
-	parent: Node3D
+	parent: Node3D,
+	group_name: String
 ) -> void:
 	var st_side := SurfaceTool.new()
 	st_side.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -489,7 +653,6 @@ static func _build_extruded_walls(
 		var z0: float = float(c.y)
 		var x1: float = x0 + 1.0
 		var z1: float = z0 + 1.0
-		# Top cap
 		_add_quad(
 			st_cap,
 			Vector3(x0, h, z0), Vector3(x1, h, z0), Vector3(x1, h, z1), Vector3(x0, h, z1),
@@ -497,47 +660,43 @@ static func _build_extruded_walls(
 			Vector2(x0 * 0.25, z0 * 0.25), Vector2(x1 * 0.25, z0 * 0.25),
 			Vector2(x1 * 0.25, z1 * 0.25), Vector2(x0 * 0.25, z1 * 0.25)
 		)
-		# South face (+Z)
-		if not wall_set.has(Vector2i(c.x, c.y + 1)):
+		if not block_set.has(Vector2i(c.x, c.y + 1)):
 			has_sides = true
 			_add_quad(st_side, Vector3(x0, h, z1), Vector3(x1, h, z1), Vector3(x1, 0.0, z1), Vector3(x0, 0.0, z1), Vector3(0, 0, 1), Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(0, 1))
-		# North face (-Z)
-		if not wall_set.has(Vector2i(c.x, c.y - 1)):
+		if not block_set.has(Vector2i(c.x, c.y - 1)):
 			has_sides = true
 			_add_quad(st_side, Vector3(x1, h, z0), Vector3(x0, h, z0), Vector3(x0, 0.0, z0), Vector3(x1, 0.0, z0), Vector3(0, 0, -1), Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(0, 1))
-		# East face (+X)
-		if not wall_set.has(Vector2i(c.x + 1, c.y)):
+		if not block_set.has(Vector2i(c.x + 1, c.y)):
 			has_sides = true
 			_add_quad(st_side, Vector3(x1, h, z1), Vector3(x1, h, z0), Vector3(x1, 0.0, z0), Vector3(x1, 0.0, z1), Vector3(1, 0, 0), Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(0, 1))
-		# West face (-X)
-		if not wall_set.has(Vector2i(c.x - 1, c.y)):
+		if not block_set.has(Vector2i(c.x - 1, c.y)):
 			has_sides = true
 			_add_quad(st_side, Vector3(x0, h, z0), Vector3(x0, h, z1), Vector3(x0, 0.0, z1), Vector3(x0, 0.0, z0), Vector3(-1, 0, 0), Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(0, 1))
 
 	var cap_mi := MeshInstance3D.new()
-	cap_mi.name = "WallCaps3D"
+	cap_mi.name = "%s_Caps" % group_name
 	cap_mi.mesh = st_cap.commit()
 	cap_mi.material_override = cap_mat
 	parent.add_child(cap_mi)
 
 	if has_sides:
 		var side_mi := MeshInstance3D.new()
-		side_mi.name = "WallSides3D"
+		side_mi.name = "%s_Sides" % group_name
 		side_mi.mesh = st_side.commit()
 		side_mi.material_override = side_mat
 		parent.add_child(side_mi)
 
 
-static func _build_wild_grass_multimesh(spots: Array[Vector2], terrain_root: Node3D, profile: Dictionary) -> int:
-	var max_tufts: int = mini(spots.size(), 260)
+static func _build_wild_grass_multimesh(spots: Array[Vector2], terrain_root: Node3D) -> int:
+	var max_tufts: int = mini(spots.size(), 180)
 	if max_tufts <= 0:
 		return 0
 
-	# Crossed 2-plane tuft mesh (volumetric from all 360 angles!)
+	# Tasteful subtle grass tufts (hw=0.22, hh=0.26 — blends naturally without cluttering paths!)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var hw: float = 0.36
-	var hh: float = 0.44
+	var hw: float = 0.22
+	var hh: float = 0.26
 	_add_quad(st, Vector3(-hw, hh, 0), Vector3(hw, hh, 0), Vector3(hw, 0, 0), Vector3(-hw, 0, 0), Vector3(0, 0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1))
 	_add_quad(st, Vector3(0, hh, -hw), Vector3(0, hh, hw), Vector3(0, 0, hw), Vector3(0, 0, -hw), Vector3(1, 0, 0), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1))
 	var tuft_mesh := st.commit()
@@ -552,7 +711,7 @@ static func _build_wild_grass_multimesh(spots: Array[Vector2], terrain_root: Nod
 	for i in range(0, spots.size(), stride):
 		if grass_spots_plain.size() + flower_spots.size() >= max_tufts:
 			break
-		if (i % 4) == 0:
+		if (i % 5) == 0:
 			flower_spots.append(spots[i])
 		else:
 			grass_spots_plain.append(spots[i])
@@ -573,7 +732,7 @@ static func _build_wild_grass_multimesh(spots: Array[Vector2], terrain_root: Nod
 			var p2: Vector2 = list_p[idx] as Vector2
 			var hash_v: int = int(absf(p2.x * 13.0 + p2.y * 37.0))
 			var ang: float = float(hash_v % 360) * PI / 180.0
-			var sc: float = 0.85 + float(hash_v % 35) * 0.01
+			var sc: float = 0.82 + float(hash_v % 26) * 0.01
 			var xf := Transform3D(Basis(Vector3.UP, ang).scaled(Vector3(sc, sc, sc)), Vector3(p2.x / PPM, 0.0, p2.y / PPM))
 			mm.set_instance_transform(idx, xf)
 		var mmi := MultiMeshInstance3D.new()
@@ -595,11 +754,13 @@ static func _build_scene_structures_and_props(
 	props_root: Node3D,
 	occludables: Array[Dictionary],
 	night_lights: Array[OmniLight3D],
-	portal_rings: Array[Node3D]
+	portal_rings: Array[Node3D],
+	wind_trees: Array[Dictionary]
 ) -> Dictionary:
 	var buildings_cnt: int = 0
 	var trees_cnt: int = 0
 	var portals_cnt: int = 0
+	var is_interior: bool = (profile["kind"] as StringName) == &"interior"
 
 	var ys := world.y_sort_entities
 	if not ys:
@@ -627,7 +788,6 @@ static func _build_scene_structures_and_props(
 			continue
 
 		var lname: String = n.name.to_lower()
-		# Recurse into container folders (Buildings, Props, CampusProps, Interactables, Trees, Lamps)
 		if n.get_class() == "Node2D" and (lname in ["buildings", "props", "campusprops", "interactables", "trees", "decorations", "lamps", "nature", "landmarks", "environment", "furniture"]):
 			for sub in n.get_children():
 				queue.append(sub)
@@ -644,22 +804,20 @@ static func _build_scene_structures_and_props(
 		var tpath: String = sp.texture.resource_path.to_lower() if sp.texture else ""
 		var tag: String = lname + " " + tpath
 
-		# Classify: Large Campus Building vs Volumetric 3D Tree vs Lamp/Brazier vs Generic 3D Prop
 		var is_tree: bool = ("tree" in tag or "pohon" in tag or "banyan" in tag or "beringin" in tag or "flamboyan" in tag or "pine" in tag or "palm" in tag or "bamboo" in tag or "oak" in tag or "bush" in tag or "semak" in tag or "hedge" in tag)
 		var is_lamp: bool = ("lamp" in tag or "lentera" in tag or "brazier" in tag or "campfire" in tag or "torch" in tag or "api" in tag or "obor" in tag)
-		var is_building: bool = (not is_tree and not is_lamp and (tsz.x >= 72.0 or tsz.y >= 72.0 or "building" in tag or "gedung" in tag or "rektorat" in tag or "kantin" in tag or "bank" in tag or "masjid" in tag or "gku" in tag or "perpus" in tag or "kafra" in tag or "gazebo" in tag or "tent" in tag or "temple" in tag or "windmill" in tag or "gate" in tag or "gerbang" in tag or "arch" in tag or "pos" in tag or "dojo" in tag))
+		var is_building: bool = (not is_interior and not is_tree and not is_lamp and (n2d.is_in_group(&"landmark") or "building" in tag or "gedung" in tag or "rektorat" in tag or "kantin" in tag or "bank" in tag or "masjid" in tag or "tempatdoa" in tag or "gku" in tag or "perpus" in tag or "kafra" in tag or "gazebo" in tag or "tent" in tag or "posmasuk" in tag or "pos_satpam" in tag or "dojo" in tag))
 
 		if is_building:
-			_spawn_3d_building(n2d, tag, tsz, p3, props_root, occludables)
+			_spawn_3d_building(n2d, sp, tag, tsz, p3, props_root, occludables)
 			buildings_cnt += 1
 		elif is_tree:
-			_spawn_3d_tree(tag, p3, tsz, props_root)
+			_spawn_3d_pixel_tree(n2d, sp, p3, props_root, wind_trees)
 			trees_cnt += 1
 		elif is_lamp:
-			_spawn_3d_lamp(tag, p3, props_root, night_lights)
+			_spawn_3d_lamp(tag, sp, p3, props_root, night_lights)
 		else:
-			# Render crisp upright 3D billboard prop with shadow (tables, benches, signs, statues, pillars!)
-			_spawn_3d_static_billboard(sp, p3, props_root)
+			_spawn_3d_static_billboard(n2d, sp, p3, props_root)
 
 	return {"buildings": buildings_cnt, "trees": trees_cnt, "portals": portals_cnt}
 
@@ -668,187 +826,325 @@ static func _find_first_sprite(n: Node) -> Sprite2D:
 	if n is Sprite2D:
 		return n as Sprite2D
 	for ch in n.get_children():
-		if ch is Sprite2D:
+		if ch is Sprite2D and ch.name.to_lower() != "shadow":
 			return ch as Sprite2D
 	return null
 
 
-static func _spawn_3d_building(n2d: Node2D, lname: String, tsz: Vector2, p3: Vector3, parent: Node3D, occludables: Array[Dictionary]) -> void:
+## Reads exact footprint (center_x, center_z, width, depth) from the building's CollisionShape2D!
+static func _extract_building_footprint(n2d: Node2D, tsz: Vector2, fallback_p3: Vector3) -> Dictionary:
+	for ch in n2d.get_children():
+		if ch is CollisionShape2D:
+			var csh := ch as CollisionShape2D
+			if csh.shape is RectangleShape2D:
+				var r := csh.shape as RectangleShape2D
+				var world_center_2d: Vector2 = n2d.global_position + csh.position
+				return {
+					"center": OrbitCamera3D.world_2d_to_3d(world_center_2d, 0.0),
+					"w": clampf(r.size.x / PPM, 2.2, 16.0),
+					"d": clampf(r.size.y / PPM, 1.8, 10.0),
+				}
+	return {
+		"center": fallback_p3,
+		"w": clampf(tsz.x / PPM * 0.85, 2.4, 14.0),
+		"d": clampf(tsz.y / PPM * 0.55, 2.0, 7.5),
+	}
+
+
+## Builds a true 4-sided overhanging Hip Roof ArrayMesh (ZERO PrismMesh!).
+static func _build_hip_roof_mesh(w: float, d: float, roof_h: float, overhang: float = 0.36) -> ArrayMesh:
+	var hw: float = w * 0.5 + overhang
+	var hd: float = d * 0.5 + overhang
+	var ridge_hw: float = maxf(0.18, hw - minf(hw, hd) * 0.72)
+	var ridge_hd: float = maxf(0.18, hd - minf(hw, hd) * 0.72)
+	if hw >= hd:
+		ridge_hd = 0.0
+	else:
+		ridge_hw = 0.0
+
+	var fl := Vector3(-hw, 0.0, hd)
+	var fr := Vector3(hw, 0.0, hd)
+	var br := Vector3(hw, 0.0, -hd)
+	var bl := Vector3(-hw, 0.0, -hd)
+	var rl := Vector3(-ridge_hw, roof_h, ridge_hd)
+	var rr := Vector3(ridge_hw, roof_h, ridge_hd)
+	var rbl := Vector3(-ridge_hw, roof_h, -ridge_hd)
+	var rbr := Vector3(ridge_hw, roof_h, -ridge_hd)
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var add_tri := func(a: Vector3, b: Vector3, c: Vector3, ua: Vector2, ub: Vector2, uc: Vector2) -> void:
+		var n: Vector3 = (b - a).cross(c - a).normalized()
+		st.set_normal(n)
+		st.set_uv(ua)
+		st.add_vertex(a)
+		st.set_uv(ub)
+		st.add_vertex(b)
+		st.set_uv(uc)
+		st.add_vertex(c)
+
+	if ridge_hd == 0.0:
+		# Classic East-West Ridge Hip Roof (2 trapezoids front/back + 2 triangles left/right)
+		# Front slope (+Z)
+		add_tri.call(rl, rr, fr, Vector2(0.15, 0), Vector2(0.85, 0), Vector2(1, 1))
+		add_tri.call(rl, fr, fl, Vector2(0.15, 0), Vector2(1, 1), Vector2(0, 1))
+		# Back slope (-Z)
+		add_tri.call(rr, rl, bl, Vector2(0.15, 0), Vector2(0.85, 0), Vector2(1, 1))
+		add_tri.call(rr, bl, br, Vector2(0.15, 0), Vector2(1, 1), Vector2(0, 1))
+		# Left hip (-X)
+		add_tri.call(rl, fl, bl, Vector2(0.5, 0), Vector2(1, 1), Vector2(0, 1))
+		# Right hip (+X)
+		add_tri.call(rr, br, fr, Vector2(0.5, 0), Vector2(1, 1), Vector2(0, 1))
+	else:
+		# North-South Ridge Hip Roof
+		add_tri.call(rbl, rl, fl, Vector2(0.15, 0), Vector2(0.85, 0), Vector2(1, 1))
+		add_tri.call(rbl, fl, bl, Vector2(0.15, 0), Vector2(1, 1), Vector2(0, 1))
+		add_tri.call(rl, rbl, br, Vector2(0.15, 0), Vector2(0.85, 0), Vector2(1, 1))
+		add_tri.call(rl, br, fr, Vector2(0.15, 0), Vector2(1, 1), Vector2(0, 1))
+		add_tri.call(rl, fr, fl, Vector2(0.5, 0), Vector2(1, 1), Vector2(0, 1))
+		add_tri.call(rbl, bl, br, Vector2(0.5, 0), Vector2(1, 1), Vector2(0, 1))
+
+	# Clean soffit / underside eaves closure
+	_add_quad(st, fl, fr, br, bl, Vector3.DOWN, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1))
+	return st.commit()
+
+
+static func _spawn_3d_building(
+	n2d: Node2D,
+	_sp: Sprite2D,
+	tag: String,
+	tsz: Vector2,
+	p3: Vector3,
+	parent: Node3D,
+	occludables: Array[Dictionary]
+) -> void:
+	var fp: Dictionary = _extract_building_footprint(n2d, tsz, p3)
+	var center: Vector3 = fp["center"] as Vector3
+	var w: float = float(fp["w"])
+	var d: float = float(fp["d"])
+	var h: float = clampf(maxf(w, d) * 0.44, 2.3, 4.2)
+
 	var root := Node3D.new()
 	root.name = "Bldg3D_%s" % n2d.name
-	root.position = p3
+	root.position = center
 	parent.add_child(root)
 
-	var w: float = clampf(tsz.x / PPM * 0.86, 2.6, 13.0)
-	var d: float = clampf(tsz.y / PPM * 0.56, 2.2, 7.2)
-	var h: float = clampf(maxf(w, d) * 0.55, 2.4, 4.6)
-
+	var is_mosque: bool = ("masjid" in tag or "tempatdoa" in tag)
+	var is_pavilion: bool = ("kafra" in tag or "tent" in tag or "gazebo" in tag)
 	var wall_tex: String = "tex_building_wall_cream.png"
 	var roof_tex: String = "tex_roof_terracotta.png"
-	var is_mosque: bool = ("masjid" in lname or "doa" in lname)
-	var is_kafra: bool = ("kafra" in lname or "tent" in lname or "gazebo" in lname)
+
 	if is_mosque:
 		wall_tex = "tex_building_wall_mosque.png"
 		roof_tex = "tex_roof_gold_dome.png"
-	elif is_kafra:
+	elif is_pavilion:
 		wall_tex = "tex_building_wall_wood.png"
-		roof_tex = "tex_roof_kafra_blue.png"
-		h = 2.0
-	elif "kantin" in lname or "bengkel" in lname or "ft" in lname or "satpam" in lname:
+		roof_tex = "tex_roof_kafra_blue.png" if ("kafra" in tag or "tent" in tag) else "tex_roof_terracotta.png"
+		h = 2.05
+	elif "kantin" in tag or "bengkel" in tag or "teknik" in tag or "satpam" in tag or "posmasuk" in tag:
 		wall_tex = "tex_building_wall_brick.png"
 		roof_tex = "tex_roof_terracotta.png"
-	elif "gku" in lname or "rektorat" in lname or "bank" in lname or "perpus" in lname:
+	elif "gku" in tag or "bank" in tag:
 		wall_tex = "tex_building_wall_cream.png"
-		roof_tex = "tex_roof_slate.png" if ("bank" in lname or "gku" in lname) else "tex_roof_terracotta.png"
+		roof_tex = "tex_roof_slate.png"
+	elif "rektorat" in tag or "perpus" in tag:
+		wall_tex = "tex_building_wall_cream.png"
+		roof_tex = "tex_roof_terracotta.png"
 
 	var wall_mat := _make_std_mat(wall_tex, 1.0)
-	wall_mat.uv1_scale = Vector3(maxf(1.0, roundf(w * 0.45)), maxf(1.0, roundf(h * 0.35)), 1.0)
+	wall_mat.uv1_scale = Vector3(maxf(1.0, roundf(w * 0.45)), maxf(1.0, roundf(h * 0.40)), 1.0)
 	var roof_mat := _make_std_mat(roof_tex, 1.0)
-	roof_mat.uv1_scale = Vector3(maxf(1.0, roundf(w * 0.5)), maxf(1.0, roundf(d * 0.5)), 1.0)
+	roof_mat.uv1_scale = Vector3(maxf(1.5, roundf(w * 0.55)), maxf(1.5, roundf(d * 0.55)), 1.0)
+	var plinth_mat := _make_std_mat("tex_campus_plaza.png", 1.0)
+	plinth_mat.albedo_color = Color(0.76, 0.74, 0.70, 1.0)
+	var trim_mat := StandardMaterial3D.new()
+	trim_mat.albedo_color = Color(0.92, 0.89, 0.82, 1.0)
+	trim_mat.roughness = 0.94
+	trim_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 
-	# Building main volume
-	var body := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(w, h, d)
-	body.mesh = bm
-	body.position = Vector3(0.0, h * 0.5, -d * 0.35)
-	body.material_override = wall_mat
-	root.add_child(body)
+	var mats_for_occ: Array[StandardMaterial3D] = [wall_mat, roof_mat, plinth_mat, trim_mat]
 
-	# Roof: Golden Dome for Masjid, 4-sided pyramid/hip roof for all other buildings!
+	# 1. Foundation Stone Plinth
+	var plinth := MeshInstance3D.new()
+	var pm := BoxMesh.new()
+	pm.size = Vector3(w + 0.20, 0.26, d + 0.20)
+	plinth.mesh = pm
+	plinth.position = Vector3(0.0, 0.13, 0.0)
+	plinth.material_override = plinth_mat
+	root.add_child(plinth)
+
+	if is_pavilion:
+		# Open-air 4-column pavilion / Kafra tent!
+		var col_m := CylinderMesh.new()
+		col_m.top_radius = 0.10
+		col_m.bottom_radius = 0.12
+		col_m.height = h
+		col_m.radial_segments = 8
+		for sx in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				var post := MeshInstance3D.new()
+				post.mesh = col_m
+				post.position = Vector3(sx * (w * 0.44), 0.26 + h * 0.5, sz * (d * 0.44))
+				post.material_override = wall_mat
+				root.add_child(post)
+	else:
+		# Main architectural body + 4 corner pilasters
+		var body := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(w, h, d)
+		body.mesh = bm
+		body.position = Vector3(0.0, 0.26 + h * 0.5, 0.0)
+		body.material_override = wall_mat
+		root.add_child(body)
+
+		var pil_m := BoxMesh.new()
+		pil_m.size = Vector3(0.24, h + 0.04, 0.24)
+		for sx in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				var pil := MeshInstance3D.new()
+				pil.mesh = pil_m
+				pil.position = Vector3(sx * (w * 0.5 - 0.06), 0.26 + h * 0.5, sz * (d * 0.5 - 0.06))
+				pil.material_override = trim_mat
+				root.add_child(pil)
+
+	# Upper fascia cornice trim
+	var cornice := MeshInstance3D.new()
+	var cm := BoxMesh.new()
+	cm.size = Vector3(w + 0.30, 0.18, d + 0.30)
+	cornice.mesh = cm
+	cornice.position = Vector3(0.0, 0.26 + h + 0.06, 0.0)
+	cornice.material_override = trim_mat
+	root.add_child(cornice)
+
+	# 2. True Roof (Mosque Golden Dome + Parapet OR 4-Sided Hip Roof ArrayMesh!)
 	if is_mosque:
+		var drum := MeshInstance3D.new()
+		var dm_c := CylinderMesh.new()
+		dm_c.top_radius = minf(w, d) * 0.34
+		dm_c.bottom_radius = minf(w, d) * 0.36
+		dm_c.height = 0.55
+		dm_c.radial_segments = 16
+		drum.mesh = dm_c
+		drum.position = Vector3(0.0, 0.26 + h + 0.38, 0.0)
+		drum.material_override = trim_mat
+		root.add_child(drum)
+
 		var dome := MeshInstance3D.new()
 		var sm := SphereMesh.new()
-		sm.radius = minf(w, d) * 0.42
-		sm.height = sm.radius * 1.45
-		sm.radial_segments = 14
-		sm.rings = 8
+		sm.radius = minf(w, d) * 0.36
+		sm.height = sm.radius * 1.65
+		sm.radial_segments = 18
+		sm.rings = 10
 		dome.mesh = sm
-		dome.position = Vector3(0.0, h + sm.radius * 0.28, -d * 0.35)
+		dome.position = Vector3(0.0, 0.26 + h + 0.72, 0.0)
 		dome.material_override = roof_mat
 		root.add_child(dome)
 	else:
 		var roof := MeshInstance3D.new()
-		var pr := PrismMesh.new()
-		pr.size = Vector3(w + 0.55, maxf(1.0, h * 0.46), d + 0.55)
-		roof.mesh = pr
-		roof.position = Vector3(0.0, h + pr.size.y * 0.5, -d * 0.35)
+		roof.name = "HipRoof3D"
+		var roof_h: float = clampf(minf(w, d) * 0.38, 0.95, 1.95)
+		roof.mesh = _build_hip_roof_mesh(w, d, roof_h, 0.38)
+		roof.position = Vector3(0.0, 0.26 + h + 0.12, 0.0)
 		roof.material_override = roof_mat
 		root.add_child(roof)
 
-	# Warm entrance doorway glow strip on front (+Z) face
-	var door_strip := MeshInstance3D.new()
-	var dm := BoxMesh.new()
-	dm.size = Vector3(minf(1.4, w * 0.28), 1.25, 0.14)
-	door_strip.mesh = dm
-	door_strip.position = Vector3(0.0, 0.62, -d * 0.35 + d * 0.5 + 0.04)
-	var dmat := StandardMaterial3D.new()
-	dmat.albedo_color = Color(0.24, 0.18, 0.14, 1.0)
-	dmat.emission_enabled = true
-	dmat.emission = Color(1.0, 0.80, 0.40, 1.0)
-	dmat.emission_energy_multiplier = 0.65
-	door_strip.material_override = dmat
-	root.add_child(door_strip)
+	# 3. Tasteful Entrance Porch Canopy + Dark Framed Doorway + Step (NO garish yellow box!)
+	if not is_pavilion:
+		var door_w: float = clampf(w * 0.26, 1.15, 1.85)
+		var door_mat := StandardMaterial3D.new()
+		door_mat.albedo_color = Color(0.24, 0.17, 0.13, 1.0)
+		door_mat.roughness = 0.90
+		door_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		mats_for_occ.append(door_mat)
+
+		var door := MeshInstance3D.new()
+		var db := BoxMesh.new()
+		db.size = Vector3(door_w, 1.35, 0.14)
+		door.mesh = db
+		door.position = Vector3(0.0, 0.26 + 0.675, d * 0.5 + 0.02)
+		door.material_override = door_mat
+		root.add_child(door)
+
+		var canopy := MeshInstance3D.new()
+		var cb := BoxMesh.new()
+		cb.size = Vector3(door_w + 0.55, 0.14, 0.65)
+		canopy.mesh = cb
+		canopy.position = Vector3(0.0, 0.26 + 1.46, d * 0.5 + 0.30)
+		canopy.material_override = roof_mat
+		root.add_child(canopy)
+
+		var step := MeshInstance3D.new()
+		var sb := BoxMesh.new()
+		sb.size = Vector3(door_w + 0.40, 0.16, 0.45)
+		step.mesh = sb
+		step.position = Vector3(0.0, 0.08, d * 0.5 + 0.24)
+		step.material_override = plinth_mat
+		root.add_child(step)
+
+	# 4. Crisp 3D Building Signboard if original node has a Nameplate label
+	var np_lbl := n2d.get_node_or_null("Nameplate") as Label
+	if np_lbl and not np_lbl.text.strip_edges().is_empty():
+		var sign3d := Label3D.new()
+		sign3d.text = np_lbl.text.strip_edges()
+		sign3d.font_size = 20
+		sign3d.pixel_size = 0.014
+		sign3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign3d.modulate = Color(1.0, 0.96, 0.84)
+		sign3d.outline_modulate = Color(0.08, 0.09, 0.15)
+		sign3d.outline_size = 6
+		sign3d.position = Vector3(0.0, 0.26 + h + (1.6 if is_mosque else 1.25), 0.0)
+		root.add_child(sign3d)
 
 	occludables.append({
 		"node": root,
-		"center": p3 + Vector3(0.0, h * 0.5, -d * 0.35),
-		"half_extents": Vector3(w * 0.52, h * 0.55, d * 0.55),
-		"materials": [wall_mat, roof_mat],
+		"center": center + Vector3(0.0, 0.26 + h * 0.5, 0.0),
+		"half_extents": Vector3(w * 0.52, h * 0.58, d * 0.52),
+		"materials": mats_for_occ,
 		"wall_mat": wall_mat,
 		"is_cream": (wall_tex == "tex_building_wall_cream.png"),
 		"alpha": 1.0,
 	})
 
 
-static func _spawn_3d_tree(lname: String, p3: Vector3, tsz: Vector2, parent: Node3D) -> void:
+## Octopath Traveler HD-2D Tree: renders original detailed pixel-art tree sprite as crisp Sprite3D
+## (ZERO crossed-quad asterisk lines!) with real directional sun shadow + ground oval + gentle wind sway!
+static func _spawn_3d_pixel_tree(n2d: Node2D, sp: Sprite2D, p3: Vector3, parent: Node3D, wind_trees: Array[Dictionary]) -> void:
 	var root := Node3D.new()
+	root.name = "Tree3D_%s" % n2d.name
 	root.position = p3
 	parent.add_child(root)
 
-	var is_bush: bool = ("bush" in lname or "semak" in lname)
-	var fol_tex: String = "foliage_banyan.png"
-	if is_bush:
-		fol_tex = "foliage_bush.png"
-	elif "flamboyan" in lname or "sakura" in lname or "flower" in lname:
-		fol_tex = "foliage_flamboyan.png"
-	elif "pine" in lname or "bamboo" in lname or "cemara" in lname:
-		fol_tex = "foliage_pine.png"
-	elif "palm" in lname or "oasis" in lname or "kelapa" in lname:
-		fol_tex = "foliage_palm.png"
+	var s3 := _make_grounded_sprite3d(sp, true)
+	s3.name = "TreePixelSprite3D"
+	root.add_child(s3)
 
-	var scale_h: float = clampf(tsz.y / 34.0, 0.85, 1.85) if not is_bush else 0.72
-	var fol_mat := _make_std_mat(fol_tex, 1.0, true, true)
-
-	if not is_bush:
-		var trunk := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.14 * scale_h
-		cm.bottom_radius = 0.22 * scale_h
-		cm.height = 1.45 * scale_h
-		cm.radial_segments = 7
-		trunk.mesh = cm
-		trunk.position = Vector3(0.0, cm.height * 0.5, 0.0)
-		trunk.material_override = _make_std_mat("tex_bark.png", 1.0)
-		root.add_child(trunk)
-
-	# 3 crossed volumetric foliage planes (looks full from any 360 degree camera angle!)
-	var canopy_y: float = 0.55 * scale_h if is_bush else 1.75 * scale_h
-	var canopy_sz: float = 1.35 * scale_h if is_bush else 2.25 * scale_h
-	var qm := QuadMesh.new()
-	qm.size = Vector2(canopy_sz, canopy_sz)
-	for i in range(3):
-		var plane := MeshInstance3D.new()
-		plane.mesh = qm
-		plane.position = Vector3(0.0, canopy_y, 0.0)
-		plane.rotation.y = float(i) * (PI / 3.0)
-		plane.material_override = fol_mat
-		root.add_child(plane)
-
-	# Soft ground shadow disc
-	var shad := _make_shadow_quad(canopy_sz * 0.85)
+	var fw: float = float(sp.texture.get_width()) / float(maxi(1, sp.hframes)) * absf(sp.scale.x)
+	var shad := _make_shadow_quad(clampf((fw / PPM) * 0.78, 0.9, 3.0))
 	root.add_child(shad)
 
+	wind_trees.append({
+		"sprite": s3,
+		"phase": p3.x * 0.7 + p3.z * 0.5,
+	})
 
-static func _spawn_3d_lamp(lname: String, p3: Vector3, parent: Node3D, night_lights: Array[OmniLight3D]) -> void:
+
+static func _spawn_3d_lamp(tag: String, sp: Sprite2D, p3: Vector3, parent: Node3D, night_lights: Array[OmniLight3D]) -> void:
 	var root := Node3D.new()
 	root.position = p3
 	parent.add_child(root)
 
-	var is_fire: bool = ("campfire" in lname or "api" in lname or "brazier" in lname)
-	var post := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.22 if is_fire else 0.06
-	cm.bottom_radius = 0.28 if is_fire else 0.10
-	cm.height = 0.45 if is_fire else 1.85
-	cm.radial_segments = 6
-	post.mesh = cm
-	post.position = Vector3(0.0, cm.height * 0.5, 0.0)
-	post.material_override = _make_std_mat("tex_dungeon_wall.png" if is_fire else "tex_bark.png", 1.0)
-	root.add_child(post)
+	var s3 := _make_grounded_sprite3d(sp, false)
+	root.add_child(s3)
+	root.add_child(_make_shadow_quad(0.65))
 
-	var bulb := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.22 if is_fire else 0.16
-	sm.radial_segments = 8
-	sm.rings = 6
-	bulb.mesh = sm
-	bulb.position = Vector3(0.0, cm.height + 0.14, 0.0)
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color(1.0, 0.82, 0.36) if not is_fire else Color(1.0, 0.56, 0.20)
-	bmat.emission_enabled = true
-	bmat.emission = bmat.albedo_color
-	bmat.emission_energy_multiplier = 2.2
-	bulb.material_override = bmat
-	root.add_child(bulb)
-
-	# Cap active OmniLight3D count to <= 10 for GL Compatibility WebGL/Android 60 FPS!
+	var is_fire: bool = ("campfire" in tag or "api" in tag or "brazier" in tag)
 	if night_lights.size() < 10:
 		var omni := OmniLight3D.new()
-		omni.position = bulb.position + Vector3(0.0, 0.25, 0.0)
-		omni.light_color = Color(1.0, 0.78, 0.42)
-		omni.omni_range = 6.5
-		omni.light_energy = 1.1 if is_fire else 0.35
+		omni.position = Vector3(0.0, 0.75 if is_fire else 1.85, 0.0)
+		omni.light_color = Color(1.0, 0.72, 0.34) if is_fire else Color(1.0, 0.84, 0.48)
+		omni.omni_range = 6.8
+		omni.light_energy = 1.15 if is_fire else 0.25
 		omni.shadow_enabled = false
 		root.add_child(omni)
 		night_lights.append(omni)
@@ -857,8 +1153,7 @@ static func _spawn_3d_lamp(lname: String, p3: Vector3, parent: Node3D, night_lig
 static func _spawn_3d_portal_beacon(portal_2d: Node2D, parent: Node3D, portal_rings: Array[Node3D]) -> void:
 	var is_warp: bool = portal_2d is WarpPortal
 	if not is_warp:
-		# Subtle golden doorway ground glow for standard doors
-		var door_glow := _make_ground_ring(OrbitCamera3D.world_2d_to_3d(portal_2d.global_position, 0.04), 0.75, Color(1.0, 0.88, 0.44, 0.55))
+		var door_glow := _make_ground_ring(OrbitCamera3D.world_2d_to_3d(portal_2d.global_position, 0.03), 0.72, Color(1.0, 0.90, 0.48, 0.52))
 		parent.add_child(door_glow)
 		return
 
@@ -872,12 +1167,12 @@ static func _spawn_3d_portal_beacon(portal_2d: Node2D, parent: Node3D, portal_ri
 	var pcol: Color = wp.portal_color if "portal_color" in wp else Color(0.42, 0.86, 1.0)
 	var pillar := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.45
-	cyl.bottom_radius = 0.62
-	cyl.height = 3.6
-	cyl.radial_segments = 12
+	cyl.top_radius = 0.42
+	cyl.bottom_radius = 0.58
+	cyl.height = 3.4
+	cyl.radial_segments = 14
 	pillar.mesh = cyl
-	pillar.position = Vector3(0.0, 1.8, 0.0)
+	pillar.position = Vector3(0.0, 1.7, 0.0)
 	pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pmat := StandardMaterial3D.new()
 	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -887,17 +1182,30 @@ static func _spawn_3d_portal_beacon(portal_2d: Node2D, parent: Node3D, portal_ri
 	pillar.material_override = pmat
 	root.add_child(pillar)
 
-	var ring := _make_ground_ring(Vector3(0.0, 0.08, 0.0), 1.35, Color(pcol.r, pcol.g, pcol.b, 0.88))
+	var ring := _make_ground_ring(Vector3(0.0, 0.05, 0.0), 1.35, Color(pcol.r, pcol.g, pcol.b, 0.88))
 	root.add_child(ring)
 	portal_rings.append(ring)
 
 
-static func _spawn_3d_static_billboard(sp_2d: Sprite2D, p3: Vector3, parent: Node3D) -> void:
+static func _spawn_3d_static_billboard(n2d: Node2D, sp_2d: Sprite2D, p3: Vector3, parent: Node3D) -> void:
+	var root := Node3D.new()
+	root.name = "Prop3D_%s" % n2d.name
+	root.position = p3
+	parent.add_child(root)
+	var s3 := _make_grounded_sprite3d(sp_2d, true)
+	root.add_child(s3)
+	var fw: float = float(sp_2d.texture.get_width()) / float(maxi(1, sp_2d.hframes)) * absf(sp_2d.scale.x)
+	root.add_child(_make_shadow_quad(clampf((fw / PPM) * 0.72, 0.55, 2.2)))
+
+
+static func _make_grounded_sprite3d(sp_2d: Sprite2D, shaded_on: bool) -> Sprite3D:
 	var s3 := Sprite3D.new()
 	s3.texture = sp_2d.texture
 	s3.hframes = sp_2d.hframes
 	s3.vframes = sp_2d.vframes
 	s3.frame = sp_2d.frame
+	s3.flip_h = sp_2d.flip_h
+	s3.modulate = sp_2d.modulate
 	s3.region_enabled = sp_2d.region_enabled
 	if sp_2d.region_enabled:
 		s3.region_rect = sp_2d.region_rect
@@ -905,12 +1213,14 @@ static func _spawn_3d_static_billboard(sp_2d: Sprite2D, p3: Vector3, parent: Nod
 	s3.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	s3.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	s3.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	s3.shaded = true
+	s3.shaded = shaded_on
+	s3.scale = Vector3(absf(sp_2d.scale.x), absf(sp_2d.scale.y), 1.0)
 	var fh: float = float(sp_2d.texture.get_height()) / float(maxi(1, sp_2d.vframes))
 	if sp_2d.region_enabled and sp_2d.region_rect.size.y > 0.0:
 		fh = sp_2d.region_rect.size.y
-	s3.position = p3 + Vector3(0.0, (fh * 0.5) / PPM, 0.0)
-	parent.add_child(s3)
+	# Compute exact grounded height so sprite bottom sits cleanly at y = 0.0!
+	s3.position = Vector3(0.0, (fh * 0.5 * absf(sp_2d.scale.y)) / PPM, 0.0)
+	return s3
 
 
 static func _make_shadow_quad(diam: float) -> MeshInstance3D:

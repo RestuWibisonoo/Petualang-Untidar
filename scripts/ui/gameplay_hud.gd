@@ -140,6 +140,8 @@ var _target_hide_timer: float = 0.0
 var _compass_btn: Button = null
 var _orbit_left_btn: Button = null
 var _orbit_right_btn: Button = null
+var _zoom_out_btn: Button = null
+var _zoom_in_btn: Button = null
 var _shortcut_strip: HBoxContainer = null
 
 # Compact 22x22 skill icon slots: { "panel", "style", "icon_rect", "dim", "cd_label", "ready_col", "active_col" }
@@ -896,6 +898,24 @@ func _setup_camera_compass_and_shortcuts() -> void:
 			st.set_hud_spin_direction(0.0)
 	)
 	cam_row.add_child(_orbit_right_btn)
+
+	_zoom_out_btn = _make_hud_micro_btn("-", "Zoom Out (- / Scroll)", Vector2(16.0, 16.0))
+	_zoom_out_btn.name = "CameraZoomOutBtn"
+	_zoom_out_btn.pressed.connect(func() -> void:
+		var st := World25DStage.get_active()
+		if st:
+			st.adjust_zoom(4.0)
+	)
+	cam_row.add_child(_zoom_out_btn)
+
+	_zoom_in_btn = _make_hud_micro_btn("+", "Zoom In (= / Scroll)", Vector2(16.0, 16.0))
+	_zoom_in_btn.name = "CameraZoomInBtn"
+	_zoom_in_btn.pressed.connect(func() -> void:
+		var st := World25DStage.get_active()
+		if st:
+			st.adjust_zoom(-4.0)
+	)
+	cam_row.add_child(_zoom_in_btn)
 
 	top_right_box.add_child(cam_row)
 	if minimap_panel and minimap_panel.get_parent() == top_right_box:

@@ -13,11 +13,11 @@ signal yaw_changed(new_yaw: float)
 signal zoom_changed(new_distance: float)
 
 const PIXELS_PER_METER: float = 16.0
-const MIN_ZOOM_DISTANCE: float = 10.0
-const MAX_ZOOM_DISTANCE: float = 22.0
-const DEFAULT_ZOOM_DISTANCE: float = 14.5
-const MIN_PITCH_DEG: float = 34.0
-const MAX_PITCH_DEG: float = 48.0
+const MIN_ZOOM_DISTANCE: float = 14.0
+const MAX_ZOOM_DISTANCE: float = 50.0
+const DEFAULT_ZOOM_DISTANCE: float = 27.0
+const MIN_PITCH_DEG: float = 36.0
+const MAX_PITCH_DEG: float = 52.0
 const DRAG_THRESHOLD_PX: float = 6.0
 
 var pitch_pivot: Node3D = null
@@ -27,7 +27,7 @@ var target_yaw: float = 0.0
 var current_yaw: float = 0.0
 var target_distance: float = DEFAULT_ZOOM_DISTANCE
 var current_distance: float = DEFAULT_ZOOM_DISTANCE
-var current_pitch_deg: float = 38.5
+var current_pitch_deg: float = 41.8
 
 var _target_player: Player = null
 var _follow_pos_3d: Vector3 = Vector3.ZERO
@@ -67,9 +67,9 @@ func _build_rig() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "Camera3D"
-	camera.fov = 28.0
-	camera.near = 0.35
-	camera.far = 200.0
+	camera.fov = 30.0
+	camera.near = 0.4
+	camera.far = 350.0
 	camera.current = true
 	pitch_pivot.add_child(camera)
 
@@ -148,10 +148,10 @@ func handle_orbit_input(event: InputEvent, input_blocked: bool) -> bool:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			adjust_zoom(-0.9)
+			adjust_zoom(-2.5)
 			return true
 		if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			adjust_zoom(0.9)
+			adjust_zoom(2.5)
 			return true
 		if mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_mmb_down = mb.pressed
@@ -204,6 +204,12 @@ func handle_orbit_input(event: InputEvent, input_blocked: bool) -> bool:
 				return true
 			if ke.physical_keycode == KEY_BRACKETRIGHT or ke.physical_keycode == KEY_PAGEDOWN:
 				rotate_orbit_yaw(PI * 0.125)
+				return true
+			if ke.physical_keycode == KEY_MINUS or ke.physical_keycode == KEY_KP_SUBTRACT:
+				adjust_zoom(3.0)
+				return true
+			if ke.physical_keycode == KEY_EQUAL or ke.physical_keycode == KEY_KP_ADD:
+				adjust_zoom(-3.0)
 				return true
 
 	return false

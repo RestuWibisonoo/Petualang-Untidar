@@ -50,7 +50,7 @@ func _cleanup_world(world: Node) -> void:
 
 func _run_all() -> void:
 	print("=================================================================")
-	print("   WAVE 19–20 TEST SUITE — HD-2D WORLD, 360 CAMERA & VISUAL AUDIT")
+	print("   WAVE 19–21 TEST SUITE — HD-2D WORLD, ZOOM-OUT & ARCHITECTURE AUDIT")
 	print("=================================================================")
 
 	test_1_world3d_textures_exist_and_load()
@@ -59,6 +59,7 @@ func _run_all() -> void:
 	test_4_camera_relative_facing_and_movement()
 	await test_5_crosscode_combat_feel_and_hud_overhaul()
 	await test_6_wave20_hd2d_visual_accuracy_and_toggle()
+	await test_7_wave21_zoom_out_architecture_and_roof_normals()
 
 	print("\n=================================================================")
 	print("RESULTS: %d PASSED | %d FAILED" % [_passed, _failed])
@@ -360,3 +361,116 @@ func test_6_wave20_hd2d_visual_accuracy_and_toggle() -> void:
 		"Interior (Kantin) renders clean diorama with exact TileSet floor & dark BG_COLOR framing"
 	)
 	await _cleanup_world(kantin)
+
+
+func _verify_roof_slope_normals(mesh: ArrayMesh, label: String) -> bool:
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array
+	if verts.size() < 18 or norms.size() != verts.size():
+		printerr("    %s invalid vertex/normal count: %d / %d" % [label, verts.size(), norms.size()])
+		return false
+	var slope_tris: int = 0
+	var bad_normals: int = 0
+	for i in range(0, verts.size(), 3):
+		var v0: Vector3 = verts[i]
+		var v1: Vector3 = verts[i + 1]
+		var v2: Vector3 = verts[i + 2]
+		# Skip underside flat soffit triangles (all vertices at y == 0)
+		if absf(v0.y) < 0.001 and absf(v1.y) < 0.001 and absf(v2.y) < 0.001:
+			continue
+		slope_tris += 1
+		for k in range(3):
+			if norms[i + k].y <= 0.1:
+				bad_normals += 1
+				printerr("    %s slope tri #%d vertex %d bad normal: %s" % [label, slope_tris, k, str(norms[i + k])])
+	return slope_tris == 6 and bad_normals == 0
+
+
+func test_7_wave21_zoom_out_architecture_and_roof_normals() -> void:
+	print("\n--- 7. Wave 21 Audit (Zoom-Out 50m, Exact 18 Campus Bldgs, 32m Teknik2, GazeboMasjid, Roof Normals & Clean Kafra) ---")
+
+	# 1. Camera zoom-out constants & 50m reach
+	_assert_test(
+		OrbitCamera3D.DEFAULT_ZOOM_DISTANCE >= 24.0 and OrbitCamera3D.MAX_ZOOM_DISTANCE >= 45.0,
+		"OrbitCamera3D has wide default zoom (%.1fm >= 24m) & max zoom-out (%.1fm >= 45m)" % [
+			OrbitCamera3D.DEFAULT_ZOOM_DISTANCE, OrbitCamera3D.MAX_ZOOM_DISTANCE
+		]
+	)
+
+	# 2. Hip Roof normal direction audit (both East-West & North-South ridge orientations!)
+	var ew_roof: ArrayMesh = World25DBuilder._build_hip_roof_mesh(12.0, 6.0, 1.5)
+	var ns_roof: ArrayMesh = World25DBuilder._build_hip_roof_mesh(6.0, 12.0, 1.5)
+	_assert_test(_verify_roof_slope_normals(ew_roof, "EW-Roof(12x6)"), "HipRoof3D(12x6) East-West ridge: all 6 slope triangles have outward-upward normals (n.y > 0.1)")
+	_assert_test(_verify_roof_slope_normals(ns_roof, "NS-Roof(6x12)"), "HipRoof3D(6x12) North-South ridge: all 6 slope triangles have outward-upward normals (n.y > 0.1)")
+
+	# 3. Campus Tuguran exact 18 buildings audit + zero false-positive props + Teknik2 width + GazeboMasjid + HUD +/- zoom
+	var campus := await _load_world("res://scenes/world/campus_tuguran.tscn")
+	var cst := campus.world_25d_stage if campus else null
+	var hud := campus.gameplay_hud if campus else null
+	_assert_test(cst != null and hud != null, "Campus Tuguran mounts Stage & HUD cleanly for Wave 21 audit")
+	if cst:
+		var cam := cst.get_orbit_camera()
+		cst.adjust_zoom(100.0, true)
+		_assert_test(cam != null and cam.current_distance >= 49.5, "Camera smoothly zooms out to %.1fm tactical overview" % (cam.current_distance if cam else 0.0))
+		if hud:
+			_assert_test(hud._zoom_out_btn != null and hud._zoom_in_btn != null, "GameplayHUD mounts Zoom Out (-) & Zoom In (+) micro-buttons beside Compass")
+
+		var props_root := cst.get_node_or_null("World25DViewportContainer/World25DViewport/World3DRoot/WorldProps3D")
+		var bldg_names: Array[String] = []
+		var bad_bldg_names: Array[String] = []
+		var forbidden_tokens: Array[String] = ["table", "board", "flagpole", "signpost", "atmbooth", "portalgate", "kafra"]
+		if props_root:
+			for ch in props_root.get_children():
+				if ch.name.begins_with("Bldg3D_"):
+					bldg_names.append(ch.name)
+					var ln: String = ch.name.to_lower()
+					for tok in forbidden_tokens:
+						if tok in ln:
+							bad_bldg_names.append(ch.name)
+							break
+		_assert_test(bldg_names.size() == 18, "Campus Tuguran has EXACTLY 18 3D buildings (14 Buildings + 4 Gazebos), got %d" % bldg_names.size())
+		_assert_test(bad_bldg_names.is_empty(), "Zero props/Kafra NPCs misclassified as Bldg3D_* in Campus (bad=%s)" % str(bad_bldg_names))
+
+		# Check GedungTeknik2_12 full unclipped width (>= 30.0m) + original pixel-art facade projection
+		var teknik2 := props_root.get_node_or_null("Bldg3D_GedungTeknik2_12") if props_root else null
+		var t2_body := teknik2.get_node_or_null("BodyWall3D") as MeshInstance3D if teknik2 else null
+		var t2_facade := teknik2.get_node_or_null("FacadePixelArt3D") as MeshInstance3D if teknik2 else null
+		var t2_w: float = t2_body.mesh.get_aabb().size.x if (t2_body and t2_body.mesh) else 0.0
+		_assert_test(t2_w >= 30.0 and t2_facade != null, "Bldg3D_GedungTeknik2_12 matches full collider width (%.2fm >= 30.0m) & projects original pixel-art facade" % t2_w)
+
+		# Check GazeboMasjid is an open pavilion (NO Mosque dome!) while TempatDoa_21 HAS Mosque emerald main + 2 mini domes
+		var gz_masjid := props_root.get_node_or_null("Bldg3D_GazeboMasjid") if props_root else null
+		var gz_has_dome: bool = gz_masjid != null and gz_masjid.get_node_or_null("MosqueMainDome3D") != null
+		var masjid := props_root.get_node_or_null("Bldg3D_TempatDoa_21") if props_root else null
+		var masjid_has_domes: bool = (
+			masjid != null
+			and masjid.get_node_or_null("MosqueMainDome3D") != null
+			and masjid.get_node_or_null("MosqueMiniDome3D_L") != null
+			and masjid.get_node_or_null("MosqueMiniDome3D_R") != null
+		)
+		_assert_test(gz_masjid != null and not gz_has_dome, "Bldg3D_GazeboMasjid renders as open wooden gazebo pavilion (NO Mosque dome!)")
+		_assert_test(masjid_has_domes, "Bldg3D_TempatDoa_21 renders emerald hip roof + main dome + 2 flanking mini domes")
+	await _cleanup_world(campus)
+
+	# 4. Greenwind Plains Kafra audit: KafraAttendant is NOT a Bldg3D_*, ONLY KafraTent is!
+	var plains := await _load_world("res://scenes/world/field_greenwind_plains.tscn")
+	var pst := plains.world_25d_stage if plains else null
+	if pst:
+		var p_props := pst.get_node_or_null("World25DViewportContainer/World25DViewport/World3DRoot/WorldProps3D")
+		var p_bldgs: Array[String] = []
+		var kafra_att_is_bldg: bool = false
+		var kafra_att_is_char: bool = false
+		if p_props:
+			for ch in p_props.get_children():
+				if ch.name.begins_with("Bldg3D_"):
+					p_bldgs.append(ch.name)
+					if "attendant" in ch.name.to_lower():
+						kafra_att_is_bldg = true
+				elif ch.name == "Char3D_KafraAttendant":
+					kafra_att_is_char = true
+		_assert_test(
+			not kafra_att_is_bldg and kafra_att_is_char and p_bldgs == ["Bldg3D_KafraTent"],
+			"Greenwind Plains renders KafraAttendant as crisp Char3D billboard & ONLY KafraTent as pavilion (bldgs=%s)" % str(p_bldgs)
+		)
+	await _cleanup_world(plains)

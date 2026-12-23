@@ -34,6 +34,7 @@ var _is_night_windows: bool = false
 var _last_aim_world_2d: Vector2 = Vector2.ZERO
 var _mouse_aim_valid: bool = false
 var _font_bold: Font = null
+var _last_window_size: Vector2i = Vector2i.ZERO
 
 
 static func get_active() -> World25DStage:
@@ -78,7 +79,7 @@ func _build_stage_nodes() -> void:
 	_svc.position = Vector2.ZERO
 	_svc.size = Vector2(1280.0, 720.0)
 	_svc.scale = Vector2(0.5, 0.5)
-	_svc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_svc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_svc)
 
@@ -87,10 +88,11 @@ func _build_stage_nodes() -> void:
 	_viewport_3d.size = Vector2i(1280, 720)
 	_viewport_3d.own_world_3d = true
 	_viewport_3d.transparent_bg = false
-	_viewport_3d.msaa_3d = Viewport.MSAA_2X
+	_viewport_3d.msaa_3d = Viewport.MSAA_4X
 	_viewport_3d.handle_input_locally = false
 	_viewport_3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_svc.add_child(_viewport_3d)
+	_sync_hd_viewport_size()
 
 	_world_3d_root = Node3D.new()
 	_world_3d_root.name = "World3DRoot"
@@ -114,18 +116,21 @@ func _build_stage_nodes() -> void:
 	env.ambient_light_energy = 0.88
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.88, 0.92, 0.88)
-	env.fog_density = 0.0018
+	env.fog_density = 0.0008
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	_world_env.environment = env
 	_world_3d_root.add_child(_world_env)
 
-	# Warm Sun DirectionalLight3D with gentle soft shadows
+	# Warm Sun DirectionalLight3D with gentle soft shadows covering full 50m zoom-out
 	_sun_light = DirectionalLight3D.new()
 	_sun_light.name = "SunLight3D"
 	_sun_light.light_color = Color(1.0, 0.96, 0.86)
 	_sun_light.light_energy = 0.92
 	_sun_light.rotation_degrees = Vector3(-52.0, -30.0, 0.0)
 	_sun_light.shadow_enabled = (DisplayServer.get_name() != "headless")
+	_sun_light.directional_shadow_max_distance = 85.0
+	_sun_light.shadow_bias = 0.04
+	_sun_light.shadow_normal_bias = 1.2
 	_sun_light.shadow_opacity = 0.32
 	_sun_light.shadow_blur = 1.8
 	_world_3d_root.add_child(_sun_light)
@@ -179,10 +184,33 @@ func _on_render_mode_changed(new_mode: StringName) -> void:
 	apply_render_mode(new_mode == &"25d")
 
 
+func _sync_hd_viewport_size() -> void:
+	if not _viewport_3d or not _svc:
+		return
+	if DisplayServer.get_name() == "headless":
+		_viewport_3d.size = Vector2i(1280, 720)
+		_svc.size = Vector2(1280.0, 720.0)
+		_svc.scale = Vector2(0.5, 0.5)
+		return
+	var win_sz: Vector2i = DisplayServer.window_get_size()
+	_last_window_size = win_sz
+	var tw: int = clampi(win_sz.x, 1280, 1920)
+	var th: int = clampi(win_sz.y, 720, 1080)
+	var target_sz := Vector2i(tw, th)
+	if _viewport_3d.size != target_sz:
+		_viewport_3d.size = target_sz
+	_svc.size = Vector2(float(target_sz.x), float(target_sz.y))
+	_svc.scale = Vector2(640.0 / float(target_sz.x), 360.0 / float(target_sz.y))
+
+
 func apply_render_mode(is_25d: bool) -> void:
 	visible = is_25d
 	if _viewport_3d:
 		_viewport_3d.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_25d else SubViewport.UPDATE_DISABLED
+	if DisplayServer.get_name() != "headless" and is_inside_tree():
+		get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if is_25d else Window.CONTENT_SCALE_MODE_VIEWPORT
+	if is_25d:
+		_sync_hd_viewport_size()
 	if _world_2d and is_instance_valid(_world_2d):
 		for layer_name in ["GroundLayer", "WallDecorationLayer", "YSortEntities", "OverheadLayer", "Backdrop"]:
 			var ln := _world_2d.get_node_or_null(layer_name) as CanvasItem
@@ -245,6 +273,11 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+
+	if DisplayServer.get_name() != "headless":
+		var cur_wsz: Vector2i = DisplayServer.window_get_size()
+		if cur_wsz != _last_window_size:
+			_sync_hd_viewport_size()
 
 	# Track mouse cursor on 3D ground plane for CrossCode aiming & subtle look-ahead
 	var look_ahead_2d := Vector2.ZERO
@@ -353,7 +386,7 @@ func _apply_atmosphere_lighting(blend: float) -> void:
 		return
 	env.background_mode = Environment.BG_SKY
 	env.fog_enabled = true
-	env.fog_density = 0.0018
+	env.fog_density = 0.0008
 
 	# Sync outdoor sky, sun & night lamps with DataManager Time-of-Day!
 	var dm := get_node_or_null("/root/DataManager") if is_inside_tree() else null

@@ -8,7 +8,7 @@
 - **Game Engine:** Godot Engine `4.7.2`
 - **Bahasa Pemrograman:** GDScript 2.0 (Strict Typing)
 - **Renderer:** `GL Compatibility` (OpenGL ES 3.0 / WebGL 2.0, optimal 60 FPS di Web & Android)
-- **Visual & Kamera:** **Hybrid HD-2D Live Projection (`World25DStage`)** — dirender pada `SubViewport` **`1280×720` + `MSAA_2X`** (supersampling 2× ke viewport `640×360`), kamera telephoto **`FOV 28°`** yang bisa diputar **360° bebas + zoom** ala *Ragnarok Online Classic (2002)*, lantai **Exact TileSet Atlas-UV** yang mempertahankan 100% seni pixel-art asli (*zebra crossing*, paving, karpet, sungai cekung ber-shader), gedung kampus beratap limas 4-sisi (*Hip Roof*) sejajar collider + kubah Masjid emas + auto-occlusion fade, pepohonan pixel-art **Octopath-style (`Sprite3D`)** bergoyang angin, pencahayaan hangat `TONE_MAPPER_LINEAR` ala *Eastward*, serta opsi **`Mode Dunia: 2.5D Putar 360° / 2D Klasik`** di Pengaturan!
+- **Visual & Kamera:** **Hybrid HD-2D Live Projection (`World25DStage`)** — dirender tajam **1:1 Native HD (`1280×720`–`1920×1080` + `MSAA_4X`, `CONTENT_SCALE_MODE_CANVAS_ITEMS` otomatis saat mode 2.5D tanpa blur 360p!)**, kamera **zoom-out lega (`FOV 30°`, default `27m`, zoom `14m–50m` via Scroll / `-` / `=` / tombol HUD `-`/`+`)** yang bisa diputar **360° bebas** ala *Ragnarok Online Classic (2002)*, lantai **Exact TileSet Atlas-UV** yang mempertahankan 100% seni pixel-art asli (*zebra crossing*, paving, karpet, sungai cekung ber-shader), 14 gedung kampus **1:1 collider** beratap limas 4-sisi (*Hip Roof*) dengan proyeksi fasad pixel-art asli (`bldg_*.png`) + Masjid berkubah zamrud & emas + 4 gazebo kayu terbuka + auto-occlusion fade, pepohonan pixel-art **Octopath-style (`Sprite3D`)** bergoyang angin, pencahayaan hangat `TONE_MAPPER_LINEAR` ala *Eastward*, serta opsi **`Mode Dunia: 2.5D Putar 360° / 2D Klasik`** di Pengaturan!
 - **Target Platform:** Web (HTML5/Wasm), Android (APK/AAB), Desktop (macOS/Windows/Linux)
 - **Karakter:** Modular Character Rig 10-layer dengan kustomisasi nama, kulit, rambut, dan seragam/almamater secara *real-time* (`modular_recolor.gdshader`)
 
@@ -104,7 +104,7 @@
 |---|---|
 | Bergerak (8 arah, relatif arah kamera 360°) | `W A S D` atau Tombol Panah |
 | Putar Kamera 360° | Tahan `Klik Kanan` / `Klik Tengah` + Geser, `[` / `]`, `PgUp` / `PgDn`, atau tombol HUD `⟲` / `⟳` |
-| Zoom Kamera & Reset Utara | `Scroll Mouse` (Zoom In/Out) • `Home` atau klik Kompas `N` (Reset Utara) |
+| Zoom Kamera & Reset Utara | `Scroll Mouse`, `-` / `=` (atau tombol HUD `-` / `+`) • `Home` atau klik Kompas `N` (Reset Utara) |
 | Serangan Kombo 3-Hit (Hold-to-Auto-Combo & 360° Aim) | `J` atau tahan `Klik Kiri` |
 | Heavy Cleave | `L` atau `Klik Kanan` |
 | Dash / Dodge Roll | `Spasi` |
@@ -142,8 +142,8 @@
    godot --path .
    ```
 
-### Menjalankan Seluruh Test Suite (Phase 1–8 + Wave 10–20 HD-2D)
-Proyek dilengkapi **23 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Reachability Audit, Refine/Endow, Growtopia Drawer / Archetypes, RO Pet Companions, Endless Spire / AI Mercenaries / Codex, Wave 18 Weather/Bounty, & Wave 19–20 HD-2D 360° Camera/Visual Audit):
+### Menjalankan Seluruh Test Suite (Phase 1–8 + Wave 10–21 HD-2D)
+Proyek dilengkapi **23 skrip uji otomatis** (Unit Test, Multi-Frame Runtime Physics Simulation, BFS Reachability Audit, Refine/Endow, Growtopia Drawer / Archetypes, RO Pet Companions, Endless Spire / AI Mercenaries / Codex, Wave 18 Weather/Bounty, & Wave 19–21 HD-2D Zoom-Out / Architecture / Camera Audit):
 ```bash
 for t in \
   tests/test_phase_1.gd tests/test_phase_2.gd tests/test_phase_3.gd \

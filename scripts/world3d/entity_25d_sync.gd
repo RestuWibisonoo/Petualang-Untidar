@@ -508,7 +508,10 @@ func _find_entity_sprite(n: Node) -> Sprite2D:
 	if "sprite" in n and n.sprite is Sprite2D:
 		return n.sprite as Sprite2D
 	for ch in n.get_children():
-		if ch is Sprite2D and ch.name.to_lower() != "shadow":
+		if ch is Sprite2D:
+			var cn: String = ch.name.to_lower()
+			if "shadow" in cn or "glow" in cn:
+				continue
 			return ch as Sprite2D
 	return null
 

@@ -457,15 +457,18 @@ static func _build_terrain_from_tilemap(
 	var hedge_cells: Array = buckets[&"hedge"] as Array
 	if not hedge_cells.is_empty():
 		var hmat := _make_std_mat("tex_grass_lush.png", 1.0)
-		hmat.albedo_color = Color(0.68, 0.90, 0.64, 1.0)
-		_build_extruded_blocks(hedge_cells, solid_sets[&"hedge"] as Dictionary, 0.68, hmat, hmat, terrain_root, "Hedges3D")
+		hmat.albedo_color = Color(0.82, 0.98, 0.76, 1.0)
+		_build_extruded_blocks(hedge_cells, solid_sets[&"hedge"] as Dictionary, 0.62, hmat, hmat, terrain_root, "Hedges3D")
 
 	var fence_cells: Array = buckets[&"fence"] as Array
 	if not fence_cells.is_empty():
-		var fside := _make_std_mat("tex_dungeon_wall.png", 1.0)
-		fside.albedo_color = Color(0.76, 0.74, 0.72, 1.0)
-		var fcap := _make_std_mat("tex_campus_plaza.png", 1.0)
-		_build_extruded_blocks(fence_cells, solid_sets[&"fence"] as Dictionary, 0.88, fside, fcap, terrain_root, "Fences3D")
+		var fside := _make_std_mat("tex_building_wall_cream.png" if kind == &"campus" else "tex_dungeon_wall.png", 1.0)
+		fside.albedo_color = Color(0.86, 0.84, 0.78, 1.0) if kind == &"campus" else Color(0.76, 0.74, 0.72, 1.0)
+		var fcap := _make_std_mat("tex_roof_slate.png" if kind == &"campus" else "tex_campus_plaza.png", 1.0)
+		if kind == &"campus":
+			fcap.albedo_color = Color(0.46, 0.48, 0.54, 1.0)
+		var fh: float = 0.78 if kind == &"campus" else 0.88
+		_build_extruded_blocks(fence_cells, solid_sets[&"fence"] as Dictionary, fh, fside, fcap, terrain_root, "Fences3D")
 
 	var pillar_cells: Array = buckets[&"fence_pillar"] as Array
 	if not pillar_cells.is_empty():
@@ -804,12 +807,47 @@ static func _build_scene_structures_and_props(
 		var tpath: String = sp.texture.resource_path.to_lower() if sp.texture else ""
 		var tag: String = lname + " " + tpath
 
+		# 1. Kafra / Static Character NPCs -> NEVER turned into buildings! Render as crisp character billboard
+		var is_static_npc: bool = (
+			lname.contains("npc")
+			or lname.contains("attendant")
+			or (lname.contains("kafra") and n2d.has_method("interact"))
+		)
+		if is_static_npc:
+			_spawn_3d_character_billboard(n2d, sp, p3, props_root)
+			continue
+
+		# 2. Explicit Props / Furniture / Signs / Gates -> NEVER turned into buildings!
+		var is_prop_excluded: bool = (
+			"board" in lname or "flagpole" in lname or "signpost" in lname
+			or "table" in lname or "planter" in lname or "atmbooth" in lname
+			or "portalgate" in lname or "gatepillar" in lname or "pillar" in lname
+			or "monument" in lname or "fountain" in lname or "busshelter" in lname
+			or "windmill" in lname or "fence" in lname or "bench" in lname
+			or "crate" in lname or "barrel" in lname
+		)
+
 		var is_tree: bool = ("tree" in tag or "pohon" in tag or "banyan" in tag or "beringin" in tag or "flamboyan" in tag or "pine" in tag or "palm" in tag or "bamboo" in tag or "oak" in tag or "bush" in tag or "semak" in tag or "hedge" in tag)
 		var is_lamp: bool = ("lamp" in tag or "lentera" in tag or "brazier" in tag or "campfire" in tag or "torch" in tag or "api" in tag or "obor" in tag)
-		var is_building: bool = (not is_interior and not is_tree and not is_lamp and (n2d.is_in_group(&"landmark") or "building" in tag or "gedung" in tag or "rektorat" in tag or "kantin" in tag or "bank" in tag or "masjid" in tag or "tempatdoa" in tag or "gku" in tag or "perpus" in tag or "kafra" in tag or "gazebo" in tag or "tent" in tag or "posmasuk" in tag or "pos_satpam" in tag or "dojo" in tag))
+
+		# 3. Strict Building Classification (exact Campus landmarks, Buildings container, bldg_* sprites, or explicit Gazebo/KafraTent pavilions)
+		var parent_is_buildings: bool = (n2d.get_parent() != null and n2d.get_parent().name == "Buildings")
+		var is_explicit_pavilion: bool = (lname.begins_with("gazebo") or lname == "kafratent" or lname.begins_with("kafra_tent"))
+		var is_building: bool = (
+			not is_interior
+			and not is_tree
+			and not is_lamp
+			and not is_prop_excluded
+			and (
+				n2d.is_in_group(&"landmark")
+				or parent_is_buildings
+				or "assets/buildings/" in tpath
+				or is_explicit_pavilion
+			)
+		)
 
 		if is_building:
-			_spawn_3d_building(n2d, sp, tag, tsz, p3, props_root, occludables)
+			_spawn_3d_building(n2d, sp, lname, tpath, tag, tsz, p3, props_root, occludables)
 			buildings_cnt += 1
 		elif is_tree:
 			_spawn_3d_pixel_tree(n2d, sp, p3, props_root, wind_trees)
@@ -826,12 +864,15 @@ static func _find_first_sprite(n: Node) -> Sprite2D:
 	if n is Sprite2D:
 		return n as Sprite2D
 	for ch in n.get_children():
-		if ch is Sprite2D and ch.name.to_lower() != "shadow":
+		if ch is Sprite2D:
+			var cn: String = ch.name.to_lower()
+			if "shadow" in cn or "glow" in cn:
+				continue
 			return ch as Sprite2D
 	return null
 
 
-## Reads exact footprint (center_x, center_z, width, depth) from the building's CollisionShape2D!
+## Reads exact 1:1 footprint (center_x, center_z, width, depth) from the building's CollisionShape2D!
 static func _extract_building_footprint(n2d: Node2D, tsz: Vector2, fallback_p3: Vector3) -> Dictionary:
 	for ch in n2d.get_children():
 		if ch is CollisionShape2D:
@@ -841,18 +882,42 @@ static func _extract_building_footprint(n2d: Node2D, tsz: Vector2, fallback_p3: 
 				var world_center_2d: Vector2 = n2d.global_position + csh.position
 				return {
 					"center": OrbitCamera3D.world_2d_to_3d(world_center_2d, 0.0),
-					"w": clampf(r.size.x / PPM, 2.2, 16.0),
-					"d": clampf(r.size.y / PPM, 1.8, 10.0),
+					"w": clampf(r.size.x / PPM, 2.0, 40.0),
+					"d": clampf(r.size.y / PPM, 1.8, 18.0),
 				}
 	return {
 		"center": fallback_p3,
-		"w": clampf(tsz.x / PPM * 0.85, 2.4, 14.0),
-		"d": clampf(tsz.y / PPM * 0.55, 2.0, 7.5),
+		"w": clampf(tsz.x / PPM * 0.85, 2.2, 40.0),
+		"d": clampf(tsz.y / PPM * 0.55, 1.8, 18.0),
 	}
 
 
-## Builds a true 4-sided overhanging Hip Roof ArrayMesh (ZERO PrismMesh!).
-static func _build_hip_roof_mesh(w: float, d: float, roof_h: float, overhang: float = 0.36) -> ArrayMesh:
+## Builds a world-space UV architectural building body mesh (ZERO squished side windows!).
+static func _build_architectural_wall_mesh(w: float, h: float, d: float) -> ArrayMesh:
+	var hw: float = w * 0.5
+	var hh: float = h * 0.5
+	var hd: float = d * 0.5
+	var u_fb: float = maxf(1.0, w * 0.40)
+	var u_lr: float = maxf(1.0, d * 0.40)
+	var v_h: float = maxf(1.0, h * 0.42)
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Front (+Z)
+	_add_quad(st, Vector3(-hw, hh, hd), Vector3(hw, hh, hd), Vector3(hw, -hh, hd), Vector3(-hw, -hh, hd), Vector3(0, 0, 1), Vector2(0, 0), Vector2(u_fb, 0), Vector2(u_fb, v_h), Vector2(0, v_h))
+	# Back (-Z)
+	_add_quad(st, Vector3(hw, hh, -hd), Vector3(-hw, hh, -hd), Vector3(-hw, -hh, -hd), Vector3(hw, -hh, -hd), Vector3(0, 0, -1), Vector2(0, 0), Vector2(u_fb, 0), Vector2(u_fb, v_h), Vector2(0, v_h))
+	# Right (+X)
+	_add_quad(st, Vector3(hw, hh, hd), Vector3(hw, hh, -hd), Vector3(hw, -hh, -hd), Vector3(hw, -hh, hd), Vector3(1, 0, 0), Vector2(0, 0), Vector2(u_lr, 0), Vector2(u_lr, v_h), Vector2(0, v_h))
+	# Left (-X)
+	_add_quad(st, Vector3(-hw, hh, -hd), Vector3(-hw, hh, hd), Vector3(-hw, -hh, hd), Vector3(-hw, -hh, -hd), Vector3(-1, 0, 0), Vector2(0, 0), Vector2(u_lr, 0), Vector2(u_lr, v_h), Vector2(0, v_h))
+	# Top (+Y)
+	_add_quad(st, Vector3(-hw, hh, -hd), Vector3(hw, hh, -hd), Vector3(hw, hh, hd), Vector3(-hw, hh, hd), Vector3.UP, Vector2(0, 0), Vector2(u_fb, 0), Vector2(u_fb, u_lr), Vector2(0, u_lr))
+	return st.commit()
+
+
+## Builds a true 4-sided overhanging Hip Roof ArrayMesh with outward-upward normals (ZERO PrismMesh!).
+static func _build_hip_roof_mesh(w: float, d: float, roof_h: float, overhang: float = 0.42) -> ArrayMesh:
 	var hw: float = w * 0.5 + overhang
 	var hd: float = d * 0.5 + overhang
 	var ridge_hw: float = maxf(0.18, hw - minf(hw, hd) * 0.72)
@@ -874,8 +939,9 @@ static func _build_hip_roof_mesh(w: float, d: float, roof_h: float, overhang: fl
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
+	# Godot CW front-face outward normal = (c - a).cross(b - a) -> points strictly UP & OUT (n.y > 0.1)!
 	var add_tri := func(a: Vector3, b: Vector3, c: Vector3, ua: Vector2, ub: Vector2, uc: Vector2) -> void:
-		var n: Vector3 = (b - a).cross(c - a).normalized()
+		var n: Vector3 = (c - a).cross(b - a).normalized()
 		st.set_normal(n)
 		st.set_uv(ua)
 		st.add_vertex(a)
@@ -910,9 +976,28 @@ static func _build_hip_roof_mesh(w: float, d: float, roof_h: float, overhang: fl
 	return st.commit()
 
 
+static func _build_facade_quad_mesh(w: float, h: float) -> ArrayMesh:
+	var hw: float = w * 0.5
+	var hh: float = h * 0.5
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Crop lower architectural wall region of bldg_*.png (u: 0.03..0.97, v: 0.44..1.0)
+	_add_quad(
+		st,
+		Vector3(-hw, hh, 0.0), Vector3(hw, hh, 0.0),
+		Vector3(hw, -hh, 0.0), Vector3(-hw, -hh, 0.0),
+		Vector3(0.0, 0.0, 1.0),
+		Vector2(0.03, 0.44), Vector2(0.97, 0.44),
+		Vector2(0.97, 1.0), Vector2(0.03, 1.0)
+	)
+	return st.commit()
+
+
 static func _spawn_3d_building(
 	n2d: Node2D,
 	_sp: Sprite2D,
+	lname: String,
+	tpath: String,
 	tag: String,
 	tsz: Vector2,
 	p3: Vector3,
@@ -923,15 +1008,17 @@ static func _spawn_3d_building(
 	var center: Vector3 = fp["center"] as Vector3
 	var w: float = float(fp["w"])
 	var d: float = float(fp["d"])
-	var h: float = clampf(maxf(w, d) * 0.44, 2.3, 4.2)
+
+	# CRITICAL ORDER: detect open pavilions (Gazebo*, KafraTent) BEFORE Mosque!
+	var is_pavilion: bool = (lname.begins_with("gazebo") or "tent" in lname)
+	var is_mosque: bool = (not is_pavilion) and ("masjid" in tag or "tempatdoa" in tag)
+	var h: float = 2.0 if is_pavilion else clampf(minf(w, d) * 0.34 + 1.15, 2.3, 3.6)
 
 	var root := Node3D.new()
 	root.name = "Bldg3D_%s" % n2d.name
 	root.position = center
 	parent.add_child(root)
 
-	var is_mosque: bool = ("masjid" in tag or "tempatdoa" in tag)
-	var is_pavilion: bool = ("kafra" in tag or "tent" in tag or "gazebo" in tag)
 	var wall_tex: String = "tex_building_wall_cream.png"
 	var roof_tex: String = "tex_roof_terracotta.png"
 
@@ -941,7 +1028,6 @@ static func _spawn_3d_building(
 	elif is_pavilion:
 		wall_tex = "tex_building_wall_wood.png"
 		roof_tex = "tex_roof_kafra_blue.png" if ("kafra" in tag or "tent" in tag) else "tex_roof_terracotta.png"
-		h = 2.05
 	elif "kantin" in tag or "bengkel" in tag or "teknik" in tag or "satpam" in tag or "posmasuk" in tag:
 		wall_tex = "tex_building_wall_brick.png"
 		roof_tex = "tex_roof_terracotta.png"
@@ -953,13 +1039,12 @@ static func _spawn_3d_building(
 		roof_tex = "tex_roof_terracotta.png"
 
 	var wall_mat := _make_std_mat(wall_tex, 1.0)
-	wall_mat.uv1_scale = Vector3(maxf(1.0, roundf(w * 0.45)), maxf(1.0, roundf(h * 0.40)), 1.0)
 	var roof_mat := _make_std_mat(roof_tex, 1.0)
-	roof_mat.uv1_scale = Vector3(maxf(1.5, roundf(w * 0.55)), maxf(1.5, roundf(d * 0.55)), 1.0)
+	roof_mat.uv1_scale = Vector3(maxf(1.5, roundf(w * 0.45)), maxf(1.5, roundf(d * 0.45)), 1.0)
 	var plinth_mat := _make_std_mat("tex_campus_plaza.png", 1.0)
-	plinth_mat.albedo_color = Color(0.76, 0.74, 0.70, 1.0)
+	plinth_mat.albedo_color = Color(0.78, 0.76, 0.72, 1.0)
 	var trim_mat := StandardMaterial3D.new()
-	trim_mat.albedo_color = Color(0.92, 0.89, 0.82, 1.0)
+	trim_mat.albedo_color = Color(0.92, 0.89, 0.82, 1.0) if not is_pavilion else Color(0.50, 0.36, 0.24, 1.0)
 	trim_mat.roughness = 0.94
 	trim_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 
@@ -974,8 +1059,10 @@ static func _spawn_3d_building(
 	plinth.material_override = plinth_mat
 	root.add_child(plinth)
 
+	var has_original_facade: bool = (not is_pavilion and _sp != null and _sp.texture != null and "assets/buildings/" in tpath)
+
 	if is_pavilion:
-		# Open-air 4-column pavilion / Kafra tent!
+		# Open-air 4-column pavilion / Gazebo / Kafra tent!
 		var col_m := CylinderMesh.new()
 		col_m.top_radius = 0.10
 		col_m.bottom_radius = 0.12
@@ -989,11 +1076,10 @@ static func _spawn_3d_building(
 				post.material_override = wall_mat
 				root.add_child(post)
 	else:
-		# Main architectural body + 4 corner pilasters
+		# World-space UV architectural body (0 squished side windows!) + 4 corner pilasters
 		var body := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(w, h, d)
-		body.mesh = bm
+		body.name = "BodyWall3D"
+		body.mesh = _build_architectural_wall_mesh(w, h, d)
 		body.position = Vector3(0.0, 0.26 + h * 0.5, 0.0)
 		body.material_override = wall_mat
 		root.add_child(body)
@@ -1008,6 +1094,23 @@ static func _spawn_3d_building(
 				pil.material_override = trim_mat
 				root.add_child(pil)
 
+		# Project original iconic pixel-art front facade (assets/buildings/bldg_*.png) crisply onto front wall!
+		if has_original_facade:
+			var facade_mat := StandardMaterial3D.new()
+			facade_mat.albedo_texture = _sp.texture
+			facade_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			facade_mat.roughness = 0.94
+			facade_mat.metallic = 0.0
+			facade_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			mats_for_occ.append(facade_mat)
+
+			var facade := MeshInstance3D.new()
+			facade.name = "FacadePixelArt3D"
+			facade.mesh = _build_facade_quad_mesh(maxf(1.2, w - 0.16), h)
+			facade.position = Vector3(0.0, 0.26 + h * 0.5, d * 0.5 + 0.03)
+			facade.material_override = facade_mat
+			root.add_child(facade)
+
 	# Upper fascia cornice trim
 	var cornice := MeshInstance3D.new()
 	var cm := BoxMesh.new()
@@ -1017,70 +1120,150 @@ static func _spawn_3d_building(
 	cornice.material_override = trim_mat
 	root.add_child(cornice)
 
-	# 2. True Roof (Mosque Golden Dome + Parapet OR 4-Sided Hip Roof ArrayMesh!)
+	# 2. True Roof (Mosque Emerald Hip Roof + Emerald Main Dome + 2 Mini Domes OR 4-Sided Hip Roof ArrayMesh!)
 	if is_mosque:
+		var emerald_mat := _make_std_mat("tex_roof_terracotta.png", 1.0)
+		emerald_mat.albedo_color = Color(0.18, 0.62, 0.38, 1.0)
+		emerald_mat.uv1_scale = Vector3(maxf(1.5, roundf(w * 0.45)), maxf(1.5, roundf(d * 0.45)), 1.0)
+		var gold_mat := _make_std_mat("tex_roof_gold_dome.png", 1.0)
+		gold_mat.albedo_color = Color(1.0, 0.88, 0.42, 1.0)
+		mats_for_occ.append(emerald_mat)
+		mats_for_occ.append(gold_mat)
+
+		# Emerald green hip roof base matching bldg_masjid.png
+		var m_roof := MeshInstance3D.new()
+		m_roof.name = "HipRoof3D"
+		var m_roof_h: float = clampf(minf(w, d) * 0.24, 0.72, 1.25)
+		m_roof.mesh = _build_hip_roof_mesh(w, d, m_roof_h, 0.42)
+		m_roof.position = Vector3(0.0, 0.26 + h + 0.12, 0.0)
+		m_roof.material_override = emerald_mat
+		root.add_child(m_roof)
+
+		# Main central emerald dome with golden ring drum & golden crescent spire
+		var dome_base_y: float = 0.26 + h + 0.12 + m_roof_h * 0.78
+		var main_r: float = clampf(minf(w, d) * 0.28, 0.95, 1.85)
 		var drum := MeshInstance3D.new()
+		drum.name = "MosqueMainDrum3D"
 		var dm_c := CylinderMesh.new()
-		dm_c.top_radius = minf(w, d) * 0.34
-		dm_c.bottom_radius = minf(w, d) * 0.36
-		dm_c.height = 0.55
+		dm_c.top_radius = main_r * 0.96
+		dm_c.bottom_radius = main_r * 1.02
+		dm_c.height = 0.36
 		dm_c.radial_segments = 16
 		drum.mesh = dm_c
-		drum.position = Vector3(0.0, 0.26 + h + 0.38, 0.0)
-		drum.material_override = trim_mat
+		drum.position = Vector3(0.0, dome_base_y + 0.16, 0.0)
+		drum.material_override = gold_mat
 		root.add_child(drum)
 
 		var dome := MeshInstance3D.new()
+		dome.name = "MosqueMainDome3D"
 		var sm := SphereMesh.new()
-		sm.radius = minf(w, d) * 0.36
-		sm.height = sm.radius * 1.65
+		sm.radius = main_r
+		sm.height = main_r * 1.75
 		sm.radial_segments = 18
 		sm.rings = 10
 		dome.mesh = sm
-		dome.position = Vector3(0.0, 0.26 + h + 0.72, 0.0)
-		dome.material_override = roof_mat
+		dome.position = Vector3(0.0, dome_base_y + 0.34 + main_r * 0.35, 0.0)
+		dome.material_override = emerald_mat
 		root.add_child(dome)
+
+		var spire := MeshInstance3D.new()
+		var sp_c := CylinderMesh.new()
+		sp_c.top_radius = 0.03
+		sp_c.bottom_radius = 0.07
+		sp_c.height = 0.62
+		sp_c.radial_segments = 8
+		spire.mesh = sp_c
+		spire.position = Vector3(0.0, dome_base_y + 0.34 + main_r * 1.25 + 0.25, 0.0)
+		spire.material_override = gold_mat
+		root.add_child(spire)
+
+		var finial := MeshInstance3D.new()
+		var fin_s := SphereMesh.new()
+		fin_s.radius = 0.14
+		fin_s.height = 0.28
+		finial.mesh = fin_s
+		finial.position = Vector3(0.0, dome_base_y + 0.34 + main_r * 1.25 + 0.56, 0.0)
+		finial.material_override = gold_mat
+		root.add_child(finial)
+
+		# 2 flanking emerald mini domes with golden base collars & tips
+		var mini_r: float = clampf(main_r * 0.48, 0.45, 0.85)
+		for sx in [-1.0, 1.0]:
+			var mx: float = sx * (w * 0.30)
+			var m_ring := MeshInstance3D.new()
+			var mr_c := CylinderMesh.new()
+			mr_c.top_radius = mini_r * 0.95
+			mr_c.bottom_radius = mini_r * 1.02
+			mr_c.height = 0.22
+			mr_c.radial_segments = 12
+			m_ring.mesh = mr_c
+			m_ring.position = Vector3(mx, dome_base_y - 0.06, 0.0)
+			m_ring.material_override = gold_mat
+			root.add_child(m_ring)
+
+			var m_dome := MeshInstance3D.new()
+			m_dome.name = "MosqueMiniDome3D_%s" % ("L" if sx < 0.0 else "R")
+			var ms := SphereMesh.new()
+			ms.radius = mini_r
+			ms.height = mini_r * 1.65
+			ms.radial_segments = 14
+			ms.rings = 8
+			m_dome.mesh = ms
+			m_dome.position = Vector3(mx, dome_base_y + 0.05 + mini_r * 0.35, 0.0)
+			m_dome.material_override = emerald_mat
+			root.add_child(m_dome)
+
+			var m_tip := MeshInstance3D.new()
+			var mt_s := SphereMesh.new()
+			mt_s.radius = 0.08
+			mt_s.height = 0.16
+			m_tip.mesh = mt_s
+			m_tip.position = Vector3(mx, dome_base_y + 0.05 + mini_r * 1.22, 0.0)
+			m_tip.material_override = gold_mat
+			root.add_child(m_tip)
 	else:
 		var roof := MeshInstance3D.new()
 		roof.name = "HipRoof3D"
-		var roof_h: float = clampf(minf(w, d) * 0.38, 0.95, 1.95)
-		roof.mesh = _build_hip_roof_mesh(w, d, roof_h, 0.38)
+		var roof_h: float = clampf(minf(w, d) * 0.34, 0.88, 1.85)
+		roof.mesh = _build_hip_roof_mesh(w, d, roof_h, 0.42)
 		roof.position = Vector3(0.0, 0.26 + h + 0.12, 0.0)
 		roof.material_override = roof_mat
 		root.add_child(roof)
 
-	# 3. Tasteful Entrance Porch Canopy + Dark Framed Doorway + Step (NO garish yellow box!)
+	# 3. Entrance Step (clean stone step only when original pixel-art facade provides doors/windows;
+	#    fallback generic doorway only for non-bldg buildings)
 	if not is_pavilion:
-		var door_w: float = clampf(w * 0.26, 1.15, 1.85)
-		var door_mat := StandardMaterial3D.new()
-		door_mat.albedo_color = Color(0.24, 0.17, 0.13, 1.0)
-		door_mat.roughness = 0.90
-		door_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-		mats_for_occ.append(door_mat)
-
-		var door := MeshInstance3D.new()
-		var db := BoxMesh.new()
-		db.size = Vector3(door_w, 1.35, 0.14)
-		door.mesh = db
-		door.position = Vector3(0.0, 0.26 + 0.675, d * 0.5 + 0.02)
-		door.material_override = door_mat
-		root.add_child(door)
-
-		var canopy := MeshInstance3D.new()
-		var cb := BoxMesh.new()
-		cb.size = Vector3(door_w + 0.55, 0.14, 0.65)
-		canopy.mesh = cb
-		canopy.position = Vector3(0.0, 0.26 + 1.46, d * 0.5 + 0.30)
-		canopy.material_override = roof_mat
-		root.add_child(canopy)
-
+		var door_w: float = clampf(w * 0.24, 1.15, 2.10)
 		var step := MeshInstance3D.new()
 		var sb := BoxMesh.new()
-		sb.size = Vector3(door_w + 0.40, 0.16, 0.45)
+		sb.size = Vector3(door_w + 0.40, 0.12, 0.44)
 		step.mesh = sb
-		step.position = Vector3(0.0, 0.08, d * 0.5 + 0.24)
+		step.position = Vector3(0.0, 0.06, d * 0.5 + 0.22)
 		step.material_override = plinth_mat
 		root.add_child(step)
+
+		if not has_original_facade:
+			var door_mat := StandardMaterial3D.new()
+			door_mat.albedo_color = Color(0.24, 0.17, 0.13, 1.0)
+			door_mat.roughness = 0.90
+			door_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			mats_for_occ.append(door_mat)
+
+			var door := MeshInstance3D.new()
+			var db := BoxMesh.new()
+			db.size = Vector3(door_w, 1.35, 0.14)
+			door.mesh = db
+			door.position = Vector3(0.0, 0.26 + 0.675, d * 0.5 + 0.02)
+			door.material_override = door_mat
+			root.add_child(door)
+
+			var canopy := MeshInstance3D.new()
+			var cb := BoxMesh.new()
+			cb.size = Vector3(door_w + 0.55, 0.14, 0.65)
+			canopy.mesh = cb
+			canopy.position = Vector3(0.0, 0.26 + 1.46, d * 0.5 + 0.30)
+			canopy.material_override = roof_mat
+			root.add_child(canopy)
 
 	# 4. Crisp 3D Building Signboard if original node has a Nameplate label
 	var np_lbl := n2d.get_node_or_null("Nameplate") as Label
@@ -1185,6 +1368,28 @@ static func _spawn_3d_portal_beacon(portal_2d: Node2D, parent: Node3D, portal_ri
 	var ring := _make_ground_ring(Vector3(0.0, 0.05, 0.0), 1.35, Color(pcol.r, pcol.g, pcol.b, 0.88))
 	root.add_child(ring)
 	portal_rings.append(ring)
+
+
+static func _spawn_3d_character_billboard(n2d: Node2D, sp_2d: Sprite2D, p3: Vector3, parent: Node3D) -> void:
+	var root := Node3D.new()
+	root.name = "Char3D_%s" % n2d.name
+	root.position = p3
+	parent.add_child(root)
+	var s3 := _make_grounded_sprite3d(sp_2d, false)
+	root.add_child(s3)
+	root.add_child(_make_shadow_quad(0.95))
+	var np_lbl := n2d.get_node_or_null("Nameplate") as Label
+	if np_lbl and not np_lbl.text.strip_edges().is_empty():
+		var sign3d := Label3D.new()
+		sign3d.text = np_lbl.text.strip_edges()
+		sign3d.font_size = 18
+		sign3d.pixel_size = 0.012
+		sign3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sign3d.modulate = Color(0.76, 0.94, 1.0)
+		sign3d.outline_modulate = Color(0.08, 0.09, 0.15)
+		sign3d.outline_size = 5
+		sign3d.position = Vector3(0.0, 2.05, 0.0)
+		root.add_child(sign3d)
 
 
 static func _spawn_3d_static_billboard(n2d: Node2D, sp_2d: Sprite2D, p3: Vector3, parent: Node3D) -> void:
